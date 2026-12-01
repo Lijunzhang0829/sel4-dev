@@ -67,7 +67,8 @@ def protected_snapshot(root):
 
 def production_hashes(repo):
     result = command('git', '-C', str(repo), 'ls-files', 'regen/execution',
-                     'regen/infrastructure', 'regen/planning', 'regen/preparation')
+                     'regen/infrastructure', 'regen/planning', 'regen/preparation',
+                     'regen/checker', 'regen/__init__.py')
     if result['returncode']:
         raise RuntimeError(result)
     return {name: hashlib.sha256((repo/name).read_bytes()).hexdigest()

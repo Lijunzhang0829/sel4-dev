@@ -231,8 +231,8 @@ def run(dataset, output, timeout=90):
     limits = Limits(output, 3 * timeout + 30, 128 * 1024 ** 2)
     implementations = [Path(__file__), Path('regen/tools/native_backend_acceptance.py'),
         Path('regen/infrastructure/codex_workspace_session.py'),
-        Path('regen/planning/parallel_file_planner.py'), Path('regen/execution/check_executor.py'),
-        Path('regen/execution/check_tasks.py')]
+        Path('regen/planning/parallel_file_planner.py'), Path('regen/checker/check_executor.py'),
+        Path('regen/checker/check_tasks.py')]
     report = {'pass':False, 'model_calls':0, 'benchmark_contracts_proved':0,
               'checker_context_id':ctx['checker_context_id'], 'image':ctx['image'],
               'native_concurrency_limit':1, 'threads':2, 'memory_per_container':'8g',

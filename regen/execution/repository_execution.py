@@ -170,8 +170,10 @@ def init_run(run_dir, input_root, run_id, schedule, *, complete_context_policy=I
         budgets=read(input_root/'Environment-Freeze/campaign-manifest.json')['budgets']
     implementation = {str(p.relative_to(Path(__file__).resolve().parents[2])):
                       __import__('hashlib').sha256(p.read_bytes()).hexdigest()
-                      for folder in ('execution','planning','infrastructure','analysis')
+                      for folder in ('execution','planning','infrastructure','analysis','checker')
                       for p in (Path(__file__).resolve().parents[1]/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}}
+    implementation['regen/__init__.py'] = __import__('hashlib').sha256(
+        (Path(__file__).resolve().parents[1]/'__init__.py').read_bytes()).hexdigest()
     from regen.infrastructure.resource_budget import HEAP_COPY_POLICY, clone_heaps
     from regen.infrastructure.audited_llm import model_settings, model_config_path
     MODEL_CONFIG = model_config_path()
@@ -674,7 +676,8 @@ def setup(run_dir, theory, timeout, *, context_imports=None):
     # Execution implementation is frozen separately from preparation, which is already sealed.
     repo=Path(__file__).resolve().parents[2]
     import hashlib
-    if any(hashlib.sha256((repo/p).read_bytes()).hexdigest()!=h for p,h in run['implementation'].items()):
+    if any(not (repo/p).is_file() or hashlib.sha256((repo/p).read_bytes()).hexdigest()!=h
+           for p,h in run['implementation'].items()):
         from regen.execution.check_tasks import ImplementationChangedError
         raise ImplementationChangedError('execution code changed after run initialization; use a new proof run')
     entry=next(f for f in data['files'] if f['theory']==theory)

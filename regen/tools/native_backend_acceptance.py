@@ -253,7 +253,8 @@ def exercise_worker(ctx, output, side, timeout, limits, ready):
                            'failed-helper-invisible': 'leaked_helper'}.get(name)
                 audit_error = {'parent-fact-cannot-certify-candidate': 'Missing generated fact',
                                'ambiguous-locale-export-rejected': 'Ambiguous generated fact',
-                               'admitted-locale-export-rejected': 'skip_proof dependency'}.get(name)
+                               'admitted-locale-export-rejected':
+                                   'Unexpected proof admission outside a trusted sketch helper'}.get(name)
                 if missing:
                     if 'Undefined fact' not in diagnostic or missing not in diagnostic:
                         raise AssertionError(f'{name}: not the expected missing-fact rejection: {diagnostic}')
@@ -394,9 +395,9 @@ def run(dataset, output, timeout=180, total_seconds=1200, max_output_bytes=2 * G
                               'task cancellation/crash recovery', 'general session/query/snapshot API']}
     repo = Path(__file__).resolve().parents[2]
     implementations = ['regen/tools/native_backend_acceptance.py',
-                       'regen/execution/batch_checker.py', 'regen/execution/batch_checker.ML',
-                       'regen/execution/persistent_checker.py', 'regen/execution/batch_audit.py',
-                       'regen/execution/worker_owner.sh']
+                       'regen/checker/batch_checker.py', 'regen/checker/batch_checker.ML',
+                       'regen/checker/persistent_checker.py', 'regen/checker/batch_audit.py',
+                       'regen/checker/worker_owner.sh']
     report['implementation_sha256'] = {
         name: hashlib.sha256((repo / name).read_bytes()).hexdigest() for name in implementations}
     (output / 'driver-snapshot.py').write_bytes(Path(__file__).read_bytes())

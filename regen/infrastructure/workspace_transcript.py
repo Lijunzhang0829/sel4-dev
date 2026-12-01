@@ -221,7 +221,7 @@ def approved_registry(tools):
     if fingerprint in PRE_IMPORT_GENERIC_REGISTRY_SHA256:
         return True
     # The document help extension is accepted only with the exact shared registry.
-    from regen.planning.parallel_file_planner import tools as document_tools
+    from regen.checker.theory_controller import tools as document_tools
     if tools == [{'type':'function', **tool} for tool in document_tools(True)]:
         return True
     # Continue to audit frozen pre-delta-source and pre-history-view sessions by

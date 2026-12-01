@@ -81,7 +81,7 @@ def run(source, output, *, controls=False, arch_context=False, arch_profile=Fals
                  'regen/tools/arch_locale_profile.py',
                  'regen/tools/arch_reuse_audit.py',
                  'regen/tools/arch_reuse_controls.py',
-                 'regen/execution/node_phase_timing.py', 'regen/execution/isabelle_node_checker.py'):
+                 'regen/checker/node_phase_timing.py', 'regen/checker/isabelle_node_checker.py'):
         destination = output/'implementation'/name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(repo/name, destination)

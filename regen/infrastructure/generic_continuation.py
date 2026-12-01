@@ -33,9 +33,12 @@ _CREFINE_LOCALE_REPAIR_CHECKER='2e5d99c6c0e670ff8c7375a04189c0d0aa85338e450c05ca
 
 def _implementation_files(project, *, include_preparation=False):
     package=Path(project)/'regen'
-    files=[p for folder in ('execution','planning','infrastructure','analysis')
+    files=[p for folder in ('execution','planning','infrastructure','analysis','checker')
+        if (package/folder).is_dir()
         for p in (package/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}]
     files.append(package/'tools/generic_serial_application.py')
+    if (package/'checker').is_dir():
+        files.append(package/'__init__.py')
     if include_preparation:
         files.extend([package/'preparation'/'checker_context.py',
                       package/'preparation'/'planning_input.py'])

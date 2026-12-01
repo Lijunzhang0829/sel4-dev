@@ -106,7 +106,7 @@ class ObservationTests(unittest.TestCase):
             CURRENT_RESOURCES.reset(token)
 
     def test_protocol_keeps_observation_outside_pending_assignments(self):
-        text = Path('regen/execution/batch_checker.ML').read_text()
+        text = Path('regen/checker/batch_checker.ML').read_text()
         observe = text.split('else if read (stem ^ ".action") = "observe" then')[1].split('else if read')[0]
         self.assertIn('Theory.begin_theory (name, Position.none) parents', observe)
         self.assertNotIn('base :=', observe)

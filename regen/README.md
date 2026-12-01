@@ -13,6 +13,9 @@
 
 ## 文档与代码入口
 
+[共享 checker](checker/) 含 Isabelle worker、文档检查和证明验收。原有模块路径仍可导入。
+Refine 的 worker 基线来自 E39 冻结应用，BilbyFs 使用 Isabelle2026 运行时适配。
+
 研究贡献的问题定义、重要性、实现方式与验证边界，见
 [Repository-level 证明生成贡献说明](docs/design/REPO-LEVEL-CONTRIBUTIONS.md)。
 方法与基线的同生成时间比较、原划分消融及 helper/token 分析，见

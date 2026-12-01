@@ -11,7 +11,7 @@ from regen.infrastructure.experiment_ledger import Ledger,Stage
 from regen.execution.check_tasks import CheckCancelled
 from regen.execution.check_executor import CURRENT_RESOURCES,NativeResources,CheckExecutor
 from regen.planning.proof_workspace_agent import _tool
-from regen.planning.parallel_file_planner import TheoryController,tools as document_tools
+from regen.checker.theory_controller import TheoryController,tools as document_tools
 from regen.planning.workspace_harness import WorkspaceHarness
 from regen.planning.workspace_preflight import native_checker
 from regen.planning.repository_plan_contract import contracts as planning_contracts, request_schema, proposal_schema, validate_request

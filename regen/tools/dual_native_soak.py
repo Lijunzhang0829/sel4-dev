@@ -32,11 +32,11 @@ from regen.tools.native_backend_acceptance import fixture, proof_rejected
 GiB = 1024 ** 3
 IMPLEMENTATIONS = (
     'regen/tools/dual_native_soak.py', 'regen/tools/native_backend_acceptance.py',
-    'regen/execution/batch_checker.py', 'regen/execution/batch_checker.ML',
-    'regen/execution/batch_audit.py', 'regen/execution/persistent_checker.py',
-    'regen/execution/check_executor.py', 'regen/execution/check_tasks.py',
-    'regen/execution/isabelle_node_checker.py', 'regen/execution/native_container.py',
-    'regen/execution/worker_owner.sh',
+    'regen/checker/batch_checker.py', 'regen/checker/batch_checker.ML',
+    'regen/checker/batch_audit.py', 'regen/checker/persistent_checker.py',
+    'regen/checker/check_executor.py', 'regen/checker/check_tasks.py',
+    'regen/checker/isabelle_node_checker.py', 'regen/checker/native_container.py',
+    'regen/checker/worker_owner.sh',
 )
 
 

@@ -38,9 +38,12 @@ _LOCAL_LOCK_FILESYSTEMS=frozenset({'ext2','ext3','ext4','xfs','btrfs',
 def application_signature():
     """Bind executable sources, not bulky logs or generated proof contents."""
     package=Path(__file__).resolve().parents[1]
-    files=[p for folder in ('execution','planning','infrastructure','analysis')
+    files=[p for folder in ('execution','planning','infrastructure','analysis','checker')
+        if (package/folder).is_dir()
         for p in (package/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}]
     files.append(Path(__file__).resolve())
+    if (package/'checker').is_dir():
+        files.append(package/'__init__.py')
     return digest({str(p.relative_to(package)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(files)})
 
