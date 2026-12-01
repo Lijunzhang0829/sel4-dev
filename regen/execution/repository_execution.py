@@ -170,7 +170,7 @@ def init_run(run_dir, input_root, run_id, schedule, *, complete_context_policy=I
         budgets=read(input_root/'Environment-Freeze/campaign-manifest.json')['budgets']
     implementation = {str(p.relative_to(Path(__file__).resolve().parents[2])):
                       __import__('hashlib').sha256(p.read_bytes()).hexdigest()
-                      for folder in ('execution','planning','infrastructure','analysis','checker')
+                      for folder in ('execution','planning','infrastructure','analysis','checker','proofmason')
                       for p in (Path(__file__).resolve().parents[1]/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}}
     implementation['regen/__init__.py'] = __import__('hashlib').sha256(
         (Path(__file__).resolve().parents[1]/'__init__.py').read_bytes()).hexdigest()

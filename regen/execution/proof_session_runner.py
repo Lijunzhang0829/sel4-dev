@@ -2361,7 +2361,7 @@ def main() -> int:
                                             else args.unresolved_evidence_policy),
             )
         elif args.command == "parallel-workspace":
-            from regen.planning.parallel_file_planner import run_parallel_workspace
+            from regen.proofmason.parallel_file_planner import run_parallel_workspace
             from regen.execution.parallel_cli import launch_options
             result = run_parallel_workspace(args.run_dir, **launch_options(args))
         elif args.command == "integrate":

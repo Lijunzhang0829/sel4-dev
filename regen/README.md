@@ -13,6 +13,9 @@
 
 ## 文档与代码入口
 
+ProofMason 的正式数据集入口为 `python3 -m regen.proofmason --root <experiment>`。
+新运行默认绑定 E39 的 Arch 复用和延迟审计，启动前验证 `run.json`。
+
 [共享 checker](checker/) 含 Isabelle worker、文档检查和证明验收。原有模块路径仍可导入。
 Refine 的 worker 基线来自 E39 冻结应用，BilbyFs 使用 Isabelle2026 运行时适配。
 

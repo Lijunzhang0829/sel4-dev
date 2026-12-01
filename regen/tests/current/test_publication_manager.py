@@ -61,7 +61,8 @@ class PublicationManagerTests(unittest.TestCase):
         draft=f.read()['document']
         saved=f.call({'action':'edit_theory','base_sha256':draft['source_sha256'],
                       'source':draft['source'].replace('oops','by simp')})
-        f.call({'action':'check_theory','source_sha256':saved['source_sha256']})
+        checked=f.check_and_wait({'action':'check_theory','source_sha256':saved['source_sha256']})
+        self.assertEqual(checked['feedback']['status'],'accepted')
         manager=PublicationManager(f.controller.root);f.controller.publication_manager=manager
         entered=threading.Event();release=threading.Event()
         def seal(*args, **kwargs):
