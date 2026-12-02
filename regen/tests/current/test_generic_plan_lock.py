@@ -8,6 +8,36 @@ from regen.infrastructure.experiment_activity import experiment_summary
 from regen.infrastructure.experiment_ledger import Ledger
 
 class PlanLockTests(unittest.TestCase):
+    def test_direct_start_separates_name_collisions_and_uses_normal_preflight(self):
+        from regen.tests.current.test_workspace_planning import WorkspacePlanningTest
+        fixture = WorkspacePlanningTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        c = object.__new__(Controller)
+        c.current = None
+        c.scope = {'target_ids': []}
+        c.stage = Mock()
+        c.ledger = Mock()
+        c.planner = fixture.h
+        c._publish = Mock(return_value={'accepted': True})
+        entries = c.planner.view.payload['contracts']
+        entries.append({**entries[0], 'contract_id': 'C0002'})
+        entries.append({**entries[0], 'name': 'unique', 'contract_id': 'C0003'})
+        metadata = {'call_id': 'direct'}
+        fixture.native.return_value = {'valid': False, 'diagnostic': 'native declaration error'}
+        result = c.handle('start_proof_workspace', {}, metadata)
+        self.assertEqual(result['stage'], 'native-declaration-preflight')
+        c._publish.assert_not_called()
+        fixture.native.return_value = {'valid': True, 'proved_contracts': 0}
+        self.assertTrue(c.handle('start_proof_workspace', {}, metadata)['accepted'])
+        c._publish.assert_called_once_with({**metadata, 'allocation_source': 'agent-selected-default'})
+        groups = c.planner.submitted['proposal']['theories']
+        self.assertEqual([t['contract_ids'] for t in groups], [['C0001', 'C0003'], ['C0002']])
+        self.assertTrue(all(t['required_imports'] == t['helper_decisions'] == [] for t in groups))
+        c.current = {'epoch': 1}
+        with self.assertRaisesRegex(ValueError, 'locked'):
+            c.handle('start_proof_workspace', {}, metadata)
+
     def test_post_acceptance_revision_is_rejected_without_mutation(self):
         c=object.__new__(Controller);c.current={'epoch':4};c.planner=Mock();c.draft={'epoch':4}
         with self.assertRaisesRegex(ValueError,'locked'):

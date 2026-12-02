@@ -1,5 +1,6 @@
 """Synthetic, explicitly mocked v3 evidence for journal unit tests only."""
 import hashlib
+from regen import removesuffix
 from regen.execution.proof_commits import digest
 from regen.execution.seal_evidence import state_binding, AUDIT_POLICY
 from regen.execution.isabelle_node_checker import IsabelleChecker
@@ -16,7 +17,7 @@ def native(source=None):
 def evidence(state, imports=None, policy='isolated-v1'):
     renderer=object.__new__(IsabelleChecker);renderer.imports=lambda:imports or ['Semantic_Base.Semantic_Root']
     renderer.complete_context_policy=policy
-    g,p=state['graph'],state['proofs'];name=generated_checkpoint_theory(g['file_slot']);stem=g['file_slot'].removesuffix('.thy')
+    g,p=state['graph'],state['proofs'];name=generated_checkpoint_theory(g['file_slot']);stem=removesuffix(g['file_slot'],'.thy')
     source=renderer.complete_source(g,p,theory_name=name)
     deps=native(renderer.complete_audit_source(g,p));deps['complete_theory_audit']={'proof_dependencies':{k:{'node_id':k,'has_skip_proof':False,'dependencies':[]} for k in p}}
     build=native();build.update(session='Sealed_Refine',theories=[name],source_files={name:source},**bound('root','\n'.join(['session Sealed_Refine in "sealed-session" = Semantic_Base +','  sessions Lib CorresK AInvs','  theories','    '+name,''])))

@@ -12,6 +12,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
+from regen import removesuffix
 from regen.infrastructure.incremental_log import read_artifact
 
 try:
@@ -96,7 +97,7 @@ def reconcile_transcript_family(
     for meta in sorted(preferred.parent.glob(
         f"{preferred.name}--call-*.meta.json"
     )):
-        prefixes.append(Path(str(meta).removesuffix(".meta.json")))
+        prefixes.append(Path(removesuffix(str(meta),".meta.json")))
     result = []
     for index, prefix in enumerate(prefixes):
         health = transcript_health(prefix, orphaned=orphaned)

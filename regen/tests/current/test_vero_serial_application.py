@@ -951,11 +951,11 @@ class VeroSerialTests(unittest.TestCase):
     def test_application_dependency_binding_covers_plan_and_green_authorities(self):
         binding=application_dependency_binding()
         self.assertEqual(set(binding),{
-            'execution/vero_checker_adapter.py','execution/vero_import_graph.py',
-            'execution/vero_prefix_revalidation.py',
+            'vero/vero_checker_adapter.py','vero/vero_import_graph.py',
+            'vero/vero_prefix_revalidation.py',
             'infrastructure/effective_time_budget.py',
-            'infrastructure/vero_experiment_observer.py',
-            'planning/vero_plan_audit.py',
+            'vero/vero_experiment_observer.py',
+            'vero/vero_plan_audit.py',
             'tools/vero_application_tool.py','tools/vero_tool_protocol.py'})
         self.assertTrue(all(len(value)==64 for value in binding.values()))
 

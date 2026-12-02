@@ -53,8 +53,10 @@ def short_view(source, *, visibility="owner-blind-v1"):
 
 
 class WorkspaceHarness:
-    def __init__(self, planning_input, output, native_check, *, visibility="owner-blind-v1"):
+    def __init__(self, planning_input, output, native_check, *, visibility="owner-blind-v1",
+                 request_multiple_theories=True):
         self.path=Path(planning_input).resolve()
+        self.request_multiple_theories=request_multiple_theories
         self.view=short_view(json.loads(self.path.read_text()), visibility=visibility)
         self.queries=PlanningInputQueries(self.path)
         if self.queries.database_version != 2: raise ValueError("Workspace planning requires the verified v2 premise database.")
@@ -118,7 +120,7 @@ class WorkspaceHarness:
         result,_=validate_draft(self.view.payload,proposal,self.evidence())
         if result['valid']:
             result['notice']='Structure checked, not architectural quality or proof validity. Only required imports determine later availability. Collaboration and reuse suggestions grant no premise visibility or readiness dependencies; array order prioritizes ready theories.'
-            if len(proposal['theories'])==1 and len(self.view.payload['contracts'])>1:
+            if self.request_multiple_theories and len(proposal['theories'])==1 and len(self.view.payload['contracts'])>1:
                 result['warnings']=['A catch-all theory does not fulfill the requested multi-theory design.']
         return result
 

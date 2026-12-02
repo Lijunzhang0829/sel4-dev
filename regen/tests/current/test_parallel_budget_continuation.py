@@ -66,6 +66,33 @@ class ParallelBudgetContinuationTests(unittest.TestCase):
         self.assertEqual(Ledger(self.source/'effective-generation-budget','source').rows,self.source_rows)
         with self.assertRaisesRegex(ValueError,'already exists'):self.carry()
 
+    def test_full_continuation_preserves_experiment_runtime_policy(self):
+        from regen.infrastructure.experiment_runtime_budget import ExperimentRuntimeBudget, POLICY as RUNTIME
+        source=self.source.parent/'experiment-runtime'
+        durable(source/'run.json',self.run)
+        durable(source/'parallel-workspace-policy.json',self.policy)
+        durable(self.target/'workspace-continuation.json',{'source_run':str(source)})
+        history=Ledger(source/'effective-generation-budget','source')
+        history.append('parallel_budget_binding',policy=RUNTIME,run_sha256=digest(self.run),
+            contracts_sha256=digest(self.theories),configuration_sha256=digest(self.policy))
+        now=[0.]
+        clock=ExperimentRuntimeBudget(history,100,monotonic=lambda:now[0])
+        self.addCleanup(clock.close)
+        clock.register(self.theories)
+        clock.select('A',worker_id='A')
+        now[0]=20.
+        clock.cancel('operator_pause')
+        clock.close()
+        result=carry_parallel_budget(source,self.target,authorization='continue',
+                                      clock_review=review_parallel_budget_clock(source)['clock_review'])
+        self.assertEqual(result['carried_effective_seconds'],20)
+        self.assertEqual(result['total_limit_seconds'],100)
+        target=Ledger(self.target/'effective-generation-budget','target')
+        self.assertEqual(target.rows[0]['data']['policy'],RUNTIME)
+        resumed=ExperimentRuntimeBudget(target,100,resume_authorization='continue',monotonic=lambda:1000.)
+        self.addCleanup(resumed.close)
+        self.assertEqual(resumed.snapshot()['effective_seconds'],20)
+
     def test_extended_budget_resume_keeps_original_base_argument(self):
         source=Ledger(self.source/'effective-generation-budget','source')
         extended=EffectiveTimeBudget(source,seconds=100,resume_authorization='extend',

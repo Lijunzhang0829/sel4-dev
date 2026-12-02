@@ -31,10 +31,12 @@ _CREFINE_LOCALE_REPAIR_SOURCE_APPLICATION='df4d70a453eec87eae8514cab736f8de6207c
 _CREFINE_LOCALE_REPAIR_CHECKER='2e5d99c6c0e670ff8c7375a04189c0d0aa85338e450c05cafdd670af38d10372'
 
 
-def _implementation_files(project, *, include_preparation=False):
+def _implementation_files(project, *, include_preparation=False, workflow='codex'):
     package=Path(project)/'regen'
-    files=[p for folder in ('execution','planning','infrastructure','analysis')
-        for p in (package/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}]
+    shared=('execution','planning','infrastructure','analysis')
+    modules=('checker','vero') if workflow=='vero' else ('checker',)
+    files=[p for folder in (*shared,*modules) if (package/folder).is_dir()
+        for p in (package/folder).iterdir() if p.is_file() and p.suffix in {'.py','.ML','.sh'}]
     files.append(package/'tools/generic_serial_application.py')
     if include_preparation:
         files.extend([package/'preparation'/'checker_context.py',
@@ -122,6 +124,50 @@ def _audited_overload_migration(source, old_config, config, history):
         'source_clock_error_event_id':expected['source_clock_error_event_id'],
         'changed_files':sorted(changed),
         'policy':'retain all old events, proofs, tokens and 105895.31 charged seconds; new thread; no pending call replay'}
+
+
+_REFINE_PUBLICATION_SOURCE = Path('/data/zljj/vero-a-unified/refine-codex-owner-blind-astra-low48h-20261128-002/run')
+
+
+def _audited_refine_publication_repair(source, old_config, config, history, result):
+    """A single cleanly paused, unaccepted Refine plan can restart after a lock fix."""
+    if (source != _REFINE_PUBLICATION_SOURCE
+            or old_config.get('application_sha256') != '8b37fae110b4e8e6f925132be5fec5e0ec98558eea2c69b6e3e4dd6f8b027a24'
+            or old_config.get('budget_mode') != 'normal-runtime'
+            or result.get('status') != 'paused' or result.get('stop_reason') != 'infrastructure_error'
+            or result.get('resumable') is not True or result.get('recovery_requires_reconciliation') is not False
+            or len(history.rows) != 53 or history.rows[-1]['kind'] != 'experiment_paused'
+            or history.rows[-1]['event_id'] != '7791d3613660edffff2d9314850448a28aaa5d532dd2015cc40d41297e060560'):
+        raise ValueError('source is not the audited paused Refine startup')
+    checkpoint = next(row for row in reversed(history.rows) if row['kind'] == 'time_budget_checkpoint')
+    clock = checkpoint['data']['state']
+    if (checkpoint['data']['boundary'] != 'close' or not clock['paused'] or clock['finished']
+            or clock['gate_open'] or clock.get('unclean_recoveries')
+            or clock['seconds'] != 172800 or clock['policy'] != 'normal-wall-minus-confirmed-interruptions-v1'
+            or clock['effective_seconds'] != 527.267253943719
+            or any(row['kind'] in {'plan_accepted', 'proof_commit', 'time_budget_green', 'integrated'}
+                   for row in history.rows) or (source/'current-plan.json').exists()
+            or any(source.glob('proof-runs/*/theories/*/acceptance/commits/*.json'))):
+        raise ValueError('Refine startup checkpoint or proof authority differs')
+    if ({k:v for k,v in old_config.items() if k not in {'run_id','application_sha256'}}
+            != {k:v for k,v in config.items() if k not in {'run_id','application_sha256'}}):
+        raise ValueError('Refine startup migration changed experiment settings')
+    old = _implementation_files(source.parent/'application')
+    new = _implementation_files(Path(__file__).resolve().parents[2])
+    agent = 'planning/generic_codex_agent.py'
+    recovery = 'infrastructure/generic_continuation.py'
+    if (set(old) != set(new) or digest(old) != old_config['application_sha256']
+            or digest(new) != config['application_sha256']
+            or {k for k in old if old[k] != new[k]} != {agent, recovery}
+            or old[agent] != 'ffa4c3e11b5748e6b1401d1defa670988dd1c58bc6c91ba0e39ff865a40c1708'
+            or new[agent] != '0df28de5aecdf748e97ec0bb8248292dcb5833fd033a410399859d3634225938'
+            or old[recovery] != 'e3d022d2b6fa1b34d9135c67aedf21b19955705aef289b9fa9d84cff3f2c76a5'):
+        raise ValueError('Refine startup migration changed unaudited executable sources')
+    return {'migration_id':'refine-codex-plan-publication-lock-20261128',
+        'source_application_sha256':digest(old), 'new_application_sha256':digest(new),
+        'source_last_event_id':history.rows[-1]['event_id'], 'source_checkpoint_event':checkpoint['event_id'],
+        'charged_seconds':clock['effective_seconds'], 'changed_files':sorted([agent,recovery]),
+        'policy':'retain the entire original event and budget history; restart unaccepted initialization'}
 
 
 def _audited_crefine_pool_migration(source, old_config, config, history,
@@ -280,6 +326,8 @@ def _prepare(root, source, dataset, config, inactivity_seconds, *, restore_befor
     if root==source or root.is_relative_to(source):raise ValueError('continuation needs a separate output root')
     launch=read_artifact(source/'launch.json');old_config=launch['config']
     if Path(launch['dataset']).resolve()!=dataset:raise ValueError('continuation dataset differs')
+    if config.get('workflow','codex')!=old_config.get('workflow','codex'):
+        raise ValueError('continuation workflow differs')
     for key in ('model','effort','threads','transport_idle_timeout','preflight_seconds','check_timeout','candidate_timeout'):
         if config[key]!=old_config[key]:raise ValueError('continuation config differs: '+key)
     effective=config.get('budget_mode') in ('normal-runtime','effective-time','active-wall')
@@ -324,6 +372,11 @@ def _prepare(root, source, dataset, config, inactivity_seconds, *, restore_befor
             raise ValueError('resource pool migration requires authorized effective-time continuation')
         migration=_audited_crefine_pool_migration(source,old_config,config,history,
             source_application_root)
+    elif (effective and source == _REFINE_PUBLICATION_SOURCE
+          and config.get('application_sha256') != old_config.get('application_sha256')):
+        if not resume_authorization or restore_before_revision is not None:
+            raise ValueError('Refine startup migration requires an authorized latest-state continuation')
+        migration=_audited_refine_publication_repair(source,old_config,config,history,result)
     elif effective and config.get('application_sha256')!=old_config.get('application_sha256'):
         migration=_audited_overload_migration(source,old_config,config,history)
     if not history.rows or (not effective and history.rows[-1]['kind']!='experiment_finished'):
@@ -363,7 +416,7 @@ def _prepare(root, source, dataset, config, inactivity_seconds, *, restore_befor
         current=read_artifact(source/'current-plan.json')
     if current is None:
         return _prepare_unplanned(root,source,history,result,resume_authorization,config.get('budget_mode'),
-            requested_seconds if effective else None)
+            requested_seconds if effective else None, migration=migration)
     proof_source=Path(current['run']).resolve()
     if proof_source!=source/'proof-runs'/f"{current['epoch']:04d}":raise ValueError('unexpected current proof run location')
     accepted=[r for r in history.rows if r['kind']=='plan_accepted' and r['data']['epoch']==current['epoch']]
@@ -400,8 +453,10 @@ def _prepare(root, source, dataset, config, inactivity_seconds, *, restore_befor
     destination=root/'proof-runs'/f"{current['epoch']:04d}"
     from regen.infrastructure.incremental_log import logged_copy_batch
     with logged_copy_batch() if native_audit_repair else nullcontext():
-        if checkpoint is None:fork_workspace_continuation(proof_source,destination)
-        else:fork_workspace_continuation(proof_source,destination,checkpoint=checkpoint)
+        # Each segment retains the same epoch directory name but owns a new proof workspace.
+        fork_workspace_continuation(proof_source, destination, checkpoint=checkpoint,
+                                    run_id='continuation-' + digest(str(destination)),
+                                    include_proofmason=False)
     durable(root/'current-plan.json',{**current,'run':str(destination)},immutable=True)
     # Source epochs are references only, read at their original validated paths.
     references={str(r['data']['epoch']):r['data']['run'] for r in visible if r['kind']=='plan_accepted'}
@@ -433,7 +488,7 @@ def _prepare(root, source, dataset, config, inactivity_seconds, *, restore_befor
 
 
 def _prepare_unplanned(root,source,history,result,authorization,budget_mode='effective-time',
-                       budget_seconds=None):
+                       budget_seconds=None, *, migration=None):
     """Restart unaccepted repository planning without erasing prior costs."""
     if any((root/'log-objects').iterdir()):raise ValueError('continuation object destination is not empty')
     if find_root(source/'launch.json')==source:
@@ -449,14 +504,23 @@ def _prepare_unplanned(root,source,history,result,authorization,budget_mode='eff
         'planning_restarted':True,'resume_authorization':authorization,'budget_mode':budget_mode,
         'time_budget_base_seconds':budget_seconds,
         'source_error':(result.get('error') or {}).get('message','').splitlines()[:1]}
+    if migration:
+        binding.update(implementation_migration=migration['migration_id'],
+            source_checkpoint_event=migration['source_checkpoint_event'], source_clean_shutdown=True)
     durable(root/'continuation-origin.json',binding,immutable=True)
+    if migration:
+        ledger.append('implementation_migration',**migration)
     return ledger,binding
 
 
-def prompt(binding):
+def prompt(binding, *, workflow='codex'):
     if binding.get('planning_restarted'):
+        planning = ('Use repository_plan to submit your own allocation from the same frozen inputs. '
+                    if workflow=='vero' else
+                    'Restart repository planning if desired, or select the default proof workspace '
+                    'from the same frozen inputs. ')
         return ('\nThis is an authorized continuation. No repository plan was accepted. '
-            'Restart repository planning from the frozen inputs; do not resume incomplete '
+            + planning + 'Do not resume incomplete '
             'planning or replay pending tools. Prior time/token costs remain charged.\n')
     repair_notice=('\nThe native fact-name audit was repaired for named locales. '
         'Prior completed_uncommitted results remain unaccepted. Inspect saved drafts '

@@ -2,6 +2,7 @@
 """Recorded, no-tool-audited LLM calls for regeneration experiments."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import shutil
 import signal
 import threading
 import subprocess
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -184,21 +186,42 @@ def call_codex(
     if effort not in {"low", "medium", "high", "xhigh", "max"}:
         raise ValueError(f"unsupported explicit reasoning effort: {effort}")
 
-    sandbox = Path("/tmp/regen-repository-planner-sanitized")
-    sandbox.mkdir(parents=True, exist_ok=True)
+    from regen.infrastructure.provider_runtime import (clean_runtime_arguments,
+        prepare_provider_home, provider_isolation_options, provider_runtime)
+    provider = provider_runtime(settings)
+    resources = ExitStack()
+    isolation = None
+    isolated_final = None
+    if provider is None:
+        sandbox = Path("/tmp/regen-repository-planner-sanitized")
+        sandbox.mkdir(parents=True, exist_ok=True)
+    else:
+        from regen.infrastructure.model_isolation import ModelIsolation
+        from regen.infrastructure.private_auth_home import clean_codex_home
+        sandbox = Path(resources.enter_context(tempfile.TemporaryDirectory(
+            prefix='regen-audited-cwd-', dir=artifact_prefix.parent)))
+        auth_home = resources.enter_context(clean_codex_home(
+            prefix='regen-audited-provider-', require_auth=False,
+            forbidden_roots=(artifact_prefix.parent, sandbox)))
+        prepare_provider_home(auth_home.home, settings, reasoning_effort=effort)
+        policy = settings.get('model_isolation', {})
+        if policy.get('required') is not True:
+            resources.close()
+            raise RuntimeError('non-default provider requires OS model isolation')
+        isolation = ModelIsolation(base=auth_home.base, client=executable, cwd=sandbox,
+            home=auth_home.home, image=policy['image'], proxy=policy.get('transport_proxy'),
+            **provider_isolation_options(settings))
+        auth_home.require_stopped(lambda:isolation is not None and isolation.stop.is_set())
+        isolated_final = sandbox/'final.txt'
     runtime_args = []
     if clean_runtime:
-        runtime_args = [
-            "--ignore-user-config", "--ignore-rules", "--ephemeral",
-            "-c", f'model_reasoning_effort="{effort}"',
-            "--disable", "apps", "--disable", "plugins",
-            "--disable", "remote_plugin", "--disable", "hooks",
-        ]
-    argv = [
+        runtime_args = clean_runtime_arguments(settings, effort)
+    logical = [
         str(executable), "-m", model, "-C", str(sandbox), "-s", "read-only",
         "exec", "--skip-git-repo-check", *runtime_args,
-        "--json", "-o", str(final_path), "-",
+        "--json", "-o", str(isolated_final or final_path), "-",
     ]
+    argv = isolation.command(logical) if isolation is not None else logical
     started = datetime.now(timezone.utc).isoformat()
     t0 = time.time()
     timed_out = False
@@ -230,15 +253,27 @@ def call_codex(
         running.update(info)
         meta_path.write_text(json.dumps(running, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     try:
-        process_info = _run_provider(argv, prompt_path=prompt_path, raw_path=raw_path,
-            stderr_path=stderr_path, timeout=timeout, on_started=started_process)
-        returncode = process_info['returncode']
-    except subprocess.TimeoutExpired:
-        returncode, timed_out = 124, True
-    except BaseException as error:
-        pending_error = error
-        interrupted = isinstance(error, (KeyboardInterrupt, SystemExit))
-        returncode = (128 + getattr(error, 'signal_number', signal.SIGINT)) if interrupted else 1
+        try:
+            process_info = _run_provider(argv, prompt_path=prompt_path, raw_path=raw_path,
+                stderr_path=stderr_path, timeout=timeout, on_started=started_process)
+            returncode = process_info['returncode']
+        except subprocess.TimeoutExpired:
+            returncode, timed_out = 124, True
+        except BaseException as error:
+            pending_error = error
+            interrupted = isinstance(error, (KeyboardInterrupt, SystemExit))
+            returncode = (128 + getattr(error, 'signal_number', signal.SIGINT)) if interrupted else 1
+    finally:
+        try:
+            if isolation is not None:
+                isolation.close()
+            if isolated_final is not None and isolated_final.is_file():
+                final_path.write_bytes(isolated_final.read_bytes())
+        except BaseException as error:
+            if pending_error is None:
+                pending_error=error;returncode=1
+        finally:
+            resources.close()
     # Partial output already exists on disk, including after cancellation.
     audit = audit_events(raw_path)
     audit_path.write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8")

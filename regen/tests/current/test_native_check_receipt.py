@@ -22,6 +22,19 @@ class FakeChecker:
 
 
 class NativeCheckReceiptTests(unittest.TestCase):
+    def test_fatal_polyml_store_exhaustion_is_undetermined(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checker = IsabelleChecker(root, root/'work', generated_dir=root/'generated',
+                heaps_dir=root/'heaps', l4v_dir=root/'l4v',
+                semantic_workspace=root/'semantic', isabelle_dir=root/'isabelle')
+            fatal = 'Run out of store - interrupting threads\nFailed to recover - exiting\n'
+            response = subprocess.CompletedProcess([], 1, '', fatal)
+            with patch('regen.execution.isabelle_node_checker.native_run',return_value=response):
+                check = checker._check('theory A imports Main begin end\n','A')
+            self.assertEqual(check['verdict'], 'undetermined')
+            self.assertEqual(check['native_receipt']['failure_class'], 'resource_exhausted')
+
     def test_cold_result_binds_source_log_context_and_timeout_scope(self):
         checker = FakeChecker()
         result = {'log': '/unused', 'wall_ms': 1120, 'timeout_seconds': 1,

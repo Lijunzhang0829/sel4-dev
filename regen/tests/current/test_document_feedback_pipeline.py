@@ -180,7 +180,7 @@ class DynamicFeedbackTests(unittest.TestCase):
             'diagnostic':'Failed to finish proof (line 3): goal (1 subgoal): P'},
             'node_results':[{'node_id':'target_contract','status':'failed'}]}
         with patch('regen.planning.theory_document.check_document', return_value=evidence):
-            result = case.call({'action':'check_theory','source_sha256':saved['source_sha256']})
+            result = case.check_and_wait({'action':'check_theory','source_sha256':saved['source_sha256']})
         rows = result['feedback']['proof_obstacles']
         self.assertEqual(rows[0]['entry_id'], 'target_contract')
         self.assertEqual(rows[0]['obstacle_summary']['latest_comparison']['reason'], 'no_linked_predecessor')
@@ -196,7 +196,7 @@ class DynamicFeedbackTests(unittest.TestCase):
         saved = case.call({'action': 'edit_theory', 'base_sha256': draft['source_sha256'],
                           'edits': [{'old': 'oops', 'new': 'by simp'}]})
         with patch.object(theory_document, 'candidate', wraps=theory_document.candidate) as build:
-            result = case.call({'action': 'check_theory', 'source_sha256': saved['source_sha256']})
+            result = case.check_and_wait({'action': 'check_theory', 'source_sha256': saved['source_sha256']})
         self.assertEqual(result['publication'], 'accepted')
         self.assertEqual(result['proof_verdict'], 'green')
         # One action projection and one independent authority-boundary rebuild.

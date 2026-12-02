@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from regen import removesuffix
 from regen.infrastructure.llm_transcript import allocate_artifact_prefix, call_llm
 from regen.infrastructure.module_run_log import attach_module_outputs, write_llm_module_log
 from regen.infrastructure.progress_events import emit_event
@@ -443,7 +444,7 @@ def prove_node_stepwise(
     } for dependency_id in visible]
     outline_log = (
         output_dir.parent.parent / "module-logs/local-proof-outline"
-        / f"{graph['file_slot'].removesuffix('.thy')}--{safe}--round-{round_id:02d}.json"
+        / f"{removesuffix(graph['file_slot'],'.thy')}--{safe}--round-{round_id:02d}.json"
     )
     local_outline = plan_initial_outline(
         node, outline_dependencies, retrieved,
@@ -638,17 +639,17 @@ def prove_node_stepwise(
     module_log_path = (
         output_dir.parent.parent / "module-logs/lemma-prover"
         / (
-            f"{graph['file_slot'].removesuffix('.thy')}--{safe}"
+            f"{removesuffix(graph['file_slot'],'.thy')}--{safe}"
             f"--round-{round_id:02d}.json"
         )
     )
     for meta_path in sorted(host_llm_dir.glob("*.meta.json")):
-        prefix = Path(str(meta_path).removesuffix(".meta.json"))
+        prefix = Path(removesuffix(str(meta_path),".meta.json"))
         premise_path = prefix.with_suffix(".premises.json")
         write_llm_module_log(
             prefix, module_log_path, module="Lemma Prover",
             run_name=(
-                f"{graph['file_slot'].removesuffix('.thy')}--{node_id}"
+                f"{removesuffix(graph['file_slot'],'.thy')}--{node_id}"
                 f"--round-{round_id:02d}"
             ),
             context={

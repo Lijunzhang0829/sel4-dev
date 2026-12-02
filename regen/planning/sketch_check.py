@@ -440,9 +440,11 @@ def read_receipt(store, receipt_id, view='summary'):
         raise ValueError('sketch receipt binding mismatch')
     if view=='full':
         return record
-    return {key:record[key] for key in ('receipt_id','status','publishable','group','source_sha256','sketch_sha256')} | {
-        'check':brief_check(record['check']), 'full_available':True,
-        'helper_use_coverage': coverage(record['group'], record.get('helper_uses', []))}
+    result={key:record[key] for key in
+            ('receipt_id','status','publishable','group','source_sha256','sketch_sha256')}
+    result.update(check=brief_check(record['check']),full_available=True,
+        helper_use_coverage=coverage(record['group'],record.get('helper_uses',[])))
+    return result
 
 
 def certificate_status(store, nodes, proofs, group):

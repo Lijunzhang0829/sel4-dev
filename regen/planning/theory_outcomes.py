@@ -37,8 +37,9 @@ def _disposition_ledger_path(controller, theory):
 def _disposition_receipt(row, directory):
     # Embed the event envelope, not a mutable pointer, so a later export can
     # replay the exact disposition without reading its originating filesystem.
-    return {key:row[key] for key in ('event_id', 'sequence', 'parent', 'time_unix', 'kind')} | {
-        'directory':str(directory)}
+    result={key:row[key] for key in ('event_id','sequence','parent','time_unix','kind')}
+    result['directory']=str(directory)
+    return result
 
 
 def validate_dispositions(package, state, dispositions, *, expected_imports=None,

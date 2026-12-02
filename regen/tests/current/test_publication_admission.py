@@ -45,7 +45,7 @@ class PublicationAdmissionTests(unittest.TestCase):
         extra={'id':'extra','name':'extra','role':'helper','statement':'lemma extra: "True"','context':[]}
         source=draft['source'].replace('oops','by simp').rsplit('end',1)[0]+block(extra,'by simp')+'end\n'
         saved=f.call({'action':'edit_theory','base_sha256':draft['source_sha256'],'source':source})
-        f.call({'action':'check_theory','source_sha256':saved['source_sha256']})
+        f.check_and_wait({'action':'check_theory','source_sha256':saved['source_sha256']})
         package,state=f.controller._state('Target'); nodes={n['id']:n for n in state['graph']['nodes']}
         reordered=header(package['theory'],f.checkers['Target'].imports())+''.join(
             block(nodes[k],state['proofs'][k]) for k in reversed(state['accepted_order']))+'end\n'
@@ -88,9 +88,12 @@ class PublicationAdmissionTests(unittest.TestCase):
     def test_publication_failure_ends_provider_session_without_unknown(self):
         from regen.tests.current.test_parallel_file_planner import SchedulerTests
         f=SchedulerTests()
+        receipt = {'reason':'publication_check_failed', 'theory':'Target', 'task_id':'seal-1',
+                   'accepted_state_preserved':True, 'draft_preserved':True}
         def failed_finish(turn):
             f.empty_controller.state['proofs']['goal']='by simp'
-            f.empty_controller.publication_deferred={'reason':'publication_check_failed'}
+            f.empty_controller.publication_deferred=receipt
+            return {'status':'stopped_by_handler', 'stop_reason':'publication_deferred'}
         with tempfile.TemporaryDirectory() as tmp:
             result=f._empty_turn_scenario(tmp,on_turn=failed_finish)
         self.assertEqual(result['status'],'unpublished')
@@ -98,3 +101,4 @@ class PublicationAdmissionTests(unittest.TestCase):
         self.assertEqual(f.empty_session.turns,1)
         self.assertIsNone(f.empty_controller.theory_outcome)
         self.assertEqual(f.empty_controller.state['proofs'],{'goal':'by simp'})
+        self.assertEqual(f.empty_transcript_audit.call_args.kwargs['publication_deferred'], receipt)

@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from regen import removesuffix
+
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
@@ -806,7 +808,7 @@ def save_progress(run_dir: Path, ledger: dict[str, Any]) -> None:
 
 
 def theory_generation_id(run: dict[str, Any], file_slot: str) -> str:
-    return f"{run['run_id']}--{file_slot.removesuffix('.thy')}"
+    return f"{run['run_id']}--{removesuffix(file_slot,'.thy')}"
 
 
 def _init_run_unlocked(
@@ -1154,7 +1156,7 @@ def _plan_run_file_unlocked(
     entry = next(item for item in files["files"] if item["theory"] == theory)
     generation_id = theory_generation_id(run, entry["file_slot"])
     environment_run = Path(run["environment_run"])
-    theory_dir = run_dir / "theories" / entry["file_slot"].removesuffix(".thy")
+    theory_dir = run_dir / "theories" / removesuffix(entry["file_slot"],".thy")
     graph_path = theory_dir / "graph-v1.json"
     package = package_for(run, entry["file_slot"])
     bindings = planner_graph_bindings(run, package, generation_id)
@@ -1198,7 +1200,7 @@ def _plan_run_file_unlocked(
                     environment=environment,
                     module_log_path=(
                         run_dir / "module-logs/file-planner"
-                        / f"{entry['file_slot'].removesuffix('.thy')}.json"
+                        / f"{removesuffix(entry['file_slot'],'.thy')}.json"
                     ),
                     call_index=first_call_index + offset,
                     rejection_feedback=rejections,
@@ -1221,7 +1223,7 @@ def _plan_run_file_unlocked(
                 write_json(theory_dir / "graph-check-v1.json", graph_check)
                 attach_module_outputs(
                     run_dir / "module-logs/file-planner"
-                    / f"{entry['file_slot'].removesuffix('.thy')}.json",
+                    / f"{removesuffix(entry['file_slot'],'.thy')}.json",
                     {
                         "generated_graph": graph_path,
                         "statement_shell_certificate": (
@@ -1312,7 +1314,7 @@ def _run_file_unlocked(
         return entry
     environment_run = Path(run["environment_run"])
     package = package_for(run, entry["file_slot"])
-    theory_dir = run_dir / "theories" / entry["file_slot"].removesuffix(".thy")
+    theory_dir = run_dir / "theories" / removesuffix(entry["file_slot"],".thy")
     theory_dir.mkdir(parents=True, exist_ok=True)
     graph_path = active_graph_path(entry, theory_dir)
     if entry["status"] in {"planned", "failed", "generating"} and graph_path:
@@ -1817,10 +1819,12 @@ def _run_file_unlocked(
                     item: proof_rounds_by_node.get(item, 0)
                     for item in statuses
                 }
+                graph_revision_count = node_revision_counts.get("__graph__", 0)
                 node_revision_counts = {
                     item: node_revision_counts.get(item, 0)
                     for item in statuses
-                } | {"__graph__": node_revision_counts.get("__graph__", 0)}
+                }
+                node_revision_counts["__graph__"] = graph_revision_count
                 retrieval_hints = {
                     item: retrieval_hints.get(item, "") for item in statuses
                 }
@@ -2337,7 +2341,7 @@ def main() -> int:
     workspace.add_argument("--codex-home", type=Path, help="Authentication source; only auth.json is copied")
     parallel = sub.add_parser("parallel-workspace",
                               help="Run Ours with Document File Planners and bounded native checks")
-    from regen.execution.parallel_cli import add_arguments as add_parallel_arguments
+    from regen.proofmason.parallel_cli import add_arguments as add_parallel_arguments
     add_parallel_arguments(parallel)
     integration = sub.add_parser("integrate", help="Verify exact sealed repository coverage and build")
     integration.add_argument("--run-dir", type=Path, required=True)
@@ -2361,8 +2365,8 @@ def main() -> int:
                                             else args.unresolved_evidence_policy),
             )
         elif args.command == "parallel-workspace":
-            from regen.planning.parallel_file_planner import run_parallel_workspace
-            from regen.execution.parallel_cli import launch_options
+            from regen.proofmason.parallel_file_planner import run_parallel_workspace
+            from regen.proofmason.parallel_cli import launch_options
             result = run_parallel_workspace(args.run_dir, **launch_options(args))
         elif args.command == "integrate":
             from regen.execution.repository_integration import integrate_repository

@@ -169,7 +169,9 @@ class ParallelControllerTests(unittest.TestCase):
             try:
                 self.assertFalse(future.done())
                 key=next(iter(self.controller.task_ids))
-                self.controller.handle('cancel_check',{'task_id':key},{})
+                with self.assertRaisesRegex(ValueError, 'experiment supervisor'):
+                    self.controller.handle('cancel_check', {'task_id':key}, self.metadata)
+                self.assertTrue(self.executor.cancel(key)['cancellation_requested'])
             finally:release.set()
             row=future.result(timeout=5)
         self.assertEqual(row['status'],'cancelled',row)

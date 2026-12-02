@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from jsonschema import Draft202012Validator
 from regen.planning.generic_codex_agent import Controller,registry,instructions
 from regen.planning.parallel_file_planner import TheoryController,tools
@@ -14,6 +15,85 @@ from regen.infrastructure.workspace_transcript import approved_registry
 
 
 class GenericContractTests(unittest.TestCase):
+    def native_task_router(self):
+        controller = object.__new__(Controller)
+        controller.current = {'run': '/active/proof', 'allocation': {'Prelude': [], 'Target': []}}
+        controller.stage = SimpleNamespace(check=Mock(), event=Event())
+        controller.ledger = Mock()
+        controller.scope = {'target_ids': []}
+        controller.observe_updates = Mock()
+        records = {
+            'p': {'theory': 'Prelude', 'binding': {'run_id': 'active'}},
+            't': {'theory': 'Target', 'binding': {'run_id': 'active'}},
+            'old': {'theory': 'Target', 'binding': {'run_id': 'retired'}},
+        }
+        controller.executor = Mock()
+        controller.executor.get.side_effect = records.__getitem__
+        owners = {
+            'Prelude': Mock(run={'run_id': 'active'}, task_ids={'p'}),
+            'Target': Mock(run={'run_id': 'active'}, task_ids={'t'}),
+        }
+        controller.controller = Mock(side_effect=lambda theory: owners[theory or 'Prelude'])
+        return controller, owners
+
+    def test_receipt_tools_route_to_the_task_theory_without_a_theory_argument(self):
+        controller, owners = self.native_task_router()
+        metadata = {'call_id': 'receipt-call'}
+        owner = owners['Target']
+        owner.handle.return_value = {'status': 'completed', 'result': {'status': 'rejected_batch'}}
+        for tool, args in (
+            ('get_check_result', {'task_id': 't'}),
+            ('wait_checks', {'task_ids': ['t']}),
+        ):
+            with self.subTest(tool=tool):
+                self.assertEqual(controller.handle(tool, args, metadata), owner.handle.return_value)
+                owner.handle.assert_called_with(tool, args, metadata)
+        owners['Prelude'].handle.assert_not_called()
+
+    def test_mixed_theory_wait_keeps_original_order_and_checks_cancellation(self):
+        controller, owners = self.native_task_router()
+        controller.executor.wait_until_result.side_effect = lambda ids, check_active: check_active()
+        owners['Prelude'].handle.return_value = {'task_id': 'p', 'status': 'running'}
+        owners['Target'].handle.return_value = {'task_id': 't', 'status': 'completed'}
+        metadata = {'call_id': 'mixed-wait'}
+        self.assertEqual(controller.handle('wait_checks', {'task_ids': ['t', 'p']}, metadata), {
+            'tasks': [{'task_id': 't', 'status': 'completed'}, {'task_id': 'p', 'status': 'running'}],
+        })
+        self.assertEqual(controller.executor.wait_until_result.call_args.args, (['t', 'p'],))
+        self.assertEqual(controller.controller.call_args_list, [call('Target'), call('Prelude')])
+        for owner in owners.values():
+            owner._check_session_active.assert_called_once_with()
+
+    def test_native_task_routing_rejects_unknown_and_other_run_tasks(self):
+        controller, owners = self.native_task_router()
+        with self.assertRaises(ValueError):
+            controller.handle('get_check_result', {'task_id': 'missing'}, {})
+        with self.assertRaises(ValueError):
+            controller.handle('get_check_result', {'task_id': 'old'}, {})
+        for owner in owners.values():
+            owner.handle.assert_not_called()
+
+    def test_cancellation_is_supervisor_only_but_legacy_transcripts_can_be_audited(self):
+        from regen.planning.proof_workspace_agent import _tool
+        for advertised in (tools(False), tools(True), registry()):
+            self.assertNotIn('cancel_check', [tool['name'] for tool in advertised])
+
+        controller, owners = self.native_task_router()
+        with self.assertRaisesRegex(ValueError, 'experiment supervisor'):
+            controller.handle('cancel_check', {'task_id':'t'}, {})
+        for owner in owners.values():
+            owner.handle.assert_not_called()
+
+        for advertised in (tools(True), registry()):
+            historical = [{'type':'function', **tool} for tool in advertised]
+            index = next(i for i, tool in enumerate(historical) if tool['name']=='wait_checks') + 1
+            historical.insert(index, {'type':'function', **_tool(
+                'cancel_check', 'Cancel this agent task; accepted commits are never rolled back.',
+                {'task_id':{'type':'string','minLength':1}}, ('task_id',))})
+            self.assertTrue(approved_registry(historical))
+            historical[index]['description'] = 'an unrecognized cancellation schema'
+            self.assertFalse(approved_registry(historical))
+
     def test_help_is_shared_registered_and_does_not_open_a_theory(self):
         shared=tools(True);generic=registry()
         self.assertEqual([t['name'] for t in generic[:len(shared)]],[t['name'] for t in shared])

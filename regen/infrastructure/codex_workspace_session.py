@@ -244,6 +244,7 @@ class CodexWorkspaceSession:
         self._callback_reader_stop = None
         self._callback_reader_error = None
         self._active_request_id = None
+        self._waiting_request_id = None
         self._generation_id = uuid4().hex
         self._generation_active = False
         self._stream_retry_phase = None
@@ -347,14 +348,33 @@ class CodexWorkspaceSession:
             # A failure during an executing callback cannot refund its work.
             # Attribute only the detection boundary, not the whole session.
             self._provider_request_begin('failure_without_pending_response')
+        # Capture timing before finish clears the active request. Keep raw
+        # provider messages in the private transcript, never in public events.
+        now = time.monotonic()
+        from regen.infrastructure.provider_http_failure import classify_provider_http_failure
+        diagnostics = dict(
+            timeout_seconds=getattr(self, '_timeout', None),
+            request_elapsed_seconds=(max(0., now-self._provider_request_since)
+                if self._provider_request_since is not None else None),
+            feedback_silence_seconds=(max(0., now-self._provider_feedback_at)
+                if self._provider_feedback_at is not None else None),
+            reconnect_elapsed_seconds=(max(0., now-self._stream_retry_since)
+                if self._stream_retry_since is not None else None),
+            last_transport_failure=(classify_provider_http_failure(self._stream_retry_error)
+                if self._stream_retry_error is not None else None),
+            app_server_returncode=(self.process.returncode if self.process is not None
+                and isinstance(getattr(self.process, 'returncode', None), int) else None),
+            transcript_path=(str(self._artifact_dir/'session-transcript.jsonl')
+                if self._artifact_dir is not None else None),
+            failure_scope='provider_response', resource_exhaustion_confirmed=False)
         request_id = self._provider_request_finish('failed', failure=deepcopy(failure),
             protocol_source=source, active_request_id=self._active_request_id,
-            callback_executing=self._callback_executing)
+            callback_executing=self._callback_executing, **diagnostics)
         from regen.infrastructure.progress_events import emit_event
         emit_event('generation_provider_request_failed', request_id=request_id,
             generation_id=self._generation_id, thread_id=self.thread_id, turn_id=self.turn_id,
             failure=deepcopy(failure), callback_executing=self._callback_executing,
-            active_request_id=self._active_request_id, protocol_source=source)
+            active_request_id=self._active_request_id, protocol_source=source, **diagnostics)
         raise ProviderFeedbackError(failure, request_id)
 
     def _finish_stream_retry(self):
@@ -746,7 +766,7 @@ class CodexWorkspaceSession:
         queued = [self._validate_tool_request(item) for item in self._deferred]
         if key in self._calls or key in queued:
             raise SessionProtocolError('duplicate call ID; callback is never automatically replayed')
-        if (message['id'] == self._active_request_id
+        if (message['id'] in (self._active_request_id, self._waiting_request_id)
                 or any(item['id'] == message['id'] for item in self._deferred)):
             raise SessionProtocolError('duplicate pending server request ID')
         if len(self._deferred) >= MAX_DEFERRED_TOOL_CALLS:
@@ -1051,6 +1071,8 @@ class CodexWorkspaceSession:
             from regen.infrastructure.audited_llm import model_settings
             from regen.infrastructure.codex_runtime import runtime_verified_settings
             settings = model_settings()
+            from regen.infrastructure.provider_runtime import prepare_provider_home
+            prepare_provider_home(home, settings, reasoning_effort=settings['reasoning_effort'])
             pinned = runtime_verified_settings(settings)
             allowed = {Path(settings['codex_bin']).resolve(), Path(pinned['codex_bin'])}
             if executable not in allowed:
@@ -1064,11 +1086,13 @@ class CodexWorkspaceSession:
         if self.command is None:
             from regen.infrastructure.audited_llm import model_settings
             from regen.infrastructure.model_isolation import ModelIsolation
+            from regen.infrastructure.provider_runtime import provider_isolation_options
             policy = model_settings().get('model_isolation', {})
             if policy.get('required') is not True:
                 raise SessionProtocolError('real workspace provider requires configured OS isolation')
             self._isolation = ModelIsolation(base=base,client=executable,cwd=self.cwd,
-                home=home,image=policy['image'],proxy=policy.get('transport_proxy'))
+                home=home,image=policy['image'],proxy=policy.get('transport_proxy'),
+                **provider_isolation_options(model_settings()))
             isolation = self._isolation.evidence()
             transport_command = self._isolation.command(command)
         self._event('local', {'event':'launch', 'command':command, 'model':model,
@@ -1097,6 +1121,46 @@ class CodexWorkspaceSession:
             'dynamicTools':[{'type':'function', **tool} for tool in self.tools]}), deadline)
         self.thread_id = result['thread']['id']
 
+    def _dispatch_wait_read(self, handler, deadline):
+        """Yield a parked receipt wait to the next independent read, in RPC order."""
+        self._check_callback_abort()
+        if not self._deferred:
+            return
+        params = self._deferred[0]['params']
+        if params['tool'] == 'proof_action':
+            arguments = params['arguments']
+            proposal = arguments.get('proposal') if isinstance(arguments, dict) else None
+            if not isinstance(proposal, dict) or proposal.get('action') != 'query':
+                return
+            from regen.checker.theory_controller import TheoryController
+            try:
+                if TheoryController._uses_native_context('observe', {'reads':[proposal]}):
+                    return
+            except (AttributeError, TypeError):
+                return  # Normal serial dispatch will validate malformed arguments.
+        elif params['tool'] not in ('get_check_result', 'list_generated', 'read_generated'):
+            return
+        self._stop_callback_reader()
+        self._check_callback_abort()
+        self._waiting_request_id = self._active_request_id
+        try:
+            self._tool_call(self._deferred.pop(0), handler, deadline)
+        except BaseException as error:
+            # A failed RPC delivery belongs to the session. Do not turn it
+            # into an ordinary tool-argument rejection on the parked wait.
+            self._callback_reader_error = error
+            raise
+        finally:
+            self._active_request_id = self._waiting_request_id
+            self._waiting_request_id = None
+        self._prepare_callback_reader()
+        self._callback_reader.start()
+
+    def _prepare_callback_reader(self):
+        self._callback_reader_stop = threading.Event()
+        self._callback_reader = threading.Thread(target=copy_context().run,
+            args=(self._pump_callback_events,), name='workspace-protocol-reader', daemon=True)
+
     def _tool_call(self, message, handler, deadline):
         params = message['params']
         key = self._validate_tool_request(message)
@@ -1118,14 +1182,11 @@ class CodexWorkspaceSession:
         value = None
         self._active_request_id = message['id']
         self._callback_reader_error = None
-        self._callback_reader_stop = threading.Event()
-        callback_context = copy_context()
-        self._callback_reader = threading.Thread(target=callback_context.run,
-            args=(self._pump_callback_events,),
-            name='workspace-protocol-reader', daemon=True)
+        self._prepare_callback_reader()
         try:
             self._preflight_callback()
-            self._begin_model_callback()
+            if self._waiting_request_id is None:
+                self._begin_model_callback()
             self._callback_reader.start()
             self._check_callback_abort()
             try:
@@ -1142,13 +1203,22 @@ class CodexWorkspaceSession:
                     response = {'success':False, 'contentItems':[{'type':'inputText',
                         'text':json.dumps(rejection, ensure_ascii=False)}]}
                 else:
-                    value = handler(name, deepcopy(arguments), metadata)
+                    if name == 'wait_checks':
+                        from regen.checker.check_executor import WAIT_DISPATCH
+                        token = WAIT_DISPATCH.set(lambda: self._dispatch_wait_read(handler, deadline))
+                        try:
+                            value = handler(name, deepcopy(arguments), metadata)
+                        finally:
+                            WAIT_DISPATCH.reset(token)
+                    else:
+                        value = handler(name, deepcopy(arguments), metadata)
                     succeeded = True
                     response = {'success':True, 'contentItems':[{'type':'inputText','text':json.dumps(value, ensure_ascii=False)}]}
             except Exception as error:
                 from regen.execution.check_tasks import NativePreparationError
                 from regen.infrastructure.resource_budget import ResourceBudgetError
-                if isinstance(error, (NativePreparationError, CodexRuntimeError, ResourceBudgetError)):
+                if (isinstance(error, (NativePreparationError, CodexRuntimeError, ResourceBudgetError))
+                        or error is self._callback_reader_error):
                     raise  # Preparation failure is not a candidate proof failure.
                 rejection = {'error_type':type(error).__name__, 'message':str(error)}
                 from regen.planning.theory_document import DocumentEditError
@@ -1162,7 +1232,8 @@ class CodexWorkspaceSession:
             raise
         finally:
             self._stop_callback_reader()
-            self._end_model_callback()
+            if self._waiting_request_id is None:
+                self._end_model_callback()
             self._active_request_id = None
         self._check_callback_abort()
         self._calls[key] = 'finished'

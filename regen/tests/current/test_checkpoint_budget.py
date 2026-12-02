@@ -5,8 +5,10 @@ import unittest
 
 from regen.execution.proof_commits import durable,digest
 from regen.infrastructure.experiment_ledger import Ledger
-from regen.infrastructure.effective_time_budget import EffectiveTimeBudget,POLICY
-from regen.infrastructure.checkpoint_budget import carry_checkpoint_budget,state_at_cutoff
+from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND,EffectiveTimeBudget,POLICY
+from regen.infrastructure.experiment_runtime_budget import (
+    ExperimentRuntimeBudget, POLICY as EXPERIMENT_RUNTIME_POLICY)
+from regen.infrastructure.checkpoint_budget import carry_checkpoint_budget,state_at_checkpoint,state_at_cutoff
 
 
 class CheckpointBudgetTests(unittest.TestCase):
@@ -77,3 +79,60 @@ class CheckpointBudgetTests(unittest.TestCase):
         self.assertTrue(state['paused']);self.assertFalse(state['gate_open'])
         self.assertEqual(report['wall_monotonic_bracket_residual_seconds'],0)
         self.assertEqual(self.original,self.ledger.rows)
+
+    def test_exact_clean_pause_before_failed_resume(self):
+        durable(self.source/'theories/B/acceptance/commits/000001.json',
+                {'commit_id':'pre-pause-b','state':{'proofs':{'b':'by simp'}}})
+        (self.target/'checkpoint.json').unlink()
+        self.checkpoint={'source_run':str(self.source),'theories':{
+            'A':{'commit_id':'pre-fault'},'B':{'commit_id':'pre-pause-b'}}}
+        durable(self.target/'checkpoint.json',self.checkpoint)
+        self.review['checkpoint_sha256']=digest(self.checkpoint)
+        exact = self.ledger.rows[-1]
+        result = self.carry(budget_checkpoint_event_id=exact['event_id'],
+                            fault_start_unix=40., proof_cutoff_unix=29.)
+        self.assertEqual(result['carried_effective_seconds'],30.)
+        self.assertEqual(result['interpolation']['method'],
+                         'exact durable clean-paused checkpoint snapshot')
+        self.assertFalse(result['interpolation']['not_subsecond_exact'])
+        self.assertEqual(self.ledger.rows,self.original)
+
+    def test_exact_checkpoint_rejects_running_dirty_or_late_selection(self):
+        running = next(r for r in self.ledger.rows
+                       if r['kind']==CHECKPOINT_KIND and not r['data']['state']['paused'])
+        with self.assertRaisesRegex(ValueError,'clean, paused'):
+            state_at_checkpoint(self.ledger.rows,running['event_id'])
+        exact = self.ledger.rows[-1]
+        with self.assertRaisesRegex(ValueError,'after the fault boundary'):
+            self.carry(budget_checkpoint_event_id=exact['event_id'],fault_start_unix=29.)
+        with self.assertRaisesRegex(ValueError,'after the exact budget checkpoint'):
+            self.carry(budget_checkpoint_event_id=exact['event_id'],
+                       fault_start_unix=40.,proof_cutoff_unix=31.)
+
+    def test_exact_checkpoint_supports_experiment_runtime_policy(self):
+        root=Path(self.tmp.name);source=root/'experiment-old';target=root/'experiment-new';now=[0.]
+        run={'run_id':'experiment-old'};policy={'native_slots':2}
+        durable(source/'run.json',run);durable(target/'run.json',{'run_id':'experiment-new'})
+        durable(source/'parallel-workspace-policy.json',policy)
+        ledger=Ledger(source/'effective-generation-budget',run['run_id'],clock=lambda:now[0])
+        ledger.append('parallel_budget_binding',policy=EXPERIMENT_RUNTIME_POLICY,
+            run_sha256=digest(run),configuration_sha256=digest(policy),
+            contracts_sha256=digest({'A':['a']}))
+        stage=ExperimentRuntimeBudget(ledger,seconds=100,monotonic=lambda:now[0])
+        stage.register({'A':['a']},baseline_green=['a']);stage.select('A',worker_id='A')
+        now[0]=30.;stage.cancel('operator_pause');stage.close()
+        exact=ledger.rows[-1]
+        checkpoint={'source_run':str(source),'theories':{'A':{'commit_id':'pre-resume'}}}
+        durable(source/'theories/A/acceptance/commits/000001.json',
+                {'commit_id':'pre-resume','state':{'proofs':{'a':'by simp'}}})
+        durable(target/'checkpoint.json',checkpoint)
+        durable(target/'workspace-continuation.json',{'source_run':str(source)})
+        review={'checkpoint_sha256':digest(checkpoint),'source_tail_event_id':exact['event_id'],
+            'disposition':'exclude_entire_post_fault_branch_and_results',
+            'fault_start_unix':40.,'proof_cutoff_unix':29.,
+            'budget_checkpoint_event_id':exact['event_id'],
+            'reviewed_retained_uncertainty_ids':[]}
+        result=carry_checkpoint_budget(source,target,authorization='user',review=review)
+        self.assertEqual(result['carried_effective_seconds'],30.)
+        target_rows=Ledger(target/'effective-generation-budget','experiment-new').rows
+        self.assertEqual(target_rows[0]['data']['policy'],EXPERIMENT_RUNTIME_POLICY)

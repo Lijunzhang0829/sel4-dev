@@ -26,8 +26,18 @@ def file_hash(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def path_is_within(path, root):
+    """Python-3.8-compatible containment check after both paths are resolved."""
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
 class ReviewedPlanningBudget:
-    def __init__(self, root, *, seconds, binding, budget_mode="effective-time"):
+    def __init__(self, root, *, seconds, binding, budget_mode="effective-time",
+                 resume_authorization=None):
         if budget_mode == 'experiment-runtime':
             from regen.infrastructure.experiment_runtime_budget import ExperimentRuntimeBudget as Budget, POLICY as policy
         elif budget_mode == 'normal-runtime':
@@ -39,10 +49,24 @@ class ReviewedPlanningBudget:
         self.binding = dict(binding)
         self.ledger = Ledger(self.root/'budget', self.root.name)
         if self.ledger.rows:
-            raise ValueError('reviewed planning requires a fresh budget; never reset charged work')
-        self.ledger.append('reviewed_planning_budget_binding', **self.binding,
-                           seconds=seconds, include_planning=True, policy=policy)
-        self.stage = Budget(self.ledger, seconds=seconds, include_planning=True)
+            bindings=[row for row in self.ledger.rows
+                      if row['kind']=='reviewed_planning_budget_binding']
+            if len(bindings)!=1:
+                raise ValueError('reviewed planning budget binding history is ambiguous')
+            expected={**self.binding,'seconds':float(seconds),'include_planning':True,'policy':policy}
+            if bindings[0]['data']!=expected:
+                raise ValueError('reviewed planning resume binding changed')
+            if resume_authorization is None:
+                raise ValueError('reviewed planning resume requires explicit authorization')
+            if any(row['kind']=='planning_request_started' for row in self.ledger.rows):
+                raise ValueError('planning with provider request history requires a dedicated recovery audit')
+        else:
+            if resume_authorization is not None:
+                raise ValueError('cannot resume a fresh reviewed planning budget')
+            self.ledger.append('reviewed_planning_budget_binding', **self.binding,
+                               seconds=seconds, include_planning=True, policy=policy)
+        self.stage = Budget(self.ledger, seconds=seconds, include_planning=True,
+                            resume_authorization=resume_authorization)
         self.process = None
         self.process_lock = threading.RLock()
         self.requests = {}
@@ -214,7 +238,7 @@ class ReviewedPlanningBudget:
         for key in ('plan', 'file_generation_list'):
             path = Path(frozen[key])
             path = (path if path.is_absolute() else self.root/path).resolve()
-            if not path.is_relative_to(self.root.resolve()):
+            if not path_is_within(path, self.root.resolve()):
                 raise ValueError('planning budget plan artifact escapes its planning directory')
             paths[key] = path
         plan_hash = file_hash(paths['plan'])

@@ -323,12 +323,17 @@ def stop(run_dir, *, expected_receipt_sha256=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('start', 'status', 'stop'))
+    parser.add_argument('action', choices=('start', 'status', 'stop', 'summary'))
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--stop-timeout', type=int, default=45)
     args = parser.parse_args()
-    result = (start(args.run_dir, stop_timeout=args.stop_timeout) if args.action == 'start'
-              else {'status': status, 'stop': stop}[args.action](args.run_dir))
+    if args.action == 'summary':
+        from regen.tools.proof_check_summary import summary
+        result = summary(args.run_dir)
+    elif args.action == 'start':
+        result = start(args.run_dir, stop_timeout=args.stop_timeout)
+    else:
+        result = {'status': status, 'stop': stop}[args.action](args.run_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     if args.action == 'start' and result['status'] not in {'running', 'process_completed'}:
         return 1

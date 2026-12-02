@@ -111,13 +111,13 @@ def snapshot_file(path):
 
 
 def container_command(settings, policy, public, workspace, api, isolation):
+    from regen.infrastructure.provider_runtime import clean_runtime_arguments
     binary=Path(settings['codex_bin']).resolve()
+    effort=policy['model'].get('reasoning_effort','medium')
     logical=[str(binary),
         '-m',policy['model']['model'],'-C','/workspace','-s','danger-full-access','-a','never',
-        'exec','--skip-git-repo-check','--ignore-user-config','--ignore-rules','--ephemeral',
+        'exec','--skip-git-repo-check',*clean_runtime_arguments(settings,effort),
         '-c','web_search="disabled"',
-        '-c','model_reasoning_effort="'+policy['model'].get('reasoning_effort','medium')+'"',
-        '--disable','apps','--disable','plugins','--disable','remote_plugin','--disable','hooks',
         '--json','-o','/workspace/final.txt','-']
     command=isolation.command(logical)
     # Preserve the existing public tool/file vocabulary without mounting host
@@ -146,12 +146,17 @@ def call_worker(settings, policy, output, public, workspace, api, text, number):
           'started_at':started,'prompt_sha256':hashlib.sha256(text.encode()).hexdigest(),
           'external_isolation':'model-os-isolation-v1','timed_out':False}
     save(artifact('.meta.json'),meta)
-    with clean_codex_home(prefix='regen-planner-private-', require_auth=True,
+    from regen.infrastructure.provider_runtime import (prepare_provider_home,
+        provider_isolation_options, provider_requires_auth)
+    with clean_codex_home(prefix='regen-planner-private-', require_auth=provider_requires_auth(settings),
                           forbidden_roots=(output, public, workspace, api)) as auth_home:
         private=str(auth_home.base);home=auth_home.home
+        prepare_provider_home(home, settings,
+            reasoning_effort=policy['model'].get('reasoning_effort','medium'))
         config=settings['model_isolation']
         isolation=ModelIsolation(base=private,client=settings['codex_bin'],cwd=workspace,
-            home=home,image=policy.get('worker_image',config['image']),proxy=config.get('transport_proxy'))
+            home=home,image=policy.get('worker_image',config['image']),proxy=config.get('transport_proxy'),
+            **provider_isolation_options(settings))
         process=None
         guard=None
         isolation_closed=False
@@ -388,7 +393,8 @@ def run_agent(payload, planning_input_path, policy, output):
                 'accept or reject your allocations; a new or rejected issue returns for another revision.\n')
         text += revision_text
     harness.view.assert_no_owner_disclosure(text)
-    api=Path(tempfile.mkdtemp(prefix='regen-planner-api-')); server,thread=start_service(harness,api)
+    from regen.infrastructure.model_isolation import transport_root
+    api=Path(tempfile.mkdtemp(prefix='rp-',dir=transport_root())); server,thread=start_service(harness,api)
     number=0
     try:
         while True:

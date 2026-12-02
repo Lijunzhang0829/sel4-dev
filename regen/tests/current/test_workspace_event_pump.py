@@ -34,7 +34,10 @@ def send(message):
 def tool_message(number, *, owner='thread', call_id=None, request_id=None):
  return {'id':100+number if request_id is None else request_id,'method':'item/tool/call','params':{
   'threadId':owner,'turnId':'turn','callId':call_id or 'call-'+str(number),
-  'namespace':None,'tool':'proof_action','arguments':{'number':number}}}
+  'namespace':None,'tool':({1:'wait_checks',2:'proof_action',3:'get_check_result'}[number]
+   if mode=='parked_wait' else 'proof_action'),
+  'arguments':({'proposal':{'action':'query','request':{'mode':'exact','query':'B'}}}
+   if mode=='parked_wait' and number==2 else {'number':number})}}
 def tool(number, **kwargs):send(tool_message(number,**kwargs))
 def terminal_message(owner='thread'):
  return {'method':'turn/completed','params':{
@@ -85,7 +88,7 @@ def inject():
     send({'method':'item/completed','params':params})
   send({'method':'item/agentMessage/delta','params':{
    'threadId':'thread','turnId':'turn','delta':'busy-callback-tail-marker'}})
- elif mode in ('serial','cancel','signal'):
+ elif mode in ('serial','cancel','signal','parked_wait'):
   tool(2)
  elif mode in ('reasoning_after_reply','reasoning_across_two'):
   send({'method':'item/started','params':{'threadId':'thread','turnId':'turn',
@@ -153,6 +156,12 @@ for line in sys.stdin:
    tool(1)
    threading.Thread(target=inject,daemon=True).start()
  elif 'result' in message:
+  if mode=='parked_wait' and message['id']==102:
+   tool(3)
+   continue
+  if mode=='parked_wait' and message['id']==103:
+   (Path(root)/'read-received').touch()
+   continue
   if mode in ('reasoning_after_reply','reasoning_across_two'):
    if message['id']==101:
     if mode=='reasoning_after_reply':
@@ -185,6 +194,38 @@ def events(path):
 
 
 class WorkspaceEventPumpTests(unittest.TestCase):
+    def test_receipt_read_returns_to_peer_before_wait_finishes(self):
+        from regen.checker.check_executor import CheckExecutor
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            executor = CheckExecutor(root/'tasks', workers=1)
+            self.addCleanup(executor.close)
+            executor.records['A'] = {'task_id':'A', 'status':'running'}
+            tools = [dict(TOOLS[0], name=name) for name in ('wait_checks','get_check_result')]
+            tools.append(dict(TOOLS[0], inputSchema={'type':'object','required':['proposal']}))
+            order = []
+            def callback(name, arguments, metadata):
+                if name == 'wait_checks':
+                    self.mark_entered(root)
+                    end = time.monotonic() + 5
+                    def advance():
+                        if (root/'read-received').exists():
+                            executor.records['A']['status'] = 'cancelled'
+                        if time.monotonic() > end:
+                            raise TimeoutError('peer did not receive the independent read')
+                    row = executor.wait_until_result(['A'], check_active=advance)[0]
+                else:
+                    row = executor.get('A')
+                order.append((name, row['status']))
+                return row
+            with CodexWorkspaceSession(tools=tools, allow_external_call=True,
+                    command=[sys.executable,'-u','-c',SERVER,'parked_wait',str(root)]) as session:
+                session.run('x',callback,artifact_dir=root,model='test',timeout=8)
+            self.assertEqual(order,[('proof_action','running'),('get_check_result','running'),
+                                    ('wait_checks','cancelled')])
+            self.assertTrue(audit_workspace_session(root/'session-transcript.jsonl',
+                                                   require_real=False)['terminal'])
+
     def test_reconnecting_during_callback_preserves_owner_and_finishes_real_transport(self):
         from regen.infrastructure.effective_time_budget import EffectiveTimeBudget
         from regen.infrastructure.experiment_ledger import Ledger

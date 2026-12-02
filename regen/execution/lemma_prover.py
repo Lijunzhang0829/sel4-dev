@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from regen import removesuffix
 from regen.execution.proof_input import render_prompt, InputBudgetExceeded
 
 from regen.infrastructure.llm_transcript import allocate_artifact_prefix, call_llm
@@ -414,7 +415,7 @@ def prove_node(
     module_log_path = (
         output_dir.parent.parent / "module-logs/lemma-prover"
         / (
-            f"{graph['file_slot'].removesuffix('.thy')}--"
+            f"{removesuffix(graph['file_slot'],'.thy')}--"
             f"{node_id.replace('/', '_').replace(':', '_')}"
             f"--round-{round_id:02d}.json"
         )
@@ -501,7 +502,7 @@ def prove_node(
                         transcript_prefix, module_log_path,
                         module="Lemma Prover",
                         run_name=(
-                            f"{graph['file_slot'].removesuffix('.thy')}--{node_id}"
+                            f"{removesuffix(graph['file_slot'],'.thy')}--{node_id}"
                             f"--round-{round_id:02d}"
                         ),
                         context={
@@ -748,7 +749,7 @@ def prove_node(
         salvage_log = (
             output_dir.parent.parent / "module-logs/proof-outline-salvage"
             / (
-                f"{graph['file_slot'].removesuffix('.thy')}--"
+                f"{removesuffix(graph['file_slot'],'.thy')}--"
                 f"{node_id.replace('/', '_').replace(':', '_')}"
                 f"--round-{round_id:02d}.json"
             )

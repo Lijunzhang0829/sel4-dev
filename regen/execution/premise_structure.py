@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from uuid import uuid4
 
+from regen import removeprefix
 from regen.execution.proof_commits import digest, durable, freeze_evidence
 
 
@@ -83,7 +84,7 @@ def _candidate(item):
     if type(index) is not int or index < 0:
         raise ValueError('invalid native fact index')
     value = item.get('proposition_digest', '')
-    expected = value.removeprefix('isabelle-term-yxml-sha1:') if value.startswith(
+    expected = removeprefix(value,'isabelle-term-yxml-sha1:') if value.startswith(
         'isabelle-term-yxml-sha1:') else ''
     if expected and not re.fullmatch('[0-9a-f]{40}', expected):
         raise ValueError('invalid native proposition digest')

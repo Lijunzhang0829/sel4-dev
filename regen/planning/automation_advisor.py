@@ -7,6 +7,8 @@ import json
 import re
 from typing import Any
 
+from regen import removesuffix
+
 
 def _decode(value: str) -> str:
     try:
@@ -151,7 +153,7 @@ def build_probe_advice(
 
     def definition_score(item: dict[str, Any]) -> tuple[int, int]:
         name = str(item.get("canonical_name", "")).rsplit(".", 1)[-1]
-        stem = name.removesuffix("_def")
+        stem = removesuffix(name,"_def")
         statement_tokens = set(re.findall(
             r"[A-Za-z][A-Za-z0-9_']+", str(item.get("exact_statement", "")),
         ))

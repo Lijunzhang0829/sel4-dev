@@ -8,26 +8,28 @@ from pathlib import Path
 import argparse,hashlib,json,os,shutil,signal,tempfile,threading,time,uuid
 from regen.execution.proof_commits import durable,digest
 from regen.infrastructure.experiment_ledger import Ledger,Stage
-from regen.execution.check_tasks import CheckCancelled
-from regen.execution.check_executor import CURRENT_RESOURCES,NativeResources,CheckExecutor
+from regen.checker.check_tasks import CheckCancelled
+from regen.checker.check_executor import CURRENT_RESOURCES,NativeResources,CheckExecutor
 from regen.planning.proof_workspace_agent import _tool
-from regen.planning.parallel_file_planner import TheoryController,tools as document_tools
+from regen.checker.theory_controller import TheoryController,tools as document_tools
 from regen.planning.workspace_harness import WorkspaceHarness
 from regen.planning.workspace_preflight import native_checker
 from regen.planning.repository_plan_contract import contracts as planning_contracts, request_schema, proposal_schema, validate_request
 from regen.planning.document_interface import observation_instructions,tool_contracts
 from regen.planning.planning_advice import ADVICE_INSTRUCTIONS
-from regen.execution.deferred_audit import DEFERRED
+from regen.checker.deferred_audit import DEFERRED
+
+PLANNING_PREAMBLE = """You are one Codex agent responsible for proving the fixed targets. Decide whether
+to plan the repository before proving. Call start_proof_workspace with no arguments
+to use a default workspace, or use repository_plan to propose your own theories
+and imports. The default keeps targets together, separating repeated declaration
+names into distinct theories. It supplies no generated imports or proof advice.
+Either choice fixes target ownership after declaration preflight. Both use the
+same proof, import, seal and integration checks. You choose proof order, helpers,
+batch sizes, methods, retrieval and check frequency."""
 
 PROMPT_TEMPLATE = """Prove all fixed contracts in this repository using the supplied Isabelle harness.
-You are one Codex agent responsible for theory planning, proof generation and revision.
-
-Before generating proofs, inspect the fixed contracts and submit a complete, valid
-contract-to-theory allocation. Assign each contract exactly once; preserve its exact
-statement and context. Theory imports must be acyclic. You choose the number of
-theories, their grouping, proof order, helper lemmas, batch sizes, proof methods,
-retrieval, check frequency and how to use feedback. Input metadata does not
-prescribe your grouping.
+""" + PLANNING_PREAMBLE + """
 
 Use the registered tools and their schemas. repository_plan exposes planning,
 validation and preflight operations; proof_action exposes document editing,
@@ -104,8 +106,10 @@ Treat failures according to their evidence, not merely the elapsed time:
 - A native worker/prefix/provider preparation failure, audit failure, resource
   exhaustion, or incomplete checker result is an infrastructure blocker, not a
   failed contract. Do not rewrite a proof solely to work around it or retry the
-  same check unchanged. Preserve the draft and report the exact tool status and
-  evidence. The harness pauses or repairs infrastructure outside your proof work.
+  same check unchanged. When the result says retryable=true and framework_blocked=false,
+  the failed worker was discarded. Preserve the draft and choose a fresh check,
+  including another ready target. You can do this without asking for authorization.
+  For framework_blocked=true, preserve work and report the blocker for harness recovery.
 - Authentication or model-quota exhaustion is not a proof failure. Do not change
   model, credentials or the accepted plan, and do not repeatedly request the
   same work. The supervising harness handles provider connection retries and
@@ -134,8 +138,10 @@ Use proof_tool_help for shared proof/read schemas and examples, and repository_p
 """
 
 def instructions(inactivity_seconds=3600, *, effective_seconds=None, wall_seconds=None,
-                 include_planning=False):
-    prompt = PROMPT_TEMPLATE.replace('{inactivity_seconds}', str(inactivity_seconds)) + '\n' + ADVICE_INSTRUCTIONS
+                 include_planning=False, planning_preamble=None):
+    template = PROMPT_TEMPLATE if planning_preamble is None else PROMPT_TEMPLATE.replace(
+        PLANNING_PREAMBLE, planning_preamble, 1)
+    prompt = template.replace('{inactivity_seconds}', str(inactivity_seconds)) + '\n' + ADVICE_INSTRUCTIONS
     if effective_seconds is not None and wall_seconds is not None:
         raise ValueError('select one experiment time basis')
     if effective_seconds is not None or wall_seconds is not None:
@@ -196,7 +202,34 @@ def registry():
         _tool('repository_plan','Inspect fixed contracts/parents or validate, preflight and submit one immutable initial plan. action=schema returns operation contracts and proposal format. Retrieval uses values (a list of strings). Inspect valid/errors: a returned result is not necessarily accepted.',{'request':request_schema(allow_revision=False)},('request',)),
         _tool('experiment_status','Read deadline, accounting, plan and previous revision identities; optional notes are retained in this run; launch wrapper is fresh-only.',{'notes':{'type':'string'}}),
         _tool('set_work_scope','Label intended subsequent work; shared labels do not duplicate token costs.',{'target_ids':{'type':'array','items':{'type':'string'}},'theory_ids':{'type':'array','items':{'type':'string'}},'phase':{'enum':['planning','proof','helper','retrieval','seal','integration','analysis']}},('target_ids','theory_ids','phase')),
-        _tool('integrate_repository','Build and certify the entire currently sealed repository.',{})]
+        _tool('integrate_repository','Build and certify the entire currently sealed repository.',{}),
+        _tool('start_proof_workspace','Start proof generation using the default layout. Repeated target names use separate theories. Runs the same declaration preflight as a custom layout and fixes target ownership on acceptance.',{})]
+
+
+def default_workspace_proposal(payload):
+    """Place the nth occurrence of each public declaration name in theory n."""
+    occurrences = {}
+    groups = []
+    for contract in payload['contracts']:
+        name = contract['name']
+        index = occurrences.get(name, 0)
+        if index == len(groups):
+            groups.append([])
+        groups[index].append(contract['contract_id'])
+        occurrences[name] = index + 1
+
+    contexts = [profile['context_profile_id'] for profile in payload['context_profiles']]
+    return {
+        'schema_version': 6, 'ordering_rationale': 'Public catalog order within each workspace.',
+        'theories': [
+            {'name': f'Workspace_{index}', 'purpose': 'Prove the assigned fixed targets.',
+             'grouping_reason': 'Separate repeated declaration names by occurrence.',
+             'contract_ids': targets, 'context_profile_ids': contexts,
+             'required_imports': [], 'helper_decisions': []}
+            for index, targets in enumerate(groups, 1)],
+        'contract_relations': [], 'unresolved_retrieval_questions': [],
+        'collaboration_groups': [], 'reuse_suggestions': [],
+    }
 
 def read(path):return json.loads(Path(path).read_text())
 
@@ -303,7 +336,8 @@ class Controller:
         planning_input=self.dataset/'repository-planning-input.json'
         visibility=read(planning_input).get('contract_visibility','source-theory-visible-v1')
         return WorkspaceHarness(planning_input,self.planning_root,
-            native_checker(self.dataset,self.config.get('preflight_seconds',900),threads=self.config['threads']),visibility=visibility)
+            native_checker(self.dataset,self.config.get('preflight_seconds',900),threads=self.config['threads']),
+            visibility=visibility, request_multiple_theories=False)
     def committed(self,record,*,recovered=False,evidence_path=None):
         if self.current is None:raise ValueError('proof commit before accepted repository plan')
         self.ledger.append('proof_commit',epoch=self.current['epoch'],theory=record['state']['graph']['theory'],
@@ -353,7 +387,7 @@ class Controller:
                         baseline=entry['role']=='contract' and entry['id'] not in proofs)
             self.observed_drafts[theory]=draft['source_sha256']
     def controller(self,theory=None):
-        if not self.current:raise ValueError('submit a complete validated theory plan before proof generation')
+        if not self.current:raise ValueError('call start_proof_workspace or submit your own theory allocation with repository_plan before proof generation')
         run=Path(self.current['run'])
         if theory is None:theory=read(run/'execution-input.json')['files'][0]['theory']
         if theory not in self.controllers:
@@ -362,6 +396,51 @@ class Controller:
                 model=self.config['model'],call_timeout=self.config['transport_idle_timeout'],
                 check_timeout=self.config['check_timeout'],candidate_timeout=self.config['candidate_timeout'])
         return self.controllers[theory]
+
+    def _handle_task_tool(self, name, args, metadata):
+        if not self.current:
+            raise ValueError('no accepted plan')
+        task_ids = args['task_ids'] if name == 'wait_checks' else [args['task_id']]
+        if not task_ids or len(set(task_ids)) != len(task_ids):
+            raise ValueError('distinct nonempty task IDs required')
+
+        owners = {}
+        for task_id in task_ids:
+            try:
+                task = self.executor.get(task_id)
+            except KeyError:
+                raise ValueError('unknown native check task: ' + task_id) from None
+            theory = task['theory']
+            if theory not in self.current['allocation']:
+                raise ValueError('native check task is outside the active plan: ' + task_id)
+            owner = self.controller(theory)
+            if (task['binding'].get('run_id') != owner.run['run_id']
+                    or task_id not in owner.task_ids):
+                raise ValueError('native check task is outside the active proof run: ' + task_id)
+            owners[task_id] = owner
+
+        unique_owners = list(dict.fromkeys(owners.values()))
+        if len(unique_owners) == 1:
+            owner = unique_owners[0]
+            if hasattr(self.stage, 'select'):
+                self.select_activity_theory(owner.theory)
+            return owner.handle(name, args, metadata)
+
+        # A mixed-theory wait still returns when any one task ends. Ask each
+        # owner to render its own receipt so terminal diagnostics stay intact.
+        timeout = args.get('timeout', 30)
+        if type(timeout) not in (int, float) or not 0 <= timeout <= 60:
+            raise ValueError('legacy timeout must be between 0 and 60')
+
+        def check_active():
+            self.stage.check()
+            for owner in unique_owners:
+                owner._check_session_active()
+
+        self.executor.wait_until_result(task_ids, check_active=check_active)
+        return {'tasks': [owners[task_id].handle('get_check_result', {'task_id': task_id}, metadata)
+                          for task_id in task_ids]}
+
     def _publish(self,metadata):
         from regen.planning.plan_revisions import start_plan,append_revision
         from regen.planning.repository_planner import _bind_direct_artifacts
@@ -373,18 +452,23 @@ class Controller:
         for name,value in artifacts.items():
             if name!='repository-plan.json':durable(out/name,value,immutable=True)
         run=self.root/'proof-runs'/f'{epoch:04d}'
+        self.stage.check()
+        # Heap preparation emits activity events. Their callbacks acquire the
+        # bridge lock before the budget lock, including on the provider reader.
+        from regen.infrastructure.incremental_log import FORMAT
+        init_run(run,self.dataset,self.config['run_id']+f'--plan-{epoch}',out/'file-generation-list.json',
+            complete_context_policy='arch-reuse-v1',audit_policy=DEFERRED,log_storage=FORMAT,
+            execution_models={'File Planner':self.config['model']},include_proofmason=False)
+        for c in self.controllers.values():c.close()
+        self.controllers={}
         with self.stage.lock:
+            # Cancellation during preparation cannot publish an accepted plan.
             self.stage.check()
-            from regen.infrastructure.incremental_log import FORMAT
-            init_run(run,self.dataset,self.config['run_id']+f'--plan-{epoch}',out/'file-generation-list.json',
-                complete_context_policy='arch-reuse-v1',audit_policy=DEFERRED,log_storage=FORMAT,
-                execution_models={'File Planner':self.config['model']})
             allocation={t['name']:list(t['contract_ids']) for t in current['theories']}
             info={'epoch':epoch,'run':str(run),'plan_id':current['plan_id'],'allocation':allocation}
             previous=[r for r in self.ledger.rows if r['kind']=='plan_accepted' and r['data']['epoch']==epoch]
             if not previous:self.ledger.append('plan_accepted',**info,reason=self.draft['reason'],provenance=metadata)
-            for c in self.controllers.values():c.close()
-            self.controllers={};durable(self.current_path,info);self.current=info
+            durable(self.current_path,info);self.current=info
             self.scope={'target_ids':[],'theory_ids':[],'phase':'analysis','basis':'unattributed'}
             if getattr(self.stage, 'planning_active', False):
                 self.stage.end_planning()
@@ -473,9 +557,19 @@ class Controller:
                 authority='consult proof_commit seal evidence; tool return alone is not seal acceptance')
         return result
     def _handle_recorded(self,name,args,metadata):
+        if name == 'cancel_check':
+            raise ValueError('native check cancellation belongs to the experiment supervisor')
         self.stage.check();start=time.monotonic();ids=list(self.scope['target_ids'])
         self.ledger.append('tool_started',tool=name,arguments=args,metadata=metadata,scope=self.scope)
         try:
+            if name=='start_proof_workspace':
+                if args:
+                    raise ValueError('start_proof_workspace takes no arguments')
+                if self.current:
+                    raise ValueError('the accepted target allocation is locked')
+                proposal=default_workspace_proposal(self.planner.view.payload)
+                return self.plan({'action':'submit','proposal':proposal},
+                    {**metadata,'allocation_source':'agent-selected-default'})
             if name=='repository_plan':return self.plan(args['request'],metadata)
             if name=='proof_tool_help':
                 from regen.planning.document_interface import tool_contracts
@@ -510,6 +604,8 @@ class Controller:
                     result=integrate_repository(Path(self.current['run']),timeout=self.config['check_timeout'])
                 self.ledger.append('integrated',verified=result['repository_verified'],evidence=result.get('artifact_dir'),epoch=self.current['epoch'])
                 return result
+            if name in {'get_check_result', 'wait_checks'}:
+                return self._handle_task_tool(name, args, metadata)
             theory=args.get('theory')
             if theory and hasattr(self.stage,'select'):
                 self.select_activity_theory(theory)

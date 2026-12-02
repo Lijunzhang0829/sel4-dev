@@ -50,6 +50,7 @@ def node_results(old, candidate, evidence):
     graph_failed=evidence.get('graph_check') is not None and evidence['graph_check'].get('verdict')!='green'
     for key in new:
         status=('not_checked' if check.get('failure_scope')=='native_preparation' else
+                'undetermined' if check.get('verdict')=='undetermined' else
                 'audited_green' if check.get('verdict')=='green' else
                 'declaration_rejected' if graph_failed else
                 'completed_uncommitted' if key in ended else

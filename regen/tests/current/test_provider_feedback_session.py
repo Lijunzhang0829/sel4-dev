@@ -73,6 +73,12 @@ class ProviderFeedbackSessionTests(unittest.TestCase):
         failed = [v for n, v in events if n=='generation_provider_request_finished']
         self.assertEqual([v['outcome'] for v in failed], ['failed'])
         self.assertEqual(failed[0]['request_id'], result.failed_request_id)
+        self.assertEqual(failed[0]['failure_scope'], 'provider_response')
+        self.assertFalse(failed[0]['resource_exhaustion_confirmed'])
+        self.assertGreaterEqual(failed[0]['feedback_silence_seconds'], .4)
+        self.assertGreaterEqual(failed[0]['request_elapsed_seconds'], .4)
+        self.assertEqual(failed[0]['timeout_seconds'], .4)
+        self.assertTrue(failed[0]['transcript_path'].endswith('session-transcript.jsonl'))
 
     def test_failure_is_last_response_interval_not_completed_tool_or_whole_session(self):
         calls = []

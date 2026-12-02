@@ -90,7 +90,7 @@ def init_run(run_dir, input_root, run_id, schedule, *, complete_context_policy=I
              audit_policy='declaration-export-audit-v1',
              contract_outcome_policy=CONTRACT_OUTCOME_POLICY,
              unresolved_evidence_policy=DEFAULT_OUTCOME_POLICY,
-             outcome_policy_upgrade=None):
+             outcome_policy_upgrade=None, include_proofmason=True):
     validate_complete_context_policy(complete_context_policy)
     from regen.execution.deferred_audit import policy as resolve_audit_policy
     resolve_audit_policy({'audit_policy': audit_policy})
@@ -168,9 +168,12 @@ def init_run(run_dir, input_root, run_id, schedule, *, complete_context_policy=I
         isabelle_dir=Path(recipe['repo'])/'verification/isabelle'
         image=toolchain['image']['image_id'];isabelle_sha256=toolchain['isabelle_sha256']
         budgets=read(input_root/'Environment-Freeze/campaign-manifest.json')['budgets']
+    implementation_dirs = ('execution','planning','infrastructure','analysis','checker')
+    if include_proofmason:
+        implementation_dirs += ('proofmason',)
     implementation = {str(p.relative_to(Path(__file__).resolve().parents[2])):
                       __import__('hashlib').sha256(p.read_bytes()).hexdigest()
-                      for folder in ('execution','planning','infrastructure','analysis')
+                      for folder in implementation_dirs
                       for p in (Path(__file__).resolve().parents[1]/folder).iterdir() if p.suffix in {'.py','.ML','.sh'}}
     from regen.infrastructure.resource_budget import HEAP_COPY_POLICY, clone_heaps
     from regen.infrastructure.audited_llm import model_settings, model_config_path
@@ -674,9 +677,12 @@ def setup(run_dir, theory, timeout, *, context_imports=None):
     # Execution implementation is frozen separately from preparation, which is already sealed.
     repo=Path(__file__).resolve().parents[2]
     import hashlib
-    if any(hashlib.sha256((repo/p).read_bytes()).hexdigest()!=h for p,h in run['implementation'].items()):
-        from regen.execution.check_tasks import ImplementationChangedError
-        raise ImplementationChangedError('execution code changed after run initialization; use a new proof run')
+    for name, expected_hash in run['implementation'].items():
+        path = repo / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+            from regen.checker.check_tasks import ImplementationChangedError
+            raise ImplementationChangedError(
+                'execution code changed after run initialization; use a new proof run: ' + name)
     entry=next(f for f in data['files'] if f['theory']==theory)
     package=package_for(run,entry['file_slot']); directory=run_dir/'theories'/Path(entry['file_slot']).stem
     directory.mkdir(parents=True,exist_ok=True)
@@ -1514,13 +1520,15 @@ def _carry_theory_outcomes(source_dir, source, destination, run, prepared):
             'policy':'revalidate latest stops and rebind to unchanged continued proof state'}, immutable=True)
 
 
-def fork_workspace_continuation(source_dir, destination, *, checkpoint=None, run_id=None):
+def fork_workspace_continuation(source_dir, destination, *, checkpoint=None, run_id=None,
+                                include_proofmason=True):
     """Continue frozen policy unchanged; use the explicit upgrade API to change it."""
-    return _fork_workspace_continuation(source_dir, destination, checkpoint=checkpoint, run_id=run_id)
+    return _fork_workspace_continuation(source_dir, destination, checkpoint=checkpoint, run_id=run_id,
+                                        include_proofmason=include_proofmason)
 
 
 def _fork_workspace_continuation(source_dir, destination, *, checkpoint=None, run_id=None,
-                                 outcome_policy_upgrade=None):
+                                 outcome_policy_upgrade=None, include_proofmason=True):
     """Fork verified states, retaining at most one decoded theory origin at a time."""
     source_dir, destination = Path(source_dir).resolve(), Path(destination).resolve()
     if destination.exists():
@@ -1591,7 +1599,7 @@ def _fork_workspace_continuation(source_dir, destination, *, checkpoint=None, ru
                          {**outcome_upgrade_policy_binding(), 'outcome_policy_upgrade':outcome_policy_upgrade})
     run = init_run(destination, Path(source.get('checker_context_root') or source['environment_run']),
                    selected_run_id, Path(source['session_schedule']['source']), **policy_binding(source),
-                   **outcome_arguments,
+                   include_proofmason=include_proofmason, **outcome_arguments,
                    **({'execution_models':source['execution_models']} if 'execution_models' in source else {}),
                    **log_policy_arguments(source))
     if any(run.get(k) != source.get(k) for k in CONTINUATION_ENV_FIELDS):
@@ -1652,7 +1660,7 @@ def fork_unresolved_policy_upgrade(source_dir, destination, *, authorization, ru
     from regen.infrastructure.parallel_generation_budget import carry_parallel_budget, review_parallel_budget_clock
     from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND
     from regen.infrastructure.experiment_ledger import Ledger
-    from regen.planning.parallel_file_planner import generation_strategy
+    from regen.planning.generation_policy import generation_strategy
     from regen.tools import parallel_workspace_service as service
     source_dir, destination = Path(source_dir).resolve(), Path(destination).resolve()
     if not isinstance(authorization,str) or not authorization.strip():

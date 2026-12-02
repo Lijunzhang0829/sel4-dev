@@ -21,7 +21,7 @@ class RetrievalRecoveryControllerTests(unittest.TestCase):
         self.fixture = fixtures.ProofWorkspaceAgentTest()
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
-        self.fixture.stack.enter_context(patch('regen.planning.parallel_file_planner.emit_event'))
+        self.fixture.stack.enter_context(patch('regen.checker.theory_controller.emit_event'))
         self.fixture.fresh_target(nodes=[])
         self.root = self.fixture.root
         package = self.fixture.packages[1]

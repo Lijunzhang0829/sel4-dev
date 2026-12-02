@@ -97,6 +97,7 @@ def run_checks(package, state, source, checker, directory, *, commit,
             durable(part/'check.json', evidence, immutable=True)
             results.append({'node_id': key, 'verdict': check['verdict'],
                             'status': ('audited_green' if check['verdict'] == 'green' else
+                                       'undetermined' if check['verdict'] == 'undetermined' else
                                        'retryable_native_timeout' if native_retry else 'failed'),
                             'check': deepcopy(check),
                             'node_results': evidence.get('node_results', []),

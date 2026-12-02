@@ -13,6 +13,21 @@ from regen.infrastructure.audited_llm import model_settings
 
 
 class IsolationTests(unittest.TestCase):
+    def test_transport_uses_owned_short_lived_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            parent=Path(temporary);parent.chmod(0o700)
+            cwd=parent/'cwd';cwd.mkdir();home=parent/'home';home.mkdir()
+            client=parent/'codex';client.write_text('client')
+            with patch.dict(os.environ,{'REGEN_MODEL_TRANSPORT_ROOT':str(parent)}):
+                isolation=ModelIsolation(base=parent/'an-arbitrarily-long-unused-base',
+                    client=client,cwd=cwd,home=home,
+                    image='sha256:'+'1'*64)
+                root=isolation.root
+                self.assertEqual(root.parent,parent)
+                self.assertLess(len(str(root/'gateway.sock').encode()),108)
+                isolation.close()
+                self.assertFalse(root.exists())
+
     def test_only_named_code_mode_companion_is_mounted(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -23,6 +38,7 @@ class IsolationTests(unittest.TestCase):
             isolation.root = isolation.cwd = isolation.home = root
             isolation.name = 'test'
             isolation.image = 'sha256:'+'0'*64
+            isolation.environment_file = None
             args = isolation.command([str(isolation.client)])
             self.assertIn(f'type=bind,src={host},dst={host},readonly',args)
             host.unlink()
@@ -38,6 +54,12 @@ class IsolationTests(unittest.TestCase):
                      'CONNECT auth.openai.com:80 HTTP/1.1'):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 destination(line.encode())
+
+    def test_explicit_deepseek_origin_does_not_widen_default_gateway(self):
+        line=b'CONNECT api.deepseek.com:443 HTTP/1.1\r\n\r\n'
+        with self.assertRaises(ValueError):
+            destination(line)
+        self.assertEqual(destination(line, {'api.deepseek.com'}), 'api.deepseek.com')
 
     def test_live_gateway_rejects_without_upstream(self):
         with tempfile.TemporaryDirectory() as temporary:

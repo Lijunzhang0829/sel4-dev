@@ -54,6 +54,34 @@ class WorkspaceTranscriptTest(unittest.TestCase):
         return record_workspace_action(self.prefix,'current harness context',self.proposal,self.metadata,
                                        theory='Demo',model='test',**kwargs)
 
+    def test_deferred_publication_is_audited_as_unpublished_only(self):
+        self.request['params']['arguments']['proposal'] = {'action':'finish'}
+        self.events[-1] = self.event('in', self.request)
+        receipt = {'reason':'publication_check_failed', 'theory':'Demo', 'task_id':'seal-1',
+                   'accepted_state_preserved':True, 'draft_preserved':True}
+        response = {'success':True, 'contentItems':[{'type':'inputText', 'text':json.dumps(
+            {'task_id':'seal-1', 'publication_deferred':receipt})}]}
+        self.events.extend([
+            self.event('local', {'event':'tool_finished', 'call_id':'call-one', 'response':response}),
+            self.event('out', {'id':50, 'result':deepcopy(response)}),
+            self.event('local', {'event':'tool_result_sent', 'thread_id':'thread-one',
+                                 'turn_id':'turn-one', 'call_id':'call-one'}),
+            self.event('local', {'event':'turn_stopped_by_handler', 'thread_id':'thread-one',
+                                 'turn_id':'turn-one', 'stop_reason':'publication_deferred'}),
+        ])
+        self.write_events()
+        audit = audit_workspace_session(self.path, publication_deferred=receipt)
+        self.assertFalse(audit['terminal'])
+        self.assertFalse(audit['sealable_generation'])
+        with self.assertRaisesRegex(ValueError, 'no completed terminal turn'):
+            audit_workspace_session(self.path)
+        with self.assertRaisesRegex(ValueError, 'matching tool feedback'):
+            audit_workspace_session(self.path, publication_deferred={**receipt, 'task_id':'wrong'})
+        self.events[-3]['message']['result']['success'] = False
+        self.write_events()
+        with self.assertRaisesRegex(ValueError, 'matching tool feedback'):
+            audit_workspace_session(self.path, publication_deferred=receipt)
+
     def test_async_proof_submission_is_bound_to_exact_kind_and_proposal(self):
         self.request['params']['tool']='submit_check'
         self.request['params']['arguments']['kind']='proof_batch'

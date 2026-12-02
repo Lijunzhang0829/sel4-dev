@@ -181,8 +181,8 @@ class ResourceBudgetTests(unittest.TestCase):
         run_dir = fixture.root / 'budget-run'
         run = execution.init_run(run_dir, fixture.root, 'budget-run',
                                  fixture.output / 'file-generation-list.json')
-        shell = Path(execution.__file__).parent / 'worker_owner.sh'
-        self.assertEqual(run['implementation']['regen/execution/worker_owner.sh'],
+        shell = Path(execution.__file__).parents[1] / 'checker/worker_owner.sh'
+        self.assertEqual(run['implementation']['regen/checker/worker_owner.sh'],
                          hashlib.sha256(shell.read_bytes()).hexdigest())
         self.assertEqual(run['infrastructure_policy']['heap_copy'], budget.HEAP_COPY_POLICY)
         receipt = json.loads((run_dir / 'heap-copy-budget.json').read_text())

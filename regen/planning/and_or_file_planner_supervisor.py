@@ -28,7 +28,7 @@ from regen.planning.online_policy_composition import (
     validate_online_problem,
     verify_artifact_locator,
 )
-from regen.planning.parallel_file_planner import TheoryController
+from regen.checker.theory_controller import TheoryController
 from regen.planning.theory_document import baseline, candidate, parse, source_hash
 
 

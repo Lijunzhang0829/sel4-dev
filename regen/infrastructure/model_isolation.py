@@ -9,9 +9,12 @@ import os
 import re
 from pathlib import Path
 import select
+import shutil
 import socket
 import socketserver
+import stat
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -20,13 +23,28 @@ import uuid
 PROVIDER_HOSTS = frozenset({'chatgpt.com', 'api.openai.com', 'auth.openai.com'})
 
 
-def destination(header):
+def transport_root():
+    """Return the short, private parent for bind-mounted UNIX sockets."""
+    configured=os.environ.get('REGEN_MODEL_TRANSPORT_ROOT')
+    parent=(Path(configured) if configured else
+            Path('/tmp')/('regen-model-transport-'+str(os.getuid())))
+    if not parent.exists() and not parent.is_symlink():
+        parent.mkdir(mode=0o700)
+    parent=parent.resolve()
+    if (not parent.is_absolute() or parent.is_symlink() or not parent.is_dir()
+            or parent.stat().st_uid!=os.getuid()
+            or stat.S_IMODE(parent.stat().st_mode)!=0o700):
+        raise ValueError('model transport root must be an owned mode-0700 directory')
+    return parent
+
+
+def destination(header, provider_hosts=PROVIDER_HOSTS):
     lines = header.decode('ascii').split('\r\n')
     parts = lines[0].split(' ')
     if len(parts)!=3 or parts[0]!='CONNECT' or parts[2] not in ('HTTP/1.0','HTTP/1.1'):
         raise ValueError('only provider TLS CONNECT is allowed')
     host, sep, port = parts[1].rpartition(':')
-    if not sep or host not in PROVIDER_HOSTS or port!='443':
+    if not sep or host not in provider_hosts or port!='443':
         raise ValueError('destination not allowed')
     return host
 
@@ -52,8 +70,12 @@ def relay(left,right,stopped):
 
 class Gateway(socketserver.ThreadingUnixStreamServer):
     daemon_threads=True
-    def __init__(self,path,proxy=None):
+    def __init__(self,path,proxy=None,provider_hosts=PROVIDER_HOSTS):
         self.stopped=threading.Event(); self.proxy=urllib.parse.urlparse(proxy) if proxy else None
+        self.provider_hosts=frozenset(provider_hosts)
+        if (not self.provider_hosts or any(not isinstance(host,str) or not host
+                                          or '/' in host or ':' in host for host in self.provider_hosts)):
+            raise ValueError('invalid provider host allowlist')
         if self.proxy and (self.proxy.scheme!='http' or self.proxy.username or self.proxy.password or self.proxy.path not in ('','/')):
             raise ValueError('transport proxy must be an unauthenticated trusted HTTP proxy')
         super().__init__(str(path),Handler)
@@ -63,7 +85,7 @@ class Handler(socketserver.BaseRequestHandler):
     def handle(self):
         peer=None
         try:
-            self.request.settimeout(15);host=destination(headers(self.request));proxy=self.server.proxy
+            self.request.settimeout(15);host=destination(headers(self.request),self.server.provider_hosts);proxy=self.server.proxy
             peer=socket.create_connection((proxy.hostname,proxy.port or 80) if proxy else (host,443),timeout=15)
             if proxy:
                 peer.sendall(('CONNECT '+host+':443 HTTP/1.1\r\nHost: '+host+':443\r\n\r\n').encode())
@@ -79,12 +101,16 @@ class Handler(socketserver.BaseRequestHandler):
 
 
 class ModelIsolation:
-    def __init__(self, *, base, client, cwd, home, image, proxy=None):
+    def __init__(self, *, base, client, cwd, home, image, proxy=None,
+                 provider_hosts=PROVIDER_HOSTS, environment_file=None):
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', image):
             raise ValueError('model sandbox needs a pinned minimal image digest')
-        self.root=Path(base)/'transport';self.root.mkdir(mode=0o700)
+        parent=transport_root()
+        self.root=Path(tempfile.mkdtemp(prefix='rm-',dir=parent));self.root.chmod(0o700)
         self.name='regen-model-'+uuid.uuid4().hex
-        self.server=Gateway(self.root/'gateway.sock',proxy);self.server_thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.server_thread.start()
+        self.provider_hosts=frozenset(provider_hosts)
+        self.environment_file=Path(environment_file).resolve() if environment_file else None
+        self.server=Gateway(self.root/'gateway.sock',proxy,self.provider_hosts);self.server_thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.server_thread.start()
         self.stop=threading.Event();self.lease=self.root/'heartbeat';self.lease.touch()
         def heartbeat():
             while not self.stop.wait(1):
@@ -109,6 +135,10 @@ class ModelIsolation:
               '-e','HTTP_PROXY=http://127.0.0.1:17891','-e','HTTPS_PROXY=http://127.0.0.1:17891',
               '-e','ALL_PROXY=http://127.0.0.1:17891','-e','NO_PROXY=','-e','LANG=C.UTF-8',
               self.image,'python3','/entry.py',base64.b64encode(json.dumps(logical).encode()).decode()]
+        environment_file=getattr(self,'environment_file',None)
+        if environment_file is not None:
+            index=args.index(self.image)
+            args[index:index]=['--env-file',str(environment_file)]
         host = self.client.with_name('codex-code-mode-host')
         if host.is_file() and not host.is_symlink():
             index = args.index(self.image)
@@ -117,8 +147,10 @@ class ModelIsolation:
 
     def evidence(self):
         return {'version':'model-os-isolation-v1','container':self.name,'image':self.image,
-                'network':'none','egress_hosts':sorted(PROVIDER_HOSTS),'egress_port':443,
-                'filesystem':'minimal-image-client-clean-home-empty-cwd','exclusive_os_isolation':True}
+                'network':'none','egress_hosts':sorted(self.provider_hosts),'egress_port':443,
+                'credential_injection':'private-env-file' if self.environment_file else 'none',
+                'filesystem':'minimal-image-client-clean-home-empty-cwd',
+                'transport':'private-short-lived-unix-socket','exclusive_os_isolation':True}
 
     def close(self):
         self.stop.set()
@@ -126,3 +158,4 @@ class ModelIsolation:
         try:remove_owned(self.name)
         finally:
             self.server.stopped.set();self.server.shutdown();self.server.server_close();self.heartbeat.join(timeout=2);self.server_thread.join(timeout=2)
+            shutil.rmtree(self.root)

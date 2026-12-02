@@ -11,7 +11,16 @@ import time
 from regen.execution.proof_commits import digest
 from regen.infrastructure.incremental_log import read_artifact
 from regen.infrastructure.experiment_ledger import Ledger
-from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND, POLICY
+from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND, POLICY as EFFECTIVE_POLICY
+from regen.infrastructure.experiment_runtime_budget import POLICY as EXPERIMENT_RUNTIME_POLICY
+from regen.infrastructure.normal_runtime_budget import POLICY as NORMAL_RUNTIME_POLICY
+
+
+SUPPORTED_CLOCK_POLICIES = {
+    EFFECTIVE_POLICY,
+    EXPERIMENT_RUNTIME_POLICY,
+    NORMAL_RUNTIME_POLICY,
+}
 
 
 def state_at_cutoff(rows, cutoff):
@@ -59,6 +68,36 @@ def state_at_cutoff(rows, cutoff):
         'not_subsecond_exact':True}
 
 
+def state_at_checkpoint(rows, event_id):
+    """Select an exact clean paused snapshot before a failed resume attempt.
+
+    This deliberately does not accept a running checkpoint.  Running cutoffs
+    need ``state_at_cutoff`` so elapsed work between durable samples cannot be
+    discarded.  The exact mode exists for the orthogonal case where the last
+    good run was already cleanly paused and the next resume failed before any
+    proof or provider work could start.
+    """
+    matches = [r for r in rows if r['event_id'] == event_id]
+    if len(matches) != 1 or matches[0]['kind'] != CHECKPOINT_KIND:
+        raise ValueError('exact durable budget checkpoint not found')
+    selected = matches[0]
+    state = deepcopy(selected['data']['state'])
+    if (not state.get('paused') or state.get('gate_open') or state.get('finished')
+            or state.get('unclean_recoveries')):
+        raise ValueError('exact checkpoint must be clean, paused, and unfinished')
+    original_reason = state.get('reason')
+    state.update(paused=True, gate_open=False, reason='authorized_historical_branch',
+                 finished=False)
+    return state, {
+        'event_id': selected['event_id'],
+        'sequence': selected['sequence'],
+        'checkpoint_unix': selected['time_unix'],
+        'method': 'exact durable clean-paused checkpoint snapshot',
+        'original_reason': original_reason,
+        'not_subsecond_exact': False,
+    }
+
+
 def carry_checkpoint_budget(source, target, *, authorization, review):
     """Caller holds the stopped source's mutation lock and validates proof fork."""
     source, target = Path(source).resolve(), Path(target).resolve()
@@ -77,19 +116,34 @@ def carry_checkpoint_budget(source, target, *, authorization, review):
     if review.get('source_tail_event_id') != ledger.rows[-1]['event_id']:
         raise ValueError('source accounting changed since review')
     bindings = [r for r in ledger.rows if r['kind']=='parallel_budget_binding']
+    binding_policy = bindings[0]['data'].get('policy') if len(bindings) == 1 else None
     if (len(bindings)!=1 or bindings[0]['data']['run_sha256']!=digest(old_run)
-            or bindings[0]['data']['policy']!=POLICY
+            or binding_policy not in SUPPORTED_CLOCK_POLICIES
             or bindings[0]['data']['configuration_sha256'] != digest(
                 read_artifact(source/'parallel-workspace-policy.json'))):
         raise ValueError('source clock binding mismatch')
     last = [r for r in ledger.rows if r['kind']==CHECKPOINT_KIND][-1]['data']['state']
     if not last['paused'] or last['gate_open'] or last['finished'] or last.get('unclean_recoveries'):
         raise ValueError('source must have a clean paused checkpoint')
+    if last.get('policy') != binding_policy:
+        raise ValueError('source checkpoint policy differs from clock binding')
     cutoff = review['fault_start_unix']
-    if review['proof_cutoff_unix'] > cutoff:
-        raise ValueError('proof checkpoint is after the fault boundary')
-    state, interpolation = state_at_cutoff(ledger.rows,cutoff)
-    prefix = [r for r in ledger.rows if r['time_unix'] <= cutoff]
+    exact_event_id = review.get('budget_checkpoint_event_id')
+    if exact_event_id is None:
+        if review['proof_cutoff_unix'] > cutoff:
+            raise ValueError('proof checkpoint is after the fault boundary')
+        state, interpolation = state_at_cutoff(ledger.rows,cutoff)
+        prefix = [r for r in ledger.rows if r['time_unix'] <= cutoff]
+    else:
+        state, interpolation = state_at_checkpoint(ledger.rows, exact_event_id)
+        checkpoint_unix = interpolation['checkpoint_unix']
+        if checkpoint_unix > cutoff:
+            raise ValueError('budget checkpoint is after the fault boundary')
+        if review['proof_cutoff_unix'] > checkpoint_unix:
+            raise ValueError('proof checkpoint is after the exact budget checkpoint')
+        prefix = [r for r in ledger.rows if r['sequence'] <= interpolation['sequence']]
+    if state.get('policy') != binding_policy:
+        raise ValueError('historical checkpoint policy differs from clock binding')
     retained_uncertainty = [r['event_id'] for r in prefix if r['kind']=='generation_clock_untrusted']
     if review.get('reviewed_retained_uncertainty_ids') != retained_uncertainty:
         raise ValueError('retained historical clock uncertainty must be explicitly reviewed')
@@ -121,7 +175,7 @@ def carry_checkpoint_budget(source, target, *, authorization, review):
                 continue
             out.clock=lambda row=row:row['time_unix']
             out.append(row['kind'],**row['data'])
-        out.clock=lambda:cutoff
+        out.clock=lambda:(interpolation.get('checkpoint_unix', cutoff))
         out.append(CHECKPOINT_KIND,boundary='authorized_historical_branch',state=state)
     finally:
         out.clock=time.time

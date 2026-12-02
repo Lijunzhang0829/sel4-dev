@@ -31,7 +31,9 @@ def main():
         else:
             source = Path(temp) / 'Regen_Process.thy'
             body = ('ML_file ' + json.dumps(args.f) if args.f else 'ML \\<open>\n' + args.e + '\n\\<close>')
-            source.write_text('theory Regen_Process imports "Calg_Project_Base.Project_Input" begin\n' + body + '\nend\n')
+            base_import = ('BilbyFs_Project_Base.Project_Input' if args.l == 'BilbyFs_Project_Base'
+                           else 'Calg_Project_Base.Project_Input')
+            source.write_text(f'theory Regen_Process imports "{base_import}" begin\n' + body + '\nend\n')
             command.extend(['-D', temp, 'Regen_Process'])
         return subprocess.run(command).returncode
 

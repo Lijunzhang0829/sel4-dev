@@ -12,7 +12,8 @@ from regen.planning.generic_codex_agent import Controller, registry
 
 def historical_registry(*, proof_edit=True, history=True, delta=True, sketch=True, help=True):
     """Reconstruct exported historical contracts independently of audit helpers."""
-    tools = deepcopy([{'type': 'function', **tool} for tool in registry()])
+    tools = deepcopy([{'type': 'function', **tool} for tool in registry()
+                      if tool['name'] != 'start_proof_workspace'])
     if not history:
         tools = [tool for tool in tools if tool['name'] != 'list_attempts']
     if not help:

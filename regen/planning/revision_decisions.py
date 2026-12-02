@@ -30,10 +30,11 @@ def _structure(plan, affected):
     rows = []
     for theory in plan['theories']:
         if theory['name'] in affected:
-            rows.append({key: theory.get(key) for key in (
-                'name', 'contract_ids', 'context_profile_ids', 'helper_decisions')} | {
-                'required_imports': sorted(x['theory'] if isinstance(x, dict) else x
-                                           for x in theory.get('required_imports', []))})
+            row={key: theory.get(key) for key in (
+                'name', 'contract_ids', 'context_profile_ids', 'helper_decisions')}
+            row['required_imports']=sorted(x['theory'] if isinstance(x, dict) else x
+                                           for x in theory.get('required_imports', []))
+            rows.append(row)
     affected_ids = {c for t in plan['theories'] if t['name'] in affected
                     for c in t.get('contract_ids', [])}
     return rows, [d for d in plan.get('proof_direction_suggestions', [])

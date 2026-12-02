@@ -8,6 +8,7 @@ import hashlib
 import re
 from pathlib import Path
 from typing import Any
+from regen import removeprefix, removesuffix
 from regen.execution.proof_input import render_prompt, InputBudgetExceeded, expand_graph_decision, graph_view_scope
 
 from regen.infrastructure.llm_transcript import allocate_artifact_prefix, call_llm
@@ -220,7 +221,7 @@ def augment_decision_context(
     current_round = int(context.get("proof_round") or context.get("proof_rounds_used") or 0)
     stable_historical_residual = any(
         item["fingerprint"] in current
-        and int(str(item["round"]).removeprefix("round-") or 0) < current_round
+        and int(removeprefix(str(item["round"]),"round-") or 0) < current_round
         for item in historical_residuals
     )
     # A caller may have deterministic evidence that the generated statement is
@@ -778,9 +779,9 @@ def normalize_generated_roles(
 
 def next_graph_revision(output_dir: Path, current_revision: int) -> int:
     revisions = [
-        int(path.stem.removeprefix("graph-v"))
+        int(removeprefix(path.stem,"graph-v"))
         for path in output_dir.glob("graph-v*.json")
-        if path.stem.removeprefix("graph-v").isdigit()
+        if removeprefix(path.stem,"graph-v").isdigit()
     ]
     return max([current_revision, *revisions], default=current_revision) + 1
 
@@ -817,7 +818,7 @@ def _revise_graph(
     module_log_path = (
         output_dir.parent.parent / "module-logs/graph-revision-agent"
         / (
-            f"{graph['file_slot'].removesuffix('.thy')}"
+            f"{removesuffix(graph['file_slot'],'.thy')}"
             f"-decision-{decision_index:03d}.json"
         )
     )
@@ -868,7 +869,7 @@ def _revise_graph(
                         transcript_prefix, module_log_path,
                         module="Graph Revision Agent",
                         run_name=(
-                            f"{graph['file_slot'].removesuffix('.thy')}"
+                            f"{removesuffix(graph['file_slot'],'.thy')}"
                             f"-decision-{decision_index:03d}"
                         ),
                         context={

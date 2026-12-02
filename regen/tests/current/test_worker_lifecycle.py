@@ -19,7 +19,7 @@ from regen.execution.isabelle_node_checker import IsabelleChecker
 from regen.execution.persistent_checker import PrefixWorker, _renew_owner_lease
 
 
-GUARDIAN = Path(__file__).parents[2]/'execution/worker_owner.sh'
+GUARDIAN = Path(__file__).parents[2]/'checker/worker_owner.sh'
 
 
 class WorkerLifecycleTests(unittest.TestCase):

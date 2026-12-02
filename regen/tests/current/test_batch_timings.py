@@ -27,7 +27,7 @@ class BatchTimingTest(unittest.TestCase):
             journal.replay.return_value = deepcopy(state)
             return deepcopy(state)
         journal.append.side_effect = append
-        checker = Mock(timeout=900, batch_incremental=True)
+        checker = Mock(timeout=900, batch_incremental=True, document_mode=False)
         checker.imports.return_value = ['Semantic_Base.Semantic_Root']
         setup = ({'run_id':'test-run','execution_models':{'File Planner':'test'}}, package, directory, journal, checker, [])
         stack = ExitStack()

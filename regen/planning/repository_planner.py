@@ -43,9 +43,10 @@ def read_stream(root: Path, reference: dict) -> list[dict]:
 
 
 def validate_policy(policy: dict):
+    from regen.preparation.checker_context import INDEPENDENT_SESSIONS
     if policy.get('schema_version') not in {2, 3} or policy.get('mode') != 'repository-proof-planning':
         raise ValueError('repository planning requires policy schema 2 or 3')
-    if not policy_artifact_supported(policy.get('artifact_type'), POLICY_ARTIFACT) or policy.get('stage') not in {'Refine', 'CRefine', 'Intervaltree', 'Calg'}:
+    if not policy_artifact_supported(policy.get('artifact_type'), POLICY_ARTIFACT) or policy.get('stage') not in INDEPENDENT_SESSIONS:
         raise ValueError('invalid repository planning policy')
     if not isinstance(policy.get('model', {}).get('model'), str):
         raise ValueError('planning policy must specify a model')
@@ -711,7 +712,8 @@ def run_prepared(
     allow_external_call: bool = False, prepare_only: bool = False,
     log_storage: str = 'inline-v1',
 ) -> dict:
-    """Run Repository Planner over an independent Refine or CRefine dataset."""
+    """Run Repository Planner over an independent dataset."""
+    from regen.preparation.checker_context import INDEPENDENT_SESSIONS
     from regen.planning.plan_revisions import append_revision, start_plan
     from regen.planning.theory_plan import build_bundle as build_theory_bundle
     from regen.planning.theory_plan import prompt as theory_prompt
@@ -719,7 +721,7 @@ def run_prepared(
     payload = read_json(planning_input_path)
     if (
         payload.get('artifact_type') != 'repository-planning-input'
-        or payload.get('benchmark', {}).get('target_session') not in {'Refine', 'CRefine', 'Intervaltree', 'Calg'}
+        or payload.get('benchmark', {}).get('target_session') not in INDEPENDENT_SESSIONS
         or payload.get('benchmark', {}).get('cross_experiment_inputs') != []
     ):
         raise ValueError('direct planning requires a supported independent dataset')

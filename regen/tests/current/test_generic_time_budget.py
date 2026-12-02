@@ -37,6 +37,16 @@ class GenericTimeBudgetTests(unittest.TestCase):
         self.assertIn('never reset or extend the budget',value)
         self.assertIn('any theory accumulates 3600',instructions())
 
+    def test_vero_resume_keeps_self_planning_workflow(self):
+        from regen.vero.workflow import PLANNING_PREAMBLE
+        self.assertIn(PLANNING_PREAMBLE, instructions(planning_preamble=PLANNING_PREAMBLE))
+        self.assertIn('Use repository_plan to submit your own allocation',
+                      prompt({'planning_restarted':True},workflow='vero'))
+        source,target,dataset,config,_=self.fixture(accepted=False)
+        with self.assertRaisesRegex(ValueError,'continuation workflow differs'):
+            prepare(target,source,dataset,{**config,'workflow':'vero'},3600,
+                    effective_seconds=100,resume_authorization='resume')
+
     def test_authorization_and_positive_extension_are_explicit(self):
         args=SimpleNamespace(budget_mode='effective-time',effective_seconds=172800)
         self.assertEqual(budget_options(args),('effective-time',172800,None,None))
@@ -128,7 +138,7 @@ class GenericTimeBudgetTests(unittest.TestCase):
     def test_fork_preserves_exact_clock_and_usage_events_after_unclean_exit(self):
         source,target,dataset,config,old=self.fixture(terminal=False)
         with patch('regen.execution.repository_execution.fork_workspace_continuation',
-                side_effect=lambda a,b:b.mkdir(parents=True)):
+                side_effect=lambda a,b,**options:b.mkdir(parents=True)):
             ledger,binding=prepare(target,source,dataset,config,3600,
                 effective_seconds=100,resume_authorization='resume after crash')
         self.assertEqual(ledger.rows,old.rows)
@@ -188,6 +198,21 @@ class GenericTimeBudgetTests(unittest.TestCase):
         self.assertEqual(ledger.rows,old.rows)
         self.assertTrue(binding['planning_restarted'])
         self.assertIn('Restart repository planning',prompt(binding))
+        self.assertFalse((target/'current-plan.json').exists())
+
+    def test_unplanned_repair_records_migration_after_the_original_history(self):
+        from regen.infrastructure.generic_continuation import _prepare_unplanned
+        source,target,dataset,config,old=self.fixture(accepted=False)
+        migration={'migration_id':'tested-lock-repair',
+                   'source_checkpoint_event':old.rows[1]['event_id']}
+        ledger,binding=_prepare_unplanned(target,source,old,{},'operator recovery',
+                                          'normal-runtime',100,migration=migration)
+        self.assertEqual(ledger.rows[:-1],old.rows)
+        self.assertEqual(ledger.rows[-1]['kind'],'implementation_migration')
+        self.assertEqual(ledger.rows[-1]['data'],migration)
+        self.assertEqual(binding['implementation_migration'],migration['migration_id'])
+        self.assertEqual(binding['source_last_event_id'],old.rows[-1]['event_id'])
+        self.assertEqual(Ledger(source,old.run_id).rows,old.rows)
         self.assertFalse((target/'current-plan.json').exists())
 
     def test_accepted_plan_missing_pointer_is_not_reset_as_unplanned(self):

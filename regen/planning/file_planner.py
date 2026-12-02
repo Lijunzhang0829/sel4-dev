@@ -9,6 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from regen import removesuffix
 from regen.infrastructure.llm_transcript import (
     allocate_artifact_prefix, call_llm, validate_call_artifact,
 )
@@ -304,7 +305,7 @@ def plan_file(
             ):
                 write_llm_module_log(
                     transcript_prefix, module_log_path, module="File Planner",
-                    run_name=package["file_slot"].removesuffix(".thy"),
+                    run_name=removesuffix(package["file_slot"],".thy"),
                     context={
                         "run_id": run_id,
                         "theory": package["theory"],

@@ -12,6 +12,7 @@ from regen.preparation.refine_campaign import sha256_json, write_immutable_json
 
 
 ASSETS = ("l4v", "semantic_workspace", "heaps", "isabelle")
+INDEPENDENT_SESSIONS = frozenset({"Refine", "CRefine", "Intervaltree", "Calg", "BilbyFs"})
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -118,8 +119,7 @@ def load_context(dataset_root: Path) -> dict[str, Any]:
     dataset_root = dataset_root.resolve()
     context = _read(dataset_root / "checker-context.json")
     if (
-        context.get("artifact_type") not in ("refine-checker-context", "crefine-checker-context", "intervaltree-checker-context", "calg-checker-context")
-        or context.get("target_session") not in ("Refine", "CRefine", "Intervaltree", "Calg")
+        context.get("target_session") not in INDEPENDENT_SESSIONS
         or context.get("artifact_type") != context.get("target_session", "").lower() + "-checker-context"
         or "environment_gate_id" in context
         or "environment_run" in context

@@ -157,6 +157,7 @@ def _pre_retrieval_registry(registry):
             continue
         proposal['oneOf'] = [action for action in alternatives if action != replacement]
         observations[0]['properties']['action']['enum'] = old_observations
+        return [item for item in previous if item['name'] != 'start_proof_workspace']
     return previous
 
 
@@ -166,7 +167,7 @@ def _pre_semantic_review_registry(registry):
     Apply this only to the trusted current registry when enumerating historical
     shapes. The transcript itself is always compared unchanged in full.
     """
-    previous = deepcopy(registry)
+    previous = deepcopy([tool for tool in registry if tool['name'] != 'start_proof_workspace'])
     for tool in previous:
         if tool['name'] != 'proof_action':
             continue
@@ -216,12 +217,25 @@ def approved_registry(tools):
         return False
     if set(names) <= ALLOWED_TOOLS:
         return True
+    from regen.planning.proof_workspace_agent import workspace_tools
+    if tools == [{'type':'function', **tool} for tool in workspace_tools()]:
+        return True
     fingerprint = hashlib.sha256(json.dumps(
         tools, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
     if fingerprint in PRE_IMPORT_GENERIC_REGISTRY_SHA256:
         return True
+    # Older launches included an exact cancellation tool immediately after
+    # wait_checks. Normalize it for transcript audit only.
+    from regen.planning.proof_workspace_agent import _tool
+    legacy_cancel = {'type':'function', **_tool(
+        'cancel_check', 'Cancel this agent task; accepted commits are never rolled back.',
+        {'task_id':{'type':'string','minLength':1}}, ('task_id',))}
+    if 'wait_checks' in names:
+        index = names.index('wait_checks') + 1
+        if tools[index:index+1] == [legacy_cancel]:
+            tools = tools[:index] + tools[index+1:]
     # The document help extension is accepted only with the exact shared registry.
-    from regen.planning.parallel_file_planner import tools as document_tools
+    from regen.checker.theory_controller import tools as document_tools
     if tools == [{'type':'function', **tool} for tool in document_tools(True)]:
         return True
     # Continue to audit frozen pre-delta-source and pre-history-view sessions by
@@ -238,6 +252,9 @@ def approved_registry(tools):
     # schema used by frozen transcripts; never approve by a union of tool names.
     from regen.planning.generic_codex_agent import registry
     current = [{'type':'function', **tool} for tool in registry()]
+    if 'start_proof_workspace' not in names:
+        # The pre-optional-planning Codex interface had the same registry minus this tool.
+        current = [tool for tool in current if tool['name'] != 'start_proof_workspace']
     return any(_approved_generic_registry(tools, candidate)
                for candidate in (current, _pre_proof_edit_registry(current)))
 
@@ -526,6 +543,7 @@ def _audit(raw, *, require_terminal, require_real):
     return {'real':real, 'launch':launch, 'threads':threads, 'turns':turns,
             'tool_requests':tool_requests, 'rejected_tool_calls':rejected_tool_calls,
             'terminal':terminal and not pending_tools, 'events':events,
+            'pending_tool_count':len(pending_tools),
             'tool_result_confirmation': {'policy_version': confirmation_policy,
                 'sent': len(result_receipts),
                 'server_confirmed': sum(r['confirmed'] for r in result_receipts.values()),
@@ -533,9 +551,57 @@ def _audit(raw, *, require_terminal, require_real):
             'interrupted_turns': sorted(interrupted_turns)}
 
 
-def audit_workspace_session(path, *, require_terminal=True, require_real=True, offset=None):
+def _verify_publication_deferred(report, receipt):
+    if (report['pending_tool_count'] or receipt.get('reason') != 'publication_check_failed'
+            or receipt.get('accepted_state_preserved') is not True
+            or receipt.get('draft_preserved') is not True
+            or not receipt.get('theory') or not receipt.get('task_id')):
+        raise ValueError('publication deferral lacks a complete failed-seal receipt')
+
+    local = [row['message'] for row in report['events'] if row.get('direction') == 'local']
+    stops = [row for row in local if row.get('event') == 'turn_stopped_by_handler']
+    if len(stops) != 1 or stops[0].get('stop_reason') != 'publication_deferred':
+        raise ValueError('publication deferral lacks a matching handler stop')
+    stop = stops[0]
+    sent = next((row for row in reversed(local) if row.get('event') == 'tool_result_sent'), {})
+    owner = (stop.get('thread_id'), stop.get('turn_id'))
+    if (owner not in report['turns'] or (sent.get('thread_id'), sent.get('turn_id')) != owner
+            or local.index(sent) >= local.index(stop)):
+        raise ValueError('publication deferral result was not sent by its owning turn')
+
+    call_id = sent.get('call_id')
+    rpc = next((item for item in report['tool_requests']
+                    if (item['params']['threadId'], item['params']['turnId']) == owner
+                    and item['params']['callId'] == call_id), {})
+    request = rpc.get('params', {})
+    arguments = request.get('arguments', {})
+    if (request.get('tool') not in {'proof_action', 'submit_check'}
+            or arguments.get('theory') != receipt['theory']
+            or arguments.get('proposal', {}).get('action') != 'finish'):
+        raise ValueError('publication deferral is not bound to the final seal request')
+    finished = next((row for row in reversed(local)
+                     if row.get('event') == 'tool_finished' and row.get('call_id') == call_id), {})
+    response = finished.get('response', {})
+    sent_response = next((row['message'].get('result') for row in report['events']
+                          if row.get('direction') == 'out' and row['message'].get('id') == rpc['id']
+                          and 'method' not in row['message']), None)
+    try:
+        feedback = json.loads(response['contentItems'][0]['text'])
+    except (ValueError, KeyError, TypeError, IndexError) as error:
+        raise ValueError('publication deferral lacks matching tool feedback') from error
+    if (response != sent_response or response.get('success') is not True or not isinstance(feedback, dict)
+            or feedback.get('publication_deferred') != receipt
+            or feedback.get('task_id') != receipt['task_id']):
+        raise ValueError('publication deferral lacks matching tool feedback')
+
+
+def audit_workspace_session(path, *, require_terminal=True, require_real=True, offset=None,
+                            publication_deferred=None):
     raw = _load_prefix(path, offset)
-    report = _audit(raw, require_terminal=require_terminal, require_real=require_real)
+    report = _audit(raw, require_terminal=require_terminal and publication_deferred is None,
+                    require_real=require_real)
+    if publication_deferred is not None:
+        _verify_publication_deferred(report, publication_deferred)
     isolated = report['launch'].get('exclusive_os_isolation') is True
     return {'provider':PROVIDER, 'assurance':'os-isolated-tool-allowlist' if isolated else 'audited-tool-allowlist',
             'exclusive_os_isolation':isolated, 'no_tool_events':False,
@@ -543,7 +609,8 @@ def audit_workspace_session(path, *, require_terminal=True, require_real=True, o
             'thread_ids':list(report['threads']),
             'tool_calls':len(report['tool_requests']) + report['rejected_tool_calls'],
             'rejected_tool_calls':report['rejected_tool_calls'],
-            'terminal':report['terminal'], 'sealable_generation':report['real'],
+            'terminal':report['terminal'],
+            'sealable_generation':report['real'] and publication_deferred is None,
             'tool_result_confirmation': report['tool_result_confirmation']}
 
 

@@ -16,6 +16,7 @@ import re
 import sqlite3
 from typing import Any, Iterable
 
+from regen import removesuffix
 from regen.preparation.refine_campaign import sha256_json, write_immutable_json
 from tools.lemma_inventory.parse_roots import parse_all_roots
 
@@ -577,7 +578,7 @@ class PlanningInputQueries:
         for record_id in record_ids:
             record = by_id[record_id]
             for key in json_fields.intersection(record):
-                record[key.removesuffix("_json")] = json.loads(record.pop(key))
+                record[removesuffix(key,"_json")] = json.loads(record.pop(key))
             record.pop("search_text", None)
             result.append(record)
         return result

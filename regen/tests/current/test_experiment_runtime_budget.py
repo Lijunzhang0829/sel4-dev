@@ -123,6 +123,19 @@ class ExperimentRuntimeTests(unittest.TestCase):
         self.assertEqual(resumed.snapshot()['remaining_seconds'],10)
         self.assertEqual(resumed.snapshot()['excluded_experiment_seconds'],100)
 
+    def test_explicit_extension_preserves_consumed_runtime_and_base(self):
+        self.stage.seconds=10;self.stage.base_seconds=10;self.now=12
+        with self.assertRaises(CheckCancelled):self.stage.check()
+        self.stage.close()
+        resumed=ExperimentRuntimeBudget(self.ledger,10,monotonic=lambda:self.now,
+            resume_authorization='user-approved',extension_seconds=20)
+        self.addCleanup(resumed.close)
+        state=resumed.snapshot()
+        self.assertEqual(state['base_seconds'],10)
+        self.assertEqual(state['seconds'],30)
+        self.assertEqual(state['effective_seconds'],12)
+        self.assertEqual(sum(r['kind']=='time_budget_extended' for r in self.ledger.rows),1)
+
     def test_changed_evidence_and_unknown_request_cannot_refund(self):
         self.stage.begin_provider_request('A','p');self.now=10
         self.stage.finish_provider_request('A','p',outcome='failed')

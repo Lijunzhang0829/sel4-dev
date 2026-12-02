@@ -59,8 +59,8 @@ class BatchEditTests(unittest.TestCase):
         p=self.proposal();Draft202012Validator(schema).validate(p)
         controller=object.__new__(TheoryController)
         controller.run={}
-        with patch('regen.planning.parallel_file_planner.contract_dispositions_enabled',return_value=True), \
-             patch('regen.planning.parallel_file_planner.current_dispositions',return_value={'contract':{}}):
+        with patch('regen.checker.theory_controller.contract_dispositions_enabled',return_value=True), \
+             patch('regen.checker.theory_controller.current_dispositions',return_value={'contract':{}}):
             with self.assertRaisesRegex(ValueError,'disposed'):
                 controller._guard_disposed_write(p)
 

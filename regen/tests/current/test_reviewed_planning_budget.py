@@ -227,6 +227,32 @@ while not Path({str(pidfile)!r}).exists():
         self.assertEqual(budget.stage.reason, 'reviewed_planning_child_failed')
         self.assert_unfrozen(budget, frozen)
 
+    def test_explicit_clean_resume_preserves_consumed_planning_seconds(self):
+        from regen.infrastructure.experiment_runtime_budget import ExperimentRuntimeBudget
+        now=[0.]
+        root=self.base/'planning-resume';root.mkdir()
+        def create(ledger, **kwargs):
+            return ExperimentRuntimeBudget(ledger,monotonic=lambda:now[0],
+                poll_seconds=.02,checkpoint_seconds=.05,**kwargs)
+        with patch('regen.infrastructure.experiment_runtime_budget.ExperimentRuntimeBudget',
+                   side_effect=create):
+            first=module.ReviewedPlanningBudget(root,seconds=100,binding=self.binding,
+                                                budget_mode='experiment-runtime')
+            first.start();now[0]=7
+            first.stage.cancel('reviewed_planning_child_failed');first.close()
+            checkpoint=[row for row in first.ledger.rows
+                        if row['kind']=='time_budget_checkpoint'][-1]
+            consumed=checkpoint['data']['state']['effective_seconds']
+            self.assertEqual(consumed,7)
+            with self.assertRaisesRegex(ValueError,'explicit authorization'):
+                module.ReviewedPlanningBudget(root,seconds=100,binding=self.binding,
+                                              budget_mode='experiment-runtime')
+            resumed=module.ReviewedPlanningBudget(root,seconds=100,binding=self.binding,
+                budget_mode='experiment-runtime',resume_authorization='checkpoint:'+checkpoint['event_id'])
+            self.addCleanup(resumed.close)
+            self.assertEqual(resumed.stage.snapshot()['effective_seconds'],consumed)
+            self.assertEqual(resumed.stage.snapshot()['remaining_seconds'],93)
+
     def test_log_write_failure_cancels_and_releases_child(self):
         class BrokenLog:
             def write(self, text):

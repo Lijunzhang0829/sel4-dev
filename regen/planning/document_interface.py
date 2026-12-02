@@ -184,7 +184,7 @@ def tool_contracts(*, run=None):
     """Read-only contract for the shared A/B document tools; no runtime is opened."""
     import json
     import re
-    from regen.planning.parallel_file_planner import tools
+    from regen.checker.theory_controller import tools
     from regen.planning.evidence_reads import evidence_schema
     text={'type':'string'}
     sha={'type':'string','minLength':1}

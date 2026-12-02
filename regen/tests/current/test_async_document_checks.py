@@ -46,9 +46,18 @@ class AsyncChecksTests(unittest.TestCase):
             draft=self.f.read()['document']
             with self.assertRaisesRegex(ValueError,'reserved'):
                 self.f.call({'action':'edit_proof','entry_id':'target_contract','proof_body':'by blast','expected_hash':draft['source_sha256']})
-            edited=self.f.call({'action':'edit_proof','entry_id':'extra','proof_body':'by simp','expected_hash':draft['source_sha256']})
+            handle = self.c._handle_tool
+            def complete_during_edit(name, args, metadata):
+                reply = handle(name, args, metadata)
+                release.set()
+                row = self.c.executor.wait([task['task_id']], timeout=5)[0]
+                self.assertEqual(row['status'], 'completed')
+                return reply
+            with patch.object(self.c,'_handle_tool',side_effect=complete_during_edit):
+                edited=self.f.call({'action':'edit_proof','entry_id':'extra','proof_body':'by simp','expected_hash':draft['source_sha256']})
             self.assertNotEqual(edited['source_sha256'],saved['source_sha256'])
-            release.set()
+            self.assertEqual([item['task_id'] for item in edited['completed_checks']], [task['task_id']])
+            self.assertNotIn('completed_checks', self.f.read())
             result=self.c.handle('wait_checks',{'task_ids':[task['task_id']],'timeout':5},{})['tasks'][0]
             self.assertEqual(result['status'],'completed',result)
         self.assertEqual(self.f.read()['document']['source_sha256'],edited['source_sha256'])
