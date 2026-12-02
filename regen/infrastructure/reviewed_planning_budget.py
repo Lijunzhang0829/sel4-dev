@@ -19,7 +19,7 @@ from regen.infrastructure.generation_activity_bridge import GenerationActivityBr
 
 
 STOP_GRACE_SECONDS = 10
-READER_JOIN_SECONDS = 5
+READER_JOIN_SECONDS = 10
 
 
 def file_hash(path):

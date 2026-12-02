@@ -1369,10 +1369,10 @@ def _run_batch_file(run_dir, theory, *, provider='codex', model=None,
                             checker.imports(), proposal.get('entry_ids'), dispositions)
                         from regen.planning.sketch_check import authorize
                         projected=document_candidate(package,state,source,checker.imports())
-                        from regen.planning.independent_document_checks import selected_new_entries
+                        from regen.planning.independent_document_checks import needs_independent_check
                         independent_check_requested = (not finish_after_check and decision_source is not None
                             and not workflow_policy.bounded_prefix
-                            and len(selected_new_entries(state,projected)) >= 2)
+                            and needs_independent_check(state, projected))
                         # Global source/fixed declarations/imports were validated above.
                         # Per-helper workflow gates are isolated only for new independent
                         # entries; rewrites and seal retain whole-context authorization.

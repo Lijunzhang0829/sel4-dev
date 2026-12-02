@@ -10,13 +10,15 @@ from time import monotonic
 from regen.execution.proof_commits import durable
 from regen.execution.check_tasks import check_cancelled, NativePreparationError
 from regen.planning.theory_document import (block, header, candidate, check_document,
-    validate_document_commit, source_hash)
+    same_document_context, validate_document_commit, source_hash)
 
 POLICY = 'independent-document-entries-v1'
 
 
 def selected_new_entries(state, proposed):
     """Return independently checkable new bodies; rewrites stay whole-context."""
+    if not same_document_context(state, proposed):
+        return []
     if any(proposed['proofs'].get(k) != v for k, v in state['proofs'].items()):
         return []
     before = {n['id']: n for n in state['graph']['nodes']}
@@ -24,6 +26,12 @@ def selected_new_entries(state, proposed):
     if any(after.get(k) != before[k] for k in state['proofs']):
         return []
     return [k for k in proposed['accepted_order'] if k not in state['proofs']]
+
+
+def needs_independent_check(state, proposed):
+    keys = selected_new_entries(state, proposed)
+    # A single ordinary append already checks just the new proof.
+    return bool(keys) and (len(keys) > 1 or proposed['accepted_order'][:-1] != state['accepted_order'])
 
 
 def run_checks(package, state, source, checker, directory, *, commit,
@@ -34,7 +42,7 @@ def run_checks(package, state, source, checker, directory, *, commit,
     proposed = candidate(package, state, source, checker.imports())
     after = {n['id']: n for n in proposed['graph']['nodes']}
     keys = selected_new_entries(state, proposed)
-    if len(keys) < 2:
+    if not keys:
         return None
     policy = {'policy': POLICY, 'requested_source_sha256': source_hash(source),
               'selected_ids': keys, 'other_open_proofs': 'oops', 'draft_preserved': True}

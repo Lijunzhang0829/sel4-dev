@@ -105,16 +105,20 @@ class WorkflowControllerIsolationTests(unittest.TestCase):
 
     def call(self,proposal):
         self.serial+=1
-        return self.controller.handle('proof_action',{'theory':'Target','proposal':proposal},
+        row = self.controller.handle('proof_action',{'theory':'Target','proposal':proposal},
             {'thread_id':'thread','turn_id':'turn','call_id':str(self.serial),
              'transcript_path':'synthetic-test','transcript_offset':1})
+        if proposal['action'] == 'check_theory' and 'task_id' in row:
+            row = self.controller.handle('wait_checks', {'task_ids': [row['task_id']]}, {})['tasks'][0]
+            return row.get('result', row)
+        return row
 
     def test_real_sketch_gate_blocks_one_helper_but_fixed_contract_is_accepted(self):
         result=self.call({'action':'check_theory','source_sha256':self.saved['source_sha256'],
                           'entry_ids':['blocked_helper','independent']})
         feedback=result['feedback']
         self.assertEqual(feedback['new_green'],['independent'])
-        by_id={r['entry_id']:r for r in feedback['entry_results']}
+        by_id={r['node_id']:r for r in feedback['node_results']}
         self.assertEqual(by_id['blocked_helper']['status'],'blocked_workflow')
         self.assertTrue(by_id['blocked_helper']['missing_prerequisites'])
         self.assertTrue(by_id['blocked_helper']['next_actions'])

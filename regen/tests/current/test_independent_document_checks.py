@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from regen.planning.independent_document_checks import run_checks
+from regen.planning.independent_document_checks import needs_independent_check, run_checks
 from regen.planning.theory_document import render, candidate, block
 from regen.tests.current.test_proof_commits import fixture
 from regen.tests.current.test_proof_batches import Checker
@@ -12,6 +12,22 @@ from regen.execution.repository_execution import validator
 
 
 class IndependentChecksTests(unittest.TestCase):
+    def test_single_entry_projection_requires_unchanged_proofs_and_context(self):
+        package, initial = fixture()
+        imports = Checker().imports()
+        source = render(package, initial, imports)
+        old = candidate(package, initial, source.replace('oops', 'by simp'), imports)
+        added = dict(id='extra', role='helper', name='extra', statement='lemma extra: "True"', context=[])
+        source = source.replace('oops', 'by simp')
+        marker = source.index('(* REGEN-BEGIN')
+        proposed = candidate(package, old, source[:marker] + block(added, 'by simp') + source[marker:], imports)
+        self.assertTrue(needs_independent_check(old, proposed))
+        rewritten = deepcopy(proposed)
+        rewritten['proofs'][old['accepted_order'][0]] = 'by blast'
+        self.assertFalse(needs_independent_check(old, rewritten))
+        self.assertFalse(needs_independent_check(old, dict(proposed, document_imports=['Other'])))
+        self.assertFalse(needs_independent_check(old, dict(proposed, accepted_order=old['accepted_order'] + ['extra'])))
+
     def test_verified_watchdog_continues_other_entries_without_accepting_timed_out_proof(self):
         from regen.execution.proof_batches import recoverable_native_watchdog
         package, old = fixture(); checker = Checker()
@@ -133,6 +149,33 @@ class SwitchTargetTests(unittest.TestCase):
         self.assertEqual(self.base.controller._state('Target')[1]['proofs'],{})
 
 class IndependentControllerTests(unittest.TestCase):
+    def test_single_new_entry_after_reordered_accepted_entries(self):
+        from regen.tests.current.test_theory_document import DocumentControllerTests
+        base = DocumentControllerTests()
+        base.setUp()
+        self.addCleanup(base.doCleanups)
+        draft = base.read()['document']
+        helper = {'id': 'first_helper', 'role': 'helper', 'name': 'first_helper',
+                  'statement': 'lemma first_helper: "True"', 'context': []}
+        prefix = draft['source'].split('(* REGEN-BEGIN', 1)[0]
+        target = base.controller._state('Target')[1]['graph']['nodes'][0]
+        target_block = block(target, 'by simp')
+        helper_block = block(helper, 'by simp')
+        initial = prefix + target_block + helper_block + 'end\n'
+        saved = base.call(dict(action='edit_theory', base_sha256=draft['source_sha256'], source=initial))
+        base.check_and_wait(dict(action='check_theory', source_sha256=saved['source_sha256']))
+        self.assertEqual(base.controller._state('Target')[1]['accepted_order'], [target['id'], helper['id']])
+
+        added = dict(helper, id='added', name='added', statement='lemma added: "True"')
+        reordered = prefix + helper_block + target_block + block(added, 'by simp') + 'end\n'
+        saved = base.call(dict(action='edit_theory', base_sha256=saved['source_sha256'], source=reordered))
+        feedback = base.check_and_wait(dict(action='check_theory', source_sha256=saved['source_sha256'],
+                                            entry_ids=['added']))['feedback']
+        self.assertEqual(feedback['new_green'], ['added'])
+        self.assertEqual(base.controller._state('Target')[1]['accepted_order'],
+                         [target['id'], helper['id'], 'added'])
+        self.assertEqual(base.read()['document']['source'], reordered)
+
     def test_recoverable_entry_timeout_survives_controller_feedback_and_later_green(self):
         from regen.tests.current.test_theory_document import DocumentControllerTests
         base=DocumentControllerTests();base.setUp();self.addCleanup(base.doCleanups)
@@ -155,7 +198,7 @@ class IndependentControllerTests(unittest.TestCase):
                         prefix_sha256='a'*64))
             return evidence
         with patch('regen.planning.independent_document_checks.check_document',side_effect=checked):
-            result=base.call(dict(action='check_theory',source_sha256=saved['source_sha256']))
+            result=base.check_and_wait(dict(action='check_theory',source_sha256=saved['source_sha256']))
         self.assertEqual(len(calls),2)
         self.assertFalse(base.controller.framework_blocked)
         self.assertFalse(result['feedback'].get('framework_blocked',False))
@@ -179,10 +222,10 @@ class IndependentControllerTests(unittest.TestCase):
             checker.verdict='red' if 'by fail' in source else 'green'
             return original(source,label,**kwargs)
         with patch.object(checker,'_check',side_effect=check):
-            result=base.call({'action':'check_theory','source_sha256':saved['source_sha256']})
+            result=base.check_and_wait({'action':'check_theory','source_sha256':saved['source_sha256']})
         feedback=result['feedback']
         self.assertEqual(feedback['new_green'],['target_contract'])
-        self.assertEqual([x['verdict'] for x in feedback['entry_results']],['green','red'])
+        self.assertEqual([x['verdict'] for x in feedback['node_results']],['green','red'])
         self.assertEqual(base.read()['document']['source'],source)
         self.assertEqual(list(base.controller._state('Target')[1]['proofs']),['target_contract'])
 

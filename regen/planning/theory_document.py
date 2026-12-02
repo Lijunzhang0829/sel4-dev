@@ -170,11 +170,14 @@ def candidate(package, state, source, imports, *, legacy=False):
     return result
 
 
+def same_document_context(old, new):
+    return (all(old.get(key) == new.get(key) for key in ('context_revision', 'context_imports'))
+            and ('document_imports' not in old or old['document_imports'] == new.get('document_imports')))
+
+
 def baseline(old, new):
     """Reuse the longest identical proof prefix; recheck the affected suffix."""
-    if (any(old.get(key) != new.get(key) for key in ('context_revision', 'context_imports'))
-            or ('document_imports' in old
-                and old['document_imports'] != new.get('document_imports'))):
+    if not same_document_context(old, new):
         fresh = deepcopy(old)
         fresh['proofs'] = {}
         fresh['accepted_order'] = []
