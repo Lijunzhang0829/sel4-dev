@@ -78,6 +78,24 @@ class FeedbackRetryTests(unittest.TestCase):
         self.exercise(session, retries=0)
         self.assertEqual(self.attempts, {'A':3})
 
+    def test_operator_resume_is_specific_to_one_exhausted_request(self):
+        def session(theory):
+            attempt = self.attempts[theory]
+            if attempt == 3:
+                self.assertIsNone(self.session_options[theory][-1]['retry_failed_request_id'])
+            raise self.failure('failed-' + str(attempt))
+        with self.assertRaises(ProviderFeedbackError):
+            self.exercise(session)
+        with self.assertRaises(CheckCancelled):
+            self.exercise(session, resume_authorization='resume-provider-feedback:failed-1')
+        authorization = 'resume-provider-feedback:failed-2'
+        with self.assertRaises(ProviderFeedbackError):
+            self.exercise(session, resume_authorization=authorization)
+        self.assertEqual(self.attempts, {'A':4})
+        with self.assertRaises(CheckCancelled):
+            self.exercise(session, resume_authorization=authorization)
+        self.assertEqual(self.attempts, {'A':4})
+
     def test_atomic_credit_resets_incident_even_if_derived_success_event_is_missing(self):
         def session(theory):
             emit_event('theory_generation_started')

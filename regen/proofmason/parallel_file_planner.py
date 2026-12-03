@@ -778,9 +778,18 @@ def _feedback_recovery_state(rows, theory):
     from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND
     from regen.infrastructure.provider_request_accounting import POLICY as CREDIT_POLICY
     state = {'retries':0, 'failed_request_id':None, 'started':False, 'stopped':None}
+    exhausted_request = None
     for row in rows:
         data = row['data']
         kind = row['kind']
+        # A new operator-authorized session is distinct from an automatic retry.
+        # Bind it to the failed replacement (not its predecessor). Never credit
+        # that failure or repeat its pending RPC. The budget records this token.
+        if (kind == 'time_budget_started' and exhausted_request
+                and data.get('authorization') == 'resume-provider-feedback:' + exhausted_request):
+            state = {'retries':0, 'failed_request_id':None, 'started':False, 'stopped':None}
+            exhausted_request = None
+            continue
         if (kind == CHECKPOINT_KIND
                 and data.get('boundary') == 'provider_request_retry_credit'):
             # Credit and adjusted counters are atomic; its derived success
@@ -806,6 +815,8 @@ def _feedback_recovery_state(rows, theory):
                 state['started'] = True
             elif kind == 'provider_feedback_retry_stopped':
                 state['stopped'] = data['reason']
+                exhausted_request = (data.get('failed_request_id')
+                                     if data['reason'] == 'provider_feedback_retry_exhausted' else None)
     return state
 
 
