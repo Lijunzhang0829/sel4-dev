@@ -4,6 +4,7 @@ Build databases under log/ are mutable, but inherited session images are not.
 Only a manifest recorded at the original copy authorizes restoring a parent.
 Generated child images are deliberately outside this manifest.
 """
+import errno
 import hashlib
 import os
 from pathlib import Path
@@ -89,7 +90,14 @@ infrastructure evidence, never feedback to rewrite a mathematical proof.
                 if target.exists():
                     quarantine = Path(receipt_dir) / ('damaged-' + uuid4().hex)
                     quarantine.parent.mkdir(parents=True, exist_ok=True)
-                    os.link(target, quarantine)
+                    try:
+                        os.link(target, quarantine)
+                    except OSError as link_error:
+                        if link_error.errno != errno.EXDEV:
+                            raise
+                        shutil.copy2(target, quarantine)
+                        with open(quarantine, 'rb') as q_stream:
+                            os.fsync(q_stream.fileno())
                 else:
                     quarantine = None
                 # NamedTemporaryFile owns its path; replace via a separate link.

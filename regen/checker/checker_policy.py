@@ -35,7 +35,14 @@ def policy_binding(run):
 
 def contract_policy_binding(run):
     """Bind the recorded policy, without applying any new-run defaults."""
-    from regen.planning.theory_outcomes import contract_dispositions_enabled
+    try:
+        from regen.planning.theory_outcomes import contract_dispositions_enabled
+    except ImportError:
+        def contract_dispositions_enabled(record):
+            value = record.get('contract_outcome_policy')
+            if value not in (None, CONTRACT_OUTCOME_POLICY):
+                raise ValueError('unsupported contract_outcome_policy: ' + repr(value))
+            return value == CONTRACT_OUTCOME_POLICY
     binding = ({'contract_outcome_policy': run['contract_outcome_policy']}
                if contract_dispositions_enabled(run) else {})
     evidence = validate_unresolved_evidence_policy(run)
@@ -94,9 +101,14 @@ def validate_outcome_upgrade_readiness(run, root):
         return
     from pathlib import Path
     from regen.checker._runtime_io import digest
-    from regen.infrastructure.incremental_log import read_artifact
-    from regen.infrastructure.experiment_ledger import Ledger
-    from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND
+    try:
+        from regen.infrastructure.incremental_log import read_artifact
+        from regen.infrastructure.experiment_ledger import Ledger
+        from regen.infrastructure.effective_time_budget import CHECKPOINT_KIND
+    except ImportError as error:
+        raise NotImplementedError(
+            'validate_outcome_upgrade_readiness requires regen.infrastructure ledger modules'
+        ) from error
     root = Path(root)
     path = root/'outcome-policy-upgrade.json'
     if not path.exists():

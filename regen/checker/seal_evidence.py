@@ -1,5 +1,6 @@
 """Fail-closed, self-contained seal certificates. No filesystem reads on replay."""
 import hashlib
+from pathlib import Path
 import re
 from regen import removesuffix
 from regen.checker._runtime_io import digest
@@ -7,6 +8,36 @@ from regen.checker.isabelle_node_checker import IsabelleChecker
 from regen.checker.checker_policy import resolve_complete_context_policy
 
 AUDIT_POLICY = 'declaration-export-audit-v1'
+
+
+def _checkpoint_theory_name(file_slot):
+    try:
+        from regen.execution.proof_session_runner import generated_checkpoint_theory
+    except ImportError:
+        stem = removesuffix(Path(file_slot).name, '.thy')
+        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', stem):
+            raise ValueError('invalid checkpoint theory file_slot: ' + repr(file_slot))
+        return stem
+    return generated_checkpoint_theory(file_slot)
+
+
+def _validate_partial_export_scope(state, export_scope, *, runtime, expected_imports, expected_package):
+    try:
+        from regen.execution.partial_theory_export import validate_export_scope
+    except ImportError:
+        if not isinstance(export_scope, dict):
+            raise ValueError('partial export requires a valid export_scope mapping')
+        projected = export_scope.get('graph')
+        if not isinstance(projected, dict) or not isinstance(projected.get('nodes'), list):
+            raise ValueError('standalone partial export scope requires a projected graph')
+        node_ids = {n['id'] for n in projected['nodes']}
+        if set(state['proofs']) != node_ids or set(projected.get('execution_order', [])) != node_ids:
+            raise ValueError('partial export projected graph does not match proved nodes')
+        return projected
+    return validate_export_scope(
+        state, export_scope, runtime=runtime,
+        expected_imports=expected_imports, expected_package=expected_package,
+    )
 
 
 def _bytes(row, key):
@@ -56,9 +87,10 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     if version == 4:
         if state.get('status') != 'exported_partial':
             raise ValueError('partial export cannot claim the whole theory was proved')
-        from regen.execution.partial_theory_export import validate_export_scope
-        graph = validate_export_scope(state, evidence.get('export_scope'), runtime=runtime,
-                                      expected_imports=imports, expected_package=expected_package)
+        graph = _validate_partial_export_scope(
+            state, evidence.get('export_scope'), runtime=runtime,
+            expected_imports=imports, expected_package=expected_package,
+        )
     elif state.get('status') == 'exported_partial' or 'export_scope' in evidence:
         raise ValueError('partial export requires a version 4 scope certificate')
     stem = removesuffix(graph['file_slot'],'.thy')
@@ -68,8 +100,7 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     match = re.match(r'theory ([A-Za-z0-9_]+)\n',source)
     if not match or source != renderer.complete_source(graph,proofs,theory_name=match[1]):
         raise ValueError('seal source differs from accepted state')
-    from regen.execution.proof_session_runner import generated_checkpoint_theory
-    if match[1] != generated_checkpoint_theory(graph['file_slot']):
+    if match[1] != _checkpoint_theory_name(graph['file_slot']):
         raise ValueError('published theory name mismatch')
     complete = _native(evidence.get('complete',{}))
     if complete != renderer._complete_theory_source(graph,proofs,theory_name='Complete_'+stem,diagnostic_markers=True):
@@ -101,17 +132,24 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     raw = evidence.get('dependency_receipts',{})
     if set(raw) != set(proofs):
         raise ValueError('native dependency receipts missing')
+    legacy_v3_audit = (version == 3 and 'audit_policy' not in evidence)
     for key, cert in certificates.items():
-        text = _bytes(raw[key],'raw'); deps=[]; skip=[]
+        text = _bytes(raw[key],'raw'); deps=[]; skip=[]; oracles=[]
         for line in text.splitlines():
             fields=line.split('\t'); tag=fields.pop(0)
             try: fields=[bytes.fromhex(x).decode() for x in fields]
             except (ValueError,UnicodeError) as exc: raise ValueError('bad dependency receipt') from exc
             if tag=='THM_DEP' and len(fields)==2: deps.append({'canonical_name':fields[0],'fact_index':int(fields[1])})
             elif tag=='HAS_SKIP_PROOF' and len(fields)==1: skip.append(fields[0])
+            elif tag=='ORACLE_COUNT' and len(fields)==1: oracles.append(fields[0])
             else: raise ValueError('unknown dependency receipt field')
         if skip!=['false'] or cert.get('has_skip_proof') is not False or cert.get('dependencies')!=deps or cert.get('node_id')!=key:
             raise ValueError('native dependency receipt mismatch/admitted proof')
+        if not legacy_v3_audit:
+            if oracles != ['0'] or cert.get('oracle_count') != 0:
+                raise ValueError('native dependency receipt lacks clean zero-oracle audit')
+        elif oracles and (oracles != ['0'] or cert.get('oracle_count', 0) != 0):
+            raise ValueError('native dependency receipt contains oracle dependency')
     build=evidence.get('build',{}); _native(build,source=False)
     sources=build.get('source_files',{}); names=build.get('theories',[])
     if not names or names[-1]!=match[1] or set(sources)!=set(names) or sources[match[1]]!=source:
@@ -119,9 +157,18 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     if build.get('session') != 'Sealed_Refine':
         raise ValueError('seal requires isolated child session build')
     providers = names[:-1]
-    expected_import_names = ['Generated_Refine.' + name for name in providers]
-    if providers and imports != expected_import_names:
-        raise ValueError('build providers differ from checked imports')
+    if providers:
+        all_provider_imports = ['Generated_Refine.' + name for name in providers]
+        linear_provider_imports = ['Generated_Refine.' + providers[-1]]
+        import_all = evidence.get('import_all_previous')
+        if import_all is True:
+            valid_imports = (imports == all_provider_imports)
+        elif import_all is False:
+            valid_imports = (imports == linear_provider_imports)
+        else:
+            valid_imports = imports in (all_provider_imports, linear_provider_imports)
+        if not valid_imports:
+            raise ValueError('build providers differ from checked imports')
     from regen.checker.native_runtime import STANDALONE_BASES
     definitions = ['session Generated_Refine = '+evidence['base_session']+' +',
         *([] if evidence['base_session'] in STANDALONE_BASES else
@@ -147,6 +194,7 @@ def bind_seal(state, evidence, checker, *, export_scope=None):
     evidence.update(seal_evidence_version=3, audit_policy=resolve_audit_policy(vars(checker)),
                     complete_context_policy=resolve_complete_context_policy(vars(checker)), state_binding=state_binding(state),
                     imports=checker.imports(), base_session=checker.base_session,
+                    import_all_previous=bool(getattr(checker, 'import_all_previous', False)),
                     dependency_receipts={})
     if export_scope is not None:
         from copy import deepcopy

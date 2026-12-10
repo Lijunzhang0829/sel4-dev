@@ -91,13 +91,22 @@ def _candidate(item):
     return [item['record_id'], name, index, expected]
 
 
-def source(node, imports, candidates, label):
+def source(node, imports, candidates, label, *, include_l4v_word_context=True, modern=False):
     from regen.checker.isabelle_node_checker import wrap_context
     tuples = ['(' + ','.join(str(v) if type(v) is int else json.dumps(v, ensure_ascii=False)
                              for v in _candidate(item)) + ')' for item in candidates]
     block = MATCH_ML.replace('CANDIDATES', '[' + ','.join(tuples) + ']')
+    if include_l4v_word_context:
+        word_context = 'unbundle l4v_word_context'
+    else:
+        unbundle_arg = '[(true, name)]' if modern else '[name]'
+        word_context = (
+            'local_setup \\<open>fn lthy =>\n'
+            '  (case try (Bundle.check lthy) ("l4v_word_context", Position.none) of\n'
+            f'    SOME name => Bundle.unbundle {unbundle_arg} lthy | NONE => lthy)\\<close>'
+        )
     return '\n'.join(['theory ' + label, 'imports', *[json.dumps(x) for x in imports],
-                      'begin', 'unbundle l4v_word_context',
+                      'begin', word_context,
                       wrap_context(node.get('context', []), node['statement'] + '\n' + block + '\noops'),
                       'end', ''])
 
@@ -123,7 +132,10 @@ def rerank(checker, context, candidates):
     directory = checker.work_dir / 'premise-structure' / key / uuid4().hex
     directory.mkdir(parents=True, exist_ok=False)
     label = 'Premise_Structure_' + key[:16]
-    rendered = source(node, binding['imports'], candidates, label)
+    from regen.checker.native_runtime import uses_sel4, uses_isabelle2026
+    rendered = source(node, binding['imports'], candidates, label,
+                      include_l4v_word_context=uses_sel4(checker),
+                      modern=uses_isabelle2026(checker))
     observe = checker._check_observation if getattr(type(checker), '_check_observation', None) else checker._check
     options = {'output_files': ('structure.tsv',)} if getattr(type(checker), '_check_observation', None) else {}
     check = freeze_evidence(observe(rendered, label, writable_mounts=[(directory, '/symbol-output')],

@@ -309,31 +309,39 @@ class NativeResources:
             _raise_cleanup_errors(errors)
 
 
-def native_operation(function):
-    @wraps(function)
-    def call(checker, *args, **kwargs):
-        from regen.checker.check_protocol import (enabled,total_call,remaining,
-            CheckDeadlineExceeded,queued_timeout,limit)
-        resources = CURRENT_RESOURCES.get()
-        check_cancelled()
-        if not enabled(checker):
-            if resources is None:
-                return function(checker, *args, **kwargs)
-            with resources.lease(checker):
-                return function(checker, *args, **kwargs)
-        seconds=limit(checker,kwargs.get('timeout'))
-        with total_call(checker,seconds):
-            entered=False
-            try:
+def native_operation(function=None, *, on_timeout=None):
+    def decorate(fn):
+        @wraps(fn)
+        def call(checker, *args, **kwargs):
+            from regen.checker.check_protocol import (enabled, total_call, remaining,
+                CheckDeadlineExceeded, queued_timeout, limit)
+            resources = CURRENT_RESOURCES.get()
+            check_cancelled()
+            if not enabled(checker):
                 if resources is None:
-                    remaining();entered=True
-                    return function(checker,*args,**kwargs)
+                    return fn(checker, *args, **kwargs)
                 with resources.lease(checker):
-                    remaining();entered=True
-                    return function(checker,*args,**kwargs)
-            except CheckDeadlineExceeded:
-                return queued_timeout(checker,args[0] if args else None,seconds,before_admission=not entered)
-    return call
+                    return fn(checker, *args, **kwargs)
+            seconds = limit(checker, kwargs.get('timeout'))
+            with total_call(checker, seconds):
+                entered = False
+                try:
+                    if resources is None:
+                        remaining(); entered = True
+                        return fn(checker, *args, **kwargs)
+                    with resources.lease(checker):
+                        remaining(); entered = True
+                        return fn(checker, *args, **kwargs)
+                except CheckDeadlineExceeded:
+                    timeout_result = queued_timeout(
+                        checker, args[0] if args else None, seconds, before_admission=not entered)
+                    if on_timeout is not None:
+                        return on_timeout(timeout_result, checker, *args, **kwargs)
+                    return timeout_result
+        return call
+    if function is not None:
+        return decorate(function)
+    return decorate
 
 
 def native_run(command, *, timeout, **kwargs):
@@ -488,8 +496,7 @@ class CheckExecutor:
                 record.update(status='running', started_at=time.time())
                 self._save(record)
             result = execute(self.root/task_id)
-            with token.lock:
-                token.check()
+            with token.acceptance():
                 durable(self.root/task_id/'result.json', result, immutable=True)
                 durable(self.root/task_id/'completion.json',{'identity_hash':record['identity_hash'],
                     'result_sha256':digest(result),'finished_at':time.time()},immutable=True)

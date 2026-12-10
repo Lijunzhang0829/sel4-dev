@@ -5,6 +5,7 @@ No model-provided admission or arbitrary ML enters this process.
 """
 from regen.checker.check_tasks import check_cancelled, CheckCancelled
 import hashlib
+import re
 import shlex
 import xml.etree.ElementTree as ET
 import time
@@ -51,7 +52,7 @@ class BatchWorker(PrefixWorker):
         self.checkpoints = self._write_checkpoints('initial', source)
         self.checkpoints[hashlib.sha256(self.base.encode()).hexdigest()] = self.base
         (self.root/'prefix_key').write_text(hashlib.sha256(self.base.encode()).hexdigest())
-        (self.root/'initial_line').write_text(str(source.partition('\nbegin\n')[0].count('\n') + 2))
+        (self.root/'initial_line').write_text(str(source.partition('\nbegin\n')[0].count('\n') + 3))
         from regen.checker.native_runtime import worker_source
         (self.root/'server.ML').write_text(worker_source(checker, Path(__file__).with_suffix('.ML').read_text()))
         command = checker._command(checker.work_dir/(self.label+'.thy'),
@@ -226,7 +227,7 @@ class BatchWorker(PrefixWorker):
             'diagnostic':answer, 'source':str(path), 'log':str(log_path),
             'wall_ms':round((time.monotonic()-started)*1000),
             'check_scope':'isolated-imports-observation', 'proofs_checked':False,
-            'worker':self.name, 'worker_preserved':True,
+            'worker':self.name, 'worker_preserved':not getattr(self, 'closed', False),
             'timeout_seconds':timeout,
             'timeout_scope':'isolated-imports-observation' if answer.startswith('TIMEOUT\n') else None}
         if binding is not None:
@@ -242,7 +243,7 @@ class BatchWorker(PrefixWorker):
         """Declare exact renderer boundaries after complete, closed entries."""
         content = body(source)
         offset = 0
-        first = source.partition('\nbegin\n')[0].count('\n') + 2
+        first = source.partition('\nbegin\n')[0].count('\n') + 3
         keys, lines = [], []
         for number, line in enumerate(content.splitlines(keepends=True), first):
             offset += len(line)
@@ -269,6 +270,7 @@ class BatchWorker(PrefixWorker):
             if answer != 'RESTORED':
                 raise RuntimeError(answer)
             self.base, self.pending = prefix, None
+            self.checkpoints = {k: v for k, v in getattr(self, 'checkpoints', {}).items() if prefix.startswith(v)}
             return
         answer, _ = self.transaction('commit')
         if answer != 'COMMITTED':
@@ -313,6 +315,10 @@ class BatchWorker(PrefixWorker):
                 raise RuntimeError('incremental audit transport failure: ' + str(error)) from error
         self.pending = candidate if answer == 'GREEN' else None
         if answer == 'GREEN':
+            captured_path = self.root/(stem+'.captured_checkpoints')
+            if captured_path.is_file():
+                confirmed = set(captured_path.read_text().splitlines())
+                checkpoints = {k: v for k, v in checkpoints.items() if k in confirmed}
             self.checkpoints.update(checkpoints)
         path = self.root/(stem+'.thy'); path.write_text(source)
         log_path = self.root/(stem+'.log'); log_path.write_text(log+'\n'+answer)
@@ -364,15 +370,23 @@ class BatchWorker(PrefixWorker):
 
     def check_sketch(self, source, admitted_names, *, timeout=None):
         """Discard a conditional transaction without changing the proof prefix."""
+        admitted_list = list(admitted_names)
+        if (any(not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_'.]*", name)
+                for name in admitted_list)
+                or len(set(admitted_list)) != len(admitted_list)):
+            raise ValueError('sketch admitted_names must be distinct valid theorem identifiers')
         candidate = body(source)
         if not candidate.startswith(self.base):
             raise ValueError('sketch is not an append to the certified prefix')
+        delta = candidate[len(self.base):]
+        from regen.checker.proof_batches import _safe_sketch_text
+        _safe_sketch_text(delta)
         before = source.split('\nbegin\n', 1)[0] + '\nbegin\n' + self.base
         started = time.monotonic()
         stem = str(self.index + 1)
         path = self.root / (stem + '.sketch.thy')
         path.write_text(source)
-        answer, log = self.transaction('sketch', candidate[len(self.base):], admitted_names,
+        answer, log = self.transaction('sketch', delta, admitted_list,
             before.count('\n') + 1,
             fields={} if timeout is None else {'candidate_timeout': timeout},
             timeout=(getattr(self.checker, 'batch_candidate_timeout', 300) if timeout is None else timeout) + 10)
@@ -381,10 +395,13 @@ class BatchWorker(PrefixWorker):
         snapshot = self.root / (stem + '.proof-state.xml')
         state = None
         if snapshot.exists():
-            tree=ET.fromstring(snapshot.read_text())
-            state={'origin':tree.get('origin'),'command':tree.get('command'),'line':tree.get('line'),
-                   'goals':[x.text or '' for x in tree.findall('./goals/goal')],
-                   'local_assumptions':[x.text or '' for x in tree.findall('./assumptions/assumption')]}
+            try:
+                tree = ET.fromstring(snapshot.read_text())
+                state = {'origin': tree.get('origin'), 'command': tree.get('command'), 'line': tree.get('line'),
+                         'goals': [x.text or '' for x in tree.findall('./goals/goal')],
+                         'local_assumptions': [x.text or '' for x in tree.findall('./assumptions/assumption')]}
+            except (ET.ParseError, OSError) as error:
+                state = {'origin': 'unavailable', 'error': str(error)}
         from regen.checker.native_reuse_diagnostics import attach_observation
         state = attach_observation(state, self.root/(stem+'.reuse-diagnostics.xml'))
         result = {'verdict': 'green' if answer == 'CONDITIONAL' else 'red',
@@ -393,6 +410,7 @@ class BatchWorker(PrefixWorker):
                 'wall_ms': round((time.monotonic() - started) * 1000),
                 'check_scope': 'conditional-sketch-with-certified-prefix',
                 'publishable': False, 'incremental': True,
+                'worker_preserved': not getattr(self, 'closed', False),
                 'proof_state_path': str(snapshot) if snapshot.exists() else None,
                 'native_proof_state_full':state,
                 'timeout_seconds':timeout if timeout is not None else getattr(self.checker,'batch_candidate_timeout',300),
@@ -402,6 +420,6 @@ class BatchWorker(PrefixWorker):
             self.checker, result, source=source, scope='conditional-sketch-with-certified-prefix',
             log_text=log+'\n'+answer, request_id=f'{self.name}:{stem}:sketch',
             prefix_sha256=hashlib.sha256(self.base.encode()).hexdigest(),
-            delta_sha256=hashlib.sha256(candidate[len(self.base):].encode()).hexdigest(),
+            delta_sha256=hashlib.sha256(delta.encode()).hexdigest(),
             candidate_execution_ms=result['wall_ms'])
         return result
