@@ -396,14 +396,15 @@ def check_refutation(checker, contract, proof_body, output_dir, *, result_scope=
     log = Path(native['log']).read_text()
     if actual_source != source:
         raise ValueError('native refutation source changed')
-    if (native.get('framework_blocked') or native.get('verdict') == 'infrastructure_error'
+    if (native.get('framework_blocked') or native.get('verdict') in {'infrastructure_error', 'undetermined'}
+            or native.get('failure_class') in {'resource_exhausted', 'stack_exhausted', 'native_interrupt'}
             or native.get('failure_scope') in {'native_preparation','trusted_audit_target'}):
         result = {'status':'infrastructure_error', 'framework_blocked':True,
                   'failure_scope':native.get('failure_scope') or 'native_preparation',
                   'diagnostic':native.get('diagnostic', log), 'certificate':None,
                   'native_check':native, 'source_sha256':_sha(source), 'log_sha256':_sha(log)}
-        if native.get('native_failure_stage'):
-            result['native_failure_stage']=native['native_failure_stage']
+        if native.get('native_failure_stage') or native.get('failure_class'):
+            result['native_failure_stage'] = native.get('native_failure_stage') or native.get('failure_class')
         if owned:result['result_scope'] = OWNED_CONTEXT_POLICY
         durable(output_dir/'result.json', result, immutable=True)
         return result

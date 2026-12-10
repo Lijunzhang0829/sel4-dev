@@ -84,27 +84,64 @@ local
         [XML.Elem (("goals",[]),goals), XML.Elem (("assumptions",[]),assumptions),
          XML.Elem (("executed_commands",[]),commands)]))) end);
   val preparing_prefix = Unsynchronized.ref true;
+  val forbidden_candidate_commands =
+    ["ML_prf", "ML_val", "ML_command", "ML_file", "ML_file_debug", "ML_file_no_debug",
+     "SML_file", "SML_file_debug", "SML_file_no_debug", "setup", "local_setup",
+     "attribute_setup", "method_setup", "simproc_setup", "declaration",
+     "syntax_declaration", "parse_translation", "print_translation",
+     "typed_print_translation", "parse_ast_translation", "print_ast_translation",
+     "token_translation", "oracle", "axiomatization", "axioms", "oops",
+     "code_printing", "code_reflect", "export_code", "external_file", "use"];
   fun run_command allow_admission tr st =
     Toplevel.command_exception allow_admission tr st;
-  fun execute_with_admissions admission_count position text state =
+  fun match_admitted_export before_facts after_facts remaining =
+    let
+      val added = map #1 (Facts.dest_static true [before_facts] after_facts);
+      fun matches expected =
+        let
+          val exact = filter (fn full => full = expected) added;
+          val by_base = if null exact
+            then filter (fn full => Long_Name.base_name full = expected) added
+            else exact;
+        in not (null by_base) end;
+    in
+      case filter matches remaining of
+        [matched] => remove (op =) matched remaining
+      | [] => error "Proof admission did not match an expected sketch helper"
+      | _ => error "Proof admission matched multiple expected sketch helpers"
+    end;
+  fun execute_with_admissions admitted_helpers forbid_ml position text state =
     let val theory = Toplevel.theory_of state;
-        val admissions_left = Unsynchronized.ref admission_count;
+        val remaining_admitted = Unsynchronized.ref admitted_helpers;
         val transitions = Outer_Syntax.parse_text theory (fn () => theory) position text;
         fun step tr st =
           let val started = Time.now ();
-              val _ = (current_command := (Toplevel.name_of tr, command_position tr); progress ());
-              val admission = Toplevel.name_of tr = "sorry";
-              val _ = if admission andalso !admissions_left <= 0
+              val cmd = Toplevel.name_of tr;
+              val _ = (current_command := (cmd, command_position tr); progress ());
+              val _ = if not (!preparing_prefix) andalso
+                  (member (op =) forbidden_candidate_commands cmd
+                   orelse (forbid_ml andalso cmd = "ML"))
+                then error ("Forbidden command in candidate: " ^ quote cmd) else ();
+              val admission = cmd = "sorry";
+              val _ = if admission andalso null (!remaining_admitted)
                 then error "Unexpected proof admission outside a trusted sketch helper" else ();
+              val before_facts = if admission
+                then SOME (Global_Theory.facts_of (Toplevel.theory_of st)) else NONE;
               val command = run_command admission tr;
               val out = Exn.capture
                 (if !preparing_prefix then command else Timeout.apply
                   (Time.fromReal (the (Real.fromString (read "command_timeout")))) command) st;
-          in writeln ("REGEN_COMMAND " ^ Toplevel.name_of tr ^ " " ^
+          in writeln ("REGEN_COMMAND " ^ cmd ^ " " ^
                LargeInt.toString (Time.toMilliseconds (Time.- (Time.now (), started))));
              (case out of Exn.Res next =>
-                (if admission then admissions_left := !admissions_left - 1 else ();
-                 completed := (Toplevel.name_of tr, command_position tr) :: !completed;
+                (if admission then
+                   let
+                     val _ = if Toplevel.is_theory next then ()
+                       else error "Proof admission is only allowed to close a top-level sketch helper";
+                     val after_facts = Global_Theory.facts_of (Toplevel.theory_of next);
+                   in remaining_admitted := match_admitted_export (the before_facts) after_facts (!remaining_admitted) end
+                 else ();
+                 completed := (cmd, command_position tr) :: !completed;
                  List.app (fn (line, key, text) =>
                    if command_position tr = Int.toString line andalso Toplevel.is_theory next
                    then captured_checkpoints := (key, next, text) :: !captured_checkpoints else ())
@@ -112,16 +149,16 @@ local
               | Exn.Exn _ =>
                   (ignore (Exn.capture (fn () => save_state tr st) ());
                    if is_some (!reuse_deadline) andalso Toplevel.is_proof st andalso
-                       member (op =) ["proof", "apply", "by"] (Toplevel.name_of tr)
+                       member (op =) ["proof", "apply", "by"] cmd
                    then reuse_observation := SOME (fn () =>
                      Regen_Reuse_Diagnostics.snapshot position text tr st)
                    else ()));
              progress (); Exn.release out end;
         val result = fold step transitions state;
-        val _ = if !admissions_left = 0 then ()
+        val _ = if null (!remaining_admitted) then ()
           else error "Missing trusted sketch helper admission";
     in result end;
-  val execute = execute_with_admissions 0;
+  val execute = execute_with_admissions [] false;
   fun audit names st =
     let val _ = if Toplevel.is_theory st then () else error "Unclosed proof/context";
         val finished = execute Position.none "end" st;
@@ -200,7 +237,10 @@ local
         else if read (stem ^ ".action") = "restore" then
           (case List.find (fn (key, _, _) => key = read (stem ^ ".checkpoint_key")) (!checkpoints) of
              NONE => error "Unknown audited prefix checkpoint"
-           | SOME (_, st, text) => (base := st; base_text := text; pending := NONE; "RESTORED"))
+           | SOME (_, st, text) =>
+               (base := st; base_text := text; pending := NONE;
+                checkpoints := filter (fn (_, _, prefix) => String.isPrefix prefix text) (!checkpoints);
+                "RESTORED"))
         else if read (stem ^ ".action") = "observe" then
           let
             (* Start from imports, NOT base or pending. Never publish this
@@ -232,13 +272,24 @@ local
                 let val admitted = split_lines (read (stem ^ ".facts"));
                     val _ = if distinct (op =) admitted = admitted then ()
                       else error "Duplicate trusted sketch helper admission";
-                    val trial = execute_with_admissions (length admitted)
+                    val base_facts = Global_Theory.facts_of (Toplevel.theory_of (!base));
+                    val trial = execute_with_admissions admitted true
                       position (read (stem ^ ".request")) (!base);
                     val _ = if Toplevel.is_theory trial then () else error "Unclosed sketch";
                     val finished = execute Position.none "end" trial;
                     val theory = Toplevel.end_theory Position.none finished;
                     val _ = if forall (member (op =) baseline) (map #1 (Thm.all_axioms_of theory))
                       then () else error "New axioms in sketch";
+                    val new_exports = map #1 (Facts.dest_static true [base_facts] (Global_Theory.facts_of theory));
+                    val _ = if length new_exports > length admitted then ()
+                      else error "Sketch did not export a target theorem beyond admitted helpers";
+                    fun audit_sketch_fact full =
+                      let val thms = Global_Theory.get_thms theory full;
+                          val _ = Thm.consolidate thms;
+                          val non_skip_oracles = filter_out (fn ((name, _), _) => name = "Pure.skip_proof") (Thm_Deps.all_oracles thms);
+                          val _ = if null non_skip_oracles then () else error "Oracle dependency in sketch";
+                      in () end;
+                    val _ = List.app audit_sketch_fact new_exports;
                 in () end) ();
           in "CONDITIONAL" end
         else if read (stem ^ ".action") <> "check" then error "Unknown worker action"
@@ -263,6 +314,8 @@ local
               in next end) ();
           (* Native evidence is complete before the response becomes visible.
              stdout remains diagnostic and may be delivered asynchronously. *)
+          val _ = publish (stem ^ ".captured_checkpoints")
+            (cat_lines (map #1 (!captured_checkpoints)));
           val _ = checkpoints := !captured_checkpoints @ !checkpoints;
           val _ = pending := SOME (st, !base_text ^ delta);
         in "GREEN" end) ();

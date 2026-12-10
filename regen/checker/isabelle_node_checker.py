@@ -87,6 +87,7 @@ def parse_automation_snapshot(path: Path, *, node_id: str) -> dict[str, Any]:
 def parse_proof_dependencies(path: Path, *, node_id: str) -> dict[str, Any]:
     dependencies = []
     has_skip_proof = None
+    oracle_count = None
     for kind, fields in parse_hex_tsv(path):
         if kind == "THM_DEP" and len(fields) == 2:
             dependencies.append({
@@ -94,6 +95,8 @@ def parse_proof_dependencies(path: Path, *, node_id: str) -> dict[str, Any]:
             })
         elif kind == "HAS_SKIP_PROOF" and len(fields) == 1:
             has_skip_proof = fields[0] == "true"
+        elif kind == "ORACLE_COUNT" and len(fields) == 1:
+            oracle_count = int(fields[0])
         else:
             raise ValueError(f"invalid proof dependency record {kind} in {path}")
     if has_skip_proof is None:
@@ -103,6 +106,8 @@ def parse_proof_dependencies(path: Path, *, node_id: str) -> dict[str, Any]:
         "has_skip_proof": has_skip_proof,
         "dependencies": dependencies,
     }
+    if oracle_count is not None:
+        identity["oracle_count"] = oracle_count
     result = {**identity, "node_id": node_id}
     result["dependency_set_id"] = "dependencies-" + sha256_json(identity)[:20]
     return result
@@ -222,6 +227,9 @@ local
   fun bool_text value = if value then "true" else "false";
   val stream = TextIO.openOut "/audit-output/{dependency_filename}";
   val _ = Thm.consolidate targets;
+  val oracles = Thm_Deps.all_oracles targets;
+  val _ = if null oracles then ()
+    else error ("Audit target depends on oracle: " ^ quote target_name);
   val dependencies = Thm_Deps.thm_deps thy targets;
 in
   val _ = List.app
@@ -229,6 +237,8 @@ in
       row stream "THM_DEP" [name, string_of_int index]) dependencies;
   val _ = row stream "HAS_SKIP_PROOF"
     [bool_text (Thm_Deps.has_skip_proof targets)];
+  val _ = row stream "ORACLE_COUNT"
+    [string_of_int (length oracles)];
   val _ = TextIO.closeOut stream;
 end
 \<close>'''
@@ -248,8 +258,11 @@ def wrap_context(context: list[str], declaration: str) -> str:
 
 
 def declaration(node: dict[str, Any], proof: str) -> str:
-    if FORBIDDEN_PROOF.search(proof):
+    from regen.checker.proof_batches import _safe_text, _scrub_isabelle_text
+    scrubbed = _scrub_isabelle_text(proof)
+    if FORBIDDEN_PROOF.search(scrubbed):
         raise ValueError("proof contains a forbidden command")
+    _safe_text(proof)
     return wrap_context(node.get("context", []), node["statement"] + "\n" + proof.strip())
 
 
@@ -375,7 +388,14 @@ class IsabelleChecker:
         )
         order = graph["execution_order"]
         if graph.get('context_policy') == 'committed-prefix-v1':
-            from regen.execution.fact_context import visible_ids
+            try:
+                from regen.execution.fact_context import visible_ids
+            except ImportError:
+                def visible_ids(g, p, tgt):
+                    accepted = [k for k in g.get('accepted_order', []) if k in p and k != tgt]
+                    closure = dependency_closure(g, tgt)
+                    extra = [k for k in g['execution_order'] if k in closure and k not in accepted and k != tgt]
+                    return [*accepted, *extra]
             if target is not None:
                 order = [*visible_ids(graph, proofs, target), target]
                 included = set(order)
@@ -462,13 +482,22 @@ class IsabelleChecker:
                 arch_prefix_names.append(node['name'])
         if arch_open:
             blocks.append('end')
+        if uses_sel4(self):
+            word_context = "unbundle l4v_word_context"
+        else:
+            unbundle_arg = "[(true, name)]" if uses_isabelle2026(self) else "[name]"
+            word_context = (
+                'local_setup \\<open>fn lthy =>\n'
+                '  (case try (Bundle.check lthy) ("l4v_word_context", Position.none) of\n'
+                f'    SOME name => Bundle.unbundle {unbundle_arg} lthy | NONE => lthy)\\<close>'
+            )
         return "\n".join([
             f"theory {theory_name}",
             "  imports",
             *(f'    "{item}"' for item in self.imports()),
             "begin",
             "",
-            "unbundle l4v_word_context",
+            word_context,
             "",
             *blocks,
             "",
@@ -649,23 +678,32 @@ class IsabelleChecker:
     def _check_observation(self, source_text, label, *, writable_mounts=None, timeout=None,
                            output_files=()):
         owner = getattr(self, '_observation_owner', None)
-        if owner is not None:
-            # Observation tasks keep independent paths/caches. Borrow the owning
-            # theory's native lease, not another resident slot; serialize against
-            # proof actions that may change its work_dir or accepted prefix.
+        mounts = writable_mounts or []
+        from regen.checker.observation_outputs import supported as supported_outputs
+        supported = ((not mounts and not output_files) or
+                     (len(mounts) == 1 and mounts[0][1] == '/symbol-output'
+                      and supported_outputs(output_files)))
+        if owner is not None and supported:
+            # Observation tasks keep independent paths/caches. Borrow only the
+            # owning theory's live hot worker; if unavailable, release owner's
+            # lease without touching owner.work_dir or closing owner's worker,
+            # then fall back cleanly to self._check.
             with self._observation_lock:
                 worker = getattr(owner, '_batch_worker', None)
                 if (worker is not None and not worker.closed and worker.process.poll() is None
                         and worker.imports == self.imports() == owner.imports()):
-                    return owner._check_observation_native(source_text, label,
-                        writable_mounts=writable_mounts, timeout=timeout, output_files=output_files)
+                    used_hot, result = owner._try_hot_observation(
+                        source_text, label, writable_mounts=writable_mounts,
+                        timeout=timeout, output_files=output_files)
+                    if used_hot:
+                        return result
         return self._check_observation_native(source_text, label,
             writable_mounts=writable_mounts, timeout=timeout, output_files=output_files)
 
     @native_operation
-    def _check_observation_native(self, source_text, label, *, writable_mounts=None, timeout=None,
-                                  output_files=()):
-        """Reuse only the process, never its accepted or speculative context."""
+    def _try_hot_observation(self, source_text, label, *, writable_mounts=None, timeout=None,
+                             output_files=()):
+        """Attempt hot observation on this checker's live worker without cold fallback."""
         worker = getattr(self, '_batch_worker', None)
         mounts = writable_mounts or []
         from regen.checker.observation_outputs import supported as supported_outputs
@@ -686,17 +724,34 @@ class IsabelleChecker:
                 raise
             emit_event('isabelle_observation_finished', worker=worker.name, label=label,
                        verdict=result['verdict'], wall_ms=result['wall_ms'])
+            return True, result
+        return False, None
+
+    @native_operation
+    def _check_observation_native(self, source_text, label, *, writable_mounts=None, timeout=None,
+                                  output_files=()):
+        """Reuse only the process, never its accepted or speculative context."""
+        used_hot, result = self._try_hot_observation(
+            source_text, label, writable_mounts=writable_mounts,
+            timeout=timeout, output_files=output_files)
+        if used_hot:
             return result
         return self._check(source_text, label, writable_mounts=writable_mounts, timeout=timeout)
 
     @native_operation
-    def check_sketch_source(self, source, prefix_source, admitted_names, *, timeout=None):
+    def check_sketch_source(self, source, prefix_source, admitted_names, *, timeout=None,
+                            prefix_names=None):
         """Native conditional diagnostic; never certify or commit this source."""
         from regen.checker.check_protocol import enabled
         if enabled(self):
             from regen.checker.total_sketch_check import check
-            return check(self, source, prefix_source, admitted_names, timeout=timeout)
+            return check(self, source, prefix_source, admitted_names,
+                         timeout=timeout, prefix_names=prefix_names)
         from regen.checker.batch_checker import BatchWorker, body
+        resolved_prefix_names = (
+            list(prefix_names) if prefix_names is not None
+            else list(getattr(self, '_sketch_prefix_names', []))
+        )
         worker = getattr(self, '_batch_worker', None)
         if getattr(self, 'batch_incremental', False):
             if (worker is None or worker.closed or worker.process.poll() is not None
@@ -706,8 +761,7 @@ class IsabelleChecker:
                     worker.close()
                 self._batch_worker = None
                 # Recover names from the trusted caller's exact prefix snapshot.
-                names = getattr(self, '_sketch_prefix_names', [])
-                worker = BatchWorker(self, prefix_source, names, self.imports())
+                worker = BatchWorker(self, prefix_source, resolved_prefix_names, self.imports())
                 self._batch_worker = worker
             worker.align(body(prefix_source))
             try:
@@ -719,7 +773,7 @@ class IsabelleChecker:
         # The cold path uses the same scoped admission implementation as the
         # persistent path. Do not enable quick_and_dirty for a whole process.
         transient = BatchWorker(self, prefix_source,
-            getattr(self, '_sketch_prefix_names', []), self.imports())
+            resolved_prefix_names, self.imports())
         try:
             result = transient.check_sketch(source, admitted_names, timeout=timeout)
             result.update(publishable=False, incremental=False, worker_preserved=False)
@@ -747,8 +801,13 @@ class IsabelleChecker:
             raise errors[0]
 
     def resolve_symbols(self, names, context=()):
-        from regen.execution.symbol_resolution import resolve_symbols
-        return resolve_symbols(self,names,list(context))
+        try:
+            from regen.execution.symbol_resolution import resolve_symbols
+        except ImportError as error:
+            raise NotImplementedError(
+                'resolve_symbols requires regen.execution.symbol_resolution'
+            ) from error
+        return resolve_symbols(self, names, list(context))
 
     def _check_declaration_source(self, index, *, name, scope, failure_key,
                                   reuse_declaration_context=False):
@@ -846,8 +905,13 @@ class IsabelleChecker:
             node = next(n for n in graph['nodes'] if n['id'] == node_id)
             # Arbitrary ML and file commands can mutate process globals outside
             # the immutable Toplevel state. Such candidates always run cold.
-            body = declaration(node, proofs[node_id])
-            unsafe = re.search(r"\b(?:ML\w*|SML\w*|setup|local_setup|attribute_setup|method_setup|oracle|axiomatization|sorry|oops|tactic|simproc_setup|use|external_file)\b", body)
+            from regen.checker.proof_batches import _safe_text
+            try:
+                _safe_text(proofs[node_id])
+                body = declaration(node, proofs[node_id])
+                unsafe = False
+            except ValueError:
+                unsafe = True
             if not unsafe:
                 marker = 'ML \\<open>writeln ("REGEN_TIMING_START ' + node_id + ' '
                 key = (source[:source.index(marker)], tuple(self.imports()), node_id, node['name'])
@@ -947,8 +1011,19 @@ class IsabelleChecker:
             getattr(self, 'complete_context_policy', ISOLATED_CONTEXT))
         source = self._source(graph, proofs, theory_name=label,
             reuse_arch_context=policy == ARCH_REUSE_CONTEXT, declaration_audits=audits)
+        begin_at = source.index('\nbegin\n') + len('\nbegin\n')
+        source = (
+            source[:begin_at]
+            + 'ML \\<open>val regen_audit_baseline_axioms = sort_strings (map #1 (Thm.all_axioms_of \\<^theory>));\\<close>\n'
+            + source[begin_at:]
+        )
         source = append_before_theory_end(source, automation_context_audit_ml(
             include_wp=uses_sel4(self), modern=uses_isabelle2026(self)))
+        source = append_before_theory_end(
+            source,
+            'ML \\<open>if sort_strings (map #1 (Thm.all_axioms_of \\<^theory>)) = regen_audit_baseline_axioms '
+            'then () else error "Audit theory introduced new axioms";\\<close>',
+        )
         return wrap_queue(source) if deferred else source
 
     def audit_complete_theory(

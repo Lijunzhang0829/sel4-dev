@@ -74,19 +74,29 @@ def validate_negative_scope(run, certificate, contract=None):
                 raise ValueError('negative certificate differs from prepared environment/target: '+key)
 
 
-def environment_bundle(contracts, scan, checker_context_id, *, parameter_instance_evidence=None):
+def environment_bundle(contracts, scan, checker_context_id, *,
+                       parameter_instance_evidence=None, verifier_path=None):
     """Trusted preparation only: freeze a successful native scope export."""
     from regen.checker.contract_refutation import contract_binding
     if not scan.get('passed') or set(scan.get('records', {})) != {c['contract_id'] for c in contracts}:
         raise ValueError('environment preparation requires a complete successful native export')
     records = {}
     if parameter_instance_evidence is not None:
-        from regen.preparation import calg_environment_evidence
-        evidence=parameter_instance_evidence
-        native_check=evidence.get('native_check', {})
+        if verifier_path is None:
+            try:
+                from regen.preparation import calg_environment_evidence
+                verifier_path = Path(calg_environment_evidence.__file__)
+            except ImportError as error:
+                raise ValueError(
+                    'parameter-instance evidence verification requires calg_environment_evidence or explicit verifier_path'
+                ) from error
+        else:
+            verifier_path = Path(verifier_path)
+        evidence = parameter_instance_evidence
+        native_check = evidence.get('native_check', {})
         if (evidence.get('passed') is not True or
                 evidence.get('evidence_sha256')!=digest({k:v for k,v in evidence.items() if k!='evidence_sha256'})
-                or evidence.get('verifier_sha256')!=hashlib.sha256(Path(calg_environment_evidence.__file__).read_bytes()).hexdigest()
+                or evidence.get('verifier_sha256')!=hashlib.sha256(verifier_path.read_bytes()).hexdigest()
                 or native_check.get('verdict')!='green' or native_check.get('returncode')!=0):
             raise ValueError('parameter-instance evidence did not pass its native audit')
     for contract in contracts:

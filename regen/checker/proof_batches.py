@@ -7,7 +7,25 @@ from regen.checker._runtime_io import digest, durable, freeze_evidence
 from regen.checker.isabelle_node_checker import IsabelleChecker, declaration
 
 MODE = 'file-planner-batch-v1'
-UNSAFE = re.compile(r"\b(?:ML\w*|SML\w*|setup|local_setup|attribute_setup|method_setup|oracle|axiomatization|sorry|oops|admit|tactic|simproc_setup|use|external_file|theory|context|locale|end|lemma|theorem|corollary|proposition|definition|axioms|declare|lemmas|interpretation|syntax|translations|notation|bundle|unbundle)\b")
+UNSAFE = re.compile(
+    r"\b(?:ML\w*|SML\w*|setup|local_setup|attribute_setup|method_setup|simproc_setup"
+    r"|declaration|syntax_declaration|parse_translation|print_translation"
+    r"|typed_print_translation|parse_ast_translation|print_ast_translation|token_translation"
+    r"|oracle|axiomatization|axioms|sorry|oops|admit|tactic|raw_tactic|quick_and_dirty"
+    r"|code_printing|code_reflect|export_code|use|external_file"
+    r"|theory|context|locale|end|lemma|theorem|corollary|proposition|definition"
+    r"|declare|lemmas|interpretation|global_interpretation|sublocale|schematic_goal"
+    r"|notepad|experiment|syntax|translations|notation|bundle|unbundle)\b"
+)
+SKETCH_UNSAFE = re.compile(
+    r"\b(?:ML\w*|SML\w*|setup|local_setup|attribute_setup|method_setup|simproc_setup"
+    r"|declaration|syntax_declaration|parse_translation|print_translation"
+    r"|typed_print_translation|parse_ast_translation|print_ast_translation|token_translation"
+    r"|oracle|axiomatization|axioms|oops|admit|tactic|raw_tactic|quick_and_dirty"
+    r"|code_printing|code_reflect|export_code|use|external_file"
+    r"|theory|locale|definition|declare|lemmas|global_interpretation|sublocale"
+    r"|notepad|experiment|syntax|translations|notation)\b"
+)
 
 
 class NativeEvidenceError(ValueError):
@@ -48,11 +66,15 @@ def classify_native_failure(result):
     binding while updating its failure classification alongside the result.
     """
     diagnostic = result.get('diagnostic', '')
+    failure_class = result.get('failure_class')
     stage = None
     if result.get('timeout_scope') == 'candidate-watchdog':
         stage = 'candidate-response-watchdog'
     elif result.get('timeout_scope') == 'prefix-startup':
         stage = 'prefix-startup-or-alignment'
+    elif (failure_class in {'resource_exhausted', 'stack_exhausted', 'native_interrupt'}
+          or result.get('verdict') == 'undetermined'):
+        stage = failure_class or 'resource-exhausted'
     elif (isinstance(diagnostic, str) and result.get('verdict') != 'green'
           and re.search(r'\bexception\s+(?:Io\s*\{|SysErr\s*\()', diagnostic)):
         stage = 'native-io'
@@ -107,30 +129,113 @@ def _raise_clean_native_recovery(error, worker, prefix_source, directory, result
         receipt_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest()) from error
 
 
-def _safe_text(text, *, statement=False):
-    # Ignore quoted terms: command words inside propositions are harmless. Raw
-    # ML/tactic methods remain forbidden, including cartouche payloads.
-    out, i, depth, quoted = [], 0, 0, False
-    while i < len(text):
-        if depth:
-            if text.startswith('(*', i): depth += 1; i += 2
-            elif text.startswith('*)', i): depth -= 1; i += 2
-            else: i += 1
+def _scrub_isabelle_text(text):
+    """Strip Isabelle comments, strings, cartouches, verbatim blocks and backticks.
+
+    Cartouches (\\<open> ... \\<close> and ‹...›), verbatim blocks ({* ... *}),
+    and backtick quotations (`...`) are lexed as opaque tokens so quotes inside
+    them can never desynchronize outer string scanning.
+    """
+    if not isinstance(text, str):
+        raise ValueError('proof text must be a string')
+    out = []
+    i = 0
+    n = len(text)
+    comment_depth = 0
+    cartouche_depth = 0
+    verbatim = False
+    backtick = False
+    quoted = False
+    while i < n:
+        if comment_depth:
+            if text.startswith('(*', i):
+                comment_depth += 1
+                i += 2
+            elif text.startswith('*)', i):
+                comment_depth -= 1
+                i += 2
+            else:
+                i += 1
+        elif cartouche_depth:
+            if text.startswith('\\<open>', i):
+                cartouche_depth += 1
+                i += 7
+            elif text[i] == '\u2039':
+                cartouche_depth += 1
+                i += 1
+            elif text.startswith('\\<close>', i):
+                cartouche_depth -= 1
+                if cartouche_depth == 0:
+                    out.append(' ')
+                i += 8
+            elif text[i] == '\u203a':
+                cartouche_depth -= 1
+                if cartouche_depth == 0:
+                    out.append(' ')
+                i += 1
+            else:
+                i += 1
+        elif verbatim:
+            if text.startswith('*}', i):
+                verbatim = False
+                out.append(' ')
+                i += 2
+            else:
+                i += 1
+        elif backtick:
+            if text[i] == '\\' and i + 1 < n:
+                i += 2
+            elif text[i] == '`':
+                backtick = False
+                out.append(' ')
+                i += 1
+            else:
+                i += 1
         elif quoted:
-            if text[i] == '\\': i += 2
-            elif text[i] == '"': quoted = False; out.append('"'); i += 1
-            else: i += 1
+            if text[i] == '\\':
+                i += 2
+            elif text[i] == '"':
+                quoted = False
+                out.append('"')
+                i += 1
+            else:
+                i += 1
         elif text.startswith('(*', i):
-            depth = 1; out.append(' '); i += 2
+            comment_depth = 1
+            out.append(' ')
+            i += 2
+        elif text.startswith('*)', i):
+            raise ValueError('unmatched closing comment in proof text')
+        elif text.startswith('\\<open>', i):
+            cartouche_depth = 1
+            out.append(' ')
+            i += 7
+        elif text[i] == '\u2039':
+            cartouche_depth = 1
+            out.append(' ')
+            i += 1
+        elif text.startswith('\\<close>', i) or text[i] == '\u203a':
+            raise ValueError('unmatched closing cartouche in proof text')
+        elif text.startswith('{*', i):
+            verbatim = True
+            out.append(' ')
+            i += 2
+        elif text.startswith('*}', i):
+            raise ValueError('unmatched closing verbatim block in proof text')
+        elif text[i] == '`':
+            backtick = True
+            out.append(' ')
+            i += 1
         elif text[i] == '"':
-            quoted = True; out.append('"'); i += 1
+            quoted = True
+            out.append('"')
+            i += 1
         else:
-            out.append(text[i]); i += 1
-    if depth or quoted:
-        raise ValueError('unclosed proof comment or string')
+            out.append(text[i])
+            i += 1
+    if comment_depth or cartouche_depth or verbatim or backtick or quoted:
+        raise ValueError('unclosed proof comment, cartouche, or string')
     scrubbed = ''.join(out)
-    if statement:
-        scrubbed = re.sub(r'^\s*(?:lemma|theorem|corollary|proposition)\b', '', scrubbed, count=1)
     # Isabelle's `use facts in method` combinator inside method parentheses is
     # not the top-level file-loading command `use`. Legacy certified proofs use
     # this syntax; keep top-level occurrences forbidden.
@@ -138,10 +243,144 @@ def _safe_text(text, *, statement=False):
     for match in re.finditer(r"\buse\b", scrubbed):
         before = scrubbed[:match.start()]
         if before.count('(') > before.count(')'):
-            chars[match.start():match.end()] = ' ' * (match.end()-match.start())
-    scrubbed = ''.join(chars)
+            chars[match.start():match.end()] = ' ' * (match.end() - match.start())
+    return ''.join(chars)
+
+
+def _safe_text(text, *, statement=False):
+    # Ignore quoted terms/cartouches: command words inside propositions are
+    # harmless, while raw ML/tactic/declaration commands outside remain visible.
+    scrubbed = _scrub_isabelle_text(text)
+    if statement:
+        scrubbed = re.sub(r'^\s*(?:lemma|theorem|corollary|proposition)\b', '', scrubbed, count=1)
     if UNSAFE.search(scrubbed):
         raise ValueError('batch contains an unsafe command')
+
+
+def _safe_sketch_text(text):
+    """Validate sketch delta text before executing in a persistent worker."""
+    scrubbed = _scrub_isabelle_text(text)
+    if SKETCH_UNSAFE.search(scrubbed):
+        raise ValueError('sketch contains an unsafe command')
+
+
+def _standalone_graph_payload_sha256(graph):
+    return digest({k: v for k, v in graph.items() if k != 'graph_payload_sha256'})
+
+
+def _standalone_assert_green_nodes_unchanged(old_graph, new_graph, proved_ids):
+    old_by_id = {n['id']: n for n in old_graph.get('nodes', [])}
+    new_by_id = {n['id']: n for n in new_graph.get('nodes', [])}
+    semantic_keys = ('id', 'name', 'role', 'statement', 'context', 'dependencies')
+    for nid in proved_ids:
+        if nid not in old_by_id or nid not in new_by_id:
+            raise ValueError('accepted GREEN node missing: ' + str(nid))
+        before = {k: old_by_id[nid].get(k) for k in semantic_keys}
+        after = {k: new_by_id[nid].get(k) for k in semantic_keys}
+        if before != after:
+            raise ValueError('accepted GREEN node changed: ' + str(nid))
+
+
+def _standalone_build_graph(package, plan, *, run_id, revision):
+    raw_contracts = package.get(
+        'contracts',
+        [n for n in package.get('nodes', []) if n.get('role') == 'contract'],
+    )
+    nodes = []
+    for contract in raw_contracts:
+        item = deepcopy(contract)
+        item.setdefault('role', 'contract')
+        cid = item['id']
+        if cid in plan.get('contract_dependencies', {}):
+            item['dependencies'] = deepcopy(plan['contract_dependencies'][cid])
+        else:
+            item.setdefault('dependencies', [])
+        if cid in plan.get('contract_strategies', {}):
+            item['strategy'] = deepcopy(plan['contract_strategies'][cid])
+        item.setdefault('context', [])
+        nodes.append(item)
+    for node in plan.get('generated_nodes', []):
+        item = deepcopy(node)
+        item.setdefault('dependencies', [])
+        item.setdefault('context', [])
+        nodes.append(item)
+    by_id = {}
+    for node in nodes:
+        nid = node.get('id')
+        if not isinstance(nid, str) or not nid or nid in by_id:
+            raise ValueError('duplicate or invalid graph node id: ' + repr(nid))
+        by_id[nid] = node
+    in_degree = {}
+    dependents = {nid: [] for nid in by_id}
+    for nid, node in by_id.items():
+        deps = node.get('dependencies', [])
+        for dep in deps:
+            if dep not in by_id:
+                raise ValueError(f'unknown graph dependency {dep!r} referenced by {nid!r}')
+            dependents[dep].append(nid)
+        in_degree[nid] = len(set(deps))
+    order = []
+    ready = [nid for nid in by_id if in_degree[nid] == 0]
+    while ready:
+        current = ready.pop(0)
+        order.append(current)
+        for nxt in dependents[current]:
+            in_degree[nxt] -= 1
+            if in_degree[nxt] == 0:
+                ready.append(nxt)
+    if len(order) != len(by_id):
+        raise ValueError('cyclic proof graph dependencies')
+    return {
+        'run_id': run_id,
+        'revision': revision,
+        'theory': package.get('theory', ''),
+        'file_slot': package.get('file_slot', ''),
+        'nodes': nodes,
+        'execution_order': order,
+        'contract_routes': deepcopy(plan.get('contract_routes', {})),
+    }
+
+
+def _standalone_node_results(old, candidate, evidence):
+    check = evidence.get('check') or {}
+    verdict = check.get('verdict', 'red')
+    additions = [k for k in candidate.get('accepted_order', []) if k not in old.get('proofs', {})]
+    if verdict == 'green':
+        return {k: {'status': 'proved', 'verdict': 'green'} for k in additions}
+    failed = check.get('failed_declaration_id') or check.get('failed_node_id')
+    last_marker = check.get('last_diagnostic_marker')
+    results = {}
+    for key in additions:
+        if failed is not None:
+            status = 'failed' if key == failed else 'unknown'
+        elif last_marker is not None:
+            status = 'failed' if key == last_marker else 'unknown'
+        else:
+            status = 'failed'
+        results[key] = {'status': status, 'verdict': verdict}
+    return results
+
+
+def _planning_graph_helpers():
+    try:
+        from regen.planning.proof_graph import (
+            build_graph, assert_green_nodes_unchanged, graph_payload_sha256,
+        )
+        return build_graph, assert_green_nodes_unchanged, graph_payload_sha256
+    except ImportError:
+        return (
+            _standalone_build_graph,
+            _standalone_assert_green_nodes_unchanged,
+            _standalone_graph_payload_sha256,
+        )
+
+
+def _resolve_node_results(old, candidate, evidence):
+    try:
+        from regen.planning.batch_routes import node_results
+    except ImportError:
+        node_results = _standalone_node_results
+    return node_results(old, candidate, evidence)
 
 
 
@@ -201,9 +440,7 @@ def prepare_batch(package, state, proposal):
         plan[field] = {key: deepcopy(n.get(value, [] if value == 'dependencies' else '')) for key, n in contracts.items()}
         plan[field].update(deepcopy(patch.get(field, {})))
     plan['contract_routes'] = {**old.get('contract_routes', {}), **patch.get('contract_routes', {})}
-    from regen.planning.proof_graph import (
-        build_graph, assert_green_nodes_unchanged, graph_payload_sha256,
-    )
+    build_graph, assert_green_nodes_unchanged, graph_payload_sha256 = _planning_graph_helpers()
     graph = build_graph(package, plan, run_id=old['run_id'], revision=old['revision'] + 1)
     assert_green_nodes_unchanged(old, graph, set(state['proofs']))
     incoming = proposal.get('proofs', {})
@@ -271,7 +508,23 @@ def check_declarations(checker, index):
     return classify_native_failure(checker.check_graph(index))
 
 
-@native_operation
+def _batch_timeout_evidence(timeout_result, checker, old, candidate):
+    imports = checker.imports()
+    frozen_check = freeze_evidence(timeout_result)
+    evidence = {
+        'schema_version': 1,
+        'old_binding': _binding(old),
+        'new_binding': _binding(candidate),
+        'graph_check': None,
+        'imports': imports,
+        'label': 'Batch_Check_' + digest(imports)[:16],
+        'check': frozen_check,
+    }
+    evidence['node_results'] = _resolve_node_results(old, candidate, evidence)
+    return evidence
+
+
+@native_operation(on_timeout=_batch_timeout_evidence)
 def check_batch(checker, old, candidate):
     """Check every declaration, then all accepted and proposed proofs in one run.
 
@@ -289,8 +542,7 @@ def check_batch(checker, old, candidate):
     additions = set(candidate['proofs']) - set(old['proofs'])
     if graph_check is not None and graph_check.get('verdict') != 'green':
         evidence['check'] = graph_check
-        from regen.planning.batch_routes import node_results
-        evidence['node_results'] = node_results(old, candidate, evidence)
+        evidence['node_results'] = _resolve_node_results(old, candidate, evidence)
         return evidence
     if additions:
         import time
@@ -495,7 +747,8 @@ def check_batch(checker, old, candidate):
             result['timed_out'] = result.get('returncode') == 124
             result['timeout_scope'] = ('total-check' if enabled(checker) else
                                       'cold-candidate-including-prefix') if result['timed_out'] else None
-            result['timeout_seconds'] = candidate_timeout
+            if 'timeout_seconds' not in result or not enabled(checker):
+                result['timeout_seconds'] = candidate_timeout
             result['check_scope'] = 'accepted-prefix-and-batch'
             result['incremental'] = False
         classify_native_failure(result)
@@ -527,8 +780,7 @@ def check_batch(checker, old, candidate):
             graph_check = freeze_evidence(check_declarations(checker, candidate['graph']))
             evidence['graph_check'] = graph_check
         evidence['check'] = graph_check
-    from regen.planning.batch_routes import node_results
-    evidence['node_results'] = node_results(old, candidate, evidence)
+    evidence['node_results'] = _resolve_node_results(old, candidate, evidence)
     return evidence
 
 
@@ -547,7 +799,7 @@ def validate_batch_commit(old, new, evidence):
     """Replay-time binding check; declaration/state invariants remain caller-owned."""
     if old is None or evidence.get('old_binding') != _binding(old) or evidence.get('new_binding') != _binding(new):
         raise ValueError('batch state binding mismatch')
-    from regen.planning.proof_graph import assert_green_nodes_unchanged
+    _, assert_green_nodes_unchanged, _ = _planning_graph_helpers()
     assert_green_nodes_unchanged(old['graph'], new['graph'], set(old['proofs']))
     if new['accepted_order'][:len(old['accepted_order'])] != old['accepted_order'] or any(new['proofs'].get(k) != v for k, v in old['proofs'].items()):
         raise ValueError('batch changed accepted prefix')

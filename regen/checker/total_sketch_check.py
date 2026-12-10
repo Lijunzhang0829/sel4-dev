@@ -10,7 +10,7 @@ from regen.checker.check_tasks import NativeCleanupError
 from regen.checker.native_check_receipt import native_check_receipt
 
 
-def check(checker, source, prefix_source, admitted_names, *, timeout=None):
+def check(checker, source, prefix_source, admitted_names, *, timeout=None, prefix_names=None):
     started = time.monotonic()
     seconds = limit(checker, timeout)
     worker = None
@@ -18,11 +18,15 @@ def check(checker, source, prefix_source, admitted_names, *, timeout=None):
     prefix_ms = None
     candidate_started = None
     candidate_ms = None
+    resolved_prefix_names = (
+        list(prefix_names) if prefix_names is not None
+        else list(getattr(checker, '_sketch_prefix_names', []))
+    )
     try:
         with total_call(checker, seconds):
             try:
                 worker = BatchWorker(checker, prefix_source,
-                    getattr(checker, '_sketch_prefix_names', []), checker.imports())
+                    resolved_prefix_names, checker.imports())
                 prefix_ms = round((time.monotonic()-started)*1000)
                 candidate_started = time.monotonic()
                 result = worker.check_sketch(source, admitted_names,

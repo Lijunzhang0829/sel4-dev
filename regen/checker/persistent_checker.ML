@@ -32,7 +32,17 @@ local
               val _ = if Toplevel.is_theory st then () else error "Unclosed proof/context";
               val finished = execute true Position.none "end" st;
               val thy' = Toplevel.end_theory Position.none finished;
-              val facts = Global_Theory.get_thms thy' (read "fact_name");
+              val fact_name = read "fact_name";
+              val all_facts = Global_Theory.facts_of thy';
+              val exports = map #1 (Facts.dest_static true (map Global_Theory.facts_of parents) all_facts);
+              val resolved_name =
+                if member (op =) exports (Facts.intern all_facts fact_name)
+                then Facts.intern all_facts fact_name
+                else (case filter (fn full => Long_Name.base_name full = fact_name) exports of
+                        [full] => full
+                      | [] => error ("Missing generated fact: " ^ quote fact_name)
+                      | _ => error ("Ambiguous generated fact: " ^ quote fact_name));
+              val facts = Global_Theory.get_thms thy' resolved_name;
               val _ = Thm.consolidate facts;
           in "GREEN" end) ();
         val answer = (case result of Exn.Res text => text
