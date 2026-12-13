@@ -18,14 +18,16 @@ from regen.planning.workspace_planner import container_command
 
 
 INSTRUCTION = """Construct the Isabelle Theory in /input/summary.json. Use python3 /tool.py ACTION --payload JSON.
-Use summary to refresh open_ids, source_sha256 and revisions, read_entry with entry_id for exact goals.
+Start from /input/summary.json (no initial summary call needed); use read_entry with entry_id for exact goals.
 Use lib_query with entry_id and lib_expand with artifact_id to reuse helper proofs. Cite only direct facts.
 For certified imports, request_import with provider_theory, seal_id and expected_context_revision.
-Use edit_proof with entry_id, proof_body and base_sha256 from the latest summary. For add_helper supply helper_id,
-statement, intended_consumers (local spec ids), proof_body and base_sha256. Prefer helpers with multiple real uses.
-Use submit_check with entry_ids, then wait_check with task_id. Correct failures using the native diagnostic.
+To edit multiple goals at once, prefer edit_proofs with edits=[{entry_id, proof_body}, ...] and base_sha256.
+edit_proof, edit_proofs and add_helper return the updated source_sha256 directly—chain that source_sha256
+instead of calling summary between edits. For add_helper supply helper_id, statement, intended_consumers
+(local spec ids), proof_body and base_sha256. Prefer helpers with multiple real uses.
+Use submit_check with entry_ids and source_sha256, then wait_check with task_id. Fix failures from diagnostics.
 Do not use sorry or change fixed statements. Continue through open goals while progressing. If stuck, yield_theory
-with a summary and obstacles array. When all fixed goals are accepted, request_seal with source_sha256.
+with a summary and obstacles array. When all fixed goals are accepted, request_seal with latest source_sha256.
 After yield or seal, finish immediately. /workspace is only for notes. The host owns all proof state.
 """
 

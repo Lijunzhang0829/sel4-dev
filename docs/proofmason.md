@@ -33,10 +33,10 @@ python3 -m regen recover-close-tail --help
 python3 -m regen export reports/my-interval-offline/run reports/verified-source
 ```
 
-- `plan` 支持 `--single-theory`、`--proposal FILE`、`--model MODEL` 三选一。proposal 使用当前范围的 owner-blind 短 ID。缺省目标范围为完整数据集。`--spec` 只接受唯一名称，按范围重新生成输入身份。所有路径均须通过声明预检。规划的关键交付物在 `bundle/`。
+- `plan` 支持 `--single-theory`、`--proposal FILE`、`--model MODEL` 三选一。proposal 使用当前范围的 owner-blind 短 ID。缺省目标范围为完整数据集。`--spec` 接受唯一短名称或唯一 `contract_id`，按范围重新生成输入身份；`--model` 模式下可通过 `--plan-timeout` 与 `--max-continuations` 控制单轮超时与检查点续跑次数。所有路径均须通过声明预检。规划的关键交付物在 `bundle/`，并校验 `transcript/*.meta.json` 确保回执完整性。
 - `run RUN --dataset DATASET --bundle PLAN/bundle --limits JSON` 还需指定 `--model` 或 `--worker-command`。模型名精确写作 `gpt-6.2-sol`。复用原有冻结配置和相同参数执行 `resume`。代码、输入、命令或运行环境变化会触发身份校验。模型隔离客户端版本也要保持一致。
-- `report.json` 包含状态、覆盖率、模型账本、检索估算、原生消费和证明行数。退出码 2 表示 partial 或 blocked。未收到可信 usage 时保留待核对操作。只有核实进程已退出、实际累计费用及凭据后才可用 `recover-close-tail` 闭合。不要根据缺少回执直接填零。
-- `export` 校验 `repository-seal.json` 的摘要、构建状态、ROOT 和文件列表，把洁净构建时的源字节写入新的目录。依赖的基础会话仍须由数据集提供。导出不会重新调用模型或 Isabelle。审核时还应保留原运行目录的证据链。
+- `report.json` 包含状态、覆盖率、模型账本、检索估算、原生消费、证明行数，以及区分生成期与封存/洁净终验期的 `worker_idle_ratio`、`campaign_wall_worker_idle_ratio` 与 `worker_waiting_checker_seconds`。退出码 2 表示 partial 或 blocked。产生任何计费输出前即返回终端 HTTP 拒绝（如 429 重试耗尽或 400/401/403）会按零开销闭合（HTTP 429 自动退避重试，HTTP 400 标记当前 Theory 阻塞而不拖垮整仓）；一旦轮次已产生输出或工具调用却未收到可信 `turn.completed` usage，则严格保留待核对操作，只有核实进程已退出、实际累计费用及凭据后才可用 `recover-close-tail` 闭合。
+- `export` 校验 `repository-seal.json` 的摘要、构建状态、ROOT 和文件列表，把洁净构建时的无埋点 `.thy` 源字节与 `export-manifest.json`（槽位文件名到逻辑 Theory 名、seal ID 与 Spec 归属的映射）写入新目录。依赖的基础会话仍须由数据集提供。导出不会重新调用模型或 Isabelle。审核时还应保留原运行目录的证据链。
 
 ## 计价与限制
 

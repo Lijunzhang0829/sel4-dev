@@ -109,7 +109,8 @@ def provider_requires_auth(settings: dict) -> bool:
     return provider_runtime(settings) is None
 
 
-def prepare_provider_home(home: Path, settings: dict, *, reasoning_effort: str) -> dict | None:
+def prepare_provider_home(home: Path, settings: dict, *, reasoning_effort: str,
+                          container_home: Path | None = Path("/codex-home")) -> dict | None:
     """Materialize public provider metadata in one disposable Codex HOME."""
     runtime = provider_runtime(settings)
     if runtime is None:
@@ -118,12 +119,14 @@ def prepare_provider_home(home: Path, settings: dict, *, reasoning_effort: str) 
     catalog = home / "provider-models.json"
     shutil.copyfile(runtime["model_catalog"], catalog)
     catalog.chmod(0o600)
+    visible_catalog = (Path(container_home) / "provider-models.json") if container_home is not None else catalog
     quoted = json.dumps
     config = (
+        f"approval_policy = \"never\"\n"
         f"model_provider = {quoted(runtime['name'])}\n"
         f"model_reasoning_effort = {quoted(reasoning_effort)}\n"
         f"model_auto_compact_token_limit = {runtime['auto_compact_token_limit']}\n"
-        f"model_catalog_json = {quoted(str(catalog))}\n\n"
+        f"model_catalog_json = {quoted(str(visible_catalog))}\n\n"
         f"[model_providers.{runtime['name']}]\n"
         f"name = {quoted(runtime['name'])}\n"
         f"base_url = {quoted(runtime['base_url'])}\n"
@@ -155,6 +158,7 @@ def clean_runtime_arguments(settings: dict, reasoning_effort: str) -> list[str]:
     """Keep clean-runtime hardening without hiding a generated provider config."""
     arguments = [] if provider_runtime(settings) is not None else ["--ignore-user-config"]
     return [*arguments, "--ignore-rules", "--ephemeral",
+            "-c", 'approval_policy="never"',
             "-c", f'model_reasoning_effort="{reasoning_effort}"',
             "--disable", "apps", "--disable", "plugins",
             "--disable", "remote_plugin", "--disable", "hooks"]

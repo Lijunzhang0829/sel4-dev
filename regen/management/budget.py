@@ -18,15 +18,31 @@ def validate_usage(usage):
     return values
 
 
-def utilization(wall, capacity, slots, worker_seconds, native_metrics):
+def utilization(wall, capacity, slots, worker_seconds, native_metrics, *,
+                generation_wall=None, waiting_checker_seconds=0.0):
     busy = sum(r['execution_seconds'] for r in native_metrics)
     queued = sum(r['queue_seconds'] for r in native_metrics)
+    gen_wall = wall if generation_wall is None else generation_wall
+    gen_idle = (
+        max(0.0, min(1.0, 1 - worker_seconds / (gen_wall * capacity)))
+        if gen_wall and capacity else (0.0 if wall and capacity else None)
+    )
+    total_idle = (
+        max(0.0, min(1.0, 1 - worker_seconds / (wall * capacity)))
+        if wall and capacity else None
+    )
     return {
-        'worker_idle_ratio': 1 - worker_seconds / (wall * capacity) if wall else None,
-        'checker_utilization': busy / (wall * slots) if wall else None,
+        'worker_idle_ratio': gen_idle,
+        'campaign_wall_worker_idle_ratio': total_idle,
+        'checker_utilization': busy / (wall * slots) if wall and slots else None,
         'queue_ratio': queued / (busy + queued) if busy + queued else None,
-        'wall_seconds': wall, 'worker_seconds': worker_seconds,
-        'native_seconds': busy, 'queued_seconds': queued,
+        'wall_seconds': wall,
+        'generation_wall_seconds': gen_wall,
+        'post_generation_wall_seconds': max(0.0, (wall or 0.0) - (gen_wall or 0.0)) if wall is not None else None,
+        'worker_seconds': worker_seconds,
+        'worker_waiting_checker_seconds': waiting_checker_seconds,
+        'native_seconds': busy,
+        'queued_seconds': queued,
     }
 
 
@@ -48,17 +64,29 @@ class Budget:
             CREATE TABLE IF NOT EXISTS native_totals(
                 interval_id INTEGER PRIMARY KEY, execution_seconds REAL, queue_seconds REAL);
         """)
-        if 'observed_usage' not in {row['name'] for row in self.db.execute('PRAGMA table_info(operations)')}:
+        op_cols = {row['name'] for row in self.db.execute('PRAGMA table_info(operations)')}
+        if 'observed_usage' not in op_cols:
             self.db.execute('ALTER TABLE operations ADD COLUMN observed_usage TEXT')
+        if 'waiting_checker' not in op_cols:
+            self.db.execute('ALTER TABLE operations ADD COLUMN waiting_checker REAL DEFAULT 0')
+        iv_cols = {row['name'] for row in self.db.execute('PRAGMA table_info(intervals)')}
+        if 'generation_elapsed' not in iv_cols:
+            self.db.execute('ALTER TABLE intervals ADD COLUMN generation_elapsed REAL')
         self.start_time = clock()
+        self._last_tick = self.start_time
+        self._gen_elapsed = 0.0
         with self.db:
-            self.interval = self.db.execute('INSERT INTO intervals VALUES(NULL,0)').lastrowid
+            self.interval = self.db.execute('INSERT INTO intervals(id, elapsed, generation_elapsed) VALUES(NULL,0,0)').lastrowid
 
     def dispatch_limit_reached(self):
         if 'max_dispatches' not in self.limits:
             return False
         with self.lock:
-            return self.db.execute('SELECT count(*) FROM operations').fetchone()[0] >= self.limits['max_dispatches']
+            counted = self.db.execute(
+                "SELECT count(*) FROM operations "
+                "WHERE coalesce(note, '') != 'zero_output_provider_error:rate_limit_retry'"
+            ).fetchone()[0]
+            return counted >= self.limits['max_dispatches']
 
     def begin(self, key, theory):
         with self.lock, self.db:
@@ -68,10 +96,26 @@ class Budget:
             self.db.execute('INSERT INTO operations(id,theory,started,heartbeat) VALUES(?,?,?,?)',
                             (key, theory, now, now))
 
-    def heartbeat(self, key=None, pid=None, *, observed_usage=None):
+    def ensure_begun(self, key, theory):
+        with self.lock:
+            exists = self.db.execute('SELECT 1 FROM operations WHERE id=?', (key,)).fetchone()
+            if exists is None:
+                self.begin(key, theory)
+
+    def heartbeat(self, key=None, pid=None, *, observed_usage=None, generation_active=None):
         with self.lock, self.db:
             now = self.clock()
-            self.db.execute('UPDATE intervals SET elapsed=? WHERE id=?', (now-self.start_time, self.interval))
+            delta = max(0.0, now - self._last_tick)
+            self._last_tick = now
+            if generation_active is None:
+                has_live_op = self.db.execute('SELECT 1 FROM operations WHERE usage IS NULL LIMIT 1').fetchone() is not None
+                generation_active = bool(key) or has_live_op
+            if generation_active:
+                self._gen_elapsed += delta
+            self.db.execute(
+                'UPDATE intervals SET elapsed=?, generation_elapsed=? WHERE id=?',
+                (now - self.start_time, self._gen_elapsed, self.interval),
+            )
             if key:
                 self.db.execute('UPDATE operations SET heartbeat=?, pid=coalesce(?,pid) WHERE id=? AND usage IS NULL',
                                 (now, pid, key))
@@ -113,7 +157,7 @@ class Budget:
                     shared += row['tokens']
         return {'single_spec_dispatch_tokens': per_spec, 'shared_or_unattributed_tokens': shared}
 
-    def finish(self, key, usage, note='', *, targets=()):
+    def finish(self, key, usage, note='', *, targets=(), waiting_checker=0.0):
         values = validate_usage(usage)
         encoded = json.dumps(values, sort_keys=True)
         with self.lock, self.db:
@@ -127,8 +171,10 @@ class Budget:
             self._check_floor(row, values)
             self.db.execute('INSERT INTO dispatch_scope VALUES(?,?)', (key, json.dumps(sorted(set(targets)))))
             elapsed = (row['heartbeat'] if note else self.clock()) - row['started']
-            self.db.execute('UPDATE operations SET usage=?,tokens=?,elapsed=?,note=? WHERE id=?',
-                            (encoded, values['input_tokens'] + values['output_tokens'], elapsed, note, key))
+            self.db.execute(
+                'UPDATE operations SET usage=?,tokens=?,elapsed=?,note=?,waiting_checker=? WHERE id=?',
+                (encoded, values['input_tokens'] + values['output_tokens'], elapsed, note, float(waiting_checker), key),
+            )
             return True
 
     def pending(self):
@@ -179,11 +225,27 @@ class Budget:
             self.db.execute('INSERT OR REPLACE INTO native_totals VALUES(?,?,?)', (
                 self.interval, sum(r['execution_seconds'] for r in rows), sum(r['queue_seconds'] for r in rows)))
             if workers is not None:
-                wall = self.db.execute('SELECT sum(elapsed) FROM intervals').fetchone()[0]
+                iv = self.db.execute(
+                    'SELECT sum(elapsed), sum(coalesce(generation_elapsed, elapsed)) FROM intervals'
+                ).fetchone()
+                wall = iv[0]
+                gen_wall = iv[1]
                 worker_time = self.db.execute(
-                    'SELECT coalesce(sum(coalesce(elapsed,heartbeat-started)),0) FROM operations').fetchone()[0]
-                return utilization(wall, workers, slots, worker_time, self.db.execute('SELECT * FROM native_totals').fetchall())
+                    'SELECT coalesce(sum(coalesce(elapsed,heartbeat-started)),0) FROM operations'
+                ).fetchone()[0]
+                waiting_checker = self.db.execute(
+                    'SELECT coalesce(sum(waiting_checker),0) FROM operations'
+                ).fetchone()[0]
+                return utilization(
+                    wall,
+                    workers,
+                    slots,
+                    worker_time,
+                    self.db.execute('SELECT * FROM native_totals').fetchall(),
+                    generation_wall=gen_wall,
+                    waiting_checker_seconds=waiting_checker,
+                )
 
     def close(self):
-        self.heartbeat()
+        self.heartbeat(generation_active=False)
         self.db.close()

@@ -98,7 +98,10 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     if not isinstance(source,str) or digest(source) != evidence.get('source_hash'):
         raise ValueError('sealed source hash mismatch')
     match = re.match(r'theory ([A-Za-z0-9_]+)\n',source)
-    if not match or source != renderer.complete_source(graph,proofs,theory_name=match[1]):
+    if not match or source not in (
+        renderer.complete_source(graph, proofs, theory_name=match[1]),
+        renderer.complete_source(graph, proofs, theory_name=match[1], timing_markers=True),
+    ):
         raise ValueError('seal source differs from accepted state')
     if match[1] != _checkpoint_theory_name(graph['file_slot']):
         raise ValueError('published theory name mismatch')

@@ -61,7 +61,16 @@ def verify(campaign):
     if (report['fixed_specs_total'] != len(owners) or report['fixed_specs_completed'] != len(owners)
             or report['model_api_tokens']['total_api_tokens'] != campaign.budget.tokens()):
         raise ValueError('Metrics disagree with frozen coverage or budget ledger')
-    seal = dict(campaign=campaign.identity, theories=required, ownership=owners, build=result, metrics=report)
+    theory_files = {
+        b['checkpoint']: {
+            'theory': b['theory'],
+            'seal_id': b['seal_id'],
+            'source_hash': b['source_hash'],
+        }
+        for b in order
+    }
+    seal = dict(campaign=campaign.identity, theories=required, theory_files=theory_files,
+                ownership=owners, build=result, metrics=report)
     seal['repository_seal'] = digest(seal)
     durable(campaign.root / 'repository-seal.json', seal)
     return seal

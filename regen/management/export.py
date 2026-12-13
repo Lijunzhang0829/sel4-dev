@@ -25,11 +25,35 @@ def export_repository(run, destination):
     if destination.exists():
         raise FileExistsError(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    theory_files = dict(seal.get('theory_files') or {})
+    if not theory_files:
+        for t_name, sid in (seal.get('theories') or {}).items():
+            pub_path = Path(run) / 'theories' / t_name / 'publication.json'
+            if pub_path.is_file():
+                pub = json.loads(pub_path.read_text())
+                ckpt = pub.get('checkpoint_theory')
+                if ckpt:
+                    theory_files[ckpt] = {
+                        'theory': t_name,
+                        'seal_id': sid,
+                        'source_hash': (pub.get('seal_evidence') or {}).get('source_hash'),
+                    }
+    manifest = {
+        'repository_seal': checksum,
+        'session': build['session'],
+        'theories': order,
+        'theory_files': theory_files,
+        'ownership': seal.get('ownership', {}),
+    }
     with TemporaryDirectory(dir=destination.parent) as staging:
         root = Path(staging) / 'repository'
         root.mkdir()
         (root / 'ROOT').write_bytes(build['root_content'].encode())
         for name in order:
             (root / (name + '.thy')).write_bytes(sources[name].encode())
+        (root / 'export-manifest.json').write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + '\n',
+            encoding='utf-8',
+        )
         root.rename(destination)
-    return dict(repository_seal=checksum, theories=order, directory=str(destination))
+    return dict(repository_seal=checksum, theories=order, theory_files=theory_files, directory=str(destination))

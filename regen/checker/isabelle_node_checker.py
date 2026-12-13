@@ -391,7 +391,8 @@ class IsabelleChecker:
     def _source(
         self, graph: dict[str, Any], proofs: dict[str, str], *,
         theory_name: str, target: str | None = None, statements_only: bool = False,
-        diagnostic_markers: bool = False, phase_timing: bool = False, arch_timing: bool = False,
+        diagnostic_markers: bool = False, timing_markers: bool = True,
+        phase_timing: bool = False, arch_timing: bool = False,
         reuse_arch_context: bool = False, reuse_declaration_context: bool = False,
         declaration_audits: dict[str, str] | None = None,
     ) -> str:
@@ -485,7 +486,8 @@ class IsabelleChecker:
                 marker = node_id.replace("\\", "\\\\").replace(chr(34), "\\" + chr(34))
                 blocks.append(f'ML \\<open>writeln "REGEN_NODE {marker}"\\<close>')
             timing_id = node_id.replace("\\", "\\\\").replace(chr(34), "\\" + chr(34))
-            blocks.append(f'ML \\<open>writeln ("REGEN_TIMING_START {timing_id} " ^ Time.toString (Time.now ()))\\<close>')
+            if timing_markers:
+                blocks.append(f'ML \\<open>writeln ("REGEN_TIMING_START {timing_id} " ^ Time.toString (Time.now ()))\\<close>')
             if phase_timing:
                 from regen.checker.node_phase_timing import timed_declaration
                 declaration(node, proof)  # Retain the ordinary forbidden-proof guard.
@@ -499,7 +501,8 @@ class IsabelleChecker:
                         + '\n' + declaration_audits[node_id]))
                 else:
                     blocks.append(declaration(rendered_node, proof))
-            blocks.append(f'ML \\<open>writeln ("REGEN_TIMING_END {timing_id} " ^ Time.toString (Time.now ()))\\<close>')
+            if timing_markers:
+                blocks.append(f'ML \\<open>writeln ("REGEN_TIMING_END {timing_id} " ^ Time.toString (Time.now ()))\\<close>')
             if reuse_node:
                 arch_prefix_names.append(node['name'])
         if arch_open:
@@ -1129,19 +1132,23 @@ class IsabelleChecker:
         }
         return result
 
-    def _complete_theory_source(self, graph, proofs, *, theory_name, diagnostic_markers=False):
+    def _complete_theory_source(self, graph, proofs, *, theory_name, diagnostic_markers=False,
+                                timing_markers=True):
         policy = validate_complete_context_policy(
             getattr(self, 'complete_context_policy', ISOLATED_CONTEXT))
         return self._source(graph, proofs, theory_name=theory_name,
             diagnostic_markers=diagnostic_markers,
+            timing_markers=timing_markers,
             reuse_arch_context=policy == ARCH_REUSE_CONTEXT)
 
     def complete_source(
         self, graph: dict[str, Any], proofs: dict[str, str], *,
-        theory_name: str | None = None,
+        theory_name: str | None = None, timing_markers: bool = False,
     ) -> str:
         stem = theory_name or removesuffix(graph["file_slot"],".thy")
-        return self._complete_theory_source(graph, proofs, theory_name=stem)
+        return self._complete_theory_source(
+            graph, proofs, theory_name=stem, timing_markers=timing_markers
+        )
 
     def check_complete(
         self, graph: dict[str, Any], proofs: dict[str, str],

@@ -21,16 +21,20 @@ from regen.management.lifecycle_tx import migrate, retire, verify_retirement
 from regen.management.recovery import read_bundle, code_fingerprint
 from regen.management.scheduler import Scheduler
 from regen.management.transactions import Journal
-from regen.management.workers import run_worker
+from regen.management.workers import ProviderRateLimitError, ProviderRequestError, run_worker
 
 
 class Campaign(ManagementHooks):
     def __init__(self, root, bundle, checker_factory, *, resume=False, workers=2, slots=1,
                  limits=None, policy='structured_library', environment=None, foundation=None,
-                 seal_retries=1, memory_mb=8192, worker_close_grace=60):
+                 seal_retries=1, rate_limit_retries=2, memory_mb=8192, worker_close_grace=60):
         if type(worker_close_grace) not in (int, float) or not 0 < worker_close_grace < float('inf'):
             raise ValueError('worker_close_grace must be positive and finite')
+        if type(rate_limit_retries) is not int or rate_limit_retries < 0:
+            raise ValueError('rate_limit_retries must be a non-negative integer')
         self.worker_close_grace = worker_close_grace
+        self.rate_limit_retries = rate_limit_retries
+        self._rate_limit_attempts = {}
         if limits is not None and (not isinstance(limits, dict)
                 or set(limits) - {'tokens', 'wall_seconds', 'dispatch_tokens', 'theory_tokens',
                                  'dispatch_soft_tokens', 'theory_soft_tokens', 'max_dispatches'}
@@ -192,15 +196,24 @@ class Campaign(ManagementHooks):
         if self.budget.blocked(ws.theory_id):
             self.scheduler.blocked[ws.theory_id] = 'blocked_budget'
 
-    def dispatch(self, theory=None):
-        if self.stopping.is_set() or self.budget.exhausted():
-            return None
-        if self.budget.dispatch_limit_reached():
-            for name in list(self.scheduler.candidates()):
-                self.scheduler.blocked[name] = 'max_dispatches'
-            return None
-        session = self.scheduler.dispatch(uuid4().hex, theory)
-        if session:
+    def dispatch(self, theory=None, *, reserve_budget=False):
+        with self.scheduler.lock:
+            if self.stopping.is_set() or self.budget.exhausted():
+                return None
+            if self.budget.dispatch_limit_reached():
+                for name in list(self.scheduler.candidates()):
+                    self.scheduler.blocked[name] = 'max_dispatches'
+                return None
+            session = self.scheduler.dispatch(uuid4().hex, theory)
+            if not session:
+                return None
+            if reserve_budget:
+                try:
+                    self.budget.begin(session.worker_id, session.workspace.theory_id)
+                except BaseException:
+                    session.yield_theory('Dispatch reservation cancelled')
+                    self.scheduler.release(session)
+                    raise
             return TheoryAgentHarness(session, library=self.library, management=self, policy=self.policy)
 
     def on_yield(self, *, workspace, checkpoint):
@@ -263,11 +276,25 @@ class Campaign(ManagementHooks):
             retire(self, ws)
 
     def _work(self, harness, command, image, timeout):
+        tid = harness.workspace.theory_id
+        attempts = self._rate_limit_attempts.get(tid, 0)
         try:
             run_worker(harness, self.budget, self.stopping, command, image, timeout,
-                       close_grace=self.worker_close_grace)
+                       close_grace=self.worker_close_grace,
+                       rate_limit_retryable=attempts < self.rate_limit_retries)
+            self._rate_limit_attempts.pop(tid, None)
+        except ProviderRateLimitError as exc:
+            attempts += 1
+            self._rate_limit_attempts[tid] = attempts
+            if attempts > self.rate_limit_retries:
+                self.scheduler.blocked[tid] = f'rate_limited: {exc}'
+            else:
+                self.journal.add('worker_rate_limited', theory=tid, attempt=attempts, reason=str(exc))
+                self.stopping.wait(min(2 ** (attempts - 1), 4))
+        except ProviderRequestError as exc:
+            self.scheduler.blocked[tid] = str(exc)
         except Exception as exc:
-            self.scheduler.blocked[harness.workspace.theory_id] = str(exc)
+            self.scheduler.blocked[tid] = str(exc)
             if any(row['id'] == harness.session.worker_id for row in self.budget.pending()):
                 self.stop()
         finally:
@@ -278,7 +305,6 @@ class Campaign(ManagementHooks):
         with ThreadPoolExecutor(max_workers=self.scheduler.capacity) as workers:
             try:
                 while True:
-                    self.budget.heartbeat()
                     if self.budget.exhausted():
                         self.stop()
                     # Retry at a quiescent boundary, never scan a journal during a commit.
@@ -292,10 +318,12 @@ class Campaign(ManagementHooks):
                                 return dict(status='blocked', reasons={'library': str(exc)},
                                             pending_library=sorted(self.pending_library))
                     while len(active) < self.scheduler.capacity and not self.stopping.is_set():
-                        harness = self.dispatch()
+                        harness = self.dispatch(reserve_budget=True)
                         if harness is None:
                             break
                         active.add(workers.submit(self._work, harness, command, image, timeout))
+                    gen_active = bool(active) or (not self.stopping.is_set() and next(self.scheduler.candidates(), None) is not None)
+                    self.budget.heartbeat(generation_active=gen_active)
                     jobs = set(self.jobs.copy().values())
                     if not active and all(job.done() for job in jobs):
                         for job in jobs:
@@ -309,6 +337,7 @@ class Campaign(ManagementHooks):
             finally:
                 if active:
                     self.stop()
+        self.budget.heartbeat(generation_active=False)
         if self.stopping.is_set():
             return dict(status='partial', reasons=dict(self.scheduler.blocked),
                         pending_usage=self.budget.pending(), metrics=self.report())
@@ -317,7 +346,8 @@ class Campaign(ManagementHooks):
         try:
             return integration.verify(self)
         except sqlite3.OperationalError as exc:
-            return dict(status='blocked', reasons={'library': str(exc)})
+            return dict(status='blocked', reasons={'library': str(exc)},
+                        pending_library=sorted(self.pending_library))
 
     def stop(self):
         self.stopping.set()
@@ -326,7 +356,7 @@ class Campaign(ManagementHooks):
         verify_retirement(self, ws)
 
     def report(self):
-        self.budget.heartbeat()
+        self.budget.heartbeat(generation_active=False)
         metrics = self.library.campaign_metrics_report(list(self.workspaces.values()), policy=self.policy)
         if isinstance(self.identity['environment'], dict) and self.identity['environment'].get('model') == 'gpt-6.2-sol':
             from regen.management.pricing import sol_estimate

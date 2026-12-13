@@ -42,8 +42,8 @@ def recover(args):
             budget.close()
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog='python3 -m regen.management')
+def main(argv=None, *, prog='python3 -m regen.management'):
+    parser = argparse.ArgumentParser(prog=prog)
     sub = parser.add_subparsers(dest='action', required=True)
     for action in ('run', 'resume'):
         p = sub.add_parser(action)

@@ -168,16 +168,17 @@ class ModelIsolation:
     def command(self,logical):
         entry=Path(__file__).with_name('model_isolation_entry.py').resolve()
         uid,gid=os.getuid(),os.getgid()
+        container_home = '/codex-home'
         args=['docker','run','--rm','-i','--name',self.name,'--network','none','--read-only',
               '--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=128',
               '--memory=2g','--memory-swap=2g','--cpus=2','--user',str(uid)+':'+str(gid),
               '--tmpfs','/tmp:rw,nosuid,nodev,size=268435456',
               '--mount',f'type=bind,src={self.client},dst={self.client},readonly',
               '--mount',f'type=bind,src={self.cwd},dst={self.cwd}',
-              '--mount',f'type=bind,src={self.home},dst={self.home}',
+              '--mount',f'type=bind,src={self.home},dst={container_home}',
               '--mount',f'type=bind,src={self.root},dst=/transport,readonly',
               '--mount',f'type=bind,src={entry},dst=/entry.py,readonly',
-              '--workdir',str(self.cwd),'-e','CODEX_HOME='+str(self.home),'-e','HOME='+str(self.home),
+              '--workdir',str(self.cwd),'-e','CODEX_HOME='+container_home,'-e','HOME='+container_home,
               '-e','HTTP_PROXY=http://127.0.0.1:17891','-e','HTTPS_PROXY=http://127.0.0.1:17891',
               '-e','ALL_PROXY=http://127.0.0.1:17891','-e','NO_PROXY=','-e','LANG=C.UTF-8',
               self.image,'python3','/entry.py',base64.b64encode(json.dumps(logical).encode()).decode()]

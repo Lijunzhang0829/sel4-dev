@@ -328,7 +328,7 @@ class TheoryAgentHarness:
 
     def __init__(self, session: TheorySession, *, library: ProofLibrary,
                  management: ManagementHooks, policy: str = 'structured_library',
-                 agent_workdir: Path | None = None):
+                 agent_workdir: Path | None = None, max_tool_calls: int = 400):
         if policy not in POLICIES:
             raise ValueError(f'Unsupported Library policy: {policy}')
         self.session = session
@@ -336,6 +336,8 @@ class TheoryAgentHarness:
         self.library = library
         self.management = management
         self.policy = policy
+        self.max_tool_calls = int(max_tool_calls)
+        self.waiting_checker_seconds = 0.0
         self.agent_workdir = Path(agent_workdir).resolve() if agent_workdir else None
         if self.agent_workdir is not None:
             self.agent_workdir.mkdir(parents=True, exist_ok=True)
@@ -404,6 +406,12 @@ class TheoryAgentHarness:
         if not isinstance(params, dict):
             return {'ok': False, 'error_type': 'ValueError', 'error': 'params must be a JSON object'}
         try:
+            with self._metrics_lock:
+                call_index = self._total_calls + 1
+            if self.max_tool_calls > 0 and call_index > self.max_tool_calls and action not in {'yield_theory', 'request_seal'}:
+                raise RuntimeError(
+                    f'Dispatch tool-call cap ({self.max_tool_calls}) reached; call yield_theory or request_seal'
+                )
             if 'request_id' in params and action in {
                     'request_import', 'request_seal', 'propose_migrate_spec', 'yield_theory',
                     'edit_proof', 'edit_proofs', 'add_helper', 'submit_check', 'propose_generalization'}:
@@ -429,8 +437,11 @@ class TheoryAgentHarness:
                             helper = meta['consumption_ledger']['helpers'].get(key, {})
                             self.spec_targets.update(helper.get('intended_consumers', ()))
             resp = {'ok': True, 'action': action, 'data': data}
-            if self.budget_warnings:
-                resp['budget_warnings'] = list(self.budget_warnings)
+            warnings = list(self.budget_warnings)
+            if self.max_tool_calls > 0 and call_index >= int(self.max_tool_calls * 0.85):
+                warnings.append('dispatch_tool_calls_near_limit')
+            if warnings:
+                resp['budget_warnings'] = warnings
         except (
             StaleLeaseError,
             StaleOwnershipError,
@@ -448,7 +459,12 @@ class TheoryAgentHarness:
                 'error_type': type(exc).__name__,
                 'error': str(exc),
             }
-        elapsed_ms = round((time.monotonic() - t0) * 1000.0, 3)
+        elapsed_s = time.monotonic() - t0
+        elapsed_ms = round(elapsed_s * 1000.0, 3)
+        is_native_wait = (
+            action in {'wait_check', 'check_sketch', 'request_seal', 'request_import'}
+            or (action == 'lib_query' and bool(params.get('native_rerank', False)))
+        )
         resp_chars = len(json.dumps(resp, ensure_ascii=False))
         if action in {'lib_query', 'lib_expand', 'lib_new_since'} and resp.get('ok'):
             self.workspace.record_retrieval_delivery(chars=resp_chars)
@@ -456,7 +472,9 @@ class TheoryAgentHarness:
             self._total_calls += 1
             if not resp.get('ok', False):
                 self._error_calls += 1
-            if action not in {'wait_check', 'check_sketch', 'request_seal', 'request_import'}:
+            if is_native_wait:
+                self.waiting_checker_seconds += elapsed_s
+            else:
                 self._non_native_calls += 1
                 self._non_native_ms_sum += elapsed_ms
                 if elapsed_ms > self._max_non_native_ms:
