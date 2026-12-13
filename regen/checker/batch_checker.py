@@ -308,8 +308,13 @@ class BatchWorker(PrefixWorker):
                 audit = {'audit_content':content,
                     'audit_sha256':hashlib.sha256(content.encode()).hexdigest(),
                     'audit':str(audit_path), 'request_id':self.index, 'worker':self.name}
-                validate_native_audit(audit, prefix=self.base, delta=suffix,
-                    names=names, imports=self.imports, label=self.label)
+                parsed = validate_native_audit(audit, prefix=self.base, delta=suffix,
+                    names=names, imports=self.imports, label=self.label,
+                    expected_version='4')
+                audit['dependency_status'] = parsed['dependency_status']
+                audit['signature_status'] = parsed['signature_status']
+                audit['fact_dependencies'] = parsed['fact_dependencies']
+                audit['fact_signatures'] = parsed['fact_signatures']
             except (OSError, ValueError) as error:
                 self.pending = None
                 raise RuntimeError('incremental audit transport failure: ' + str(error)) from error

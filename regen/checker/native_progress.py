@@ -26,6 +26,8 @@ def read_progress(root, stem, worker, token):
             timings[item.get('name')] = seconds
         return dict(policy=POLICY, diagnostic_only=True, worker=worker,
             request=stem, token=token, stage=node.get('stage'),
+            candidate_start_us=int(node.get('candidate_start_us') or 0),
+            candidate_end_us=int(node.get('candidate_end_us') or 0),
             command=node.get('command'), line=node.get('line'),
             last_completed_command=node.get('last_completed_command'),
             last_completed_line=node.get('last_completed_line'), phase_seconds=timings,

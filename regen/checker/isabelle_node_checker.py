@@ -86,11 +86,16 @@ def parse_automation_snapshot(path: Path, *, node_id: str) -> dict[str, Any]:
 
 def parse_proof_dependencies(path: Path, *, node_id: str) -> dict[str, Any]:
     dependencies = []
+    exported_facts = []
     has_skip_proof = None
     oracle_count = None
     for kind, fields in parse_hex_tsv(path):
         if kind == "THM_DEP" and len(fields) == 2:
             dependencies.append({
+                "canonical_name": fields[0], "fact_index": int(fields[1]),
+            })
+        elif kind == "EXPORTED_THM" and len(fields) == 2:
+            exported_facts.append({
                 "canonical_name": fields[0], "fact_index": int(fields[1]),
             })
         elif kind == "HAS_SKIP_PROOF" and len(fields) == 1:
@@ -108,6 +113,8 @@ def parse_proof_dependencies(path: Path, *, node_id: str) -> dict[str, Any]:
     }
     if oracle_count is not None:
         identity["oracle_count"] = oracle_count
+    if exported_facts:
+        identity["exported_facts"] = exported_facts
     result = {**identity, "node_id": node_id}
     result["dependency_set_id"] = "dependencies-" + sha256_json(identity)[:20]
     return result
@@ -232,6 +239,14 @@ local
     else error ("Audit target depends on oracle: " ^ quote target_name);
   val dependencies = Thm_Deps.thm_deps thy targets;
 in
+  val _ = List.app
+    (fn (idx, thm) =>
+      let val (cname, fidx) =
+        (case Global_Theory.lookup_thm thy thm of
+          SOME (_, pair) => pair
+        | NONE => (target_name, idx))
+      in row stream "EXPORTED_THM" [cname, string_of_int fidx] end)
+    (map_index I targets);
   val _ = List.app
     (fn (_, (name, index)) =>
       row stream "THM_DEP" [name, string_of_int index]) dependencies;
@@ -359,7 +374,14 @@ class IsabelleChecker:
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.generated_dir.mkdir(parents=True, exist_ok=True)
 
+    @property
+    def provider_closure(self):
+        return list(self.previous_theories)
+
     def imports(self) -> list[str]:
+        direct = getattr(self, 'direct_provider_theories', None)
+        if direct is not None:
+            return [f"Generated_Refine.{name}" for name in direct] or [self.base_import]
         if self.previous_theories:
             if self.import_all_previous:
                 return [f"Generated_Refine.{name}" for name in self.previous_theories]
@@ -537,7 +559,10 @@ class IsabelleChecker:
         configure_command(self, command)
         for catalog in catalogs(self):
             command.extend(["-d", catalog])
-        command.extend(["-d", self.base_catalog])
+        if (self.base_session not in {"HOL", "Pure"}
+                or (self.semantic_workspace / "ROOT").is_file()
+                or (self.semantic_workspace / "ROOTS").is_file()):
+            command.extend(["-d", self.base_catalog])
         if (self.generated_dir / "ROOT").is_file():
             command.extend(["-d", "/generated"])
         resources = CURRENT_RESOURCES.get()

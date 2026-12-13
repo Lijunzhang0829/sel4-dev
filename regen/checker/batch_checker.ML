@@ -20,6 +20,7 @@ local
   val completed = Unsynchronized.ref ([] : (string * string) list);
   val stage = Unsynchronized.ref "prefix_execute";
   val stage_since = Unsynchronized.ref (Time.now ());
+  val candidate_interval = Unsynchronized.ref ("", "");
   val phase_times = Unsynchronized.ref ([] : (string * real) list);
   val current_command = Unsynchronized.ref ("", "");
   val reuse_observation = Unsynchronized.ref (NONE : (unit -> XML.tree option) option);
@@ -53,12 +54,17 @@ local
     in publish (stem ^ ".progress.xml") (XML.string_of (XML.Elem (("native_progress",
          [("worker", worker_id), ("request", stem),
           ("token", read (stem ^ ".progress_token")), ("stage", !stage),
+          ("candidate_start_us", #1 (!candidate_interval)), ("candidate_end_us", #2 (!candidate_interval)),
           ("command", command), ("line", line),
           ("last_completed_command", last), ("last_completed_line", last_line)]),
           [XML.Elem (("timings", []), timing)]))) end);
   fun set_stage name =
     let val now = Time.now ();
         val elapsed = Time.toReal (Time.- (now, !stage_since));
+        val stamp = LargeInt.toString (Time.toMicroseconds now);
+        val _ = if name = "candidate_execute" then candidate_interval := (stamp, "")
+                else if !stage = "candidate_execute" then candidate_interval := (#1 (!candidate_interval), stamp)
+                else ();
     in phase_times := AList.map_default (op =) (!stage, 0.0) (fn x => x + elapsed) (!phase_times);
        stage := name; stage_since := now; progress () end;
   val requested_checkpoints = Unsynchronized.ref ([] : (int * string * string) list);
@@ -179,14 +185,41 @@ local
                   [full] => full
                 | [] => error ("Missing generated fact: " ^ quote name)
                 | _ => error ("Ambiguous generated fact: " ^ quote name));
+        fun add_type_constrs (Type (c, Ts)) acc = fold add_type_constrs Ts (insert (op =) c acc)
+          | add_type_constrs _ acc = acc;
+        fun strip_trueprop (Const ("HOL.Trueprop", _) $ t) = t
+          | strip_trueprop t = t;
+        fun term_head t =
+          (case Term.head_of (strip_trueprop t) of
+            Const (c, _) => c
+          | Free (x, _) => "Free:" ^ x
+          | Var ((x, _), _) => "Var:" ^ x
+          | Bound _ => "Bound"
+          | Abs _ => "Abs"
+          | _ => "");
+        fun thm_signature (idx, thm) =
+          let
+            val prop = Thm.full_prop_of thm;
+            val digest = "isabelle-term-yxml-sha1:" ^
+              SHA1.rep (SHA1.digest (YXML.string_of_body (Term_XML.Encode.term_raw prop)));
+            val prems = Logic.strip_imp_prems prop;
+            val concl = Logic.strip_imp_concl prop;
+            val head = term_head concl;
+            val consts = sort_strings (Term.add_const_names prop []);
+            val types = sort_strings (Term.fold_types add_type_constrs prop []);
+          in (idx, digest, head, length prems, consts, types) end;
         fun fact name =
-          let val thms = Global_Theory.get_thms theory (exported name);
+          let val full_name = exported name;
+              val thms = Global_Theory.get_thms theory full_name;
               val _ = if null thms then error "Empty audited fact" else ();
               val _ = Thm.consolidate thms;
               val _ = if Thm_Deps.has_skip_proof thms then error "skip_proof dependency" else ();
               val _ = if null (Thm_Deps.all_oracles thms) then () else error "oracle dependency";
-          in writeln ("REGEN_BATCH_CLEAN " ^ name) end;
-    in List.app fact names end;
+              val deps = map #2 (Thm_Deps.thm_deps theory thms);
+              val sigs = map thm_signature (map_index I thms);
+              val _ = writeln ("REGEN_BATCH_CLEAN " ^ name);
+          in (name, full_name, deps, sigs) end;
+    in map fact names end;
   val initial_text = read "prefix";
   val _ = load_checkpoints "initial";
   val initial = execute (Position.line_file (the (Int.fromString (read "initial_line")))
@@ -199,12 +232,27 @@ local
   val pending = Unsynchronized.ref (NONE : (Toplevel.state * string) option);
   val checkpoints = Unsynchronized.ref
     ((read "prefix_key", initial, initial_text) :: !captured_checkpoints);
-  fun publish_audit stem delta names = publish (stem ^ ".audit.xml")
-    (XML.string_of (XML.Elem (("batch_audit", [("version","2"),
+  fun publish_audit stem delta audited = publish (stem ^ ".audit.xml")
+    (XML.string_of (XML.Elem (("batch_audit", [("version","4"),
       ("worker",worker_id),("request",stem),("theory",theory_name)]),
       [element "prefix" (!base_text), element "delta" delta,
        XML.Elem (("imports",[]), map (element "import") imports),
-       XML.Elem (("facts",[]), map (element "fact") names)])));
+       XML.Elem (("facts",[]), map (element "fact" o #1) audited),
+       XML.Elem (("dependencies",[]),
+         map (fn (name, full_name, deps, _) =>
+           XML.Elem (("target", [("name", name), ("exported", full_name)]),
+             map (fn (dep_name, dep_idx) =>
+               XML.Elem (("dep", [("canonical_name", dep_name),
+                 ("fact_index", string_of_int dep_idx)]), [])) deps)) audited),
+       XML.Elem (("signatures",[]),
+         map (fn (name, full_name, _, sigs) =>
+           XML.Elem (("target", [("name", name), ("exported", full_name)]),
+             map (fn (idx, digest, head, prem_count, consts, types) =>
+               XML.Elem (("thm", [("index", string_of_int idx),
+                 ("prop_digest", digest), ("concl_head", head),
+                 ("prem_count", string_of_int prem_count)]),
+                 (map (fn c => XML.Elem (("const", [("name", c)]), [])) consts) @
+                 (map (fn ty => XML.Elem (("type", [("name", ty)]), [])) types))) sigs)) audited)])));
   val _ = set_stage "ready";
   val _ = write "ready" "ready";
   fun loop n =
@@ -215,7 +263,7 @@ local
       val stem = Int.toString n;
       val _ = (active := SOME stem; completed := []; current_command := ("", "");
                reuse_observation := NONE; reuse_deadline := NONE;
-               stage := "request_received"; stage_since := Time.now (); phase_times := [];
+               candidate_interval := ("", ""); stage := "request_received"; stage_since := Time.now (); phase_times := [];
                progress ());
       val _ = if member (op =) ["check", "sketch"] (read (stem ^ ".action")) then
         let val seconds = if File.exists (path (stem ^ ".candidate_timeout"))
@@ -308,9 +356,9 @@ local
             (fn () =>
               let val next = execute position delta (!base);
                   val _ = set_stage "candidate_audit";
-                  val _ = audit names next;
+                  val audited = audit names next;
                   val _ = set_stage "audit_publication";
-                  val _ = publish_audit stem delta names;
+                  val _ = publish_audit stem delta audited;
               in next end) ();
           (* Native evidence is complete before the response becomes visible.
              stdout remains diagnostic and may be delivered asynchronously. *)

@@ -1,0 +1,1 @@
+"""Campaign coordination for ProofMason."""

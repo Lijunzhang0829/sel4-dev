@@ -187,8 +187,10 @@ class StandaloneAndSealAuditRegressionTests(unittest.TestCase):
                     log.write_text("ok\n")
                     return {"verdict": "green", "returncode": 0, "source": str(p), "log": str(log), "wall_ms": 5}
 
-            ev = proof_batches.check_batch(FakeColdChecker(), old_state, candidate)
-            self.assertEqual(ev["node_results"]["c1"]["verdict"], "green")
+            with patch.dict("sys.modules", {"regen.planning.batch_routes": None, "regen.planning.proof_graph": None}):
+                ev = proof_batches.check_batch(FakeColdChecker(), old_state, candidate)
+            self.assertEqual(ev["node_results"][0]["node_id"], "c1")
+            self.assertEqual(ev["node_results"][0]["status"], "audited_green")
             proof_batches.validate_batch_commit(old_state, candidate, ev)
 
     def test_standalone_checker_policy_and_committed_prefix_source(self):
@@ -523,6 +525,67 @@ class BatchCheckpointAndRuntimeRegressionTests(unittest.TestCase):
             self.assertEqual(len(repairs), 1)
             self.assertEqual((dest / "poly" / "Base").read_bytes(), b"GOOD")
             self.assertEqual(Path(repairs[0]["quarantine"]).read_bytes(), b"BAD")
+
+    def test_hol_and_non_sel4_batch_render_and_validate_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for base_sess in ("HOL", "Intervaltree_Project_Base"):
+                with self.subTest(base_session=base_sess):
+                    checker = IsabelleChecker(
+                        root / f"run-{base_sess}",
+                        root / f"work-{base_sess}",
+                        l4v_dir=root,
+                        semantic_workspace=root,
+                        heaps_dir=root,
+                        base_session=base_sess,
+                        base_import="Main",
+                    )
+                    checker.batch_incremental = False
+
+                    def fake_check(source_text, label, **kwargs):
+                        self.assertNotIn("\nunbundle l4v_word_context\n", source_text)
+                        self.assertIn("Bundle.check", source_text)
+                        src_file = checker.work_dir / f"{label}.thy"
+                        log_file = checker.work_dir / f"{label}.log"
+                        src_file.parent.mkdir(parents=True, exist_ok=True)
+                        src_file.write_text(source_text, encoding="utf-8")
+                        log_file.write_text("OK\n", encoding="utf-8")
+                        return {
+                            "verdict": "green",
+                            "returncode": 0,
+                            "diagnostic": "",
+                            "source": str(src_file),
+                            "log": str(log_file),
+                            "wall_ms": 1,
+                        }
+
+                    checker._check = fake_check
+                    pkg = {
+                        "theory": "HolBatch",
+                        "file_slot": "HolBatch.thy",
+                        "contracts": [{"id": "c1", "name": "t1", "role": "contract", "statement": 'lemma t1: "True"'}],
+                    }
+                    g0 = proof_batches._standalone_build_graph(pkg, {}, run_id="r1", revision=1)
+                    old = {"status": "open", "graph": g0, "proofs": {}, "accepted_order": []}
+                    cand = proof_batches.prepare_batch(
+                        pkg,
+                        old,
+                        {
+                            "graph": {
+                                "generated_nodes": [
+                                    {"id": "h1", "name": "h_aux", "role": "helper", "statement": 'lemma h_aux: "True"'}
+                                ]
+                            },
+                            "proofs": {"c1": "by simp"},
+                            "reason": "prove c1 with unproved helper declaration",
+                        },
+                    )
+                    # Changed declaration without proving h1 triggers graph_check + candidate check!
+                    ev = proof_batches.check_batch(checker, old, cand)
+                    self.assertEqual(ev["base_session"], base_sess)
+                    self.assertIsNotNone(ev["graph_check"])
+                    self.assertEqual(ev["check"]["verdict"], "green")
+                    proof_batches.validate_batch_commit(old, cand, ev)
 
 
 if __name__ == "__main__":

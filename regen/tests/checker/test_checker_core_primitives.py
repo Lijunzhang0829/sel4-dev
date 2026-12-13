@@ -189,13 +189,90 @@ class CommandSafetyAndAuditTests(unittest.TestCase):
             "audit_content": raw,
             "audit_sha256": hashlib.sha256(raw.encode()).hexdigest(),
         }
-        batch_audit.validate_native_audit(
+        parsed_v2 = batch_audit.validate_native_audit(
             check, prefix=prefix, delta=delta, names=names, imports=imports, label="Demo"
         )
+        self.assertEqual(parsed_v2["version"], "2")
+        self.assertEqual(parsed_v2["dependency_status"], "uncollected")
+        self.assertEqual(parsed_v2["fact_dependencies"]["d"]["status"], "uncollected")
         with self.assertRaises(ValueError):
             batch_audit.validate_native_audit(
                 check, prefix=prefix, delta=delta, names=names, imports=imports, label="WrongTheory"
             )
+
+        root_v3 = ET.Element("batch_audit", {"version": "3", "worker": "w1", "request": "2", "theory": "Demo"})
+        ET.SubElement(root_v3, "prefix").text = prefix
+        ET.SubElement(root_v3, "delta").text = delta + 'lemma e: "True" using d by simp\n'
+        imp_v3 = ET.SubElement(root_v3, "imports")
+        ET.SubElement(imp_v3, "import").text = "Main"
+        facts_v3 = ET.SubElement(root_v3, "facts")
+        ET.SubElement(facts_v3, "fact").text = "d"
+        ET.SubElement(facts_v3, "fact").text = "e"
+        deps_v3 = ET.SubElement(root_v3, "dependencies")
+        ET.SubElement(deps_v3, "target", {"name": "d", "exported": "Demo.d"})
+        t_e = ET.SubElement(deps_v3, "target", {"name": "e", "exported": "Demo.e"})
+        ET.SubElement(t_e, "dep", {"canonical_name": "Demo.d", "fact_index": "0"})
+        raw_v3 = ET.tostring(root_v3, encoding="unicode")
+        check_v3 = {
+            "worker": "w1",
+            "request_id": 2,
+            "audit_content": raw_v3,
+            "audit_sha256": hashlib.sha256(raw_v3.encode()).hexdigest(),
+        }
+        parsed_v3 = batch_audit.validate_native_audit(
+            check_v3,
+            prefix=prefix,
+            delta=delta + 'lemma e: "True" using d by simp\n',
+            names=["d", "e"],
+            imports=["Main"],
+            label="Demo",
+            expected_version="3",
+        )
+        self.assertEqual(parsed_v3["dependency_status"], "audited")
+        self.assertEqual(parsed_v3["fact_dependencies"]["d"]["status"], "audited_empty")
+        self.assertEqual(parsed_v3["fact_dependencies"]["d"]["dependencies"], [])
+        self.assertEqual(parsed_v3["fact_dependencies"]["e"]["status"], "audited_nonempty")
+        self.assertEqual(
+            parsed_v3["fact_dependencies"]["e"]["dependencies"],
+            [{"canonical_name": "Demo.d", "fact_index": 0}],
+        )
+        self.assertEqual(parsed_v3["signature_status"], "uncollected")
+
+        root_v4 = ET.Element("batch_audit", {"version": "4", "worker": "w1", "request": "3", "theory": "Demo"})
+        ET.SubElement(root_v4, "prefix").text = prefix
+        ET.SubElement(root_v4, "delta").text = delta
+        imp_v4 = ET.SubElement(root_v4, "imports")
+        ET.SubElement(imp_v4, "import").text = "Main"
+        facts_v4 = ET.SubElement(root_v4, "facts")
+        ET.SubElement(facts_v4, "fact").text = "d"
+        deps_v4 = ET.SubElement(root_v4, "dependencies")
+        ET.SubElement(deps_v4, "target", {"name": "d", "exported": "Demo.d"})
+        sigs_v4 = ET.SubElement(root_v4, "signatures")
+        sig_t = ET.SubElement(sigs_v4, "target", {"name": "d", "exported": "Demo.d"})
+        thm_el = ET.SubElement(sig_t, "thm", {
+            "index": "0",
+            "prop_digest": "isabelle-term-yxml-sha1:" + ("b" * 40),
+            "concl_head": "HOL.eq",
+            "prem_count": "1",
+        })
+        ET.SubElement(thm_el, "const", {"name": "HOL.eq"})
+        ET.SubElement(thm_el, "type", {"name": "Nat.nat"})
+        raw_v4 = ET.tostring(root_v4, encoding="unicode")
+        check_v4 = {
+            "worker": "w1",
+            "request_id": 3,
+            "audit_content": raw_v4,
+            "audit_sha256": hashlib.sha256(raw_v4.encode()).hexdigest(),
+        }
+        parsed_v4 = batch_audit.validate_native_audit(
+            check_v4, prefix=prefix, delta=delta, names=["d"],
+            imports=["Main"], label="Demo", expected_version="4",
+        )
+        self.assertEqual(parsed_v4["version"], "4")
+        self.assertEqual(parsed_v4["signature_status"], "audited")
+        self.assertEqual(parsed_v4["fact_signatures"]["d"]["thms"][0]["concl_head"], "HOL.eq")
+        self.assertEqual(parsed_v4["fact_signatures"]["d"]["thms"][0]["consts"], ["HOL.eq"])
+        self.assertEqual(parsed_v4["fact_signatures"]["d"]["thms"][0]["types"], ["Nat.nat"])
 
 
 class ObservationAndPremiseStructureTests(unittest.TestCase):

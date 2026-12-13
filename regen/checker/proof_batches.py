@@ -343,21 +343,32 @@ def _standalone_build_graph(package, plan, *, run_id, revision):
 
 def _standalone_node_results(old, candidate, evidence):
     check = evidence.get('check') or {}
-    verdict = check.get('verdict', 'red')
-    additions = [k for k in candidate.get('accepted_order', []) if k not in old.get('proofs', {})]
-    if verdict == 'green':
-        return {k: {'status': 'proved', 'verdict': 'green'} for k in additions}
-    failed = check.get('failed_declaration_id') or check.get('failed_node_id')
-    last_marker = check.get('last_diagnostic_marker')
-    results = {}
-    for key in additions:
-        if failed is not None:
-            status = 'failed' if key == failed else 'unknown'
-        elif last_marker is not None:
-            status = 'failed' if key == last_marker else 'unknown'
-        else:
-            status = 'failed'
-        results[key] = {'status': status, 'verdict': verdict}
+    new = [k for k in candidate.get('accepted_order', []) if k not in old.get('proofs', {})]
+    log = check.get('log_content', '')
+    started = re.findall(r'^REGEN_NODE (.+)$', log, re.M)
+    ended = set(re.findall(r'^REGEN_TIMING_END (\S+) ', log, re.M))
+    failed = next((k for k in reversed(started) if k in new and k not in ended), None)
+    graph_failed = (
+        evidence.get('graph_check') is not None
+        and evidence['graph_check'].get('verdict') != 'green'
+    )
+    results = []
+    for key in new:
+        status = (
+            'not_checked' if check.get('failure_scope') == 'native_preparation' else
+            'undetermined' if check.get('verdict') == 'undetermined' else
+            'audited_green' if check.get('verdict') == 'green' else
+            'declaration_rejected' if graph_failed else
+            'completed_uncommitted' if key in ended else
+            'failed' if key == failed else
+            'not_reached' if failed and key not in started else 'unknown'
+        )
+        results.append({
+            'node_id': key,
+            'status': status,
+            'accepted': False,
+            'notice': 'Only an entirely GREEN batch may be committed. Completed commands are not independent proof audit.',
+        })
     return results
 
 
@@ -475,10 +486,11 @@ def _binding(state):
     return digest({k: state[k] for k in ('graph', 'proofs', 'accepted_order')})
 
 
-def _render(graph, proofs, imports, label):
+def _render(graph, proofs, imports, label, *, base_session='Semantic_Base'):
     # Reuse the authoritative declaration/context renderer without subprocesses.
     renderer = object.__new__(IsabelleChecker)
     renderer.imports = lambda: imports
+    renderer.base_session = base_session
     return renderer._source(graph, proofs, theory_name=label, diagnostic_markers=True)
 
 
@@ -517,6 +529,7 @@ def _batch_timeout_evidence(timeout_result, checker, old, candidate):
         'new_binding': _binding(candidate),
         'graph_check': None,
         'imports': imports,
+        'base_session': getattr(checker, 'base_session', 'Semantic_Base'),
         'label': 'Batch_Check_' + digest(imports)[:16],
         'check': frozen_check,
     }
@@ -534,9 +547,11 @@ def check_batch(checker, old, candidate):
     coverage = _batch_declaration_coverage(old, candidate)
     graph_check = (freeze_evidence(check_declarations(checker, candidate['graph']))
                    if _declarations(old) != _declarations(candidate) and coverage is None else None)
+    base_session = getattr(checker, 'base_session', 'Semantic_Base')
     evidence = {'schema_version': 1, 'old_binding': _binding(old),
                 'new_binding': _binding(candidate), 'graph_check': graph_check,
-                'imports': checker.imports(), 'label': 'Batch_Check_' + digest(checker.imports())[:16]}
+                'imports': checker.imports(), 'base_session': base_session,
+                'label': 'Batch_Check_' + digest(checker.imports())[:16]}
     if coverage is not None:
         evidence['declaration_coverage'] = coverage
     additions = set(candidate['proofs']) - set(old['proofs'])
@@ -548,7 +563,8 @@ def check_batch(checker, old, candidate):
         import time
         batch_started = time.monotonic()
         candidate_timeout = getattr(checker, 'batch_candidate_timeout', 300)
-        source = _render(candidate['graph'], candidate['proofs'], evidence['imports'], evidence['label'])
+        source = _render(candidate['graph'], candidate['proofs'], evidence['imports'],
+                         evidence['label'], base_session=base_session)
         result = None
         if getattr(checker, 'batch_incremental', False):
             from regen.checker.batch_checker import BatchWorker, body
@@ -560,7 +576,8 @@ def check_batch(checker, old, candidate):
                 if node['id'] in candidate['proofs']:
                     _safe_text(node['statement'], statement=True)
                     _safe_text(candidate['proofs'][node['id']])
-            prefix_source = _render(old['graph'], old['proofs'], evidence['imports'], evidence['label'])
+            prefix_source = _render(old['graph'], old['proofs'], evidence['imports'],
+                                    evidence['label'], base_session=base_session)
             failure_stage = 'prefix-startup-or-alignment'
             candidate_worker = None
             try:
@@ -728,7 +745,8 @@ def check_batch(checker, old, candidate):
             from regen.checker._runtime_io import emit_event
             from regen.checker.batch_checker import body
             from uuid import uuid4
-            timing_prefix = _render(old['graph'], old['proofs'], evidence['imports'], evidence['label'])
+            timing_prefix = _render(old['graph'], old['proofs'], evidence['imports'],
+                                    evidence['label'], base_session=base_session)
             uid = 'cold-candidate:' + uuid4().hex
             native_binding = {
                 'prefix_sha256':hashlib.sha256(body(timing_prefix).encode()).hexdigest(),
@@ -808,10 +826,12 @@ def validate_batch_commit(old, new, evidence):
     if coverage is not None and (graph_check is not None
             or coverage != _batch_declaration_coverage(old, new)):
         raise ValueError('invalid proof-batch declaration coverage')
+    base_session = evidence.get('base_session', 'Semantic_Base')
     if graph_check is not None:
         _green(graph_check)
         renderer = object.__new__(IsabelleChecker)
         renderer.imports = lambda: evidence['imports']
+        renderer.base_session = base_session
         # Old document journals and checker adapters used Graph_Check labels.
         # Accept only exact renderings of the candidate for the allowed names;
         # this does not relax statement, context, imports or byte binding.
@@ -838,16 +858,18 @@ def validate_batch_commit(old, new, evidence):
     _green(evidence['check'])
     additions = set(new['proofs']) - set(old['proofs'])
     if additions:
-        source = _render(new['graph'], new['proofs'], evidence['imports'], evidence['label'])
+        source = _render(new['graph'], new['proofs'], evidence['imports'],
+                         evidence['label'], base_session=base_session)
         if evidence['check']['source_content'] != source:
             raise ValueError('batch checker source does not exactly match candidate')
-        from regen.checker.batch_audit import PROTOCOL, validate_native_audit
+        from regen.checker.batch_audit import PROTOCOL, PROTOCOL_V2, PROTOCOL_V3, validate_native_audit
         protocol = evidence['check'].get('incremental')
-        if protocol not in (None, False, 'audited-batch-worker-v1', PROTOCOL):
+        if protocol not in (None, False, 'audited-batch-worker-v1', PROTOCOL_V2, PROTOCOL_V3, PROTOCOL):
             raise ValueError('unsupported incremental batch evidence protocol')
-        if protocol in ('audited-batch-worker-v1', PROTOCOL):
+        if protocol in ('audited-batch-worker-v1', PROTOCOL_V2, PROTOCOL_V3, PROTOCOL):
             from regen.checker.batch_checker import body
-            prefix = body(_render(old['graph'], old['proofs'], evidence['imports'], evidence['label']))
+            prefix = body(_render(old['graph'], old['proofs'], evidence['imports'],
+                                  evidence['label'], base_session=base_session))
             full = body(source)
             check = evidence['check']
             names = {n['id']:n['name'] for n in new['graph']['nodes']}
@@ -857,9 +879,11 @@ def validate_batch_commit(old, new, evidence):
                     or check.get('delta_sha256') != hashlib.sha256(full[len(prefix):].encode()).hexdigest()
                     or check.get('audited_facts') != expected):
                 raise ValueError('incremental batch source/audit binding mismatch')
-            if protocol == PROTOCOL:
+            if protocol in (PROTOCOL_V2, PROTOCOL_V3, PROTOCOL):
+                expected_ver = {'audited-batch-worker-v2': '2', 'audited-batch-worker-v3': '3', PROTOCOL: '4'}[protocol]
                 validate_native_audit(check, prefix=prefix, delta=full[len(prefix):],
-                    names=expected, imports=evidence['imports'], label=evidence['label'])
+                    names=expected, imports=evidence['imports'], label=evidence['label'],
+                    expected_version=expected_ver)
             elif any('REGEN_BATCH_CLEAN '+name not in check['log_content'].splitlines() for name in expected):
                 # Preserve historical v1 journal validation without promoting its logs to v2.
                 raise ValueError('legacy incremental batch lacks audit markers')

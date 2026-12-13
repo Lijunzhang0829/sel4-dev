@@ -134,17 +134,20 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
         raise ValueError('native dependency receipts missing')
     legacy_v3_audit = (version == 3 and 'audit_policy' not in evidence)
     for key, cert in certificates.items():
-        text = _bytes(raw[key],'raw'); deps=[]; skip=[]; oracles=[]
+        text = _bytes(raw[key],'raw'); deps=[]; skip=[]; oracles=[]; exported=[]
         for line in text.splitlines():
             fields=line.split('\t'); tag=fields.pop(0)
             try: fields=[bytes.fromhex(x).decode() for x in fields]
             except (ValueError,UnicodeError) as exc: raise ValueError('bad dependency receipt') from exc
             if tag=='THM_DEP' and len(fields)==2: deps.append({'canonical_name':fields[0],'fact_index':int(fields[1])})
+            elif tag=='EXPORTED_THM' and len(fields)==2: exported.append({'canonical_name':fields[0],'fact_index':int(fields[1])})
             elif tag=='HAS_SKIP_PROOF' and len(fields)==1: skip.append(fields[0])
             elif tag=='ORACLE_COUNT' and len(fields)==1: oracles.append(fields[0])
             else: raise ValueError('unknown dependency receipt field')
         if skip!=['false'] or cert.get('has_skip_proof') is not False or cert.get('dependencies')!=deps or cert.get('node_id')!=key:
             raise ValueError('native dependency receipt mismatch/admitted proof')
+        if exported and cert.get('exported_facts') != exported:
+            raise ValueError('native dependency receipt exported fact identity mismatch')
         if not legacy_v3_audit:
             if oracles != ['0'] or cert.get('oracle_count') != 0:
                 raise ValueError('native dependency receipt lacks clean zero-oracle audit')
@@ -157,7 +160,15 @@ def validate_seal(state, evidence, *, expected_imports=None, base_session=None, 
     if build.get('session') != 'Sealed_Refine':
         raise ValueError('seal requires isolated child session build')
     providers = names[:-1]
-    if providers:
+    bindings = state.get('context_provider_bindings', [])
+    if any('direct' in b for b in bindings):
+        direct = ['Generated_Refine.' + b['checkpoint'] for b in bindings if b['direct']]
+        if (not direct or imports != direct or providers != [b['checkpoint'] for b in bindings]
+                or len(providers) != len(set(providers))
+                or evidence.get('provider_closure') != bindings
+                or any(digest(sources[b['checkpoint']]) != b['source_hash'] for b in bindings)):
+            raise ValueError('sealed provider closure or direct imports mismatch')
+    elif providers:
         all_provider_imports = ['Generated_Refine.' + name for name in providers]
         linear_provider_imports = ['Generated_Refine.' + providers[-1]]
         import_all = evidence.get('import_all_previous')
@@ -196,6 +207,8 @@ def bind_seal(state, evidence, checker, *, export_scope=None):
                     imports=checker.imports(), base_session=checker.base_session,
                     import_all_previous=bool(getattr(checker, 'import_all_previous', False)),
                     dependency_receipts={})
+    if any('direct' in b for b in state.get('context_provider_bindings', [])):
+        evidence['provider_closure'] = state['context_provider_bindings']
     if export_scope is not None:
         from copy import deepcopy
         evidence.update(seal_evidence_version=4, export_scope=deepcopy(export_scope))

@@ -9,7 +9,7 @@ from pathlib import Path
 
 CALG_BASE = 'Calg_Project_Base'
 BILBYFS_BASE = 'BilbyFs_Project_Base'
-STANDALONE_BASES = frozenset({'Intervaltree_Project_Base', CALG_BASE, BILBYFS_BASE})
+STANDALONE_BASES = frozenset({'HOL', 'Pure', 'Intervaltree_Project_Base', CALG_BASE, BILBYFS_BASE})
 AFP_CACHE = '/screen/afp-2026/mirror-afp-2026-fca9585c6341cbf0f91816850b375c02e2c17ba6/thys'
 ISABELLE_CACHE = '/screen/Isabelle2026'
 PROFILE = {'schema_version': 1, 'profile': 'autocorres2-isabelle2026-x64-v1'}
@@ -74,7 +74,7 @@ def worker_source(checker, text):
 def catalogs(checker):
     if is_calg(checker):
         return [AFP_CACHE]
-    if getattr(checker, 'base_session', '') == BILBYFS_BASE:
+    if getattr(checker, 'base_session', '') in {BILBYFS_BASE, 'HOL', 'Pure'}:
         return []
     from regen.checker._runtime_io import SESSION_CATALOGS
     return ['/sel4-project/verification/l4v/' + p for p in SESSION_CATALOGS]

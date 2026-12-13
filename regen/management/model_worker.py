@@ -1,0 +1,77 @@
+"""Optional Codex adapter. Execution requires an explicit model selection."""
+from contextlib import contextmanager
+from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from regen.infrastructure.model_isolation import ModelIsolation
+from regen.infrastructure.private_auth_home import clean_codex_home
+from regen.infrastructure.provider_runtime import (
+    prepare_provider_home, provider_isolation_options, provider_requires_auth,
+)
+from regen.planning.planner_owner_guard import owner_identity
+from regen.planning.workspace_planner import container_command
+
+
+INSTRUCTION = """Construct the Isabelle Theory in /input/summary.json. Use python3 /tool.py ACTION --payload JSON.
+Use summary to refresh open_ids, source_sha256 and revisions, read_entry with entry_id for exact goals.
+Use lib_query with entry_id and lib_expand with artifact_id to reuse helper proofs. Cite only direct facts.
+For certified imports, request_import with provider_theory, seal_id and expected_context_revision.
+Use edit_proof with entry_id, proof_body and base_sha256 from the latest summary. For add_helper supply helper_id,
+statement, intended_consumers (local spec ids), proof_body and base_sha256. Prefer helpers with multiple real uses.
+Use submit_check with entry_ids, then wait_check with task_id. Correct failures using the native diagnostic.
+Do not use sorry or change fixed statements. Continue through open goals while progressing. If stuck, yield_theory
+with a summary and obstacles array. When all fixed goals are accepted, request_seal with source_sha256.
+After yield or seal, finish immediately. /workspace is only for notes. The host owns all proof state.
+"""
+
+
+@dataclass(frozen=True)
+class ModelWorker:
+    model: str
+    settings: dict
+    effort: str = 'medium'
+
+    @contextmanager
+    def launch(self, inputs, notes, api, dispatch):
+        settings = self.settings
+        config = settings['model_isolation']
+        policy = {'model': {'model': self.model, 'reasoning_effort': self.effort}}
+        prompt = inputs.parent / 'prompt.txt'
+        prompt.write_text(INSTRUCTION)
+        with clean_codex_home(prefix='regen-planner-private-', require_auth=provider_requires_auth(settings),
+                              forbidden_roots=(inputs, notes, api)) as auth:
+            prepare_provider_home(auth.home, settings, reasoning_effort=self.effort)
+            isolation = ModelIsolation(base=auth.base, client=settings['codex_bin'], cwd=notes,
+                                       home=auth.home, image=config['image'], proxy=config.get('transport_proxy'),
+                                       **provider_isolation_options(settings))
+            isolation.name = 'regen-model-' + dispatch
+            closed = False
+            auth.require_stopped(lambda: closed)
+            guard = None
+            try:
+                guard = subprocess.Popen([
+                    sys.executable, '-m', 'regen.planning.planner_owner_guard', '--private', str(auth.base),
+                    '--owner', str(os.getpid()), '--identity', owner_identity(os.getpid()),
+                    '--container', isolation.name], cwd=Path(__file__).resolve().parents[2],
+                    stdin=subprocess.DEVNULL, start_new_session=True)
+                deadline = time.monotonic() + 5
+                while not (auth.base / 'guardian.ready').exists():
+                    if guard.poll() is not None or time.monotonic() >= deadline:
+                        raise RuntimeError('No model process guardian')
+                    time.sleep(.02)
+                (inputs.parent / 'isolation.json').write_text(json.dumps(isolation.evidence()))
+                tool = Path(__file__).resolve().parents[1] / 'construction' / 'agent_tools.py'
+                argv = container_command(settings, policy, inputs, notes, api, isolation, tool=tool)
+                with prompt.open('rb') as source:
+                    yield argv, source
+            finally:
+                isolation.close()
+                closed = True
+                if guard is not None:
+                    guard.terminate()
+                    guard.wait(timeout=5)
