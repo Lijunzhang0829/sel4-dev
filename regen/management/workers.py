@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import tempfile
@@ -35,41 +36,144 @@ def stop_group(proc):
 
 
 class ProviderRateLimitError(RuntimeError):
-    """Provider rejected a turn due to HTTP 429 / rate limiting before producing billable output."""
+    """Provider explicitly failed a turn due to HTTP 429 / rate limit before billable turn output."""
 
 
 class ProviderRequestError(RuntimeError):
-    """Provider rejected a turn due to HTTP 400/401/403/404 before producing billable output."""
+    """Provider explicitly failed a turn due to HTTP 400/401/403/404/quota rejection before billable turn output."""
 
 
-def _classify_provider_error(message: str) -> str | None:
-    text = (message or '').lower()
-    if not text:
+_RATE_LIMIT_CODES = frozenset({
+    'rate_limit_exceeded',
+    'rate_limit_error',
+    'too_many_requests',
+})
+
+_REJECTED_CODES = frozenset({
+    'invalid_request_error',
+    'model_not_found',
+    'model_not_in_accessible_catalog',
+    'authentication_error',
+    'permission_error',
+    'invalid_api_key',
+    'unauthorized',
+    'insufficient_quota',
+    'billing_hard_limit_reached',
+})
+
+_HTTP_429_RE = re.compile(
+    r'\b(?:http(?:/\d(?:\.\d)?)?\s+|(?:http_|last\s+)?status(?:\s+code)?\s*[:=]\s*)429\b'
+    r'|\b429\s+too\s+many\s+requests\b',
+    re.IGNORECASE,
+)
+
+_HTTP_4XX_REJECT_RE = re.compile(
+    r'\b(?:http(?:/\d(?:\.\d)?)?\s+|(?:http_|last\s+)?status(?:\s+code)?\s*[:=]\s*)(?:400|401|403|404|422)\b',
+    re.IGNORECASE,
+)
+
+_IN_PROGRESS_RETRY_RE = re.compile(
+    r'^\s*reconnecting\b|\breconnecting\.\.\.|\bretrying\s+in\b',
+    re.IGNORECASE,
+)
+
+
+def _extract_json_dicts(raw) -> list[dict]:
+    found = []
+    queue = [raw]
+    seen_texts = set()
+    while queue:
+        item = queue.pop(0)
+        if isinstance(item, dict):
+            found.append(item)
+            for key in ('error', 'data', 'details', 'cause', 'message'):
+                val = item.get(key)
+                if isinstance(val, (dict, str)):
+                    queue.append(val)
+        elif isinstance(item, str):
+            s = item.strip()
+            if not s or s in seen_texts:
+                continue
+            seen_texts.add(s)
+            if s.startswith('{') and s.endswith('}'):
+                try:
+                    parsed = json.loads(s)
+                except ValueError:
+                    parsed = None
+                if isinstance(parsed, dict):
+                    queue.append(parsed)
+                    continue
+            start = s.find('{')
+            end = s.rfind('}')
+            if 0 <= start < end:
+                snippet = s[start:end + 1]
+                if snippet not in seen_texts:
+                    try:
+                        parsed = json.loads(snippet)
+                    except ValueError:
+                        parsed = None
+                    if isinstance(parsed, dict):
+                        queue.append(parsed)
+    return found
+
+
+def _classify_provider_error(raw_error) -> str | None:
+    """Classify ONLY explicit terminal provider rejections; never match bare numbers or reconnect logs."""
+    if raw_error is None:
         return None
-    if any(tok in text for tok in ('429', 'too many requests', 'rate_limit', 'rate limit')):
+    text = (
+        str(raw_error.get('message') or json.dumps(raw_error, ensure_ascii=False))
+        if isinstance(raw_error, dict)
+        else str(raw_error)
+    ).strip()
+    if not text or _IN_PROGRESS_RETRY_RE.search(text):
+        return None
+
+    # 1. Structured HTTP status and provider error codes take priority.
+    structs = _extract_json_dicts(raw_error)
+    codes = set()
+    statuses = []
+    for obj in structs:
+        for skey in ('status', 'http_status', 'status_code'):
+            val = obj.get(skey)
+            if type(val) is int:
+                statuses.append(val)
+        for ckey in ('code', 'type', 'subreason', 'error_code'):
+            val = obj.get(ckey)
+            if isinstance(val, str) and val.strip():
+                codes.add(val.strip().lower())
+
+    if codes & _REJECTED_CODES:
+        return 'provider_rejected'
+    if codes & _RATE_LIMIT_CODES:
         return 'rate_limit'
-    if any(tok in text for tok in (
-        '"status":400', '"status": 400', '"status":401', '"status": 401',
-        '"status":403', '"status": 403', '"status":404', '"status": 404',
-        'invalid_request_error', 'model_not_found', 'model_not_in_accessible_catalog',
-        'authentication_error', 'permission_error', 'unauthorized',
-    )):
+    for st in statuses:
+        if st == 429:
+            return 'rate_limit'
+        if st in (400, 401, 403, 404, 422):
+            return 'provider_rejected'
+
+    # 2. Fallback ONLY for explicit terminal HTTP status phrases (never bare '429' substrings).
+    if _HTTP_429_RE.search(text):
+        return 'rate_limit'
+    if _HTTP_4XX_REJECT_RE.search(text):
         return 'provider_rejected'
     return None
 
 
 class UsageStream:
-    """Consume complete JSONL records, checkpointing each valid provider receipt."""
+    """Shared JSONL usage state machine for Construction workers and Planning transcripts."""
 
-    def __init__(self, budget, dispatch):
+    def __init__(self, budget=None, dispatch=None, *, strict_json=False):
         self.budget = budget
         self.dispatch = dispatch
+        self.strict_json = strict_json
         self.usage = {}
+        self.completed_turns = 0
+        self.invalid_json_lines = 0
         self.open_turn = False
         self.uncertain = False
         self.turn_billable_activity = False
-        self.last_provider_error = None
-        self.terminal_retry_exhausted = False
         self.zero_cost_failure_kind = None
         self.zero_cost_failure_reason = None
 
@@ -82,23 +186,28 @@ class UsageStream:
             if not line.endswith(b'\n') and not eof:
                 events.seek(pos)
                 break
+            stripped = line.strip()
+            if not stripped:
+                continue
             try:
                 event = json.loads(line)
+                if not isinstance(event, dict):
+                    raise ValueError('JSONL record must be an object')
             except (ValueError, UnicodeError, RecursionError):
-                # Textual diagnostics can be interleaved with JSONL. A torn JSON
-                # record may contain another billable turn, so keep its tail open.
-                if line.lstrip().startswith(b'{'):
+                self.invalid_json_lines += 1
+                # In worker stdout, non-JSON diagnostic lines may be interleaved,
+                # whereas a torn '{...' JSON line or any invalid line in strict_json
+                # mode leaves turn accounting unconfirmed.
+                if self.strict_json or stripped.startswith(b'{'):
                     self.uncertain = True
-                continue
-            if not isinstance(event, dict):
+                    self.zero_cost_failure_kind = None
+                    self.zero_cost_failure_reason = None
                 continue
             etype = event.get('type')
             if etype == 'turn.started':
                 self.uncertain |= self.open_turn
                 self.open_turn = True
                 self.turn_billable_activity = False
-                self.last_provider_error = None
-                self.terminal_retry_exhausted = False
                 self.zero_cost_failure_kind = None
                 self.zero_cost_failure_reason = None
                 continue
@@ -110,46 +219,47 @@ class UsageStream:
                     self.zero_cost_failure_reason = None
                 continue
             if etype == 'error':
-                msg = str(event.get('message') or '')
-                if msg:
-                    self.last_provider_error = msg
-                    if 'exceeded retry limit' in msg.lower() and _classify_provider_error(msg) is not None:
-                        self.terminal_retry_exhausted = True
+                # Intermediate error/reconnect diagnostics are NOT terminal turn outcomes.
+                # Without a subsequent turn.completed or explicit turn.failed, open_turn
+                # remains True so EOF fails closed with unconfirmed usage.
                 continue
             if etype == 'turn.failed':
                 err = event.get('error')
-                msg = str((err.get('message') if isinstance(err, dict) else err) or self.last_provider_error or 'turn.failed')
-                self.last_provider_error = msg
-                kind = _classify_provider_error(msg)
-                if self.open_turn and not self.turn_billable_activity and kind is not None:
+                msg = (
+                    str(err.get('message') or json.dumps(err, ensure_ascii=False))
+                    if isinstance(err, dict)
+                    else str(err or 'turn.failed')
+                )
+                kind = _classify_provider_error(err if err is not None else msg)
+                if self.open_turn and not self.turn_billable_activity and not self.uncertain and kind is not None:
                     self.open_turn = False
                     self.zero_cost_failure_kind = kind
                     self.zero_cost_failure_reason = msg
                 else:
                     self.uncertain = True
+                    self.zero_cost_failure_kind = None
+                    self.zero_cost_failure_reason = None
                 continue
             if etype != 'turn.completed':
                 continue
             try:
-                receipt = validate_usage(event.get('usage'))
-                if not {'input_tokens', 'output_tokens'}.intersection(event['usage']):
+                raw_usage = event.get('usage')
+                receipt = validate_usage(raw_usage)
+                if not {'input_tokens', 'output_tokens'}.intersection(raw_usage):
                     raise ValueError('Missing token counts')
             except ValueError:
                 self.uncertain = True
+                self.zero_cost_failure_kind = None
+                self.zero_cost_failure_reason = None
                 continue
             self.open_turn = False
             self.turn_billable_activity = False
             self.zero_cost_failure_kind = None
             self.zero_cost_failure_reason = None
+            self.completed_turns += 1
             self.usage = {k: self.usage.get(k, 0) + n for k, n in receipt.items()}
-            self.budget.heartbeat(self.dispatch, observed_usage=self.usage)
-
-        if eof and self.open_turn and not self.turn_billable_activity and not self.uncertain and self.last_provider_error:
-            kind = _classify_provider_error(self.last_provider_error)
-            if kind is not None:
-                self.open_turn = False
-                self.zero_cost_failure_kind = kind
-                self.zero_cost_failure_reason = self.last_provider_error
+            if self.budget is not None and self.dispatch is not None:
+                self.budget.heartbeat(self.dispatch, observed_usage=self.usage)
 
 
 def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout=1800, *,
@@ -157,21 +267,23 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
     ws = harness.workspace
     dispatch = harness.session.worker_id
     name = 'regen-agent-' + dispatch
-    inputs = ws.root / 'calls' / dispatch / 'input'
-    inputs.mkdir(parents=True)
-    notes = ws.root / 'notes'
-    notes.mkdir(exist_ok=True)
-    harness.budget_warnings = budget.warnings(ws.theory_id, 0)
-    if harness.budget_warnings:
-        (inputs.parent / 'budget-warnings.json').write_text(json.dumps(harness.budget_warnings))
-    (inputs / 'summary.json').write_text(json.dumps(harness.handle({'action': 'summary'})['data']))
-    budget.ensure_begun(dispatch, ws.theory_id)
-    with tempfile.TemporaryDirectory(prefix='pm-rpc-') as folder, ExitStack() as stack:
-        api = Path(folder)
-        server, thread, _ = start_theory_service(harness, api)
-        proc = None
-        stream = UsageStream(budget, dispatch)
-        try:
+    proc = None
+    server = None
+    thread = None
+    try:
+        budget.ensure_begun(dispatch, ws.theory_id)
+        inputs = ws.root / 'calls' / dispatch / 'input'
+        inputs.mkdir(parents=True)
+        notes = ws.root / 'notes'
+        notes.mkdir(exist_ok=True)
+        harness.budget_warnings = budget.warnings(ws.theory_id, 0)
+        if harness.budget_warnings:
+            (inputs.parent / 'budget-warnings.json').write_text(json.dumps(harness.budget_warnings))
+        (inputs / 'summary.json').write_text(json.dumps(harness.handle({'action': 'summary'})['data']))
+        with tempfile.TemporaryDirectory(prefix='pm-rpc-') as folder, ExitStack() as stack:
+            api = Path(folder)
+            server, thread, _ = start_theory_service(harness, api)
+            stream = UsageStream(budget, dispatch)
             if isinstance(command, ModelWorker):
                 argv, source = stack.enter_context(command.launch(inputs, notes, api, dispatch))
                 name = 'regen-model-' + dispatch
@@ -200,25 +312,38 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                         now = time.monotonic()
                         if ws.meta['lease_epoch'] != harness.session.lease_epoch and closing_at is None:
                             closing_at = now + close_grace
-                        if (provider_abort_at is None and not stream.turn_billable_activity
-                                and (stream.zero_cost_failure_kind is not None or stream.terminal_retry_exhausted)):
-                            provider_abort_at = now + 1.0
+                        if (stream.zero_cost_failure_kind is not None
+                                and not stream.open_turn
+                                and not stream.turn_billable_activity
+                                and not stream.uncertain):
+                            if provider_abort_at is None:
+                                provider_abort_at = now + 1.0
+                        else:
+                            provider_abort_at = None
                         limited = (tokens >= budget.limits.get('dispatch_tokens', float('inf'))
                                    or budget.blocked(ws.theory_id) or budget.exhausted())
-                        cutoff = min(t for t in (deadline, closing_at, provider_abort_at) if t is not None)
+                        phase_deadline = closing_at if closing_at is not None else deadline
+                        cutoff = (
+                            min(phase_deadline, provider_abort_at)
+                            if provider_abort_at is not None
+                            else phase_deadline
+                        )
                         if stop.is_set() or limited or now >= cutoff:
                             stop_group(proc)
                         else:
                             time.sleep(.1)
             with ws._lock:
                 targets = set(harness.spec_targets)
-            waiting_checker = getattr(harness, 'waiting_checker_seconds', 0.0)
+            waiting_checker = harness.snapshot_waiting_checker_seconds()
             if stream.zero_cost_failure_kind is not None and not stream.open_turn and not stream.uncertain:
-                note_tag = (
-                    'zero_output_provider_error:rate_limit_retry'
-                    if (stream.zero_cost_failure_kind == 'rate_limit' and rate_limit_retryable and not stream.usage)
-                    else f'zero_output_provider_error:{stream.zero_cost_failure_kind}'
-                )
+                if not stream.usage:
+                    note_tag = (
+                        'zero_output_provider_error:rate_limit_retry'
+                        if (stream.zero_cost_failure_kind == 'rate_limit' and rate_limit_retryable)
+                        else f'zero_output_provider_error:{stream.zero_cost_failure_kind}'
+                    )
+                else:
+                    note_tag = f'provider_error_after_confirmed_turns:{stream.zero_cost_failure_kind}'
                 budget.finish(dispatch, stream.usage, note_tag, targets=targets, waiting_checker=waiting_checker)
                 if stream.zero_cost_failure_kind == 'rate_limit':
                     raise ProviderRateLimitError(stream.zero_cost_failure_reason)
@@ -228,14 +353,16 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                     or (proc.returncode and (handed_off or not limited))):
                 raise RuntimeError('Unconfirmed Worker usage: ' + dispatch)
             budget.finish(dispatch, stream.usage, targets=targets, waiting_checker=waiting_checker)
+    finally:
+        try:
+            if proc is not None:
+                stop_group(proc)
+                subprocess.run(['docker', 'rm', '-f', name], capture_output=True, timeout=20)
+            else:
+                budget.abort_unstarted(dispatch, 'Worker did not start')
         finally:
-            try:
-                if proc:
-                    stop_group(proc)
-                    subprocess.run(['docker', 'rm', '-f', name], capture_output=True, timeout=20)
-                else:
-                    budget.finish(dispatch, {}, 'Worker did not start')
-            finally:
+            if server is not None:
                 server.shutdown()
                 server.server_close()
+            if thread is not None:
                 thread.join()

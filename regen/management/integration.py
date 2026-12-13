@@ -43,20 +43,24 @@ def verify(campaign):
         raise ValueError('Incomplete coverage')
     campaign.reconcile_library()
     order = closure(campaign.seals, required, None)
-    with TemporaryDirectory(dir=campaign.root) as tmp:
-        package = campaign.workspaces[next(iter(required))].package
-        with isolated_checker(campaign, Path(tmp), package) as checker:
-            checker.generated_dir.mkdir(parents=True, exist_ok=True)
-            for b in order:
-                ws = campaign.workspaces[b['theory']]
-                filename = b['checkpoint'] + '.thy'
-                data = (ws.checker.generated_dir / filename).read_bytes()
-                if digest(data.decode()) != b['source_hash']:
-                    raise ValueError('Sealed source changed: ' + filename)
-                (checker.generated_dir / filename).write_bytes(data)
-            result = freeze_evidence(checker.build_generated_session([b['checkpoint'] for b in order]))
-            if result.get('verdict') != 'green' or result.get('session') != 'Generated_Refine':
-                raise RuntimeError('Clean build failed: ' + result.get('diagnostic', ''))
+    t_verify_start = campaign.budget.clock()
+    try:
+        with TemporaryDirectory(dir=campaign.root) as tmp:
+            package = campaign.workspaces[next(iter(required))].package
+            with isolated_checker(campaign, Path(tmp), package) as checker:
+                checker.generated_dir.mkdir(parents=True, exist_ok=True)
+                for b in order:
+                    ws = campaign.workspaces[b['theory']]
+                    filename = b['checkpoint'] + '.thy'
+                    data = (ws.checker.generated_dir / filename).read_bytes()
+                    if digest(data.decode()) != b['source_hash']:
+                        raise ValueError('Sealed source changed: ' + filename)
+                    (checker.generated_dir / filename).write_bytes(data)
+                result = freeze_evidence(checker.build_generated_session([b['checkpoint'] for b in order]))
+                if result.get('verdict') != 'green' or result.get('session') != 'Generated_Refine':
+                    raise RuntimeError('Clean build failed: ' + result.get('diagnostic', ''))
+    finally:
+        campaign.budget.record_phase_duration('final_verification', campaign.budget.clock() - t_verify_start)
     report = campaign.report()
     if (report['fixed_specs_total'] != len(owners) or report['fixed_specs_completed'] != len(owners)
             or report['model_api_tokens']['total_api_tokens'] != campaign.budget.tokens()):

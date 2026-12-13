@@ -9,6 +9,7 @@ Implements the three-port contract in docs/module-plans/03-proof-library-and-age
    certified import revision for standalone/integration testing.
 """
 from collections import Counter, OrderedDict, deque
+from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
 import json
@@ -328,7 +329,8 @@ class TheoryAgentHarness:
 
     def __init__(self, session: TheorySession, *, library: ProofLibrary,
                  management: ManagementHooks, policy: str = 'structured_library',
-                 agent_workdir: Path | None = None, max_tool_calls: int = 400):
+                 agent_workdir: Path | None = None, max_tool_calls: int = 400,
+                 clock=time.monotonic):
         if policy not in POLICIES:
             raise ValueError(f'Unsupported Library policy: {policy}')
         self.session = session
@@ -337,11 +339,15 @@ class TheoryAgentHarness:
         self.management = management
         self.policy = policy
         self.max_tool_calls = int(max_tool_calls)
+        self._clock = clock
         self.waiting_checker_seconds = 0.0
+        self._active_native_waits = 0
+        self._native_wait_started = 0.0
         self.agent_workdir = Path(agent_workdir).resolve() if agent_workdir else None
         if self.agent_workdir is not None:
             self.agent_workdir.mkdir(parents=True, exist_ok=True)
         self.library.attach_workspace(self.workspace)
+        self.workspace._native_wait_tracker = self.track_native_wait
         self._metrics_lock = threading.Lock()
         self._requests = OrderedDict()
         self._request_limit = 256
@@ -355,6 +361,32 @@ class TheoryAgentHarness:
         self._non_native_ms_sum = 0.0
         self._max_non_native_ms = 0.0
         self._max_response_chars = 0
+
+    @contextmanager
+    def track_native_wait(self):
+        """Accumulate the non-overlapping set-union duration of concurrent native waits."""
+        with self._metrics_lock:
+            now = self._clock()
+            if self._active_native_waits > 0:
+                self.waiting_checker_seconds += max(0.0, now - self._native_wait_started)
+            self._native_wait_started = now
+            self._active_native_waits += 1
+        try:
+            yield
+        finally:
+            with self._metrics_lock:
+                now = self._clock()
+                if self._active_native_waits > 0:
+                    self.waiting_checker_seconds += max(0.0, now - self._native_wait_started)
+                    self._native_wait_started = now
+                    self._active_native_waits -= 1
+
+    def snapshot_waiting_checker_seconds(self) -> float:
+        with self._metrics_lock:
+            total = self.waiting_checker_seconds
+            if self._active_native_waits > 0:
+                total += max(0.0, self._clock() - self._native_wait_started)
+            return total
 
     def install_tool_script(self, target_dir: Path | None = None) -> Path:
         dest_dir = Path(target_dir or self.agent_workdir)
@@ -400,7 +432,7 @@ class TheoryAgentHarness:
             raise
 
     def handle(self, request: dict, *, after_send=None) -> dict:
-        t0 = time.monotonic()
+        t0 = self._clock()
         action = (request or {}).get('action')
         params = (request or {}).get('params') or {}
         if not isinstance(params, dict):
@@ -459,10 +491,10 @@ class TheoryAgentHarness:
                 'error_type': type(exc).__name__,
                 'error': str(exc),
             }
-        elapsed_s = time.monotonic() - t0
+        elapsed_s = self._clock() - t0
         elapsed_ms = round(elapsed_s * 1000.0, 3)
-        is_native_wait = (
-            action in {'wait_check', 'check_sketch', 'request_seal', 'request_import'}
+        is_native_call = (
+            action in {'wait_check', 'check_sketch', 'request_import'}
             or (action == 'lib_query' and bool(params.get('native_rerank', False)))
         )
         resp_chars = len(json.dumps(resp, ensure_ascii=False))
@@ -472,9 +504,7 @@ class TheoryAgentHarness:
             self._total_calls += 1
             if not resp.get('ok', False):
                 self._error_calls += 1
-            if is_native_wait:
-                self.waiting_checker_seconds += elapsed_s
-            else:
+            if not is_native_call:
                 self._non_native_calls += 1
                 self._non_native_ms_sum += elapsed_ms
                 if elapsed_ms > self._max_non_native_ms:
@@ -565,11 +595,12 @@ class TheoryAgentHarness:
             )
 
         if action == 'check_sketch':
-            res = self.session.check_sketch(
-                target_entry_id=params['target_entry_id'],
-                helper_ids=params['helper_ids'],
-                source_sha256=params.get('source_sha256'),
-            )
+            with self.track_native_wait():
+                res = self.session.check_sketch(
+                    target_entry_id=params['target_entry_id'],
+                    helper_ids=params['helper_ids'],
+                    source_sha256=params.get('source_sha256'),
+                )
             return {
                 'status': res['status'],
                 'conditional_closed': res['conditional_closed'],
@@ -588,10 +619,11 @@ class TheoryAgentHarness:
 
         if action == 'wait_check':
             self._assert_active_session_for_read()
-            raw = self.session.wait_check(
-                params['task_id'],
-                timeout=float(params.get('timeout', 180.0)),
-            )
+            with self.track_native_wait():
+                raw = self.session.wait_check(
+                    params['task_id'],
+                    timeout=float(params.get('timeout', 180.0)),
+                )
             res = raw.get('result') or {}
             compact_entries = []
             for item in res.get('entry_results', ()):
@@ -623,19 +655,36 @@ class TheoryAgentHarness:
         if action == 'lib_query':
             self._assert_active_session_for_read()
             entry_id = params['entry_id']
-            out = self.library.query(
-                self.workspace,
-                entry_id=entry_id,
-                purpose=params.get('purpose', 'all'),
-                observation_ref=params.get('observation_ref'),
-                candidate_statement=params.get('candidate_statement'),
-                source_helper_id=params.get('source_helper_id'),
-                page=int(params.get('page', 1)),
-                page_size=int(params.get('page_size', 8)),
-                policy=self.policy,
-                native_rerank=bool(params.get('native_rerank', False)),
-                lease_epoch=self.session.lease_epoch,
-            )
+            use_native_rerank = bool(params.get('native_rerank', False))
+            if use_native_rerank:
+                with self.track_native_wait():
+                    out = self.library.query(
+                        self.workspace,
+                        entry_id=entry_id,
+                        purpose=params.get('purpose', 'all'),
+                        observation_ref=params.get('observation_ref'),
+                        candidate_statement=params.get('candidate_statement'),
+                        source_helper_id=params.get('source_helper_id'),
+                        page=int(params.get('page', 1)),
+                        page_size=int(params.get('page_size', 8)),
+                        policy=self.policy,
+                        native_rerank=True,
+                        lease_epoch=self.session.lease_epoch,
+                    )
+            else:
+                out = self.library.query(
+                    self.workspace,
+                    entry_id=entry_id,
+                    purpose=params.get('purpose', 'all'),
+                    observation_ref=params.get('observation_ref'),
+                    candidate_statement=params.get('candidate_statement'),
+                    source_helper_id=params.get('source_helper_id'),
+                    page=int(params.get('page', 1)),
+                    page_size=int(params.get('page_size', 8)),
+                    policy=self.policy,
+                    native_rerank=False,
+                    lease_epoch=self.session.lease_epoch,
+                )
             doc_sha = self.workspace.current_draft_sha256()
             ws_mem = self.workspace.get_retrieval_working_set(
                 entry_id=entry_id, draft_source_sha256=doc_sha

@@ -1,21 +1,31 @@
-"""FIFO with unattempted priority. Queue order survives coordinator restarts."""
+"""FIFO with unattempted priority and persistent rate-limit cooldowns."""
 from threading import RLock
+import time
 
 
 class Scheduler:
-    def __init__(self, journal, workspaces, workers):
+    def __init__(self, journal, workspaces, workers, *, time_fn=time.time):
         self.lock = RLock()
         self.journal = journal
         self.workspaces = workspaces
         self.capacity = workers
+        self.time_fn = time_fn
         self.positions = {}
         self.seen = set()
         self.blocked = {}
         self.running = {}
+        self.deferred_until = {}
         for event in journal.events:
-            if event['kind'] == 'enqueue':
+            kind = event['kind']
+            if kind == 'enqueue':
                 self.positions[event['theory']] = event['seq']
                 self.seen.add(event['key'])
+            elif kind == 'worker_rate_limited':
+                retry_at = event.get('retry_at_unix')
+                if isinstance(retry_at, (int, float)):
+                    self.deferred_until[event['theory']] = float(retry_at)
+            elif kind == 'dispatch':
+                self.deferred_until.pop(event['theory'], None)
         for ws in workspaces.values():
             self.enqueue(ws)
 
@@ -30,14 +40,42 @@ class Scheduler:
                 self.positions[ws.theory_id] = event['seq']
                 self.seen.add(key)
 
-    def candidates(self):
+    def defer(self, theory, retry_at_unix):
+        with self.lock:
+            self.deferred_until[theory] = float(retry_at_unix)
+
+    def _base_eligible(self, name, status=None):
+        ws = self.workspaces[name]
+        if status is not None and ws.meta['schedule_state'] != status:
+            return False
+        if status is None and ws.meta['schedule_state'] not in ('unattempted', 'suspended'):
+            return False
+        return (
+            name not in self.blocked
+            and name not in self.running.values()
+            and not ws._migration_draining
+            and not ws.pending_native_checks_count()
+            and bool(ws.package['contracts'])
+        )
+
+    def candidates(self, *, include_deferred=False):
+        now = self.time_fn()
         for status in ('unattempted', 'suspended'):
             for name in sorted(self.positions, key=self.positions.get):
-                ws = self.workspaces[name]
-                if (ws.meta['schedule_state'] == status and name not in self.blocked
-                        and name not in self.running.values() and not ws._migration_draining
-                        and not ws.pending_native_checks_count() and ws.package['contracts']):
+                if self._base_eligible(name, status) and (
+                    include_deferred or now >= self.deferred_until.get(name, 0.0)
+                ):
                     yield name
+
+    def next_deferred_wakeup(self):
+        with self.lock:
+            now = self.time_fn()
+            due_times = [
+                due
+                for name, due in self.deferred_until.items()
+                if due > now and self._base_eligible(name)
+            ]
+            return min(due_times) if due_times else None
 
     def dispatch(self, worker_id, theory=None):
         with self.lock:
@@ -49,6 +87,7 @@ class Scheduler:
                     return None
             elif theory not in self.candidates():
                 raise RuntimeError('Theory is not eligible')
+            self.deferred_until.pop(theory, None)
             session = self.workspaces[theory].acquire_lease(worker_id)
             self.running[worker_id] = theory
             self.journal.add('dispatch', theory=theory, worker=worker_id, epoch=session.lease_epoch)

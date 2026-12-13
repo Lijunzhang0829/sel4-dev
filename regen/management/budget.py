@@ -7,6 +7,10 @@ import time
 
 
 USAGE_FIELDS = ('input_tokens', 'output_tokens', 'cached_input_tokens')
+NON_DISPATCH_NOTES = (
+    'zero_output_provider_error:rate_limit_retry',
+    'Worker did not start',
+)
 
 
 def validate_usage(usage):
@@ -19,17 +23,25 @@ def validate_usage(usage):
 
 
 def utilization(wall, capacity, slots, worker_seconds, native_metrics, *,
-                generation_wall=None, waiting_checker_seconds=0.0):
+                generation_wall=None, waiting_checker_seconds=0.0,
+                seal_verify_wall=None, background_seal_seconds=0.0,
+                final_verification_seconds=0.0):
     busy = sum(r['execution_seconds'] for r in native_metrics)
     queued = sum(r['queue_seconds'] for r in native_metrics)
     gen_wall = wall if generation_wall is None else generation_wall
     gen_idle = (
         max(0.0, min(1.0, 1 - worker_seconds / (gen_wall * capacity)))
-        if gen_wall and capacity else (0.0 if wall and capacity else None)
+        if gen_wall and capacity else None
     )
     total_idle = (
         max(0.0, min(1.0, 1 - worker_seconds / (wall * capacity)))
         if wall and capacity else None
+    )
+    non_gen_wall = max(0.0, (wall or 0.0) - (gen_wall or 0.0)) if wall is not None else None
+    seal_and_verify = (
+        seal_verify_wall
+        if seal_verify_wall is not None
+        else (background_seal_seconds + final_verification_seconds)
     )
     return {
         'worker_idle_ratio': gen_idle,
@@ -38,11 +50,16 @@ def utilization(wall, capacity, slots, worker_seconds, native_metrics, *,
         'queue_ratio': queued / (busy + queued) if busy + queued else None,
         'wall_seconds': wall,
         'generation_wall_seconds': gen_wall,
-        'post_generation_wall_seconds': max(0.0, (wall or 0.0) - (gen_wall or 0.0)) if wall is not None else None,
+        'post_generation_wall_seconds': non_gen_wall,
+        'sealing_and_verification_wall_seconds': seal_and_verify,
+        'background_seal_seconds': background_seal_seconds,
+        'final_verification_seconds': final_verification_seconds,
         'worker_seconds': worker_seconds,
         'worker_waiting_checker_seconds': waiting_checker_seconds,
         'native_seconds': busy,
+        'native_checker_execution_seconds': busy,
         'queued_seconds': queued,
+        'native_checker_queue_seconds': queued,
     }
 
 
@@ -63,6 +80,8 @@ class Budget:
                 operation TEXT PRIMARY KEY, targets TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS native_totals(
                 interval_id INTEGER PRIMARY KEY, execution_seconds REAL, queue_seconds REAL);
+            CREATE TABLE IF NOT EXISTS phase_totals(
+                phase TEXT PRIMARY KEY, seconds REAL NOT NULL);
         """)
         op_cols = {row['name'] for row in self.db.execute('PRAGMA table_info(operations)')}
         if 'observed_usage' not in op_cols:
@@ -72,29 +91,81 @@ class Budget:
         iv_cols = {row['name'] for row in self.db.execute('PRAGMA table_info(intervals)')}
         if 'generation_elapsed' not in iv_cols:
             self.db.execute('ALTER TABLE intervals ADD COLUMN generation_elapsed REAL')
+        if 'seal_verify_elapsed' not in iv_cols:
+            self.db.execute('ALTER TABLE intervals ADD COLUMN seal_verify_elapsed REAL')
         self.start_time = clock()
         self._last_tick = self.start_time
         self._gen_elapsed = 0.0
+        self._seal_verify_elapsed = 0.0
+        self._phase = 'idle'
+        self._campaign_gen_active = False
+        self._campaign_seal_verify_active = False
         with self.db:
-            self.interval = self.db.execute('INSERT INTO intervals(id, elapsed, generation_elapsed) VALUES(NULL,0,0)').lastrowid
+            self.interval = self.db.execute(
+                'INSERT INTO intervals(id, elapsed, generation_elapsed, seal_verify_elapsed) VALUES(NULL,0,0,0)'
+            ).lastrowid
+
+    def _has_live_operation_locked(self):
+        return self.db.execute('SELECT 1 FROM operations WHERE usage IS NULL LIMIT 1').fetchone() is not None
+
+    def _recompute_phase_locked(self):
+        if self._campaign_gen_active or self._has_live_operation_locked():
+            self._phase = 'generation'
+        elif self._campaign_seal_verify_active:
+            self._phase = 'seal_verify'
+        else:
+            self._phase = 'idle'
+
+    def _advance_clock_locked(self, now=None):
+        """Integrate [self._last_tick, now] using the phase active DURING that interval."""
+        if now is None:
+            now = self.clock()
+        delta = max(0.0, now - self._last_tick)
+        self._last_tick = now
+        if self._phase == 'generation':
+            self._gen_elapsed += delta
+        elif self._phase == 'seal_verify':
+            self._seal_verify_elapsed += delta
+        self.db.execute(
+            'UPDATE intervals SET elapsed=?, generation_elapsed=?, seal_verify_elapsed=? WHERE id=?',
+            (now - self.start_time, self._gen_elapsed, self._seal_verify_elapsed, self.interval),
+        )
+        return now
+
+    def record_phase_duration(self, phase: str, seconds: float):
+        dt = max(0.0, float(seconds))
+        with self.lock, self.db:
+            self._advance_clock_locked()
+            self.db.execute(
+                'INSERT INTO phase_totals(phase, seconds) VALUES(?, ?) '
+                'ON CONFLICT(phase) DO UPDATE SET seconds = phase_totals.seconds + excluded.seconds',
+                (phase, dt),
+            )
+
+    def phase_duration(self, phase: str) -> float:
+        with self.lock:
+            row = self.db.execute('SELECT seconds FROM phase_totals WHERE phase=?', (phase,)).fetchone()
+            return float(row[0]) if row else 0.0
 
     def dispatch_limit_reached(self):
         if 'max_dispatches' not in self.limits:
             return False
         with self.lock:
+            placeholders = ','.join('?' for _ in NON_DISPATCH_NOTES)
             counted = self.db.execute(
-                "SELECT count(*) FROM operations "
-                "WHERE coalesce(note, '') != 'zero_output_provider_error:rate_limit_retry'"
+                f"SELECT count(*) FROM operations WHERE coalesce(note, '') NOT IN ({placeholders})",
+                NON_DISPATCH_NOTES,
             ).fetchone()[0]
             return counted >= self.limits['max_dispatches']
 
     def begin(self, key, theory):
         with self.lock, self.db:
+            now = self._advance_clock_locked()
             if self.exhausted() or self.blocked(theory) or self.dispatch_limit_reached():
                 raise RuntimeError('Budget exhausted')
-            now = self.clock()
             self.db.execute('INSERT INTO operations(id,theory,started,heartbeat) VALUES(?,?,?,?)',
                             (key, theory, now, now))
+            self._recompute_phase_locked()
 
     def ensure_begun(self, key, theory):
         with self.lock:
@@ -102,20 +173,31 @@ class Budget:
             if exists is None:
                 self.begin(key, theory)
 
-    def heartbeat(self, key=None, pid=None, *, observed_usage=None, generation_active=None):
+    def abort_unstarted(self, key, note='Worker did not start'):
+        """Close a reserved operation at zero cost ONLY if no process or usage ever started."""
         with self.lock, self.db:
-            now = self.clock()
-            delta = max(0.0, now - self._last_tick)
-            self._last_tick = now
-            if generation_active is None:
-                has_live_op = self.db.execute('SELECT 1 FROM operations WHERE usage IS NULL LIMIT 1').fetchone() is not None
-                generation_active = bool(key) or has_live_op
-            if generation_active:
-                self._gen_elapsed += delta
+            self._advance_clock_locked()
+            row = self.db.execute('SELECT * FROM operations WHERE id=?', (key,)).fetchone()
+            if (not row or row['usage'] is not None
+                    or row['pid'] is not None or row['observed_usage'] is not None):
+                return False
+            encoded = json.dumps(validate_usage({}), sort_keys=True)
+            self.db.execute('INSERT OR IGNORE INTO dispatch_scope VALUES(?,?)', (key, '[]'))
             self.db.execute(
-                'UPDATE intervals SET elapsed=?, generation_elapsed=? WHERE id=?',
-                (now - self.start_time, self._gen_elapsed, self.interval),
+                'UPDATE operations SET usage=?,tokens=0,elapsed=0.0,note=?,waiting_checker=0.0 WHERE id=?',
+                (encoded, note, key),
             )
+            self._recompute_phase_locked()
+            return True
+
+    def heartbeat(self, key=None, pid=None, *, observed_usage=None,
+                  generation_active=None, seal_verify_active=None):
+        with self.lock, self.db:
+            now = self._advance_clock_locked()
+            if generation_active is not None:
+                self._campaign_gen_active = bool(generation_active)
+            if seal_verify_active is not None:
+                self._campaign_seal_verify_active = bool(seal_verify_active)
             if key:
                 self.db.execute('UPDATE operations SET heartbeat=?, pid=coalesce(?,pid) WHERE id=? AND usage IS NULL',
                                 (now, pid, key))
@@ -128,6 +210,7 @@ class Budget:
                     self._check_floor(row, values)
                     self.db.execute('UPDATE operations SET observed_usage=?, tokens=? WHERE id=?',
                                     (json.dumps(values), values['input_tokens'] + values['output_tokens'], key))
+            self._recompute_phase_locked()
 
     @staticmethod
     def _check_floor(row, values):
@@ -161,6 +244,7 @@ class Budget:
         values = validate_usage(usage)
         encoded = json.dumps(values, sort_keys=True)
         with self.lock, self.db:
+            now = self._advance_clock_locked()
             row = self.db.execute('SELECT * FROM operations WHERE id=?', (key,)).fetchone()
             if not row:
                 raise ValueError('Unknown operation')
@@ -170,11 +254,12 @@ class Budget:
                 return False
             self._check_floor(row, values)
             self.db.execute('INSERT INTO dispatch_scope VALUES(?,?)', (key, json.dumps(sorted(set(targets)))))
-            elapsed = (row['heartbeat'] if note else self.clock()) - row['started']
+            elapsed = (row['heartbeat'] if note else now) - row['started']
             self.db.execute(
                 'UPDATE operations SET usage=?,tokens=?,elapsed=?,note=?,waiting_checker=? WHERE id=?',
                 (encoded, values['input_tokens'] + values['output_tokens'], elapsed, note, float(waiting_checker), key),
             )
+            self._recompute_phase_locked()
             return True
 
     def pending(self):
@@ -214,7 +299,8 @@ class Budget:
         return self.tokens(theory) >= self.limits.get('theory_tokens', float('inf'))
 
     def exhausted(self):
-        with self.lock:
+        with self.lock, self.db:
+            self._advance_clock_locked()
             wall = self.db.execute('SELECT sum(elapsed) FROM intervals').fetchone()[0]
             return (wall >= self.limits.get('wall_seconds', float('inf'))
                     or self.tokens() >= self.limits.get('tokens', float('inf')))
@@ -222,20 +308,25 @@ class Budget:
     def snapshot_native(self, metrics, workers=None, slots=None):
         rows = list(metrics)
         with self.lock, self.db:
+            self._advance_clock_locked()
             self.db.execute('INSERT OR REPLACE INTO native_totals VALUES(?,?,?)', (
                 self.interval, sum(r['execution_seconds'] for r in rows), sum(r['queue_seconds'] for r in rows)))
             if workers is not None:
                 iv = self.db.execute(
-                    'SELECT sum(elapsed), sum(coalesce(generation_elapsed, elapsed)) FROM intervals'
+                    'SELECT sum(elapsed), sum(coalesce(generation_elapsed, 0)), '
+                    'sum(coalesce(seal_verify_elapsed, 0)) FROM intervals'
                 ).fetchone()
                 wall = iv[0]
                 gen_wall = iv[1]
+                seal_verify_wall = iv[2]
                 worker_time = self.db.execute(
                     'SELECT coalesce(sum(coalesce(elapsed,heartbeat-started)),0) FROM operations'
                 ).fetchone()[0]
                 waiting_checker = self.db.execute(
                     'SELECT coalesce(sum(waiting_checker),0) FROM operations'
                 ).fetchone()[0]
+                bg_seal = self.phase_duration('background_seal')
+                final_verify = self.phase_duration('final_verification')
                 return utilization(
                     wall,
                     workers,
@@ -244,8 +335,11 @@ class Budget:
                     self.db.execute('SELECT * FROM native_totals').fetchall(),
                     generation_wall=gen_wall,
                     waiting_checker_seconds=waiting_checker,
+                    seal_verify_wall=seal_verify_wall,
+                    background_seal_seconds=bg_seal,
+                    final_verification_seconds=final_verify,
                 )
 
     def close(self):
-        self.heartbeat(generation_active=False)
+        self.heartbeat(generation_active=False, seal_verify_active=False)
         self.db.close()

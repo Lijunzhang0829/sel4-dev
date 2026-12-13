@@ -111,10 +111,12 @@ def main(argv=None):
     export = sub.add_parser('export', help='extract the sealed ROOT, clean Theory files, and export-manifest.json')
     export.add_argument('run', type=Path)
     export.add_argument('destination', type=Path)
+    export.add_argument('--allow-legacy', action='store_true',
+                        help='export unmodified legacy v1 seals while marking legacy-v1 in export-manifest.json')
     args = parser.parse_args(argv)
     if args.action == 'export':
         from regen.management.export import export_repository
-        print(json.dumps(export_repository(args.run, args.destination)))
+        print(json.dumps(export_repository(args.run, args.destination, allow_legacy=args.allow_legacy)))
         return 0
     proposal = json.loads(args.proposal.read_text()) if args.proposal else None
     print(json.dumps(plan(
