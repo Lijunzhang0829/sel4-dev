@@ -67,15 +67,24 @@ class Scheduler:
                 ):
                     yield name
 
-    def next_deferred_wakeup(self):
+    def readiness(self):
+        """Decide whether to dispatch, sleep or terminate at one instant."""
         with self.lock:
             now = self.time_fn()
-            due_times = [
-                due
-                for name, due in self.deferred_until.items()
-                if due > now and self._base_eligible(name)
-            ]
-            return min(due_times) if due_times else None
+            ready = False
+            wake = None
+            for name in self.positions:
+                if not self._base_eligible(name):
+                    continue
+                due = self.deferred_until.get(name, 0.0)
+                if due <= now:
+                    ready = True
+                elif wake is None or due < wake:
+                    wake = due
+            return ready, wake
+
+    def next_deferred_wakeup(self):
+        return self.readiness()[1]
 
     def dispatch(self, worker_id, theory=None):
         with self.lock:

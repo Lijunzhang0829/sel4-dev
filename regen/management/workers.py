@@ -263,7 +263,7 @@ class UsageStream:
 
 
 def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout=1800, *,
-               close_grace=60, rate_limit_retryable=False):
+               close_grace=60, rate_limit_decision=None):
     ws = harness.workspace
     dispatch = harness.session.worker_id
     name = 'regen-agent-' + dispatch
@@ -291,7 +291,12 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                 argv = isolated_command(image, api, notes, inputs, command, name)
                 source = subprocess.DEVNULL
             with (inputs.parent / 'events.jsonl').open('w') as out, (inputs.parent / 'stderr').open('w') as err:
-                proc = subprocess.Popen(argv, stdin=source, stdout=out, stderr=err, start_new_session=True)
+                budget.mark_launching(dispatch)
+                try:
+                    proc = subprocess.Popen(argv, stdin=source, stdout=out, stderr=err, start_new_session=True)
+                except (OSError, ValueError):
+                    budget.abort_unstarted(dispatch, spawn_failed=True)
+                    raise
                 budget.heartbeat(dispatch, proc.pid)
                 deadline = time.monotonic() + timeout
                 closing_at = None
@@ -336,17 +341,23 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                 targets = set(harness.spec_targets)
             waiting_checker = harness.snapshot_waiting_checker_seconds()
             if stream.zero_cost_failure_kind is not None and not stream.open_turn and not stream.uncertain:
+                decision = None
+                if stream.zero_cost_failure_kind == 'rate_limit' and rate_limit_decision:
+                    decision = rate_limit_decision(stream.zero_cost_failure_reason)
                 if not stream.usage:
                     note_tag = (
                         'zero_output_provider_error:rate_limit_retry'
-                        if (stream.zero_cost_failure_kind == 'rate_limit' and rate_limit_retryable)
+                        if decision and decision['kind'] == 'worker_rate_limited'
                         else f'zero_output_provider_error:{stream.zero_cost_failure_kind}'
                     )
                 else:
                     note_tag = f'provider_error_after_confirmed_turns:{stream.zero_cost_failure_kind}'
-                budget.finish(dispatch, stream.usage, note_tag, targets=targets, waiting_checker=waiting_checker)
+                budget.finish(dispatch, stream.usage, note_tag, targets=targets,
+                              waiting_checker=waiting_checker, rate_limit=decision)
                 if stream.zero_cost_failure_kind == 'rate_limit':
-                    raise ProviderRateLimitError(stream.zero_cost_failure_reason)
+                    error = ProviderRateLimitError(stream.zero_cost_failure_reason)
+                    error.decision = decision
+                    raise error
                 raise ProviderRequestError(stream.zero_cost_failure_reason)
             handed_off = ws.meta['lease_epoch'] != harness.session.lease_epoch
             if (not stream.usage or stream.open_turn or stream.uncertain

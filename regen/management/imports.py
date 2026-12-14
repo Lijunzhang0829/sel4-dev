@@ -1,5 +1,5 @@
 """Build isolated provider contexts. Publish only after conservative full revalidation."""
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager
 from copy import deepcopy
 import shutil
 from uuid import uuid4
@@ -110,8 +110,7 @@ def import_provider(campaign, ws, epoch, provider, seal_id, expected, reason):
         temp = ws.root / 'contexts' / uuid4().hex
         target = temp.parent / str(expected + 1)
         try:
-            wait_tracker = getattr(ws, '_native_wait_tracker', None)
-            with (wait_tracker() if callable(wait_tracker) else nullcontext()), isolated_checker(campaign, temp, ws.package) as checker:
+            with isolated_checker(campaign, temp, ws.package) as checker:
                 checker.generated_dir.mkdir(parents=True, exist_ok=True)
                 for b in bindings:
                     path = checker.generated_dir / (b['checkpoint'] + '.thy')

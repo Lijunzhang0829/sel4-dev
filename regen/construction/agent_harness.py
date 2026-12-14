@@ -21,7 +21,7 @@ import time
 
 from regen import removesuffix
 from regen.checker._runtime_io import digest, durable, freeze_evidence
-from regen.checker.check_executor import CURRENT_RESOURCES
+from regen.checker.check_executor import CURRENT_RESOURCES, observe_native_wait
 from regen.checker.seal_evidence import _checkpoint_theory_name, bind_seal, validate_seal
 from regen.construction.workspace import (
     MigrationRejectedError,
@@ -347,7 +347,6 @@ class TheoryAgentHarness:
         if self.agent_workdir is not None:
             self.agent_workdir.mkdir(parents=True, exist_ok=True)
         self.library.attach_workspace(self.workspace)
-        self.workspace._native_wait_tracker = self.track_native_wait
         self._metrics_lock = threading.Lock()
         self._requests = OrderedDict()
         self._request_limit = 256
@@ -444,12 +443,13 @@ class TheoryAgentHarness:
                 raise RuntimeError(
                     f'Dispatch tool-call cap ({self.max_tool_calls}) reached; call yield_theory or request_seal'
                 )
-            if 'request_id' in params and action in {
-                    'request_import', 'request_seal', 'propose_migrate_spec', 'yield_theory',
-                    'edit_proof', 'edit_proofs', 'add_helper', 'submit_check', 'propose_generalization'}:
-                data = self._execute_once(action, params)
-            else:
-                data = self._dispatch(action, params, after_send=after_send)
+            with observe_native_wait(self.track_native_wait):
+                if 'request_id' in params and action in {
+                        'request_import', 'request_seal', 'propose_migrate_spec', 'yield_theory',
+                        'edit_proof', 'edit_proofs', 'add_helper', 'submit_check', 'propose_generalization'}:
+                    data = self._execute_once(action, params)
+                else:
+                    data = self._dispatch(action, params, after_send=after_send)
             if action in {'read_entry', 'lib_query', 'edit_proof', 'edit_proofs', 'add_helper',
                           'check_sketch', 'submit_check'}:
                 if action == 'submit_check':
@@ -595,12 +595,11 @@ class TheoryAgentHarness:
             )
 
         if action == 'check_sketch':
-            with self.track_native_wait():
-                res = self.session.check_sketch(
-                    target_entry_id=params['target_entry_id'],
-                    helper_ids=params['helper_ids'],
-                    source_sha256=params.get('source_sha256'),
-                )
+            res = self.session.check_sketch(
+                target_entry_id=params['target_entry_id'],
+                helper_ids=params['helper_ids'],
+                source_sha256=params.get('source_sha256'),
+            )
             return {
                 'status': res['status'],
                 'conditional_closed': res['conditional_closed'],
@@ -619,11 +618,10 @@ class TheoryAgentHarness:
 
         if action == 'wait_check':
             self._assert_active_session_for_read()
-            with self.track_native_wait():
-                raw = self.session.wait_check(
-                    params['task_id'],
-                    timeout=float(params.get('timeout', 180.0)),
-                )
+            raw = self.session.wait_check(
+                params['task_id'],
+                timeout=float(params.get('timeout', 180.0)),
+            )
             res = raw.get('result') or {}
             compact_entries = []
             for item in res.get('entry_results', ()):
@@ -655,36 +653,19 @@ class TheoryAgentHarness:
         if action == 'lib_query':
             self._assert_active_session_for_read()
             entry_id = params['entry_id']
-            use_native_rerank = bool(params.get('native_rerank', False))
-            if use_native_rerank:
-                with self.track_native_wait():
-                    out = self.library.query(
-                        self.workspace,
-                        entry_id=entry_id,
-                        purpose=params.get('purpose', 'all'),
-                        observation_ref=params.get('observation_ref'),
-                        candidate_statement=params.get('candidate_statement'),
-                        source_helper_id=params.get('source_helper_id'),
-                        page=int(params.get('page', 1)),
-                        page_size=int(params.get('page_size', 8)),
-                        policy=self.policy,
-                        native_rerank=True,
-                        lease_epoch=self.session.lease_epoch,
-                    )
-            else:
-                out = self.library.query(
-                    self.workspace,
-                    entry_id=entry_id,
-                    purpose=params.get('purpose', 'all'),
-                    observation_ref=params.get('observation_ref'),
-                    candidate_statement=params.get('candidate_statement'),
-                    source_helper_id=params.get('source_helper_id'),
-                    page=int(params.get('page', 1)),
-                    page_size=int(params.get('page_size', 8)),
-                    policy=self.policy,
-                    native_rerank=False,
-                    lease_epoch=self.session.lease_epoch,
-                )
+            out = self.library.query(
+                self.workspace,
+                entry_id=entry_id,
+                purpose=params.get('purpose', 'all'),
+                observation_ref=params.get('observation_ref'),
+                candidate_statement=params.get('candidate_statement'),
+                source_helper_id=params.get('source_helper_id'),
+                page=int(params.get('page', 1)),
+                page_size=int(params.get('page_size', 8)),
+                policy=self.policy,
+                native_rerank=bool(params.get('native_rerank', False)),
+                lease_epoch=self.session.lease_epoch,
+            )
             doc_sha = self.workspace.current_draft_sha256()
             ws_mem = self.workspace.get_retrieval_working_set(
                 entry_id=entry_id, draft_source_sha256=doc_sha

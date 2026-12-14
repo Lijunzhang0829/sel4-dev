@@ -88,6 +88,11 @@ class Budget:
             self.db.execute('ALTER TABLE operations ADD COLUMN observed_usage TEXT')
         if 'waiting_checker' not in op_cols:
             self.db.execute('ALTER TABLE operations ADD COLUMN waiting_checker REAL DEFAULT 0')
+        if 'launch_state' not in op_cols:
+            # Old rows do not prove that a subprocess was never launched.
+            self.db.execute("ALTER TABLE operations ADD COLUMN launch_state TEXT DEFAULT 'unknown'")
+        self.db.execute('''CREATE TABLE IF NOT EXISTS rate_limit_decisions(
+            operation TEXT PRIMARY KEY REFERENCES operations(id), decision TEXT NOT NULL)''')
         iv_cols = {row['name'] for row in self.db.execute('PRAGMA table_info(intervals)')}
         if 'generation_elapsed' not in iv_cols:
             self.db.execute('ALTER TABLE intervals ADD COLUMN generation_elapsed REAL')
@@ -158,33 +163,54 @@ class Budget:
             ).fetchone()[0]
             return counted >= self.limits['max_dispatches']
 
-    def begin(self, key, theory):
+    def begin(self, key, theory, *, reservation=False):
         with self.lock, self.db:
             now = self._advance_clock_locked()
             if self.exhausted() or self.blocked(theory) or self.dispatch_limit_reached():
                 raise RuntimeError('Budget exhausted')
-            self.db.execute('INSERT INTO operations(id,theory,started,heartbeat) VALUES(?,?,?,?)',
-                            (key, theory, now, now))
+            self.db.execute('INSERT INTO operations(id,theory,started,heartbeat,launch_state) VALUES(?,?,?,?,?)',
+                            (key, theory, now, now, 'reserved' if reservation else 'unknown'))
             self._recompute_phase_locked()
 
     def ensure_begun(self, key, theory):
         with self.lock:
             exists = self.db.execute('SELECT 1 FROM operations WHERE id=?', (key,)).fetchone()
             if exists is None:
-                self.begin(key, theory)
+                self.begin(key, theory, reservation=True)
 
-    def abort_unstarted(self, key, note='Worker did not start'):
+    def mark_launching(self, key):
+        # Commit before Popen. A missing PID after this point proves nothing.
+        with self.lock, self.db:
+            changed = self.db.execute(
+                "UPDATE operations SET launch_state='launching' WHERE id=? AND usage IS NULL "
+                "AND launch_state='reserved' AND pid IS NULL AND observed_usage IS NULL", (key,))
+            if changed.rowcount != 1:
+                raise RuntimeError('Worker launch requires an unused reservation')
+
+    def release_reservations(self):
+        # Only the coordinator holding the Campaign lock calls this on restart.
+        for op in self.pending():
+            if op['launch_state'] == 'reserved':
+                self.abort_unstarted(op['id'])
+
+    def rate_limit_decisions(self):
+        with self.lock:
+            return [json.loads(row[0]) for row in self.db.execute(
+                'SELECT decision FROM rate_limit_decisions ORDER BY rowid')]
+
+    def abort_unstarted(self, key, note='Worker did not start', *, spawn_failed=False):
         """Close a reserved operation at zero cost ONLY if no process or usage ever started."""
         with self.lock, self.db:
             self._advance_clock_locked()
             row = self.db.execute('SELECT * FROM operations WHERE id=?', (key,)).fetchone()
             if (not row or row['usage'] is not None
+                    or row['launch_state'] != ('launching' if spawn_failed else 'reserved')
                     or row['pid'] is not None or row['observed_usage'] is not None):
                 return False
             encoded = json.dumps(validate_usage({}), sort_keys=True)
             self.db.execute('INSERT OR IGNORE INTO dispatch_scope VALUES(?,?)', (key, '[]'))
             self.db.execute(
-                'UPDATE operations SET usage=?,tokens=0,elapsed=0.0,note=?,waiting_checker=0.0 WHERE id=?',
+                'UPDATE operations SET launch_state="settled",usage=?,tokens=0,elapsed=0.0,note=?,waiting_checker=0.0 WHERE id=?',
                 (encoded, note, key),
             )
             self._recompute_phase_locked()
@@ -201,6 +227,8 @@ class Budget:
             if key:
                 self.db.execute('UPDATE operations SET heartbeat=?, pid=coalesce(?,pid) WHERE id=? AND usage IS NULL',
                                 (now, pid, key))
+                if pid is not None:
+                    self.db.execute("UPDATE operations SET launch_state='started' WHERE id=? AND usage IS NULL", (key,))
                 if observed_usage is not None:
                     values = validate_usage(observed_usage)
                     row = self.db.execute('SELECT observed_usage FROM operations WHERE id=? AND usage IS NULL',
@@ -240,7 +268,7 @@ class Budget:
                     shared += row['tokens']
         return {'single_spec_dispatch_tokens': per_spec, 'shared_or_unattributed_tokens': shared}
 
-    def finish(self, key, usage, note='', *, targets=(), waiting_checker=0.0):
+    def finish(self, key, usage, note='', *, targets=(), waiting_checker=0.0, rate_limit=None):
         values = validate_usage(usage)
         encoded = json.dumps(values, sort_keys=True)
         with self.lock, self.db:
@@ -253,10 +281,15 @@ class Budget:
                     raise ValueError('Conflicting usage')
                 return False
             self._check_floor(row, values)
+            if rate_limit is not None:
+                if rate_limit['operation'] != key or rate_limit['theory'] != row['theory']:
+                    raise ValueError('Invalid rate-limit operation binding')
+                self.db.execute('INSERT INTO rate_limit_decisions VALUES(?,?)',
+                                (key, json.dumps(rate_limit, allow_nan=False)))
             self.db.execute('INSERT INTO dispatch_scope VALUES(?,?)', (key, json.dumps(sorted(set(targets)))))
             elapsed = (row['heartbeat'] if note else now) - row['started']
             self.db.execute(
-                'UPDATE operations SET usage=?,tokens=?,elapsed=?,note=?,waiting_checker=? WHERE id=?',
+                'UPDATE operations SET launch_state="settled",usage=?,tokens=?,elapsed=?,note=?,waiting_checker=? WHERE id=?',
                 (encoded, values['input_tokens'] + values['output_tokens'], elapsed, note, float(waiting_checker), key),
             )
             self._recompute_phase_locked()

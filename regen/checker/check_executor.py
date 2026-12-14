@@ -5,7 +5,7 @@ No result is trusted as proof merely because its task completed.
 """
 from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from copy import deepcopy
 from functools import wraps
@@ -27,6 +27,25 @@ from regen.checker._runtime_io import digest, durable
 CURRENT_RESOURCES = ContextVar('regen_native_resources', default=None)
 WAIT_DISPATCH = ContextVar('regen_wait_dispatch', default=None)
 _LEASE = ContextVar('regen_native_lease', default=None)
+
+
+# A submitted task inherits contextvars but does not block its caller.
+# Only time synchronous work on the physical RPC thread.
+_wait_observer = threading.local()
+
+
+@contextmanager
+def observe_native_wait(tracker):
+    previous = getattr(_wait_observer, 'tracker', nullcontext)
+    _wait_observer.tracker = tracker
+    try:
+        yield
+    finally:
+        _wait_observer.tracker = previous
+
+
+def _native_wait():
+    return getattr(_wait_observer, 'tracker', nullcontext)()
 
 
 def _raise_cleanup_errors(errors):
@@ -198,6 +217,11 @@ class NativeResources:
             check_cancelled()
             yield
             return
+        with _native_wait(), self._acquire(checker, key):
+            yield
+
+    @contextmanager
+    def _acquire(self, checker, key):
         ticket = object()
         queued = time.monotonic()
         from regen.checker._runtime_io import emit_event
@@ -542,7 +566,8 @@ class CheckExecutor:
                 results = [self.get(key) for key in task_ids]
                 if any(row['status'] in TERMINAL for row in results) or time.monotonic() >= deadline:
                     return results
-                self.condition.wait(deadline-time.monotonic())
+                with _native_wait():
+                    self.condition.wait(deadline-time.monotonic())
 
     def wait_until_result(self, task_ids, *, check_active):
         """Wait for a terminal task without turning heartbeats into model replies.

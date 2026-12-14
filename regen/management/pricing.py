@@ -55,10 +55,11 @@ def planner_receipts(output, model):
 
     for cid in call_ids:
         call_ok = True
+        expected_sha = None
         meta_path = meta_by_id.get(cid)
         ndjson_path = ndjson_by_id.get(cid)
 
-        if meta_by_id and meta_path is None:
+        if meta_path is None:
             call_ok = False
             incomplete_reasons.append(f'{cid}: missing_meta')
         elif meta_path is not None:
@@ -71,23 +72,21 @@ def planner_receipts(output, model):
                 call_ok = False
                 incomplete_reasons.append(f'{cid}: invalid_meta_json')
             else:
-                if meta.get('timed_out'):
+                if meta.get('timed_out') is not False:
                     call_ok = False
                     incomplete_reasons.append(f'{cid}: timed_out')
                 rc = meta.get('returncode')
-                if rc not in (None, 0):
+                if type(rc) is not int or rc != 0:
                     call_ok = False
                     incomplete_reasons.append(f'{cid}: returncode={rc}')
                 st = meta.get('state')
-                if st not in (None, 'complete', 'done'):
+                if st != 'complete':
                     call_ok = False
                     incomplete_reasons.append(f'{cid}: state={st}')
                 expected_sha = meta.get('raw_sha256')
-                if expected_sha and ndjson_path is not None and ndjson_path.is_file():
-                    actual_sha = hashlib.sha256(ndjson_path.read_bytes()).hexdigest()
-                    if actual_sha != expected_sha:
-                        call_ok = False
-                        incomplete_reasons.append(f'{cid}: raw_sha256_mismatch')
+                if not expected_sha:
+                    call_ok = False
+                    incomplete_reasons.append(f'{cid}: missing_raw_sha256')
 
         if ndjson_path is None or not ndjson_path.is_file():
             call_ok = False
@@ -95,6 +94,9 @@ def planner_receipts(output, model):
             continue
 
         raw_bytes = ndjson_path.read_bytes()
+        if expected_sha and hashlib.sha256(raw_bytes).hexdigest() != expected_sha:
+            call_ok = False
+            incomplete_reasons.append(f'{cid}: raw_sha256_mismatch')
         stream = UsageStream(strict_json=True)
         stream.drain(io.BytesIO(raw_bytes), eof=True)
 

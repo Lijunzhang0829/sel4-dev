@@ -40,6 +40,11 @@ python3 -m regen export reports/my-interval-offline/run reports/verified-source
 
 ## 计价与限制
 
+- 派发先预留预算，调用 `Popen` 前持久化 `launching`。恢复只自动退还尚未进入启动阶段的预留。明确启动失败可当场退还。已经进入启动阶段却缺少 PID 或最终回执时，保留待核对记录，即使没有 PID 也不能据此推定零费用。
+- HTTP 429 的用量、重试次数、下次可派发时间或耗尽决定在同一 SQLite 事务结算。恢复按操作 ID 补放缺失的调度事件，沿用原冷却截止时间。
+- 规划用量只有在每份事件流都有匹配摘要、明确未超时、正常退出且轮次完整时才标为完整。其余情况只报告已观测用量。
+- `worker_waiting_checker_seconds` 统计 Worker 同步占用或等待原生槽位的区间，以及等待异步检查的实际阻塞区间，合并重叠时间。普通检索和槽位外的准备时间单独排除。
+
 按 [OpenAI API 价格表](https://developers.openai.com/api/docs/pricing/) 2026-12-12 标准短上下文价估算，GPT-6.2 Sol 的每百万 token 输入、缓存命中和输出单价分别为 2、0.10 和 10 美元。
 
 ```text
@@ -52,7 +57,7 @@ USD = ((input_tokens - cached_input_tokens) * 2
 ## 回归入口
 
 ```bash
-python3 -m unittest -v regen.tests.management.test_pipeline regen.tests.management.test_management_deterministic
+python3 -m unittest -v regen.tests.management.test_pipeline regen.tests.management.test_recovery_boundaries regen.tests.management.test_management_deterministic
 ```
 
 完整的多模块与原生测试矩阵见 [Management 验收](module-plans/04-generation-management.md)。小案例覆盖执行链路，无法推断大型仓库的证明成功率、并行收益或检索节省。
