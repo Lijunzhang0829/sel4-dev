@@ -27,7 +27,8 @@ instead of calling summary between edits. For add_helper supply helper_id, state
 (local spec ids), proof_body and base_sha256. Prefer helpers with multiple real uses.
 Use submit_check with entry_ids and source_sha256, then wait_check with task_id. Fix failures from diagnostics.
 Do not use sorry or change fixed statements. Continue through open goals while progressing. If stuck, yield_theory
-with a summary and obstacles array. When all fixed goals are accepted, request_seal with latest source_sha256.
+with a summary and obstacles array. If waiting for a provider, include waiting_for_theories or
+waiting_for_artifacts as arrays of IDs and wait_mode (all or any). When all fixed goals are accepted, request_seal with latest source_sha256.
 After yield or seal, finish immediately. /workspace is only for notes. The host owns all proof state.
 """
 

@@ -56,11 +56,11 @@ def context_key(checker, source):
     if not binding:
         return None
     fields = ('image', 'architecture', 'base_session', 'base_import', 'base_catalog')
-    roots = ('heaps_dir', 'l4v_dir', 'semantic_workspace', 'isabelle_dir', 'generated_dir')
+    roots = ('shared_heaps', 'heaps_dir', 'l4v_dir', 'semantic_workspace', 'isabelle_dir', 'generated_dir')
     return digest({'binding':binding, 'source':source,
                    'runtime':{k:getattr(checker, k) for k in fields},
                    'imports':checker.imports(),
-                   'inputs':{k:tree_stamp(getattr(checker, k)) for k in roots},
+                   'inputs':{k:tree_stamp(getattr(checker, k)) for k in roots if hasattr(checker, k)},
                    'implementation':id(getattr(checker._check, '__func__', checker._check)),
                    'observation_implementation':id(getattr(type(checker), '_check_observation', None))})
 

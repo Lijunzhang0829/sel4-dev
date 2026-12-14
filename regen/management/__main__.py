@@ -9,7 +9,6 @@ import subprocess
 from regen.checker._runtime_io import digest, durable
 from regen.checker.heap_integrity import manifest
 from regen.checker.isabelle_node_checker import IsabelleChecker
-from regen.infrastructure.resource_budget import clone_heaps
 from regen.management.budget import Budget
 from regen.management.campaign import Campaign
 from regen.preparation.checker_context import load_context
@@ -19,11 +18,13 @@ def checker_factory(ctx):
     def create(root, work, heaps, package):
         if package['required_base_import'] != ctx['base_import']:
             raise ValueError('Plan requires a different base environment')
-        clone_heaps(ctx['heaps'], heaps)
-        return IsabelleChecker(
+        heaps.mkdir(parents=True, exist_ok=True)
+        checker = IsabelleChecker(
             work, work, generated_dir=root / 'generated', heaps_dir=heaps,
             l4v_dir=ctx['l4v'], semantic_workspace=ctx['semantic_workspace'], isabelle_dir=ctx['isabelle'],
             **{k: ctx[k] for k in ('base_import', 'base_session', 'base_catalog', 'architecture', 'image')})
+        checker.shared_heaps = ctx['heaps'].resolve()
+        return checker
     return create
 
 
@@ -55,6 +56,7 @@ def main(argv=None, *, prog='python3 -m regen.management'):
         p.add_argument('--worker-timeout', type=int, default=1800)
         p.add_argument('--slots', type=int, default=1)
         p.add_argument('--image', default='python:3.11-slim')
+        p.add_argument('--log-mode', choices=('research','debug'), default='research')
         p.add_argument('--policy', choices=['facts_only', 'raw_workspace_browse', 'structured_library'],
                        default='structured_library')
         p.add_argument('--limits', type=json.loads, required=True)
@@ -99,10 +101,10 @@ def main(argv=None, *, prog='python3 -m regen.management'):
     identity = dict(context=ctx['checker_context_id'], heaps=digest(hashes), images=images,
                     command=command_digest, model=args.model, worker_timeout=args.worker_timeout)
     with Campaign(args.root, args.bundle, checker_factory(ctx), resume=args.action == 'resume',
-                  workers=args.workers, slots=args.slots, limits=args.limits, policy=args.policy,
+                  workers=args.workers, slots=args.slots, log_mode=args.log_mode, limits=args.limits, policy=args.policy,
                   worker_close_grace=args.worker_close_grace, foundation=ctx['premise_database_path'], environment=identity) as campaign:
-        signal.signal(signal.SIGTERM, lambda *_: campaign.stop())
-        signal.signal(signal.SIGINT, lambda *_: campaign.stop())
+        signal.signal(signal.SIGTERM, lambda *_: campaign.pause())
+        signal.signal(signal.SIGINT, lambda *_: campaign.pause())
         result = campaign.run(command, image=args.image, timeout=args.worker_timeout)
         durable(args.root / 'report.json', result)
         print(json.dumps(result, ensure_ascii=False))

@@ -142,6 +142,8 @@ def import_provider(campaign, ws, epoch, provider, seal_id, expected, reason):
                                               meta=meta)], campaign.workspaces)
                 activate(ws, state)
                 head = ws.journal.replay_snapshot()
+            from regen.management.storage import reclaim
+            reclaim(campaign, ws, expected)
             ref = dict(acceptance_dir=str(ws.journal.directory), sequence=len(head['records']),
                        commit_id=head['commit_id'])
             campaign.deliver_library(ws, lambda: campaign.library.index_import_revision(ref))

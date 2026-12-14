@@ -38,6 +38,10 @@ python3 -m regen export reports/my-interval-offline/run reports/verified-source
 - `report.json` 包含状态、覆盖率、模型账本、检索估算、原生消费、证明行数，以及分阶段统计的 `worker_seconds`、`worker_waiting_checker_seconds`（去重叠纯原生等待）、`native_checker_queue_seconds`、`native_checker_execution_seconds`、`background_seal_seconds`、`final_verification_seconds`、`worker_idle_ratio` 与 `campaign_wall_worker_idle_ratio`。退出码 2 表示 partial 或 blocked。仅当收到明确的 `turn.failed` 且结构化状态码/错误码确认为本轮零计费活动前的终端拒绝时，才按零开销闭合（HTTP 429 持久化计数并延迟重调而不阻塞物理 Worker，HTTP 400/401/403 仅标记当前 Theory 阻塞）；重连中断、未知网络错误或已有计费活动的未闭合轮次严格保留待核对操作，须核实后通过 `recover-close-tail` 闭合。
 - `export` 校验 `repository-seal.json` 的摘要、构建状态、ROOT 和文件列表。默认要求新版洁净证书（`clean-v2`：封存源码不含 `REGEN_TIMING_*` 标记且内嵌完整 `theory_files` 槽位映射），写出原样 `.thy` 字节与 `export-manifest.json`。对历史证书需显式传入 `--allow-legacy`，系统保留原始封存字节不变（不破坏摘要绑定）并在清单中注明 `export_format: "legacy-v1"` 与具体原因。依赖的基础会话仍须由数据集提供。
 
+## 分段运行与日志验收
+
+见[实验采集、存储管理与 A01–A15 验收](module-plans/05-experiments.md)。分段窗口使用 `segment_wall_seconds`，原有 `wall_seconds` 仍限制整个 Campaign。使用 `status` 查看活跃任务，`audit-cutoff` 冷构建截止快照，`analyze` 在静止边界导出 CSV。
+
 ## 计价与限制
 
 - 派发先预留预算，调用 `Popen` 前持久化 `launching`。恢复只自动退还尚未进入启动阶段的预留。明确启动失败可当场退还。已经进入启动阶段却缺少 PID 或最终回执时，保留待核对记录，即使没有 PID 也不能据此推定零费用。

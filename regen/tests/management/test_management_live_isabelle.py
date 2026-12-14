@@ -4,6 +4,7 @@ from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import tempfile
+import time
 import threading
 from regen.checker.batch_checker import BatchWorker
 import unittest
@@ -26,6 +27,42 @@ class ManagementLive(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.factory = _live_semantic_base_checker_factory()
+
+    def test_A06_A10_three_workers_two_slots_and_partial_audit(self):
+        from regen.management.__main__ import checker_factory
+        from regen.management.snapshots import audit
+        from regen.preparation.checker_context import load_context
+        from regen.checker.heap_integrity import manifest
+        from regen.checker._runtime_io import digest
+        ctx = load_context(LIVE_DATASET_ROOT)
+        before = manifest(ctx['heaps'])
+        identity = dict(context=ctx['checker_context_id'], heaps=digest(before))
+        plan = bundle(self.root, {'A':['aa','a_pending'],'B':['bb','b_pending'],'C':['cc','c_pending']})
+        root = self.root/'partial'
+        with Campaign(root, plan, checker_factory(ctx), workers=3, slots=2, environment=identity) as c:
+            agents = [c.dispatch() for _ in range(3)]
+            gate = threading.Barrier(3)
+            def run(h):
+                key = h.workspace.package['contract_ids'][0]
+                gate.wait(timeout=10)
+                prove(h,key)
+                call(h,'yield_theory')
+                c.finish(h)
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(run, agents))
+            self.assertEqual(c.pool.resources.peak_active, 2)
+            waits = [r['queue_seconds'] for r in c.pool.resources.metrics]
+            self.assertGreater(max(waits), 0.1)
+            time.sleep(.01)
+            c.pause()
+            result = c.run(['unused'])
+            folder = Path(result['snapshot'])
+        self.assertEqual(audit(root,folder,ctx)['positive'], ['aa','bb','cc'])
+        self.assertEqual(before,manifest(ctx['heaps']))
+        path = next(folder.glob('*.thy'))
+        path.write_text(path.read_text()+' ')
+        with self.assertRaisesRegex(ValueError,'Changed cutoff source'):
+            audit(root,folder,ctx)
 
     def test_live_M0_M2_planning_bundle_single_vs_dual_slot_and_no_nested_deadlock(self):
         plan = bundle(self.root, {'A': ['a'], 'B': ['b']})
@@ -52,7 +89,12 @@ class ManagementLive(unittest.TestCase):
                             return response['data']
                         summary = rpc('summary')
                         key = summary['open_ids'][0]
-                        rpc('edit_proof', entry_id=key, proof_body='by simp', base_sha256=summary['source_sha256'])
+                        # A one-command proof may finish before the peer receives its
+                        # request. Measure actual overlapping kernel work, not RPC latency.
+                        proof = 'proof -\n' + ''.join(
+                            f'  have step{i}: "True" by simp\n' for i in range(32)
+                        ) + '  show True by simp\nqed'
+                        rpc('edit_proof', entry_id=key, proof_body=proof, base_sha256=summary['source_sha256'])
                         task = rpc('submit_check', entry_ids=[key])
                         result = rpc('wait_check', task_id=task['task_id'])
                         self.assertEqual(result['new_green'], [key], result)

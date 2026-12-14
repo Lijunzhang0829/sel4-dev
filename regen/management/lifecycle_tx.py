@@ -75,6 +75,8 @@ def retire(campaign, ws):
             ws._save_meta()
         campaign.scheduler.blocked.pop(ws.theory_id, None)
         campaign.library.retire_theory(ws.theory_id)
+        from regen.management.storage import reclaim
+        reclaim(campaign, ws)
 
 
 def migrate(campaign, src, epoch, spec_id, target, reason):
@@ -135,6 +137,8 @@ def move(campaign, src, dst, spec_id, epoch, create=False):
         return result
 
     def preflight(index):
+        from regen.management.storage import restore_context
+        restore_context(campaign, dst)
         token = CURRENT_RESOURCES.set(campaign.pool.resources)
         try:
             checked = dst.checker.check_declarations(index)

@@ -699,10 +699,10 @@ class TheoryConstructionDeterministicTests(unittest.TestCase):
                 pool.close()
 
 
-LIVE_DATASET_ROOT = Path(
+import os
+LIVE_DATASET_ROOT = Path(os.environ.get('PROOFMASON_REFINE_DATASET',
     '/home/lijun/seL4-docker-main/.worktrees/semantic-base-repository-planning/'
-    'reports/regen/refine-planning-input-current'
-)
+    'reports/regen/refine-planning-input-current'))
 MAIN_VERIFICATION_ROOT = Path('/home/lijun/seL4-docker-main/verification')
 
 
@@ -725,30 +725,12 @@ def _live_semantic_base_checker_factory(heap_copy_timings: dict | None = None):
     resolved_isa = _resolve_live_asset(ctx['paths']['isabelle'], MAIN_VERIFICATION_ROOT / 'isabelle')
 
     def factory(theory_root: Path, work_dir: Path, heaps_dir: Path, package: dict):
-        # Parent heap copy timed separately per Theory (copying only frozen parent heaps, never Generated_*)
         t_copy = time.monotonic()
         heaps_dir.mkdir(parents=True, exist_ok=True)
-        for arch_dir in resolved_heaps.iterdir():
-            if not arch_dir.is_dir():
-                continue
-            dst_arch = heaps_dir / arch_dir.name
-            (dst_arch / 'log').mkdir(parents=True, exist_ok=True)
-            for item in arch_dir.iterdir():
-                if item.is_file() and not item.name.startswith('Generated_'):
-                    dst_f = dst_arch / item.name
-                    if not dst_f.exists():
-                        shutil.copy2(item, dst_f)
-            log_dir = arch_dir / 'log'
-            if log_dir.is_dir():
-                for lf in log_dir.iterdir():
-                    if lf.is_file() and not lf.name.startswith('Generated_'):
-                        dst_lf = dst_arch / 'log' / lf.name
-                        if not dst_lf.exists():
-                            shutil.copy2(lf, dst_lf)
         if heap_copy_timings is not None:
             heap_copy_timings[package['theory']] = round(time.monotonic() - t_copy, 4)
 
-        return IsabelleChecker(
+        checker = IsabelleChecker(
             work_dir,
             work_dir,
             image=ctx['image'],
@@ -763,6 +745,8 @@ def _live_semantic_base_checker_factory(heap_copy_timings: dict | None = None):
             base_catalog=ctx['base_catalog'],
             isabelle_dir=resolved_isa,
         )
+        checker.shared_heaps = resolved_heaps
+        return checker
 
     return factory
 

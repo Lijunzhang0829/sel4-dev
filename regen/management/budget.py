@@ -72,6 +72,14 @@ class Budget:
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
             PRAGMA journal_mode=WAL;
+            CREATE TABLE IF NOT EXISTS segments(
+                id INTEGER PRIMARY KEY, wall_unix_ms INTEGER, start_ms INTEGER, cutoff_ms INTEGER,
+                ended_ms INTEGER, reason TEXT, disposition TEXT DEFAULT 'charged', evidence_ref TEXT);
+            CREATE TABLE IF NOT EXISTS turn_receipts(
+                operation_id TEXT, turn_seq INTEGER, segment_id INTEGER, wall_unix_ms INTEGER,
+                charged_elapsed_ms INTEGER, input_tokens INTEGER, cached_input_tokens INTEGER,
+                output_tokens INTEGER, reasoning_tokens INTEGER, receipt_hash TEXT,
+                PRIMARY KEY(operation_id,turn_seq));
             CREATE TABLE IF NOT EXISTS operations(
                 id TEXT PRIMARY KEY, theory TEXT, started REAL, heartbeat REAL, pid INTEGER,
                 usage TEXT, tokens INTEGER, elapsed REAL, note TEXT);
@@ -109,6 +117,24 @@ class Budget:
             self.interval = self.db.execute(
                 'INSERT INTO intervals(id, elapsed, generation_elapsed, seal_verify_elapsed) VALUES(NULL,0,0,0)'
             ).lastrowid
+
+        self.offset = self.db.execute('SELECT coalesce(sum(elapsed),0) FROM intervals').fetchone()[0]
+
+    def stamp(self):
+        return self.interval, time.time_ns() // 1000000, int(1000 * (self.offset + self.clock() - self.start_time))
+
+    def open_segment(self):
+        segment, wall, _ = self.stamp()
+        with self.lock, self.db:
+            self.db.execute("UPDATE segments SET disposition='pending_review',reason='interrupted' "
+                            "WHERE ended_ms IS NULL AND id < ?", (segment,))
+            self.db.execute('INSERT INTO segments(id,wall_unix_ms,start_ms) VALUES(?,?,?)',
+                            (segment, wall, int(self.offset * 1000)))
+
+    def close_segment(self, cutoff, reason):
+        with self.lock, self.db:
+            self.db.execute('UPDATE segments SET cutoff_ms=?,ended_ms=?,reason=? WHERE id=?',
+                            (cutoff, self.stamp()[2], reason, self.interval))
 
     def _has_live_operation_locked(self):
         return self.db.execute('SELECT 1 FROM operations WHERE usage IS NULL LIMIT 1').fetchone() is not None
@@ -216,7 +242,7 @@ class Budget:
             self._recompute_phase_locked()
             return True
 
-    def heartbeat(self, key=None, pid=None, *, observed_usage=None,
+    def heartbeat(self, key=None, pid=None, *, observed_usage=None, turn=None,
                   generation_active=None, seal_verify_active=None):
         with self.lock, self.db:
             now = self._advance_clock_locked()
@@ -236,6 +262,18 @@ class Budget:
                     if row is None:
                         raise ValueError('No active operation for usage')
                     self._check_floor(row, values)
+                    if turn is not None:
+                        import hashlib
+                        seq, raw = turn
+                        delta = validate_usage(raw)
+                        before = json.loads(row['observed_usage'] or '{}')
+                        if any(values[k] != before.get(k, 0) + delta[k] for k in USAGE_FIELDS):
+                            raise ValueError('Turn does not reconcile with operation')
+                        reason = raw.get('reasoning_output_tokens', raw.get('reasoning_tokens'))
+                        checksum = hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()
+                        self.db.execute('INSERT INTO turn_receipts VALUES(?,?,?,?,?,?,?,?,?,?)',
+                            (key, seq, *self.stamp(), delta['input_tokens'], delta['cached_input_tokens'],
+                             delta['output_tokens'], reason if type(reason) is int else None, checksum))
                     self.db.execute('UPDATE operations SET observed_usage=?, tokens=? WHERE id=?',
                                     (json.dumps(values), values['input_tokens'] + values['output_tokens'], key))
             self._recompute_phase_locked()

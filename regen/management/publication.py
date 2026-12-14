@@ -60,5 +60,7 @@ def publish(campaign, ws):
         campaign.journal.add('published', theory=ws.theory_id, tx_id=tx, checksum=digest(record))
         campaign.seals[ws.theory_id] = record
         ws.seal_and_archive()
+    from regen.management.storage import reclaim
+    reclaim(campaign, ws)
     campaign.deliver_library(ws, lambda: campaign.library.reconcile_from_journals([ws], [record]))
     return record

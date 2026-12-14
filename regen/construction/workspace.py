@@ -115,7 +115,14 @@ class NativeCheckerPool:
         checker.close_prefix()
 
     def record_event(self, theory: str, task_id: str, event: str, fields: dict):
+        sink = getattr(self, 'telemetry', None)
+        if sink:
+            sink.emit('native', theory, getattr(self, 'operations', {}).get(theory), task_id,
+                      event=event, details={k: fields[k] for k in ('queue_seconds','elapsed_seconds',
+                      'host_queue_seconds','outcome','worker','request_id') if k in fields})
         with self._events_lock:
+            if len(self.events) >= 4096:
+                del self.events[:1024]
             self.events.append({
                 'monotonic': time.monotonic(),
                 'theory': theory,
@@ -740,6 +747,11 @@ class TheoryWorkspace:
                     'helper_lineage': (helper_meta or {}).get('generalized_from'),
                     'intended_consumers': (helper_meta or {}).get('intended_consumers', []),
                 }
+                clock = getattr(self, 'experiment_clock', None)
+                if clock:
+                    evidence_with_pkg['experiment'] = dict(zip(
+                        ('segment_id','wall_unix_ms','charged_elapsed_ms'), clock()),
+                        task_id=task_id, dispatch_id=self.meta['active_worker_id'])
                 committed_state = self.journal.append('document', new_state, evidence_with_pkg)
                 head_commit_id = self.journal._verified['commit_id']
                 head_sequence = len(self.journal._verified['records'])

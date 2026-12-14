@@ -259,7 +259,8 @@ class UsageStream:
             self.completed_turns += 1
             self.usage = {k: self.usage.get(k, 0) + n for k, n in receipt.items()}
             if self.budget is not None and self.dispatch is not None:
-                self.budget.heartbeat(self.dispatch, observed_usage=self.usage)
+                self.budget.heartbeat(self.dispatch, observed_usage=self.usage,
+                                      turn=(self.completed_turns, raw_usage))
 
 
 def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout=1800, *,
@@ -315,7 +316,8 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                             break
                         budget.heartbeat(dispatch)
                         now = time.monotonic()
-                        if ws.meta['lease_epoch'] != harness.session.lease_epoch and closing_at is None:
+                        if (ws.meta['lease_epoch'] != harness.session.lease_epoch
+                                or getattr(harness.management, 'pausing', False)) and closing_at is None:
                             closing_at = now + close_grace
                         if (stream.zero_cost_failure_kind is not None
                                 and not stream.open_turn

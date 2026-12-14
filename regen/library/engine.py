@@ -1029,9 +1029,13 @@ class ProofLibrary:
                 raise ValueError(f'Invalid observation_ref.task_id: {raw_task_id!r}')
             exec_root = caller_workspace.pool.executor.root.resolve()
             chk_path = (exec_root / raw_task_id / 'checks' / f'{seg:06d}' / 'check.json').resolve()
-            if not chk_path.is_relative_to(exec_root) or not chk_path.is_file():
+            if not chk_path.is_relative_to(exec_root):
                 raise ValueError(f'Bound observation check evidence not found: {chk_path}')
-            ev = read_artifact(chk_path)
+            from regen.management.storage import read_check
+            try:
+                ev = read_check(exec_root, chk_path)
+            except FileNotFoundError as exc:
+                raise ValueError('Bound observation check evidence not found') from exc
             ind = ev.get('independent_entries') or {}
             if (ind.get('entry_id') != entry_id
                     or ind.get('requested_source_sha256') != observation_ref['source_sha256']):
@@ -1101,6 +1105,8 @@ class ProofLibrary:
             observation_ref=observation_ref,
             candidate_statement=candidate_statement,
         )
+        with closing(connect_runtime_db(self.runtime_db_path)) as db:
+            before_seq = db.execute('SELECT coalesce(max(seq),0) FROM library_events').fetchone()[0]
         query_text = target_info['target_text']
         query_sig = target_info['signature']
         import_graph = self._current_import_graph()
@@ -1141,6 +1147,7 @@ class ProofLibrary:
             'entry_id': entry_id,
             'context_revision': caller_ctx['context_revision'],
             'query_source': target_info['query_source'],
+            'library_seq': before_seq,
             'total': len(cards),
             'page': page,
             'page_size': page_size,

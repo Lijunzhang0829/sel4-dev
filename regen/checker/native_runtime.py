@@ -81,6 +81,22 @@ def catalogs(checker):
 
 
 def configure_command(checker, command):
+    base = getattr(checker, 'shared_heaps', None)
+    if base is not None:
+        # Store.input_dirs searches private user output before the read-only system store.
+        if not base.is_dir() or not checker.heaps_dir.is_dir():
+            raise ValueError('Missing shared or private heap directory')
+        # Docker runs as root. Host ownership of the writable directories
+        # is needed for unprivileged reclamation after a build.
+        for arch in base.iterdir():
+            if arch.is_dir() and not arch.is_symlink():
+                (checker.heaps_dir / arch.name / 'log').mkdir(parents=True, exist_ok=True)
+        at = command.index('-e')
+        command[at:at] = ['--mount', f'type=bind,src={base},dst=/regen-base-heaps,readonly']
+        executable = '/workspace/verification/isabelle/bin/isabelle'
+        at = command.index(executable) + 1
+        command[at:at] = ['env', 'ISABELLE_HEAPS_SYSTEM=/regen-base-heaps',
+                          'ISABELLE_HEAPS=/root/.isabelle/heaps', executable]
     if not uses_isabelle2026(checker):
         return command
     # Parent heaps record these source names. Expose only the two immutable

@@ -9,7 +9,7 @@ Implements the three-port contract in docs/module-plans/03-proof-library-and-age
    certified import revision for standalone/integration testing.
 """
 from collections import Counter, OrderedDict, deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 import hashlib
 import json
@@ -443,7 +443,13 @@ class TheoryAgentHarness:
                 raise RuntimeError(
                     f'Dispatch tool-call cap ({self.max_tool_calls}) reached; call yield_theory or request_seal'
                 )
-            with observe_native_wait(self.track_native_wait):
+            if getattr(self.management, 'pausing', False) and action not in ('yield_theory', 'wait_check'):
+                raise RuntimeError('Campaign paused. Call yield_theory and end this turn immediately.')
+            metrics = getattr(self.management, 'telemetry', None)
+            native = (metrics.observe(action, self.workspace.theory_id, self.session.worker_id)
+                      if metrics and action in ('check_sketch','request_import','propose_migrate_spec','lib_query')
+                      else nullcontext())
+            with observe_native_wait(self.track_native_wait), native:
                 if 'request_id' in params and action in {
                         'request_import', 'request_seal', 'propose_migrate_spec', 'yield_theory',
                         'edit_proof', 'edit_proofs', 'add_helper', 'submit_check', 'propose_generalization'}:
@@ -517,6 +523,9 @@ class TheoryAgentHarness:
                 'elapsed_ms': elapsed_ms,
                 'response_chars': resp_chars,
             })
+        telemetry = getattr(self.management, 'telemetry', None)
+        if telemetry:
+            telemetry.tool(self, action, params, resp, elapsed_ms, resp_chars)
         return resp
 
     def health_summary(self) -> dict:
@@ -755,6 +764,12 @@ class TheoryAgentHarness:
             )
 
         if action == 'yield_theory':
+            for key in ('waiting_for_theories', 'waiting_for_artifacts'):
+                if key in params and (not isinstance(params[key], list) or
+                                      not all(isinstance(x, str) and x for x in params[key])):
+                    raise ValueError('Expected list of nonempty ids for ' + key)
+            if params.get('wait_mode', 'all') not in ('any', 'all'):
+                raise ValueError('Invalid wait mode')
             ckpt = self.session.yield_theory(
                 params.get('summary', 'Voluntary Theory yield'),
                 library_cursor=params.get('library_cursor'),

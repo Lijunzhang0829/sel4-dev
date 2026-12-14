@@ -382,6 +382,8 @@ class ProofCommits:
         durable(self.directory/'HEAD.json', {'commit_id':record['commit_id'], 'sequence':len(paths)+1})
         self._remember(self._verified['fingerprints'] + (_fingerprint(path),), state,
                        record['commit_id'], (*self._verified['records'], _record_summary(record)))
+        if getattr(self, 'experiment_clock', None):
+            self.published_ms[record['commit_id']] = self.experiment_clock()[2]
         return deepcopy(state)
 
 

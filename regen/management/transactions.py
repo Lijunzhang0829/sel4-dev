@@ -40,6 +40,8 @@ class Journal:
             if {'event_sha256', 'campaign', 'seq', 'parent', 'kind'} & fields.keys():
                 raise ValueError('Reserved journal metadata field')
             number = len(self.events) + 1
+            if getattr(self, 'stamp', None):
+                fields.update(zip(('segment_id','wall_unix_ms','charged_elapsed_ms'), self.stamp()))
             event = dict(campaign=self.campaign_id, seq=number, parent=self.head, kind=kind, **fields)
             checksum = digest(event)
             durable(self.directory / f'{number:09d}.json', dict(event, event_sha256=checksum), immutable=True)

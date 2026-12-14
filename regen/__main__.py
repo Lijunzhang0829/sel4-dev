@@ -50,6 +50,8 @@ def plan(dataset, output, names, proposal=None, model=None, *,
         raise ValueError('timeout_seconds must be > 0 and max_continuations >= 0')
     dataset = Path(dataset).resolve()
     output = Path(output).resolve()
+    import time
+    started = time.monotonic()
     ctx = load_context(dataset)
     original = dataset / 'repository-planning-input.json'
     source = select_specs(json.loads(original.read_text()), names)
@@ -77,7 +79,7 @@ def plan(dataset, output, names, proposal=None, model=None, *,
             raise ValueError(result)
         harness.artifacts()
     plan_id, packages, specs = read_bundle(output / 'bundle')
-    summary = dict(plan_id=plan_id, checker_context_id=ctx['checker_context_id'],
+    summary = dict(planning_seconds=time.monotonic() - started, plan_id=plan_id, checker_context_id=ctx['checker_context_id'],
                    theories=list(packages), fixed_specs=len(specs), selected_names=names)
     if model:
         from regen.management.pricing import planner_receipts
@@ -88,6 +90,9 @@ def plan(dataset, output, names, proposal=None, model=None, *,
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ('status', 'audit-cutoff', 'analyze'):
+        from regen.management.reporting import main as report
+        return report(argv)
     if argv and argv[0] in ('run', 'resume', 'recover-close-tail'):
         return manage(argv, prog='python3 -m regen')
     parser = argparse.ArgumentParser(prog='python3 -m regen', description=__doc__)
