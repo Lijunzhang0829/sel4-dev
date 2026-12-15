@@ -354,6 +354,7 @@ class TheoryAgentHarness:
         self.spec_targets = set()
         self.budget_warnings = ()
         self._request_lock = threading.Lock()
+        self._active_rpc = 0
         self.call_metrics = deque(maxlen=256)  # bounded ring buffer for recent telemetry
         self._total_calls = 0
         self._error_calls = 0
@@ -432,6 +433,21 @@ class TheoryAgentHarness:
             raise
 
     def handle(self, request: dict, *, after_send=None) -> dict:
+        with self._metrics_lock:
+            self._active_rpc += 1
+        try:
+            return self._handle_rpc(request, after_send=after_send)
+        finally:
+            with self._metrics_lock:
+                self._active_rpc -= 1
+
+    def worker_busy(self):
+        with self._metrics_lock:
+            if self._active_rpc:
+                return True
+        return self.workspace.native_work_active()
+
+    def _handle_rpc(self, request: dict, *, after_send=None) -> dict:
         t0 = self._clock()
         action = (request or {}).get('action')
         params = (request or {}).get('params') or {}

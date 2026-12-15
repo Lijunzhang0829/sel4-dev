@@ -368,6 +368,13 @@ class TheoryWorkspace:
                 f'(current={self.meta["ownership_revision"]})'
             )
 
+    def native_work_active(self):
+        """A completed receipt awaiting collection cannot keep a model alive."""
+        with self._lock:
+            return bool(self._active_sync_native_ops or any(
+                row is not None and row['status'] not in TERMINAL
+                for row in (self.pool.executor.records.get(k) for k in self._in_flight)))
+
     def pending_native_checks_count(self) -> int:
         """Count queued, running, and completed-but-unconsumed native checks."""
         with self._lock:

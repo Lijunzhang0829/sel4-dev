@@ -161,6 +161,26 @@ def _classify_provider_error(raw_error) -> str | None:
     return None
 
 
+class WorkerStalled(RuntimeError):
+    """Raised after local process shutdown, before any usage settlement."""
+
+
+class ProgressWatch:
+    def __init__(self, now):
+        self.last = now
+        self.stage = 0
+        self.progress = 0
+
+    def poll(self, now, progress, busy):
+        if busy or progress != self.progress:
+            self.last, self.progress, self.stage = now, progress, 0
+        idle = now - self.last
+        stage = 3 if idle >= 900 else 2 if idle >= 600 else 1 if idle >= 300 else 0
+        if stage > self.stage:
+            self.stage = stage
+            return ('', 'suspected_stall', 'idle_diagnosis', 'stalled')[stage]
+
+
 class UsageStream:
     """Shared JSONL usage state machine for Construction workers and Planning transcripts."""
 
@@ -169,6 +189,8 @@ class UsageStream:
         self.dispatch = dispatch
         self.strict_json = strict_json
         self.usage = {}
+        self.progress = self.errors = 0
+        self.transport_failure = False
         self.completed_turns = 0
         self.invalid_json_lines = 0
         self.open_turn = False
@@ -204,6 +226,12 @@ class UsageStream:
                     self.zero_cost_failure_reason = None
                 continue
             etype = event.get('type')
+            if etype == 'error':
+                self.errors += 1
+                self.transport_failure = bool(_IN_PROGRESS_RETRY_RE.search(str(event.get('message', ''))))
+            elif etype == 'turn.completed':
+                self.transport_failure = False
+                self.progress += 1
             if etype == 'turn.started':
                 self.uncertain |= self.open_turn
                 self.open_turn = True
@@ -214,6 +242,8 @@ class UsageStream:
             if etype in ('item.started', 'item.updated', 'item.completed'):
                 item = event.get('item')
                 if isinstance(item, dict) and item.get('type') not in (None, 'error'):
+                    self.progress += 1
+                    self.transport_failure = False
                     self.turn_billable_activity = True
                     self.zero_cost_failure_kind = None
                     self.zero_cost_failure_reason = None
@@ -231,6 +261,9 @@ class UsageStream:
                     else str(err or 'turn.failed')
                 )
                 kind = _classify_provider_error(err if err is not None else msg)
+                self.transport_failure = kind is None and bool(re.search(
+                    r'connection (?:failed|reset)|error sending request|stream disconnected|'
+                    r'network unreachable|tls handshake|timed out connecting', msg, re.I))
                 if self.open_turn and not self.turn_billable_activity and not self.uncertain and kind is not None:
                     self.open_turn = False
                     self.zero_cost_failure_kind = kind
@@ -299,7 +332,9 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                     budget.abort_unstarted(dispatch, spawn_failed=True)
                     raise
                 budget.heartbeat(dispatch, proc.pid)
-                deadline = time.monotonic() + timeout
+                watch = ProgressWatch(time.monotonic())
+                deadline = watch.last + timeout
+                stalled = False
                 closing_at = None
                 provider_abort_at = None
                 limited = False
@@ -336,13 +371,30 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                             if provider_abort_at is not None
                             else phase_deadline
                         )
-                        if stop.is_set() or limited or now >= cutoff:
+                        if (not stalled and isinstance(command, ModelWorker)
+                                and closing_at is None and not limited and not stop.is_set()
+                                and now < cutoff):
+                            event = watch.poll(now, stream.progress, harness.worker_busy())
+                            if event:
+                                harness.management.journal.add(
+                                    'worker_' + event, theory=ws.theory_id, operation=dispatch,
+                                    idle_seconds=int(now-watch.last), errors=stream.errors,
+                                    completed_turns=stream.completed_turns)
+                                stalled = event == 'stalled'
+                        if stalled or stop.is_set() or limited or now >= cutoff:
                             stop_group(proc)
                         else:
                             time.sleep(.1)
             with ws._lock:
                 targets = set(harness.spec_targets)
             waiting_checker = harness.snapshot_waiting_checker_seconds()
+            if stalled or (isinstance(command, ModelWorker) and stream.transport_failure
+                           and proc.returncode and not stop.is_set() and closing_at is None
+                           and not limited):
+                if stream.usage and not stream.open_turn and not stream.uncertain:
+                    budget.finish(dispatch, stream.usage, 'stalled after confirmed turns',
+                                  targets=targets, waiting_checker=waiting_checker)
+                raise WorkerStalled(dispatch)
             if stream.zero_cost_failure_kind is not None and not stream.open_turn and not stream.uncertain:
                 decision = None
                 if stream.zero_cost_failure_kind == 'rate_limit' and rate_limit_decision:

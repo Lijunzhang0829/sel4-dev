@@ -23,7 +23,7 @@ from regen.management.lifecycle_tx import migrate, retire, verify_retirement
 from regen.management.recovery import read_bundle, code_fingerprint
 from regen.management.scheduler import Scheduler
 from regen.management.transactions import Journal
-from regen.management.workers import ProviderRateLimitError, ProviderRequestError, run_worker
+from regen.management.workers import ProviderRateLimitError, ProviderRequestError, WorkerStalled, run_worker
 
 
 class Campaign(ManagementHooks):
@@ -50,6 +50,9 @@ class Campaign(ManagementHooks):
         self.rate_limit_max_backoff = float(rate_limit_max_backoff)
         self._rate_limit_attempts = {}
         self._rate_limit_lock = threading.Lock()
+        self._stall_attempts = {}
+        self._recent_stalls = {}
+        self._cooldown_until = 0
         if limits is not None and (not isinstance(limits, dict)
                 or set(limits) - {'tokens', 'wall_seconds', 'segment_wall_seconds', 'disk_floor_gib', 'dispatch_tokens', 'theory_tokens',
                                  'dispatch_soft_tokens', 'theory_soft_tokens', 'max_dispatches'}
@@ -402,6 +405,23 @@ class Campaign(ManagementHooks):
         if not ws.package['contracts'] and not any(r['theory'] == ws.theory_id for r in self.budget.pending()):
             retire(self, ws)
 
+    def _defer_stall(self, tid, op):
+        with self._rate_limit_lock:
+            now = self.scheduler.time_fn()
+            attempt = self._stall_attempts.get(tid, 0) + 1
+            self._stall_attempts[tid] = attempt
+            self._recent_stalls[tid] = now
+            if sum(now - t <= 300 for t in self._recent_stalls.values()) >= 2:
+                self._cooldown_until = now + min(300, 60 * attempt)
+            if attempt > 3:
+                self.scheduler.blocked[tid] = 'worker stall retries exhausted'
+                self.journal.add('worker_stall_blocked', theory=tid, operation=op)
+                return
+            due = now + (30, 120, 300)[attempt - 1]
+            self.scheduler.defer(tid, due)
+            self.journal.add('worker_stall_deferred', theory=tid, operation=op,
+                             attempt=attempt, retry_at_unix=due, cooldown=self._cooldown_until)
+
     def _work(self, harness, command, image, timeout):
         tid = harness.workspace.theory_id
 
@@ -418,6 +438,17 @@ class Campaign(ManagementHooks):
         try:
             run_worker(harness, self.budget, self.stopping, command, image, timeout,
                        close_grace=self.worker_close_grace, rate_limit_decision=rate_limit_decision)
+            with self._rate_limit_lock:
+                self._stall_attempts.pop(tid, None)
+                self._recent_stalls.pop(tid, None)
+        except WorkerStalled:
+            op = harness.session.worker_id
+            # run_worker has closed the model container and RPC server by this point.
+            if (any(row['id'] == op for row in self.budget.pending())
+                    and not self.budget.interrupt_stalled(op)):
+                self.stop()
+            else:
+                self._defer_stall(tid, op)
         except ProviderRateLimitError as exc:
             event = exc.decision
             with self._rate_limit_lock:
@@ -516,6 +547,8 @@ class Campaign(ManagementHooks):
                                 return dict(status='blocked', reasons={'library': str(exc)},
                                             pending_library=sorted(self.pending_library))
                     while len(active) < self.scheduler.capacity and not self.pausing and not self.stopping.is_set():
+                        if self.scheduler.time_fn() < self._cooldown_until:
+                            break
                         harness = self.dispatch(reserve_budget=True)
                         if harness is None:
                             break
@@ -544,6 +577,8 @@ class Campaign(ManagementHooks):
                         if not self.pausing and not self.stopping.is_set():
                             ready, next_wake = self.scheduler.readiness()
                         if ready and not self.stopping.is_set():
+                            if self.scheduler.time_fn() < self._cooldown_until:
+                                self.stopping.wait(0.5)
                             continue
                         if next_wake is None or self.stopping.is_set() or self.budget.exhausted():
                             break

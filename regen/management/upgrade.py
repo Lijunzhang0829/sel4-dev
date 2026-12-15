@@ -1,4 +1,4 @@
-"""Explicit single-hop recovery for a stopped wall-clock campaign.
+"""Explicit pinned recovery for a stopped wall-clock campaign.
 
 Called under campaign.lock. The original identity stays immutable. SQLite is
 the decision log, so a crash before exporting the JSON record is replayable.
@@ -21,7 +21,7 @@ ALLOWED = {
     'construction/independent_checks.py', 'construction/workspace.py',
     'management/__main__.py', 'management/budget.py', 'management/campaign.py',
     'management/model_worker.py', 'management/reporting.py', 'management/snapshots.py',
-    'management/telemetry.py', 'management/upgrade.py', 'management/workers.py',
+    'management/scheduler.py', 'management/telemetry.py', 'management/upgrade.py', 'management/workers.py',
 }
 
 
@@ -97,7 +97,7 @@ def verify_resume(root, saved, identity, packages, approval=None):
                      if src['files'].get(k) != dst['files'].get(k))
     if any(k not in ALLOWED and not k.startswith('tests/') for k in changed):
         raise ValueError('Campaign identity changed outside allowed recovery modules')
-    if approval and (src['source_sha256'], dst['source_sha256']) != tuple(approval[:2]):
+    if approval and not path.exists() and (src['source_sha256'], dst['source_sha256']) != tuple(approval[:2]):
         raise ValueError('Unapproved code transition')
     with closing(sqlite3.connect((root / 'budget.sqlite').resolve().as_uri()+'?mode=rw', uri=True)) as db:
         db.row_factory = sqlite3.Row
@@ -127,10 +127,35 @@ def verify_resume(root, saved, identity, packages, approval=None):
         raw, checksum = db.execute('SELECT record,checksum FROM compatible_upgrade').fetchone()
         record = json.loads(raw)
         if (checksum != digest(record) or record['original'] != digest(saved)
-                or record['successor'] != digest(identity)):
+                or record['successor'] != digest(dict(identity, code=record['successor_code']))):
             raise ValueError('Campaign identity changed or upgrade damaged')
         if path.exists():
             if json.loads(path.read_text()) != record:
                 raise ValueError('Conflicting upgrade evidence')
         else:
             durable(path, record, immutable=True)
+        second = path.with_name('upgrade-0002.json')
+        previous = record['successor_code']
+        if previous == dst and not second.exists():
+            if approval and (src['source_sha256'], dst['source_sha256']) != tuple(approval[:2]):
+                raise ValueError('Unapproved code transition')
+            return
+        if second.exists():
+            step = json.loads(second.read_text())
+            if (step['parent'] != checksum or step['successor'] != digest(identity)
+                    or step['successor_code'] != dst):
+                raise ValueError('Conflicting second upgrade')
+            return
+        if (not approval or approval[2] or tuple(approval[:2]) !=
+                (previous['source_sha256'], dst['source_sha256'])):
+            raise ValueError('Unapproved second code transition')
+        if db.execute("SELECT 1 FROM segments WHERE ended_ms IS NULL").fetchone() or db.execute(
+                "SELECT 1 FROM operations WHERE usage IS NULL AND launch_state IS NOT ?", (UNKNOWN,)).fetchone():
+            raise ValueError('Second upgrade requires closed segment and no pending tails')
+        changes = sorted(k for k in previous['files'].keys() | dst['files'].keys()
+                         if previous['files'].get(k) != dst['files'].get(k))
+        if not changes or any(k not in ALLOWED and not k.startswith('tests/') for k in changes):
+            raise ValueError('Invalid second upgrade modules')
+        durable(second, dict(parent=checksum, successor=digest(identity), successor_code=dst,
+                             previous_code=previous, changed=changes, reason='Model progress watchdog',
+                             checkpoint=checkpoint(root, saved['id'], packages)), immutable=True)

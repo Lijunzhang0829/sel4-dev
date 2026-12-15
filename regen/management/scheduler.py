@@ -20,7 +20,7 @@ class Scheduler:
             if kind == 'enqueue':
                 self.positions[event['theory']] = event['seq']
                 self.seen.add(event['key'])
-            elif kind == 'worker_rate_limited':
+            elif kind in ('worker_rate_limited', 'worker_stall_deferred'):
                 retry_at = event.get('retry_at_unix')
                 if isinstance(retry_at, (int, float)):
                     self.deferred_until[event['theory']] = float(retry_at)

@@ -94,3 +94,112 @@ class RecoveryUpgrade(unittest.TestCase):
         self.interrupt()
         with self.assertRaisesRegex(ValueError,'wall-only'):
             self.campaign(resume=True, upgrade=self.approval)
+
+    def test_watchdog_second_upgrade(self):
+        self.interrupt()
+        with self.campaign(resume=True, upgrade=self.approval):
+            pass
+        self.code.return_value = version('watch')
+        approval = (version('new')['source_sha256'], version('watch')['source_sha256'], [])
+        with self.assertRaises(ValueError):
+            self.campaign(resume=True, upgrade=self.approval)
+        with self.campaign(resume=True, upgrade=approval):
+            pass
+        with self.campaign(resume=True) as c:
+            self.assertEqual(c.budget.tokens(), 12)
+        with self.assertRaises(ValueError):
+            self.campaign(resume=True, workers=7)
+
+    def test_watchdog_stall_releases_lease_preserves_receipts(self):
+        from regen.management.workers import WorkerStalled
+        with self.campaign() as c:
+            h = c.dispatch(reserve_budget=True)
+            key = h.session.worker_id
+            c.budget.mark_launching(key)
+            c.budget.heartbeat(key, 123456, observed_usage=dict(input_tokens=7),
+                               turn=(1, dict(input_tokens=7)))
+            with patch('regen.management.campaign.run_worker', side_effect=WorkerStalled(key)):
+                c._work(h, None, '', 100)
+            self.assertFalse(c.stopping.is_set())
+            self.assertFalse(c.budget.pending())
+            self.assertEqual(c.budget.unknown_usage()[0]['id'], key)
+            self.assertEqual(c.budget.tokens(), 7)
+            self.assertIsNone(c.dispatch())
+            self.assertIsNone(h.workspace.meta['active_worker_id'])
+            c.scheduler.time_fn = lambda: 10**12
+            new = c.dispatch()
+            self.assertGreater(new.session.lease_epoch, h.session.lease_epoch)
+            c.finish(new)
+
+    def test_stall_limits(self):
+        self.limits['tokens'] = 100
+        with self.campaign() as c:
+            c.budget.begin('stalled','A')
+            c.budget.heartbeat('stalled', 123)
+            self.assertFalse(c.budget.interrupt_stalled('stalled'))
+            self.assertTrue(c.budget.pending())
+            c.budget.finish('stalled', dict(input_tokens=1))
+            c._defer_stall('A','a')
+            c._defer_stall('B','b')
+            self.assertGreater(c._cooldown_until, c.scheduler.time_fn())
+            for i in range(3):
+                c._defer_stall('A',str(i))
+            self.assertIn('A', c.scheduler.blocked)
+
+    def test_progress_watch(self):
+        from regen.management.workers import ProgressWatch, UsageStream
+        from io import BytesIO
+        stream = UsageStream()
+        watch = ProgressWatch(0)
+        for now, expected in [(300,'suspected_stall'),(600,'idle_diagnosis'),(900,'stalled')]:
+            stream.drain(BytesIO(b'{"type":"error","message":"Reconnecting..."}\n'), eof=False)
+            self.assertTrue(stream.transport_failure)
+            self.assertEqual(watch.poll(now, stream.progress, False), expected)
+        stream.drain(BytesIO(b'{"type":"item.completed","item":{"type":"command_execution"}}\n'), eof=False)
+        self.assertFalse(stream.transport_failure)
+        self.assertIsNone(watch.poll(901, stream.progress, False))
+        self.assertIsNone(watch.poll(2500, stream.progress, True))
+        self.assertIsNone(watch.poll(2510, stream.progress, False))
+        stream.drain(BytesIO(b'{"type":"turn.failed","error":{"message":"error sending request"}}\n'), eof=True)
+        self.assertTrue(stream.transport_failure)
+
+    def test_uncollected_native_result_does_not_hide_stall(self):
+        with self.campaign() as c:
+            h = c.dispatch()
+            w = h.workspace
+            w._in_flight['test'] = {}
+            w.pool.executor.records['test'] = dict(status='running')
+            self.assertTrue(h.worker_busy())
+            w.pool.executor.records['test']['status'] = 'completed'
+            self.assertFalse(h.worker_busy())
+            self.assertEqual(w.pending_native_checks_count(), 1)
+            del w._in_flight['test'], w.pool.executor.records['test']
+            c.finish(h)
+
+    def test_stalled_process_reaped_and_replaced(self):
+        import sys
+        from contextlib import contextmanager
+        from regen.management.workers import ModelWorker, ProgressWatch
+
+        @contextmanager
+        def launch(*args):
+            script = """import time
+print('{"type":"turn.started"}', flush=True)
+print('{"type":"error","message":"Reconnecting..."}', flush=True)
+time.sleep(30)"""
+            yield [sys.executable, '-c', script], None
+
+        poll = ProgressWatch.poll
+
+        def advance(watch, now, progress, busy):
+            return poll(watch, now + 901 if now-watch.last > .4 else now, progress, busy)
+
+        with self.campaign() as c, patch.object(ModelWorker, 'launch', launch), patch.object(
+                ProgressWatch, 'poll', advance), patch('regen.management.workers.subprocess.run'):
+            h = c.dispatch(reserve_budget=True)
+            c._work(h, ModelWorker('offline', {}), '', 5)
+            self.assertFalse(c.stopping.is_set())
+            self.assertEqual(c.budget.unknown_usage()[0]['id'], h.session.worker_id)
+            self.assertIn('worker_stalled', [e['kind'] for e in c.journal.events])
+            self.assertIn('A', c.scheduler.deferred_until)
+            self.assertIsNone(h.workspace.meta['active_worker_id'])
