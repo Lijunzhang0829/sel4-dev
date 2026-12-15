@@ -60,6 +60,167 @@ class ManagementTests(unittest.TestCase):
         return Campaign(self.run_dir, self.plan, self.factory, **options)
 
 
+    def _long_check(self, campaign):
+        h = campaign.dispatch('A')
+        call(h, 'edit_proof', entry_id='a', proof_body='by simp',
+             base_sha256=h.workspace.current_draft_sha256())
+        entered, release = threading.Event(), threading.Event()
+        self.evaluator.gates['a'] = (entered, release)
+        self.addCleanup(release.set)
+        task = call(h, 'submit_check', entry_ids=['a'])['task_id']
+        self.assertTrue(entered.wait(3))
+        return h, task, release
+
+    def test_D1_D3_poll_is_not_a_terminal_receipt(self):
+        with self.campaign() as c:
+            h, task, release = self._long_check(c)
+            args = dict(task_id=task, timeout=.01, request_id='repeat')
+            try:
+                res = call(h, 'wait_check', **args)
+                self.assertEqual(res['task_status'], 'still_running')
+                self.assertTrue(res['stage'])
+                self.assertEqual(h.workspace.pending_native_checks_count(), 1)
+            finally:
+                release.set()
+            c.pool.executor.wait([task], timeout=5)
+            self.assertEqual(call(h, 'wait_check', **args)['new_green'], ['a'])
+            self.assertEqual(h.workspace.pending_native_checks_count(), 0)
+            call(h, 'yield_theory')
+            c.finish(h)
+
+    def test_D4_synchronous_yield_failure_restores_lease(self):
+        with self.campaign() as c:
+            h = c.dispatch()
+            with patch.object(h.workspace, 'drain', side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError):
+                    h.session.yield_theory('failed')
+            self.assertIsNone(h.workspace._closing_epoch)
+            call(h, 'summary')
+            c.finish(h)
+
+    def test_D5_D6_background_drain_releases_worker_and_fences_edits(self):
+        with self.campaign(workers=1, slots=2) as c:
+            h, task, release = self._long_check(c)
+            try:
+                self.assertEqual(call(h, 'yield_theory', summary='waiting')['status'], 'draining')
+                c.finish(h)
+                self.assertFalse(c.scheduler.running)
+                self.assertFalse(h.handle({'action':'summary'})['ok'])
+                with self.assertRaises(RuntimeError):
+                    c.dispatch('A')
+                b = c.dispatch('B')
+                prove(b, 'b')
+                call(b, 'yield_theory')
+                c.finish(b)
+                # Cross a complete polling deadline with the first check still executing.
+                self.assertFalse(c.jobs[('drain','A')].done())
+                time.sleep(1.1)
+                self.assertFalse(c.stopping.is_set())
+            finally:
+                release.set()
+            c.jobs[('drain','A')].result(timeout=5)
+            self.assertEqual(h.workspace.meta['checkpoint']['summary'], 'waiting')
+            self.assertEqual(h.workspace.meta['checkpoint']['accepted_order'], ['a'])
+            self.assertEqual(h.workspace.meta['schedule_state'], 'suspended')
+            self.assertIsNone(h.workspace._closing_epoch)
+            self.assertFalse(h.handle({'action':'summary'})['ok'])
+
+    def test_D7_D10_pause_cancels_background_check_without_late_commit(self):
+        with self.campaign(workers=1) as c:
+            h, task, release = self._long_check(c)
+            try:
+                c.pause('segment_elapsed')
+                with patch.object(c.pool.executor, 'cancel', wraps=c.pool.executor.cancel) as cancel:
+                    c.finish(h)
+                    deadline = time.monotonic() + 3
+                    while not cancel.called and time.monotonic() < deadline:
+                        time.sleep(.01)
+                    self.assertTrue(cancel.called)
+                    release.set()
+                    c.jobs[('drain','A')].result(timeout=6)
+            finally:
+                release.set()
+            self.assertEqual(h.workspace.journal.replay()['accepted_order'], [])
+            self.assertEqual(h.workspace.pending_native_checks_count(), 0)
+            self.assertEqual(c.pool.executor.get(task)['status'], 'cancelled')
+
+    def test_D6_failed_drain_fences_only_one_theory(self):
+        with self.campaign(workers=1) as c:
+            h, task, release = self._long_check(c)
+            try:
+                with patch.object(h.workspace, 'drain', side_effect=RuntimeError('lost checker')):
+                    c.finish(h)
+                    c.jobs[('drain', 'A')].result(timeout=5)
+                self.assertIn('lost checker', c.scheduler.blocked['A'])
+                self.assertFalse(c.stopping.is_set())
+                b = c.dispatch('B')
+                call(b, 'yield_theory')
+                c.finish(b)
+            finally:
+                release.set()
+            c.pool.executor.wait([task], timeout=5)
+            self.assertFalse(h.workspace.journal.replay()['accepted_order'])
+            self.assertEqual(h.workspace.meta['schedule_state'], 'blocked')
+
+    def test_D8_discarded_worker_does_not_replay_prefix_for_next_entry(self):
+        plan = bundle(self.root / 'multi', {'A': ['first', 'second']})
+        with Campaign(self.run_dir, plan, self.factory) as c:
+            h = c.dispatch()
+            for key in ('first', 'second'):
+                call(h, 'edit_proof', entry_id=key, proof_body='by simp',
+                     base_sha256=h.workspace.current_draft_sha256())
+            digest = 'f' * 64
+            failure = dict(verdict='infrastructure_error', timeout_scope='candidate-watchdog',
+                           timed_out=True, prefix_sha256=digest, returncode=124,
+                           diagnostic='TIMEOUT', native_recovery=dict(
+                               policy='discard-worker-rebuild-committed-prefix-v1',
+                               retryable=True, worker_discarded=True, pending_discarded=True,
+                               native_response_received=False, prefix_sha256=digest))
+            with patch('regen.construction.independent_checks.check_document',
+                       return_value={'check': failure}) as check:
+                task = call(h, 'submit_check', entry_ids=['first', 'second'])
+                result = call(h, 'wait_check', task_id=task['task_id'])
+            check.assert_called_once()
+            self.assertEqual([e['status'] for e in result['entry_results']],
+                             ['retryable_native_timeout', 'not_reached'])
+            self.assertEqual(result['new_green'], [])
+            c.finish(h)
+
+    def test_D6_campaign_loop_keeps_billing_other_workers_during_drain(self):
+        # One physical Worker. A exits while its native task is in progress.
+        # B must receive the same capacity before A's result is available.
+        entered, release = threading.Event(), threading.Event()
+        self.evaluator.gates['a'] = (entered, release)
+        seen = []
+        with self.campaign(workers=1, limits={'max_dispatches': 2}) as c:
+            def runner(h, budget, *args, **kwargs):
+                key = h.session.worker_id
+                budget.ensure_begun(key, h.workspace.theory_id)
+                seen.append(h.workspace.theory_id)
+                if seen == ['A']:
+                    call(h, 'edit_proof', entry_id='a', proof_body='by simp',
+                         base_sha256=h.workspace.current_draft_sha256())
+                    call(h, 'submit_check', entry_ids=['a'])
+                    self.assertTrue(entered.wait(3))
+                else:
+                    self.assertEqual(c.workspaces['A'].meta['schedule_state'], 'draining')
+                    release.set()
+                    call(h, 'yield_theory')
+                budget.finish(key, {'input_tokens': 9, 'output_tokens': 1})
+
+            with patch('regen.management.campaign.run_worker', runner):
+                try:
+                    result = c.run(['offline'])
+                finally:
+                    release.set()
+            self.assertEqual(result['status'], 'blocked')
+            self.assertEqual(seen, ['A', 'B'])
+            self.assertFalse(c.budget.pending())
+            self.assertEqual(c.budget.tokens(), 20)
+            self.assertFalse(c.stopping.is_set())
+            self.assertEqual(c.workspaces['A'].meta['spec_status']['a'], 'green')
+            self.assertEqual(c.workspaces['A'].meta['schedule_state'], 'suspended')
+
     def test_M3_concurrent_request_retry_and_bounded_cache(self):
         from regen.construction.workspace import ReservedByPendingCheckError
         with self.campaign() as c, ThreadPoolExecutor(2) as pool:

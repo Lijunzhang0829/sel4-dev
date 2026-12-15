@@ -49,6 +49,9 @@ def main(argv=None, *, prog='python3 -m regen.management'):
     for action in ('run', 'resume'):
         p = sub.add_parser(action)
         p.add_argument('root', type=Path)
+        p.add_argument('--upgrade-code', nargs=2, metavar=('OLD_SHA256','NEW_SHA256'))
+        p.add_argument('--unknown-operation', action='append', default=[])
+        p.add_argument('--until-generation-ms', type=int)
         p.add_argument('--bundle', type=Path, required=True)
         p.add_argument('--dataset', type=Path, required=True)
         p.add_argument('--workers', type=int, default=2)
@@ -72,6 +75,9 @@ def main(argv=None, *, prog='python3 -m regen.management'):
     if args.action == 'recover-close-tail':
         recover(args)
         return 0
+    if args.unknown_operation and not args.upgrade_code:
+        parser.error('Unknown operations require explicit upgrade approval')
+    upgrade = (*args.upgrade_code, args.unknown_operation) if args.upgrade_code else None
     if args.worker_timeout <= 0:
         parser.error('Worker timeout must be positive')
     command = args.worker_command
@@ -102,6 +108,7 @@ def main(argv=None, *, prog='python3 -m regen.management'):
                     command=command_digest, model=args.model, worker_timeout=args.worker_timeout)
     with Campaign(args.root, args.bundle, checker_factory(ctx), resume=args.action == 'resume',
                   workers=args.workers, slots=args.slots, log_mode=args.log_mode, limits=args.limits, policy=args.policy,
+                  upgrade=upgrade, until_ms=args.until_generation_ms,
                   worker_close_grace=args.worker_close_grace, foundation=ctx['premise_database_path'], environment=identity) as campaign:
         signal.signal(signal.SIGTERM, lambda *_: campaign.pause())
         signal.signal(signal.SIGINT, lambda *_: campaign.pause())

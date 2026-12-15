@@ -25,7 +25,11 @@ To edit multiple goals at once, prefer edit_proofs with edits=[{entry_id, proof_
 edit_proof, edit_proofs and add_helper return the updated source_sha256 directly—chain that source_sha256
 instead of calling summary between edits. For add_helper supply helper_id, statement, intended_consumers
 (local spec ids), proof_body and base_sha256. Prefer helpers with multiple real uses.
-Use submit_check with entry_ids and source_sha256, then wait_check with task_id. Fix failures from diagnostics.
+Use submit_check with entry_ids and source_sha256, then work on independent open proofs or retrieval
+while checks run. Do not edit protected entries or change structure until checks finish.
+Use wait_check with task_id to collect results. still_running means the task remains live, do not resubmit.
+If yielding returns draining, exit immediately. Retry not_checked entries separately after a watchdog.
+Fix failures from diagnostics.
 Do not use sorry or change fixed statements. Continue through open goals while progressing. If stuck, yield_theory
 with a summary and obstacles array. If waiting for a provider, include waiting_for_theories or
 waiting_for_artifacts as arrays of IDs and wait_mode (all or any). When all fixed goals are accepted, request_seal with latest source_sha256.

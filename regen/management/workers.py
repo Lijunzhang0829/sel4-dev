@@ -317,6 +317,7 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                         budget.heartbeat(dispatch)
                         now = time.monotonic()
                         if (ws.meta['lease_epoch'] != harness.session.lease_epoch
+                                or ws.meta['schedule_state'] == 'draining'
                                 or getattr(harness.management, 'pausing', False)) and closing_at is None:
                             closing_at = now + close_grace
                         if (stream.zero_cost_failure_kind is not None

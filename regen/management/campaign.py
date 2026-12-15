@@ -30,7 +30,7 @@ class Campaign(ManagementHooks):
     def __init__(self, root, bundle, checker_factory, *, resume=False, workers=2, slots=1,
                  limits=None, policy='structured_library', log_mode='research', environment=None, foundation=None,
                  seal_retries=1, rate_limit_retries=2, rate_limit_backoff=5.0,
-                 rate_limit_max_backoff=60.0, memory_mb=8192, worker_close_grace=60):
+                 rate_limit_max_backoff=60.0, memory_mb=8192, worker_close_grace=60, upgrade=None, until_ms=None):
         if type(worker_close_grace) not in (int, float) or not 0 < worker_close_grace < float('inf'):
             raise ValueError('worker_close_grace must be positive and finite')
         if type(rate_limit_retries) is not int or rate_limit_retries < 0:
@@ -65,6 +65,11 @@ class Campaign(ManagementHooks):
         self.pausing = False
         self.pause_reason = None
         self.cutoff = None
+        self.until_ms = until_ms
+        if (upgrade or until_ms is not None) and not resume:
+            raise ValueError('Recovery requires resume')
+        if until_ms is not None and (type(until_ms) is not int or until_ms <= 0):
+            raise ValueError('Invalid cumulative cutoff')
         self.seals = {}
         self.jobs = {}
         self.pending_library = set()
@@ -95,8 +100,8 @@ class Campaign(ManagementHooks):
             manifest = self.root / 'campaign.json'
             if resume:
                 saved = json.loads(manifest.read_text())
-                if saved['identity'] != self.identity:
-                    raise ValueError('Campaign identity changed')
+                from regen.management.upgrade import verify_resume
+                verify_resume(self.root, saved, self.identity, packages, upgrade)
                 self.id = saved['id']
             else:
                 if manifest.exists():
@@ -329,6 +334,41 @@ class Campaign(ManagementHooks):
         finally:
             self.budget.record_phase_duration('background_seal', self.budget.clock() - t0)
 
+    background_drains = True
+    cancel_grace_seconds = 30
+
+    def _finish_drain(self, session):
+        ws = session.workspace
+        epoch = session.lease_epoch
+        cancel_at = None
+        try:
+            while ws.pending_native_checks_count():
+                cancel = self.pausing or self.stopping.is_set()
+                if cancel and cancel_at is None:
+                    cancel_at = time.monotonic()
+                try:
+                    # A polling deadline is not a deadline for a native proof.
+                    ws.drain(cancel=cancel, timeout=1)
+                except TimeoutError:
+                    if cancel_at is not None and time.monotonic() - cancel_at >= self.cancel_grace_seconds:
+                        raise
+            checkpoint = ws.finish_deferred_yield(epoch)
+        except (TimeoutError, RuntimeError, OSError) as exc:
+            with ws._lock:
+                if ws.meta['lease_epoch'] != epoch:
+                    return
+                reason = 'Native drain failed: ' + str(exc)
+                ws.meta.update(schedule_state='blocked', reason=reason,
+                               lease_epoch=epoch + 1, active_worker_id=None)
+                ws._closing_epoch = None
+                ws._save_meta()
+                self.scheduler.blocked[ws.theory_id] = reason
+            self.journal.add('drain_failed', theory=ws.theory_id, reason=reason)
+            return
+        self.on_yield(workspace=ws, checkpoint=checkpoint)
+        self.telemetry.emit('drained', ws.theory_id, session.worker_id,
+                            checkpoint_id=checkpoint['checkpoint_id'])
+
     def finish(self, harness):
         ws = harness.workspace
         session = harness.session
@@ -339,7 +379,17 @@ class Campaign(ManagementHooks):
                 self.stop()
                 return
             if ws.meta['active_worker_id'] == session.worker_id:
-                ws.drain(cancel=self.stopping.is_set())
+                if (ws.meta['schedule_state'] == 'draining' or
+                        ws.defer_yield(session.lease_epoch, 'Worker exited', [], exiting=True)):
+                    self.sync_usage(ws)
+                    self.telemetry.emit('draining', ws.theory_id, session.worker_id,
+                                        pending=ws.pending_native_checks_count())
+                    if self.stopping.is_set():
+                        self._finish_drain(session)
+                    else:
+                        self.jobs[('drain', ws.theory_id)] = self.background.submit(
+                            self._finish_drain, session)
+                    return
                 state = ws.journal.replay()
                 if (not self.pausing and not self.stopping.is_set() and ws.package['contracts']
                         and all(c['contract_id'] in state['proofs'] for c in ws.package['contracts'])):
@@ -403,6 +453,8 @@ class Campaign(ManagementHooks):
     def _check_window(self):
         import shutil
         limits = self.budget.limits
+        if self.until_ms is not None and self.budget.stamp()[2] >= self.until_ms:
+            self.pause('cumulative_cutoff', self.until_ms)
         if 'segment_wall_seconds' in limits:
             deadline = int((self.budget.offset + limits['segment_wall_seconds']) * 1000)
             if self.budget.stamp()[2] >= deadline:
@@ -475,9 +527,12 @@ class Campaign(ManagementHooks):
                             raise
                         active.add(fut)
                     ready, next_wake = self.scheduler.readiness() if not self.pausing and not self.stopping.is_set() else (False, None)
-                    jobs = set(self.jobs.copy().values())
+                    jobs_by_key = self.jobs.copy()
+                    jobs = set(jobs_by_key.values())
                     pending_jobs = {j for j in jobs if not j.done()}
-                    gen_active = bool(active) or ready
+                    draining = any(isinstance(k, tuple) and k[0] == 'drain' and j in pending_jobs
+                                   for k, j in jobs_by_key.items())
+                    gen_active = bool(active) or ready or draining
                     self.budget.heartbeat(
                         generation_active=gen_active,
                         seal_verify_active=(not gen_active and bool(pending_jobs)),
@@ -485,6 +540,9 @@ class Campaign(ManagementHooks):
                     if not active and not pending_jobs:
                         for job in jobs:
                             job.result()
+                        # A drain may have re-enqueued a Theory since the readiness sample.
+                        if not self.pausing and not self.stopping.is_set():
+                            ready, next_wake = self.scheduler.readiness()
                         if ready and not self.stopping.is_set():
                             continue
                         if next_wake is None or self.stopping.is_set() or self.budget.exhausted():
@@ -528,10 +586,12 @@ class Campaign(ManagementHooks):
     def report(self):
         self.budget.heartbeat(generation_active=False)
         metrics = self.library.campaign_metrics_report(list(self.workspaces.values()), policy=self.policy)
+        metrics['unknown_usage'] = self.budget.unknown_usage()
+        metrics['receipts_complete'] = not (metrics['unknown_usage'] or self.budget.pending())
         if isinstance(self.identity['environment'], dict) and self.identity['environment'].get('model') == 'gpt-6.2-sol':
             from regen.management.pricing import sol_estimate
             metrics['model_price_estimate'] = sol_estimate(self.budget.usage())
-            metrics['model_price_estimate']['receipts_complete'] = not self.budget.pending()
+            metrics['model_price_estimate']['receipts_complete'] = metrics['receipts_complete']
         metrics['pending_library'] = sorted(self.pending_library)
         metrics['resources'] = self.budget.snapshot_native(
             self.pool.resources.metrics, self.scheduler.capacity, self.pool.native_slots)

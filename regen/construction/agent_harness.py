@@ -82,6 +82,7 @@ def build_resume_brief(workspace: TheoryWorkspace, library: ProofLibrary | None 
         'library_cursor': summary['library_cursor'],
         'new_library_items': new_lib['new_relevant_count'] if new_lib else 0,
         'prior_yield_summary': ((ckpt or {}).get('summary') or '')[:400] or None,
+        'drained_checks': (ckpt or {}).get('drained_checks', [])[:4],
         'prior_obstacles': list((ckpt or {}).get('obstacles') or ())[:8],
     }
 
@@ -627,10 +628,16 @@ class TheoryAgentHarness:
 
         if action == 'wait_check':
             self._assert_active_session_for_read()
-            raw = self.session.wait_check(
-                params['task_id'],
-                timeout=float(params.get('timeout', 180.0)),
-            )
+            task_id = params['task_id']
+            try:
+                raw = self.session.wait_check(task_id, timeout=float(params.get('timeout', 180.0)))
+            except TimeoutError:
+                events = self.workspace.pool.snapshot_events()
+                last = next((e for e in reversed(events) if e['task_id'] == task_id), {})
+                progress = last.get('progress') or {}
+                return dict(task_id=task_id, task_status='still_running', entry_results=[],
+                            new_green=[], stage=progress.get('stage') or last.get('event', 'queued'),
+                            line=progress.get('line'), command=progress.get('command'))
             res = raw.get('result') or {}
             compact_entries = []
             for item in res.get('entry_results', ()):
@@ -770,6 +777,11 @@ class TheoryAgentHarness:
                     raise ValueError('Expected list of nonempty ids for ' + key)
             if params.get('wait_mode', 'all') not in ('any', 'all'):
                 raise ValueError('Invalid wait mode')
+            if (params.get('drain_mode', 'wait') == 'wait'
+                    and getattr(self.management, 'background_drains', False)
+                    and self.workspace.defer_yield(self.session.lease_epoch,
+                            params.get('summary', 'Voluntary Theory yield'), params.get('obstacles'))):
+                return {'status': 'draining', 'checkpoint': None}
             ckpt = self.session.yield_theory(
                 params.get('summary', 'Voluntary Theory yield'),
                 library_cursor=params.get('library_cursor'),

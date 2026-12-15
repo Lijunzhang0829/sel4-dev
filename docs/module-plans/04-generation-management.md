@@ -48,7 +48,7 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 
 ### 3.1 两个队列与三个独立维度
 
-- Theory 生命周期为 `unattempted → running → suspended → running`，或从 running 移交后台 `sealing → sealed`。封存失败按 §4.3 进入 `seal_retryable`、带修复任务的 `suspended` 或 `blocked`。空组先退出派发，再检查退役资格。仅 unattempted 和 suspended 进入等待队列。队列项持久化入队序号，重复通知按事件身份去重。
+- Theory 生命周期为 `unattempted → running → suspended → running`，有在途异步任务时经由 `running → draining → suspended` 移交，或从 running 移交后台 `sealing → sealed`。封存失败按 §4.3 进入 `seal_retryable`、带修复任务的 `suspended` 或 `blocked`。空组先退出派发，再检查退役资格。仅 unattempted 和 suspended 进入等待队列。队列项持久化入队序号，重复通知按事件身份去重。
 - 原生任务独立记录 `queued / executing / terminal_unconsumed / consumed`。用 `waiting_check` 展示排队和等待检查的情况。发起检查的 Theory 保留原租约，可做 Construction 允许的无冲突编辑；同一 Theory 不再派发第二个写入者。
 - 事务记录正在排空、验证、提交或恢复的动作。某个 Theory 暂时阻塞时保留原队列次序和具体原因。管理保留只影响有关 Theory，普通检查沿用现有快照和目标保护。
 
@@ -60,11 +60,16 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 
 1. 以 `dispatch_id` 绑定 Campaign、Theory、Worker、epoch。原子保留 Worker 与 Theory，使用预期状态领取租约，已有有效租约时拒绝普通派发。启动失败也要结算本次记录并回收资源。
 2. 创建独立工具服务与模型进程。只读输入、按租约隔离的 Socket 和 `/tool.py`，仅挂载该 Theory 的可写笔记目录。宿主端控制正式文档、证书、日志和 Library。重建摘要时优先当前版本、工作重点、障碍、少量开放目标与游标，全量列表分页读取。旧进程不能复用新 Socket 或写入新实例的工作目录。
-3. 正常 yield 在工作区锁内核对当前租约并设置 `_closing_epoch`。同一临界区同时关闭本 epoch 的新编辑、检查、Sketch、原生重排、游标写入和管理请求。已登记任务可继续提交与收割，后台提交仍核对租约与版本。锁外等待 §3.3 的排空条件，或取消后确认终止。重新加锁复核 epoch 和零在途状态后，保存 checkpoint、上下文和归属版本、草稿摘要、障碍、检索工作集及已确认游标，撤销写租约。回复工具后停止服务与进程，关闭可丢弃运行时。物理进程确认退出后才归还 Worker 配额。排空超时保留关闭状态，转受控取消或异常回收；旧请求不能清除新 epoch 的标志。
+3. 正常 yield 在工作区锁内核对租约并设置 `_closing_epoch`，阻止新编辑和检查。已登记的原生任务仍可在核对原租约、归属和版本后提交。Campaign 下，默认 yield 有异步任务待收割时持久化 `draining` 和交接摘要，工具立即返回 `status=draining`，Agent 应结束本轮。Worker 退出时若仍有在途任务，也移交后台。物理进程退出后释放 Worker 配额，原 Theory 保持禁派状态。后台在工作区锁外等待，收齐回执后复核 epoch、保存 checkpoint、撤销写租约并重新入队。下一次派发通过 `drained_checks` 读取未解决条目。同步 yield 失败仅清除自身 epoch 的关闭标志。
 4. 当前 Harness 在 Session 自行 yield 后调用 `on_yield`。保留此入口，按 checkpoint_id 幂等入队；若中断发生在两者之间，恢复扫描补齐。旧通知迟到时不能覆盖新租约。正常退出但未显式 yield 或 seal 时，由宿主依据持久状态执行同样的安全收尾，全部已完成则转封存。
 5. 异常退出、超时、人工停止时先隔离旧 epoch 并阻止新提交，终止进程组和旧工具服务，核对在途任务、已提交条目与用量。未核清的 Worker 保持隔离。迟到编辑、检查提交、游标确认和管理请求均无写权限。强制接手必须走显式撤销路径。
 
 ### 3.3 资源与成本
+
+**检查等待与超时**。Agent 的 `wait_check` 默认每次等 180 秒，未完成时返回 `task_status=still_running`、当前阶段和命令位置。可继续处理独立目标，之后用同一 task_id 收取结果。后台排空每秒检查一次停止信号，持续运行时没有 180 秒总限。暂停或停止时请求取消，取消后 30 秒仍未确认终止则隔离该 Theory，禁止旧租约提交。隔离不代表底层进程已退出。其余 Theory 不因单次排空失败而停机。
+
+**前缀和候选分开计时**。前缀准备默认 900 秒未观察到阶段、命令或行号变化才触发停滞保护，外部协议的总期限仍生效。候选证明保持原生时限。Isabelle 已返回普通 RED 或原生超时且进程可复用时，继续同批检查。若宿主机 watchdog 确认进程已丢弃且没有收到原生响应，立即返回 `retryable_native_timeout`，剩余条目标成 `not_checked`，避免在同一批次中再次冷启动。
+
 
 **原生任务登记和槽位**。外部配置为 `max_llm_workers`、`native_slots`、Campaign 的时间和模型预算及原生安全超时。底层 NativeResources 的驻留参数留在适配层。记录主机共享配额与执行线程池宽度。
 
@@ -274,3 +279,17 @@ git diff --check
 ### 6.6 后续范围
 
 快速哈希清单恢复（Hash Manifest Fast Resume）和基于结构相关性的调度按 PDF §8 分别保留到 P1、P2。Changed Campaign、部分正向发布和等预算消融独立验收。
+
+
+### Scheduling 长检查回归
+
+- `python3 -m unittest regen.tests.checker.test_prefix_progress regen.tests.management.test_management_deterministic` 覆盖持续推进与无进度、重复等待、租约隔离、调度器换人、停止取消、Watchdog 后未执行条目和账本结算。
+- 设置 `PM_SCHEDULING_FIXTURE` 指向含原始 `Scheduling-chk-8e9b04a69ddd` 任务的实验目录，运行 `python3 -m unittest regen.tests.management.test_scheduling_replay`。测试在临时目录复制已接受的 33 条证明和原任务快照，使用真实 Isabelle，保留 ML 候选时限，仅将宿主机等待候选响应缩到 15 秒。验证后台收割时其他 Theory 能获得唯一 Worker 配额、原任务没有新增 GREEN、剩余条目未检查、可重新派发和读取回执。整个过程不启动模型。
+
+### 单次兼容升级与累计截止点
+
+在停机并完整备份后，首次 resume 可指定 `--upgrade-code OLD_SHA256 NEW_SHA256`，两个值均为 code_fingerprint 的 source_sha256。每个无回执派发须逐一传入 `--unknown-operation ID`。只接受白名单内的修复模块、相同的非代码身份和纯墙钟限额。进程或容器仍存活、缺失派发清单不匹配、存在用量证据、归属已改变或证明链不一致都会拒绝此次登记。保留 campaign.json。budget.sqlite 的单次登记事务同时保存新旧身份、证明头、历史计时和缺失回执证据。upgrades/upgrade-0001.json 可从事务重放。此后使用完全相同的新代码直接 resume。
+
+`interrupted_usage_unknown` 不占 Worker 配额，用量为空，报告 receipts_complete 为 false。若取得账单，可用 recover-close-tail 提供用量及依据。保留中断前已计时间和全部已接受证明。累计截止参数 `--until-generation-ms` 不包含 Planning，且不会延长单段或总预算。例如初始规划 220 秒时，累计 8 小时的生成截止为 28580000 毫秒。分段比较时须区分修改前后的版本。
+
+验收运行 `python3 -m unittest regen.tests.management.test_upgrade`，另在完整备份副本上检查 20 条 Theory 提交链、封存、Library 表内容、三路 Isabelle 声明检查以及第二次无升级参数的恢复。

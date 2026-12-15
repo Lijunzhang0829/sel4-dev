@@ -39,14 +39,14 @@ def dispatches(root):
         yield dict(dispatch_id=r['id'], theory=r['theory'],
                    elapsed=r['elapsed'] if r['elapsed'] is not None else r['heartbeat']-r['started'],
                    waiting_checker=r['waiting_checker'] if r['usage'] else None,
-                   settled=bool(r['usage']), note=r['note'], **usage)
+                   settled=bool(r['usage']), unknown_usage=r.get('launch_state')=='interrupted_usage_unknown', note=r['note'], **usage)
 
 
 def status(root):
     totals = defaultdict(Counter)
     for r in dispatches(root):
         d = totals[r['theory']]
-        d.update(dispatches=1, pending=int(not r['settled']), seconds=r['elapsed'],
+        d.update(dispatches=1, pending=int(not r['settled'] and not r['unknown_usage']), unknown_usage=int(r['unknown_usage']), seconds=r['elapsed'],
                  waiting_checker=r['waiting_checker'] or 0)
         for k in ('input_tokens','cached_input_tokens','output_tokens'):
             d[k] += r.get(k, 0)
@@ -58,8 +58,11 @@ def status(root):
         theories.append(dict(theory=key, state=m['schedule_state'], specs=len(m['spec_status']),
                              green=list(m['spec_status'].values()).count('green'),
                              tokens=t['input_tokens']+t['output_tokens'], **t))
-    return dict(theories=theories, free_bytes=shutil.disk_usage(root).free,
+    return dict(theories=theories,
+                receipts_complete=not any(t.get('pending') or t.get('unknown_usage') for t in theories),
+                free_bytes=shutil.disk_usage(root).free,
                 observed_tokens=sum(t['tokens'] for t in theories),
+                unknown_usage=sum(t.get('unknown_usage', 0) for t in theories),
                 pending=sum(t.get('pending', 0) for t in theories),
                 segments=rows(root/'budget.sqlite', 'SELECT * FROM segments ORDER BY id'))
 
@@ -150,6 +153,9 @@ def export(root, out, exclusions=None):
                     changed.add(event.get('segment_id'))
             report['segments'] = tables['segments'] = adjudicate(tables['segments'], exclusions, changed)
         report['experiment'] = json.loads((root/'campaign.json').read_text())
+        upgrade = root / 'upgrades' / 'upgrade-0001.json'
+        if upgrade.is_file():
+            report['compatible_upgrade'] = json.loads(upgrade.read_text())
         planning = root.parent/'plan'/'plan-summary.json'
         if planning.is_file():
             summary = json.loads(planning.read_text())

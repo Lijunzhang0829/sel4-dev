@@ -79,6 +79,7 @@ def freeze(c, cutoff, reason):
     body = dict(receipts_after_cutoff=post_cutoff, campaign=c.id, segment=segment, cutoff_ms=cutoff, reason=reason, heads=heads,
                 specs=specs, files=files, order=order, base=base, receipts_hash=digest(usage),
                 observed_tokens=sum(t['input_tokens'] + t['output_tokens'] for t in usage),
+                unknown_usage=[x['id'] for x in c.budget.unknown_usage()],
                 pending=[x['id'] for x in c.budget.pending()])
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         folder = Path(tmp) / 'projection'

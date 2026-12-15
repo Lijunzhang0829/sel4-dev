@@ -82,7 +82,8 @@ class Telemetry:
                           context_revision=data.get('context_revision'), has_more=bool(data.get('next_page')))
         task = data.get('task_id') or params.get('task_id')
         if action == 'wait_check':
-            fields.update(new_green=data.get('new_green'), status=data.get('status'))
+            fields.update(new_green=data.get('new_green'), status=data.get('task_status'),
+                          stage=data.get('stage'), line=data.get('line'))
         self.emit('tool', harness.workspace.theory_id, harness.session.worker_id,
                   task if isinstance(task, str) else None, **fields)
 

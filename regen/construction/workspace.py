@@ -444,6 +444,7 @@ class TheoryWorkspace:
         """Forcibly revoke the active Worker's lease (C5b abnormal takeover)."""
         with self._lock:
             self.meta['lease_epoch'] += 1
+            self.meta.pop('drain_request', None)
             self._closing_epoch = None
             self.meta['active_worker_id'] = None
             self.meta['schedule_state'] = 'suspended'
@@ -1122,6 +1123,37 @@ class TheoryWorkspace:
                 'source_sha256': new_sha,
             }
 
+    def defer_yield(self, epoch, summary, obstacles, *, exiting=False):
+        """Fence edits now. Only already submitted work keeps its commit lease."""
+        with self._lock:
+            self._assert_lease(epoch)
+            if not self.pending_native_checks_count():
+                return False
+            if not exiting and self._active_sync_native_ops:
+                return False
+            obstacles = list(obstacles or [])
+            self._closing_epoch = epoch
+            tasks = [tid for tid, info in self._in_flight.items() if info['unconsumed']]
+            self.meta.update(schedule_state='draining', drain_request=dict(
+                summary=summary, obstacles=obstacles, tasks=tasks))
+            self._save_meta()
+            return True
+
+    def finish_deferred_yield(self, epoch):
+        with self._lock:
+            self._assert_current(epoch)
+            if self._closing_epoch != epoch or self.meta['schedule_state'] != 'draining':
+                raise StaleLeaseError('Not the draining lease')
+            request = self.meta['drain_request']
+            receipts = []
+            for tid in request['tasks']:
+                row = self.pool.executor.get(tid)
+                entries = (row.get('result') or {}).get('entry_results', [])
+                receipts.append(dict(task_id=tid, status=row['status'],
+                                     unresolved=[(e['entry_id'], e['status']) for e in entries
+                                                 if not e['accepted']][:8]))
+            return self._complete_yield(epoch, request['summary'], request['obstacles'], receipts)
+
     def yield_theory(self, *, lease_epoch: int, summary: str, library_cursor: int | None = None,
                      obstacles: list[str] | None = None, drain_mode: str = 'wait'):
         """Voluntarily suspend this Theory and release the Worker lease & resident worker (C5a)."""
@@ -1132,9 +1164,20 @@ class TheoryWorkspace:
             if drain_mode == 'reject' and self.pending_native_checks_count():
                 raise ReservedByPendingCheckError('Drain native checks before yield')
             self._closing_epoch = lease_epoch
-        self.drain(cancel=drain_mode == 'cancel')
+        try:
+            self.drain(cancel=drain_mode == 'cancel')
+            return self._complete_yield(lease_epoch, summary, obstacles)
+        finally:
+            with self._lock:
+                if self._closing_epoch == lease_epoch:
+                    self._closing_epoch = None
+
+    def _complete_yield(self, lease_epoch, summary, obstacles, receipts=None):
         with self._lock:
             self._assert_current(lease_epoch)
+            if self.pending_native_checks_count():
+                raise ReservedByPendingCheckError('Native operations still active')
+            self.meta.pop('drain_request', None)
             final_cursor = int(self.meta.get('library_cursor', 0))
             self._closing_epoch = None
             store, state = self._store()
@@ -1154,6 +1197,8 @@ class TheoryWorkspace:
                 'library_cursor': final_cursor,
                 'cost_snapshot': deepcopy(self.meta['cost_ledger']),
             }
+            if receipts:
+                checkpoint['drained_checks'] = receipts
             self.meta['checkpoint'] = checkpoint
             self.meta['lease_epoch'] += 1
             self._closing_epoch = None

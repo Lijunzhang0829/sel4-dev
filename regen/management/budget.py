@@ -137,7 +137,9 @@ class Budget:
                             (cutoff, self.stamp()[2], reason, self.interval))
 
     def _has_live_operation_locked(self):
-        return self.db.execute('SELECT 1 FROM operations WHERE usage IS NULL LIMIT 1').fetchone() is not None
+        return self.db.execute(
+            "SELECT 1 FROM operations WHERE usage IS NULL AND launch_state IS NOT 'interrupted_usage_unknown' LIMIT 1"
+        ).fetchone() is not None
 
     def _recompute_phase_locked(self):
         if self._campaign_gen_active or self._has_live_operation_locked():
@@ -251,6 +253,8 @@ class Budget:
             if seal_verify_active is not None:
                 self._campaign_seal_verify_active = bool(seal_verify_active)
             if key:
+                if self.db.execute("SELECT 1 FROM operations WHERE id=? AND launch_state='interrupted_usage_unknown'", (key,)).fetchone():
+                    raise ValueError('Closed interrupted operation')
                 self.db.execute('UPDATE operations SET heartbeat=?, pid=coalesce(?,pid) WHERE id=? AND usage IS NULL',
                                 (now, pid, key))
                 if pid is not None:
@@ -314,6 +318,8 @@ class Budget:
             row = self.db.execute('SELECT * FROM operations WHERE id=?', (key,)).fetchone()
             if not row:
                 raise ValueError('Unknown operation')
+            if row['launch_state'] == 'interrupted_usage_unknown' and not note.strip():
+                raise ValueError('Late usage correction requires evidence')
             if row['usage']:
                 if row['usage'] != encoded:
                     raise ValueError('Conflicting usage')
@@ -333,9 +339,15 @@ class Budget:
             self._recompute_phase_locked()
             return True
 
+    def unknown_usage(self):
+        with self.lock:
+            return [dict(r) for r in self.db.execute(
+                "SELECT id,theory,note FROM operations WHERE launch_state='interrupted_usage_unknown' ORDER BY id")]
+
     def pending(self):
         with self.lock:
-            return [dict(r) for r in self.db.execute('SELECT * FROM operations WHERE usage IS NULL')]
+            return [dict(r) for r in self.db.execute(
+                "SELECT * FROM operations WHERE usage IS NULL AND launch_state IS NOT 'interrupted_usage_unknown'")]
 
     def close_tail(self, key, usage, note):
         if not note.strip():

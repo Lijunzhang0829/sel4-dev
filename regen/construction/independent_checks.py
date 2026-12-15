@@ -165,7 +165,9 @@ def run_independent_checks(package, state, source, checker, directory, *,
                 },
             })
 
-            if not native_retry and (
+            # A discarded native process would require another cold prefix replay.
+            # Return the watchdog evidence now and mark the remaining entries untested.
+            if native_retry or (
                 check.get('failure_scope') not in (None, '', 'candidate', 'proof-search')
                 or check.get('verdict') == 'infrastructure_error'
             ):

@@ -22,7 +22,7 @@ def body(source):
 
 
 def prefix_startup_budget(command_timeout, certified_facts):
-    """Certified prefix replay is separately accounted and has no deadline."""
+    """Prefix replay has no total deadline. The idle watchdog observes command progress."""
     return None
 
 
@@ -38,7 +38,7 @@ class BatchWorker(PrefixWorker):
         self.pending = None
         self.imports = list(imports)
         # Replaying many certified declarations is not one candidate action.
-        # No startup deadline: cancellation and worker death remain observable.
+        # Only inactivity is bounded during startup. Cancellation remains observable.
         # Candidate limits are unchanged; no proof/context is rewritten.
         self.prefix_timeout = prefix_startup_budget(checker.timeout, len(names))
         self.label = source.splitlines()[0].split()[1]
@@ -86,6 +86,8 @@ class BatchWorker(PrefixWorker):
             raise
         emit_event('isabelle_batch_wait_started', worker=self.name, waiting_for=path.name, timeout_seconds=limit)
         last_progress = None
+        advanced_at = start
+        idle_limit = getattr(self.checker, 'prefix_idle_seconds', 900)
         while not path.exists():
             from regen.checker.native_progress import read_progress
             stem = 'startup' if path.name == 'ready' else path.stem
@@ -94,6 +96,8 @@ class BatchWorker(PrefixWorker):
             signature = tuple(progress.get(k) for k in ('stage','command','line')) if progress else None
             if signature != last_progress:
                 last_progress = signature
+                if signature is not None:
+                    advanced_at = time.monotonic()
                 emit_event('native_stage_observed', worker=self.name,
                     request=stem, progress=progress)
             try:
@@ -108,7 +112,8 @@ class BatchWorker(PrefixWorker):
                 raise NativeWorkerUnavailable((self.root/'worker.log').read_text()[-6000:],
                     worker=self, waiting_for=path.name)
             now = time.monotonic()
-            if limit is not None and now-start > limit:
+            stalled = path.name == 'ready' and now - advanced_at > idle_limit
+            if stalled or (limit is not None and now-start > limit):
                 if path.exists():break  # Response publication raced the deadline check.
                 self.close()
                 # A native TIMEOUT may be published during graceful cleanup. It
@@ -120,7 +125,8 @@ class BatchWorker(PrefixWorker):
                     break
                 error = TimeoutError('incremental batch worker timeout waiting for ' + path.name)
                 error.native_worker = self
-                error.timeout_seconds = limit
+                error.timeout_seconds = idle_limit if stalled else limit
+                error.prefix_stalled = stalled
                 error.timeout_scope = 'prefix-startup' if path.name == 'ready' else 'candidate-watchdog'
                 error.worker_log = (self.root/'worker.log').read_text()
                 error.native_progress = progress
