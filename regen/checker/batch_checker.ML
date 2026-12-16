@@ -76,7 +76,7 @@ local
        (split_lines (read (stem ^ ".checkpoint_lines")));
      captured_checkpoints := []);
   fun command_position tr = the_default "" (Option.map Int.toString (Position.line_of (Toplevel.pos_of tr)));
-  fun save_state tr st = (case !active of NONE => () | SOME stem =>
+  fun save_state origin (command, line) st = (case !active of NONE => () | SOME stem =>
     if not (Toplevel.is_proof st) then () else
     let val {context, goal, ...} = Proof.goal (Toplevel.proof_of st);
         fun term t = YXML.content_of (Syntax.string_of_term context t);
@@ -85,8 +85,8 @@ local
         val assumptions = map (element "assumption" o term o Thm.term_of) (Assumption.all_assms_of context);
         val commands = map (fn (name, line) => XML.Elem (("command", [("name",name),("line",line)]), [])) (rev (!completed));
     in write (stem ^ ".proof-state.xml") (XML.string_of
-      (XML.Elem (("proof_state", [("origin","before_failed_command"),
-        ("command",Toplevel.name_of tr),("line",command_position tr)]),
+      (XML.Elem (("proof_state", [("origin",origin),
+        ("command",command),("line",line)]),
         [XML.Elem (("goals",[]),goals), XML.Elem (("assumptions",[]),assumptions),
          XML.Elem (("executed_commands",[]),commands)]))) end);
   val preparing_prefix = Unsynchronized.ref true;
@@ -153,7 +153,7 @@ local
                    then captured_checkpoints := (key, next, text) :: !captured_checkpoints else ())
                    (!requested_checkpoints))
               | Exn.Exn _ =>
-                  (ignore (Exn.capture (fn () => save_state tr st) ());
+                  (ignore (Exn.capture (save_state "before_failed_command" (!current_command)) st);
                    if is_some (!reuse_deadline) andalso Toplevel.is_proof st andalso
                        member (op =) ["proof", "apply", "by"] cmd
                    then reuse_observation := SOME (fn () =>
@@ -323,7 +323,12 @@ local
                     val base_facts = Global_Theory.facts_of (Toplevel.theory_of (!base));
                     val trial = execute_with_admissions admitted true
                       position (read (stem ^ ".request")) (!base);
-                    val _ = if Toplevel.is_theory trial then () else error "Unclosed sketch";
+                    val _ = if Toplevel.is_theory trial then () else
+                      let val last = find_first (fn (cmd, _) => cmd <> "<ignored>") (!completed)
+                      in ignore (Exn.capture
+                           (save_state "unfinished_proof" (the_default (!current_command) last)) trial);
+                         error "Unclosed sketch"
+                      end;
                     val finished = execute Position.none "end" trial;
                     val theory = Toplevel.end_theory Position.none finished;
                     val _ = if forall (member (op =) baseline) (map #1 (Thm.all_axioms_of theory))

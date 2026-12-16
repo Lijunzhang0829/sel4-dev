@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import shutil
 import socketserver
+import sqlite3
 import threading
 import time
 
@@ -82,13 +83,17 @@ def build_resume_brief(workspace: TheoryWorkspace, library: ProofLibrary | None 
         'library_cursor': summary['library_cursor'],
         'new_library_items': new_lib['new_relevant_count'] if new_lib else 0,
         'prior_yield_summary': ((ckpt or {}).get('summary') or '')[:400] or None,
+        'last_import': (dict(request_id=summary['last_import']['request_id'], **summary['last_import']['result'])
+                        if summary.get('last_import') else None),
+        'prior_waiting': {k: v[:8] if isinstance(v, list) else v
+                          for k, v in (ckpt or {}).get('waiting', {}).items()},
         'drained_checks': (ckpt or {}).get('drained_checks', [])[:4],
         'prior_obstacles': list((ckpt or {}).get('obstacles') or ())[:8],
     }
 
 
 def seal_theory_with_isabelle(workspace: TheoryWorkspace, *,
-                              provider_records: list[dict] = (), archive=True) -> dict:
+                              provider_records: list[dict] = (), archive=True, stages=None) -> dict:
     """Run real Isabelle complete-theory check, dependency/EXPORTED_THM audit, and Sealed_Refine build.
 
     Used by Management (and StubManagementHooks in L2) to produce a genuine,
@@ -127,25 +132,22 @@ def seal_theory_with_isabelle(workspace: TheoryWorkspace, *,
         complete_src = checker._complete_theory_source(
             graph, proofs, theory_name='Complete_' + stem, diagnostic_markers=True
         )
-        complete_res = freeze_evidence(checker._check(complete_src, 'Complete_' + stem))
-        if complete_res.get('verdict') != 'green':
-            raise RuntimeError(f'Complete-theory check failed for {workspace.theory_id}: {complete_res.get("diagnostic")}')
+        def run_stage(name, operation, *args):
+            if stages is None:
+                result = freeze_evidence(operation(*args))
+            else:
+                result = stages.run(name, operation, *args)
+            if result.get('verdict') != 'green':
+                failure = TimeoutError if result.get('returncode') == 124 else RuntimeError
+                raise failure(f'Seal {name} failed for {workspace.theory_id}: {result.get("diagnostic")}')
+            return result
 
-        audit_res = freeze_evidence(checker.audit_complete_theory(graph, proofs))
-        if audit_res.get('verdict') != 'green':
-            raise RuntimeError(f'Complete-theory audit failed for {workspace.theory_id}: {audit_res.get("diagnostic")}')
+        complete_res = run_stage('complete', checker._check, complete_src, 'Complete_' + stem)
+        audit_res = run_stage('audit', checker.audit_complete_theory, graph, proofs)
 
         all_theories = [*provider_theories, stem]
-        seal_build = freeze_evidence(checker.build_sealed_session(all_theories))
-        if seal_build.get('verdict') != 'green':
-            raise RuntimeError(f'Sealed_Refine session build failed for {workspace.theory_id}: {seal_build.get("diagnostic")}')
-
-        # Also build Generated_Refine image so downstream consumers can `-l Generated_Refine` and import this theory!
-        provider_build = freeze_evidence(checker.build_generated_session(all_theories))
-        if provider_build.get('verdict') != 'green':
-            raise RuntimeError(
-                f'Generated_Refine provider heap build failed for {workspace.theory_id}: {provider_build.get("diagnostic")}'
-            )
+        seal_build = run_stage('sealed_build', checker.build_sealed_session, all_theories)
+        run_stage('provider_build', checker.build_generated_session, all_theories)
 
         raw_evidence = {
             'source_text': published_src,
@@ -354,7 +356,7 @@ class TheoryAgentHarness:
         self.spec_targets = set()
         self.budget_warnings = ()
         self._request_lock = threading.Lock()
-        self._active_rpc = 0
+        self._work_seen = set()
         self.call_metrics = deque(maxlen=256)  # bounded ring buffer for recent telemetry
         self._total_calls = 0
         self._error_calls = 0
@@ -432,22 +434,42 @@ class TheoryAgentHarness:
                     self._requests[request_id] = (checksum, None)
             raise
 
-    def handle(self, request: dict, *, after_send=None) -> dict:
+    def work_progress(self):
         with self._metrics_lock:
-            self._active_rpc += 1
-        try:
-            return self._handle_rpc(request, after_send=after_send)
-        finally:
-            with self._metrics_lock:
-                self._active_rpc -= 1
+            return len(self._work_seen)
 
     def worker_busy(self):
+        # Ordinary RPCs (including denied reservations) cannot extend the lease.
         with self._metrics_lock:
-            if self._active_rpc:
+            if self._active_native_waits:
                 return True
         return self.workspace.native_work_active()
 
-    def _handle_rpc(self, request: dict, *, after_send=None) -> dict:
+    def _observe_work(self, action, params, data):
+        # Fingerprint semantic results, excluding task IDs, timings and request
+        # IDs. Replaying a cached edit or alternating old diagnostics is idle.
+        if action in ('edit_proof', 'edit_proofs', 'add_helper'):
+            sha = data.get('source_sha256')
+            if not sha or sha == params.get('base_sha256'):
+                return
+            evidence = ('draft', sha)
+        elif action in ('check_probe', 'check_sketch'):
+            evidence = (action, data['target_entry_id'], data['status'],
+                        data.get('source_sha256'), data.get('diagnostic'),
+                        data.get('remaining_goals'), data.get('conditional_closed'))
+        elif action == 'wait_check':
+            rows = [(row['entry_id'], row['verdict'], row['status'], row.get('diagnostic'))
+                    for row in data['entry_results'] if row['verdict'] != 'not_checked']
+            if not rows and not data['new_green'] and not data.get('diagnostic'):
+                return
+            evidence = (action, rows, data['new_green'], data.get('diagnostic'))
+        else:
+            return
+        fingerprint = digest(evidence)
+        with self._metrics_lock:
+            self._work_seen.add(fingerprint)
+
+    def handle(self, request: dict, *, after_send=None) -> dict:
         t0 = self._clock()
         action = (request or {}).get('action')
         params = (request or {}).get('params') or {}
@@ -456,25 +478,29 @@ class TheoryAgentHarness:
         try:
             with self._metrics_lock:
                 call_index = self._total_calls + 1
-            if self.max_tool_calls > 0 and call_index > self.max_tool_calls and action not in {'yield_theory', 'request_seal'}:
+            if self.max_tool_calls > 0 and call_index > self.max_tool_calls and action not in {
+                    'yield_theory', 'request_seal', 'import_status'}:
                 raise RuntimeError(
                     f'Dispatch tool-call cap ({self.max_tool_calls}) reached; call yield_theory or request_seal'
                 )
-            if getattr(self.management, 'pausing', False) and action not in ('yield_theory', 'wait_check'):
+            if getattr(self.management, 'pausing', False) and action not in ('yield_theory', 'wait_check', 'import_status'):
                 raise RuntimeError('Campaign paused. Call yield_theory and end this turn immediately.')
             metrics = getattr(self.management, 'telemetry', None)
             native = (metrics.observe(action, self.workspace.theory_id, self.session.worker_id)
-                      if metrics and action in ('check_sketch','request_import','propose_migrate_spec','lib_query')
+                      if metrics and action in ('check_sketch','check_probe','request_import','propose_migrate_spec','lib_query')
                       else nullcontext())
             with observe_native_wait(self.track_native_wait), native:
-                if 'request_id' in params and action in {
+                if action == 'request_import' and params.get('background'):
+                    # Persistent request receipts supersede the per-dispatch Future cache.
+                    data = self._dispatch(action, params)
+                elif 'request_id' in params and action in {
                         'request_import', 'request_seal', 'propose_migrate_spec', 'yield_theory',
                         'edit_proof', 'edit_proofs', 'add_helper', 'submit_check', 'propose_generalization'}:
                     data = self._execute_once(action, params)
                 else:
                     data = self._dispatch(action, params, after_send=after_send)
             if action in {'read_entry', 'lib_query', 'edit_proof', 'edit_proofs', 'add_helper',
-                          'check_sketch', 'submit_check'}:
+                          'check_sketch', 'check_probe', 'submit_check'}:
                 if action == 'submit_check':
                     entries = data['selected_ids']
                 elif action == 'edit_proofs':
@@ -482,7 +508,7 @@ class TheoryAgentHarness:
                 elif action == 'add_helper':
                     entries = params['intended_consumers']
                 else:
-                    entries = [params['target_entry_id' if action == 'check_sketch' else 'entry_id']]
+                    entries = [params['target_entry_id' if action in ('check_sketch', 'check_probe') else 'entry_id']]
                 with self.workspace._lock:
                     meta = self.workspace.meta
                     for key in entries:
@@ -491,6 +517,7 @@ class TheoryAgentHarness:
                         else:
                             helper = meta['consumption_ledger']['helpers'].get(key, {})
                             self.spec_targets.update(helper.get('intended_consumers', ()))
+            self._observe_work(action, params, data)
             resp = {'ok': True, 'action': action, 'data': data}
             warnings = list(self.budget_warnings)
             if self.max_tool_calls > 0 and call_index >= int(self.max_tool_calls * 0.85):
@@ -503,11 +530,14 @@ class TheoryAgentHarness:
             ReservedByPendingCheckError,
             MigrationRejectedError,
             OSError,
+            sqlite3.Error,
             TypeError,
             ValueError,
             KeyError,
             RuntimeError,
         ) as exc:
+            if isinstance(exc, (OSError, sqlite3.Error)) and hasattr(self.management, 'handle_storage_error'):
+                self.management.handle_storage_error(exc)
             resp = {
                 'ok': False,
                 'action': action,
@@ -517,7 +547,7 @@ class TheoryAgentHarness:
         elapsed_s = self._clock() - t0
         elapsed_ms = round(elapsed_s * 1000.0, 3)
         is_native_call = (
-            action in {'wait_check', 'check_sketch', 'request_import'}
+            action in {'wait_check', 'check_sketch', 'check_probe', 'request_import'}
             or (action == 'lib_query' and bool(params.get('native_rerank', False)))
         )
         resp_chars = len(json.dumps(resp, ensure_ascii=False))
@@ -574,7 +604,10 @@ class TheoryAgentHarness:
         # ---------------- Port 1: Construction ----------------
         if action == 'summary':
             self._assert_active_session_for_read()
-            return build_resume_brief(self.workspace, self.library)
+            brief = build_resume_brief(self.workspace, self.library)
+            if self.session.waiting_consumers:
+                brief['waiting_consumers'] = self.session.waiting_consumers[:12]
+            return brief
 
         if action == 'read_entry':
             self._assert_active_session_for_read()
@@ -619,6 +652,19 @@ class TheoryAgentHarness:
                 ownership_revision=params.get('ownership_revision'),
                 cost_tokens=int(params.get('cost_tokens', 0)),
             )
+
+        if action == 'check_probe':
+            res = self.session.check_probe(
+                target_entry_id=params['target_entry_id'], source_sha256=params.get('source_sha256'),
+                timeout_seconds=params.get('timeout_seconds', 15))
+            check = res.get('check') or {}
+            proof_state = check.get('native_proof_state_full') or {}
+            goals = proof_state.get('goals') or []
+            return dict(status=res['status'], target_entry_id=res['target_entry_id'],
+                        source_sha256=res['source_sha256'], origin=proof_state.get('origin'),
+                        wall_ms=res['wall_ms'], publishable=False, local_green_granted=False,
+                        diagnostic=_compact_diagnostic(check.get('diagnostic') or ''),
+                        remaining_goals=[str(goal)[:500] for goal in goals[:4]])
 
         if action == 'check_sketch':
             res = self.session.check_sketch(
@@ -767,7 +813,17 @@ class TheoryAgentHarness:
             )
 
         # ---------------- Port 3: Management ----------------
+        if action == 'import_status':
+            if not hasattr(self.management, 'import_status'):
+                raise ValueError('Background imports require Campaign management')
+            return self.management.import_status(self.workspace, params['request_id'])
+
         if action == 'request_import':
+            options = {}
+            if params.get('background'):
+                if params['background'] is not True or not hasattr(self.management, 'import_status'):
+                    raise ValueError('Background imports require Campaign management and background=true')
+                options = dict(background=True, request_id=params.get('request_id'))
             return self.management.request_import(
                 consumer_workspace=self.workspace,
                 lease_epoch=self.session.lease_epoch,
@@ -775,6 +831,7 @@ class TheoryAgentHarness:
                 seal_id=params['seal_id'],
                 expected_context_revision=int(params['expected_context_revision']),
                 reason=params.get('reason', ''),
+                **options,
             )
 
         if action == 'propose_migrate_spec':
@@ -793,16 +850,23 @@ class TheoryAgentHarness:
                     raise ValueError('Expected list of nonempty ids for ' + key)
             if params.get('wait_mode', 'all') not in ('any', 'all'):
                 raise ValueError('Invalid wait mode')
+            waiting = {}
+            for key in ('waiting_for_theories', 'waiting_for_artifacts'):
+                if params.get(key):
+                    waiting[key] = list(dict.fromkeys(params[key]))
+            if waiting:
+                waiting['wait_mode'] = params.get('wait_mode', 'all')
             if (params.get('drain_mode', 'wait') == 'wait'
                     and getattr(self.management, 'background_drains', False)
                     and self.workspace.defer_yield(self.session.lease_epoch,
-                            params.get('summary', 'Voluntary Theory yield'), params.get('obstacles'))):
+                            params.get('summary', 'Voluntary Theory yield'), params.get('obstacles'), waiting=waiting)):
                 return {'status': 'draining', 'checkpoint': None}
             ckpt = self.session.yield_theory(
                 params.get('summary', 'Voluntary Theory yield'),
                 library_cursor=params.get('library_cursor'),
                 obstacles=params.get('obstacles'),
                 drain_mode=params.get('drain_mode', 'wait'),
+                waiting=waiting,
             )
             mgmt_ack = self.management.on_yield(workspace=self.workspace, checkpoint=ckpt)
             return {'checkpoint': ckpt, 'management': mgmt_ack}
@@ -884,8 +948,17 @@ def start_theory_service(harness: TheoryAgentHarness, api_dir: Path,
                 resp = harness.handle(req, after_send=after_send)
             except Exception as exc:
                 resp = {'ok': False, 'error_type': type(exc).__name__, 'error': str(exc)}
-            self.wfile.write(json.dumps(resp, ensure_ascii=False).encode('utf-8') + b'\n')
-            self.wfile.flush()
+            try:
+                self.wfile.write(json.dumps(resp, ensure_ascii=False).encode('utf-8') + b'\n')
+                self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                telemetry = getattr(harness.management, 'telemetry', None)
+                if telemetry:
+                    data = resp.get('data')
+                    telemetry.emit('rpc_reply_lost', harness.workspace.theory_id, harness.session.worker_id,
+                                   action=resp.get('action'),
+                                   request_id=data.get('request_id') if isinstance(data, dict) else None)
+                return
             if resp.get('ok'):
                 for confirm in after_send:
                     confirm()

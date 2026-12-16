@@ -91,7 +91,7 @@ def rebuild_consumption(meta, state, receipts):
                                      nodes_by_id=nodes, accepted_revisions=versions, check_result=ev['check'])
 
 
-def import_provider(campaign, ws, epoch, provider, seal_id, expected, reason):
+def import_provider(campaign, ws, epoch, provider, seal_id, expected, reason, *, progress=None):
     if would_introduce_import_cycle(campaign.library._current_import_graph(),
                                     consumer_theory=ws.theory_id, provider_theory=provider):
         raise ValueError('Import cycle')
@@ -117,19 +117,27 @@ def import_provider(campaign, ws, epoch, provider, seal_id, expected, reason):
                     path.write_text(campaign.seals[b['theory']]['seal_evidence']['source_text'])
                 checker.previous_theories = [b['checkpoint'] for b in bindings]
                 checker.direct_provider_theories = [b['checkpoint'] for b in bindings if b['direct']]
+                if progress:
+                    progress('building')
                 built = checker.build_generated_session(checker.provider_closure)
                 if built['verdict'] != 'green':
                     raise RuntimeError(built.get('diagnostic', 'Provider build failed'))
+                if progress:
+                    progress('reverifying')
                 state, evidence = reverify(ws, old, checker, bindings, temp / 'checks')
             with ws._lock:
                 ws._assert_current(epoch)
                 if ws.journal.replay_snapshot()['commit_id'] != snap['commit_id']:
                     raise ValueError('Stale import snapshot')
+                if progress:
+                    progress('committing')
                 source = (ws.doc_dir / 'draft.thy').read_text()
                 old_header = header(ws.theory_id, old['context_imports'], package=ws.package)
                 draft = header(ws.theory_id, state['context_imports'], package=ws.package) + source[len(old_header):]
                 parse(draft, ws.package, state['context_imports'])
                 meta = deepcopy(ws.meta)
+                if meta.get('pending_import'):
+                    meta['pending_import']['result']['stage'] = 'committed'
                 rebuild_consumption(meta, state, evidence['rechecks'])
                 meta['cost_ledger']['native_checks'] += len(evidence['rechecks']) + 2
                 evidence.update(reason=reason, previous_head=snap['commit_id'])

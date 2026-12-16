@@ -1,5 +1,6 @@
 """Compact completed observations. Authoritative commits and active tasks stay untouched."""
 from contextlib import closing
+import errno
 import hashlib
 import json
 import os
@@ -12,6 +13,77 @@ import zlib
 
 from regen.checker._runtime_io import durable
 from regen.infrastructure.incremental_log import read_artifact, ObjectStore, find_root
+
+
+def capacity_error(exc):
+    """Recognize storage exhaustion even when a failed write was wrapped."""
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, OSError) and exc.errno in (errno.ENOSPC, errno.EDQUOT):
+            return errno.errorcode[exc.errno]
+        if isinstance(exc, sqlite3.Error) and (
+                getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_FULL
+                or 'database or disk is full' in str(exc).lower()):
+            return 'SQLITE_FULL'
+        exc = exc.__cause__ or exc.__context__
+    return None
+
+
+def storage_paths(root, environment):
+    """Track local filesystems that can fill independently of the experiment."""
+    paths = {'campaign': root, 'temporary': Path(tempfile.gettempdir())}
+    docker = Path('/var/lib/docker')
+    if isinstance(environment, dict) and environment.get('images'):
+        try:
+            directory = subprocess.check_output(
+                ['docker', 'info', '--format', '{{.DockerRootDir}}'],
+                text=True, stderr=subprocess.DEVNULL, timeout=5).strip()
+            if Path(directory).is_absolute():
+                docker = Path(directory)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    for role, path in (('docker', docker), ('containerd', Path('/var/lib/containerd'))):
+        if path.is_dir():
+            paths[role] = path
+    return paths
+
+
+def storage_usage(paths):
+    devices = {}
+    for role, path in paths.items():
+        device = path.stat().st_dev
+        if device not in devices:
+            fs = os.statvfs(path)
+            devices[device] = dict(roles=[], free=shutil.disk_usage(path).free,
+                                   total=fs.f_blocks * fs.f_frsize,
+                                   inodes=fs.f_favail if fs.f_files else None,
+                                   total_inodes=fs.f_files)
+        devices[device]['roles'].append(role)
+    return devices
+
+
+def storage_pressure(usage, limits):
+    """Return byte and inode pressure for one mount, including small tmpfs mounts."""
+    gib = 2 ** 30
+    floor = limits.get('disk_floor_gib', 15) * gib
+    critical = 8 * gib
+    if 'campaign' not in usage['roles']:
+        floor = min(floor, usage['total'] // 10)
+        critical = min(critical, floor // 2)
+    inode_floor = limits.get('disk_floor_inodes', min(10000, max(1, usage['total_inodes'] // 100)))
+    inodes = usage['inodes']
+    free = usage['free']
+    if free <= critical or (inodes is not None and inodes <= inode_floor // 2):
+        return 'stop'
+    if free <= floor or (inodes is not None and inodes <= inode_floor):
+        return 'pause'
+    if 'campaign' in usage['roles']:
+        if free <= 20 * gib or (inodes is not None and inodes <= 2 * inode_floor):
+            return 'evict'
+        if free <= 30 * gib:
+            return 'warning'
+    return 'ok'
 
 
 def compress(path):
@@ -106,6 +178,8 @@ def compact_completed(c):
             ws.checker.close_prefix()
             compact(executor.root, task)
         except (OSError, ValueError, sqlite3.Error) as exc:
+            if c.handle_storage_error(exc):
+                break
             c.telemetry.emit('archive_warning', ws.theory_id, error=str(exc))
 
 
@@ -128,6 +202,7 @@ def archive_dispatch(c, harness):
             for task in tasks:
                 compact(executor.root, task)
     except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as exc:
+        c.handle_storage_error(exc)
         c.telemetry.emit('archive_warning', ws.theory_id, error=str(exc))
 
 
@@ -214,4 +289,5 @@ def reclaim(c, ws, old_revision=None):
             clear_private(path)
             c.telemetry.emit('heap_reclaimed', ws.theory_id, path=str(path))
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            c.handle_storage_error(exc)
             c.telemetry.emit('heap_warning', ws.theory_id, error=str(exc))

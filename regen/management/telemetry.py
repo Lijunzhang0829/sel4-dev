@@ -9,6 +9,8 @@ import threading
 import time
 import zlib
 
+from regen.management.storage import capacity_error
+
 SCHEMA = """
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS events(
@@ -54,6 +56,7 @@ class Telemetry:
         self.queue = queue.Queue(8192)
         self.dropped = 0
         self.next_sample = 0
+        self.storage_full = False
         self.thread = threading.Thread(target=self._writer, daemon=True)
         self.thread.start()
 
@@ -81,6 +84,15 @@ class Telemetry:
             fields.update(query_source=data.get('query_source'), policy=harness.policy, ranked_count=data.get('total'), cursor=data.get('cursor_advanced_to'),
                           context_revision=data.get('context_revision'), has_more=bool(data.get('next_page')))
         task = data.get('task_id') or params.get('task_id')
+        if action == 'check_probe':
+            fields.update(target_entry_id=params.get('target_entry_id'), status=data.get('status'),
+                          source_sha256=data.get('source_sha256'), wall_ms=data.get('wall_ms'))
+        if action in ('request_import', 'import_status'):
+            task = data.get('job_id')
+            fields.update(request_id=data.get('request_id', params.get('request_id')),
+                          provider=params.get('provider_theory', data.get('provider')),
+                          status=data.get('status'), stage=data.get('stage'),
+                          context_revision=data.get('context_revision'))
         if action == 'wait_check':
             fields.update(new_green=data.get('new_green'), status=data.get('task_status'),
                           stage=data.get('stage'), line=data.get('line'))
@@ -95,7 +107,7 @@ class Telemetry:
             if event in ('native_slot_acquired','native_slot_released','native_queued',
                          'native_request_started','native_request_finished'):
                 self.emit('native', theory, operation, task, event=event, task_kind=kind,
-                          details={k:fields[k] for k in ('queue_seconds','elapsed_seconds','outcome','request_id')
+                          details={k:fields[k] for k in ('queue_seconds','elapsed_seconds','outcome','request_id','memory_units')
                                    if k in fields})
         return observe_checker_events(receive)
 
@@ -109,16 +121,24 @@ class Telemetry:
             cpu = list(map(int, Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
             resources = campaign.pool.resources
             with resources.condition:
-                counts = dict(active=len(resources.active), queued=len(resources.queue), residents=len(resources.residents))
+                counts = dict(active=len(resources.active), queued=len(resources.queue), residents=len(resources.residents),
+                              active_memory_units=resources.active_memory_units)
             with campaign.scheduler.lock:
                 ready = len(list(campaign.scheduler.candidates()))
             self.emit('sample', free=fs.f_bavail * fs.f_frsize, inodes=fs.f_favail, cpu_ticks=cpu,
+                      storage=campaign.storage_devices,
                       available_kib=mem['MemAvailable'], workers=len(campaign.scheduler.running), ready=ready, **counts)
         except (OSError, ValueError, KeyError):
             self.dropped += 1
 
     def _writer(self):
-        db = sqlite3.connect(self.path, timeout=5)
+        try:
+            db = sqlite3.connect(self.path, timeout=5)
+        except sqlite3.Error as exc:
+            if capacity_error(exc):
+                self.storage_full = True
+                return
+            raise
         try:
             db.executescript(SCHEMA)
             with db:
@@ -144,8 +164,14 @@ class Telemetry:
                             record(db, row)
                         db.execute('UPDATE health SET dropped_telemetry_events=?,closed=? WHERE segment_id=?',
                                    (self.dropped, done, self.budget.interval))
-                except (sqlite3.Error, TypeError, ValueError, AttributeError):
+                except (sqlite3.Error, TypeError, ValueError, AttributeError) as exc:
+                    if capacity_error(exc):
+                        self.storage_full = True
                     self.dropped += len(rows)
+        except sqlite3.Error as exc:
+            if not capacity_error(exc):
+                raise
+            self.storage_full = True
         finally:
             db.close()
 

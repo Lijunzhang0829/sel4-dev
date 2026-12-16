@@ -587,17 +587,22 @@ class IsabelleChecker:
         command.extend(theory_argument(self, f"/candidate/{source.stem}"))
         return command
 
-    @native_operation
+    @native_operation(memory_units=2)
     def _check(
         self, source_text: str, label: str, *,
         writable_mounts: list[tuple[Path, str]] | None = None,
         timeout: float | None = None,
+        audit_progress=None,
     ) -> dict[str, Any]:
         check_call_started = time.monotonic()
         if CURRENT_RESOURCES.get() is not None:
             self.close_prefix()  # A cold process replaces, never accompanies, this resident.
-        from regen.checker.check_protocol import limit
+        from regen.checker.check_protocol import enabled, limit
         timeout = limit(self, timeout)
+        monitor = {}
+        if audit_progress is not None and not enabled(self):
+            timeout = limit(self, audit_progress.hard_limit)
+            monitor['progress_deadline'] = audit_progress.deadline
         source = self.work_dir / f"{label}.thy"
         source.write_text(source_text, encoding="utf-8")
         # Both mounts can affect a cold process check. In particular, a VERO
@@ -621,7 +626,6 @@ class IsabelleChecker:
             timeout_seconds=timeout, container=container_name,
         )
         try:
-            from regen.checker.check_protocol import enabled
             native_timeout = timeout
             if enabled(self):
                 from regen.checker.check_protocol import remaining
@@ -630,12 +634,14 @@ class IsabelleChecker:
                 if native_timeout <= 0:
                     raise subprocess.TimeoutExpired(command, timeout)
             result = native_run(
-                command, text=True, capture_output=True, timeout=native_timeout,
+                command, text=True, capture_output=True, timeout=native_timeout, **monitor,
             )
             returncode = result.returncode
             full_diagnostic = result.stdout + result.stderr
         except subprocess.TimeoutExpired as error:
             returncode = 124
+            if monitor:
+                timeout = error.timeout
             def timeout_text(value: str | bytes | None) -> str:
                 if isinstance(value, bytes):
                     return value.decode("utf-8", errors="replace")
@@ -685,7 +691,12 @@ class IsabelleChecker:
                 and re.search(r'^Run out of store - interrupting threads\r?$', full_diagnostic, re.M)
                 and re.search(r'^Failed to recover - exiting\r?$', full_diagnostic, re.M)):
             check.update(verdict='undetermined', failure_class='resource_exhausted')
-        from regen.checker.check_protocol import enabled, descriptor
+        if audit_progress is not None:
+            check['audit_progress'] = audit_progress.summary()
+            if monitor and returncode == 124:
+                check['timeout_scope'] = ('seal-audit-hard-limit' if timeout >= audit_progress.hard_limit
+                                          else 'seal-audit-idle')
+        from regen.checker.check_protocol import descriptor
         if enabled(self):
             check.update(native_check_protocol=descriptor(), total_timeout_seconds=timeout,
                          timeout_scope='total-check' if returncode == 124 else None)
@@ -1057,6 +1068,7 @@ class IsabelleChecker:
     def audit_complete_theory(
         self, graph: dict[str, Any], proofs: dict[str, str], *,
         theory_name: str | None = None,
+        monitor_progress: bool = False,
     ) -> dict[str, Any]:
         ordered = [
             next(node for node in graph["nodes"] if node["id"] == node_id)
@@ -1081,8 +1093,15 @@ class IsabelleChecker:
         stem = removesuffix(graph["file_slot"],".thy")
         label = theory_name or f"Complete_Audit_{stem}"
         source = self.complete_audit_source(graph, proofs, theory_name=label)
+        options = {}
+        if monitor_progress:
+            from regen.checker.check_protocol import enabled, limit
+            from regen.checker.seal_progress import AuditProgress
+            if not enabled(self):
+                options['audit_progress'] = AuditProgress(audit_dir, filenames, limit(self))
         result = self._check(
             source, label, writable_mounts=[(audit_dir, "/audit-output")],
+            **options,
         )
         if result["verdict"] != "green":
             # These messages originate in our declaration-bound renderer, after
@@ -1166,11 +1185,11 @@ class IsabelleChecker:
         result["incremental"] = False
         return result
 
-    @native_operation
+    @native_operation(memory_units=4)
     def build_generated_session(self, theories: list[str]) -> dict[str, Any]:
         return self._build_session(theories, seal=False)
 
-    @native_operation
+    @native_operation(memory_units=4)
     def build_sealed_session(self, theories: list[str]) -> dict[str, Any]:
         """Build the target in a child session; never replace its provider heap."""
         if not theories or theories[:-1] != list(self.previous_theories):

@@ -146,6 +146,60 @@ class RecoveryUpgrade(unittest.TestCase):
                 c._defer_stall('A',str(i))
             self.assertIn('A', c.scheduler.blocked)
 
+    def test_failed_commands_cannot_keep_worker_alive(self):
+        from io import BytesIO
+        from regen.management.workers import ProgressWatch, UsageStream
+        stream = UsageStream()
+        watch = ProgressWatch(0)
+        events = []
+        for now in range(0, 1801, 30):
+            item = dict(type='command_execution', status='failed', exit_code=1,
+                        id=str(now), aggregated_output='reservation denied')
+            for kind in ('item.started', 'item.completed'):
+                stream.drain(BytesIO(json.dumps(dict(type=kind, item=item)).encode()), eof=True)
+            event = watch.poll(now, stream.progress, False)
+            if event:
+                events.append((now, event))
+        self.assertEqual(events, [(300, 'suspected_stall'), (600, 'idle_diagnosis'), (900, 'stalled')])
+        self.assertEqual(stream.activity, 122)
+        self.assertEqual(stream.failed_commands, 61)
+        self.assertEqual(stream.repeated_failures, 60)
+        self.assertTrue(stream.turn_billable_activity)
+
+    def test_only_new_edits_and_native_results_refresh_watch(self):
+        from regen.management.workers import ProgressWatch, UsageStream
+        from regen.tests.management.fixtures import call
+        from regen.construction.workspace import ReservedByPendingCheckError
+        with self.campaign() as c:
+            h = c.dispatch()
+            stream = UsageStream(work_progress=h.work_progress)
+            watch = ProgressWatch(0)
+            params = dict(entry_id='a', proof_body='by simp', request_id='edit',
+                          base_sha256=h.workspace.current_draft_sha256())
+            call(h, 'edit_proof', **params)
+            self.assertEqual(stream.progress, 1)
+            watch.poll(100, stream.progress, False)
+            call(h, 'edit_proof', **params)
+            for _ in range(2):
+                call(h, 'summary')
+                with patch.object(h.session, 'edit_proof', side_effect=ReservedByPendingCheckError('busy')):
+                    reply = h.handle(dict(action='edit_proof', params=dict(entry_id='a', proof_body='by simp',
+                                          base_sha256=h.workspace.current_draft_sha256())))
+                    self.assertEqual(reply['error_type'], 'ReservedByPendingCheckError')
+            self.assertEqual(watch.poll(400, stream.progress, h.worker_busy()), 'suspected_stall')
+            result = dict(status='probe_failed', target_entry_id='a', wall_ms=10,
+                          source_sha256=h.workspace.current_draft_sha256(),
+                          check=dict(diagnostic='goal A'))
+            with patch.object(h.session, 'check_probe', return_value=result):
+                for now, diag, expected in [(401, 'goal A', 2), (600, 'goal A', 2),
+                                            (700, 'goal B', 3), (800, 'goal A', 3)]:
+                    result.update(wall_ms=now, check=dict(diagnostic=diag))
+                    call(h, 'check_probe', target_entry_id='a')
+                    self.assertEqual(stream.progress, expected)
+                    watch.poll(now, stream.progress, h.worker_busy())
+            self.assertEqual(watch.last, 700)
+            c.finish(h)
+
     def test_progress_watch(self):
         from regen.management.workers import ProgressWatch, UsageStream
         from io import BytesIO
@@ -157,7 +211,10 @@ class RecoveryUpgrade(unittest.TestCase):
             self.assertEqual(watch.poll(now, stream.progress, False), expected)
         stream.drain(BytesIO(b'{"type":"item.completed","item":{"type":"command_execution"}}\n'), eof=False)
         self.assertFalse(stream.transport_failure)
+        self.assertEqual(stream.progress, 0)
+        self.assertEqual(stream.activity, 1)
         self.assertIsNone(watch.poll(901, stream.progress, False))
+        self.assertEqual(watch.last, 0)
         self.assertIsNone(watch.poll(2500, stream.progress, True))
         self.assertIsNone(watch.poll(2510, stream.progress, False))
         stream.drain(BytesIO(b'{"type":"turn.failed","error":{"message":"error sending request"}}\n'), eof=True)

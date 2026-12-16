@@ -19,6 +19,7 @@ ACTIONS = (
     'edit_proofs',
     'add_helper',
     'check_sketch',
+    'check_probe',
     'submit_check',
     'wait_check',
     # Port 2: Proof Library
@@ -28,6 +29,7 @@ ACTIONS = (
     'propose_generalization',
     # Port 3: Management
     'request_import',
+    'import_status',
     'propose_migrate_spec',
     'yield_theory',
     'request_seal',

@@ -34,7 +34,7 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 | 实现文件 | 职责 |
 | --- | --- |
 | `campaign.py` | 加载冻结输入、构造依赖、处理事件、暴露派发、运行、报告与停止接口、装配生产 ManagementHooks 和终止条件。 |
-| `scheduler.py` | 双队列、资格筛选、分配和回收身份、阻塞原因、FIFO。 |
+| `scheduler.py` | 就绪队列、规划与 Library 需求排序、FIFO 消融、冷却与重新派发。 |
 | `workers.py` | 单次派发从 Session、Socket 到进程退出的完整生命周期，隔离、心跳、停机、使用量回收。 |
 | `transactions.py` | 跨模块事务的请求去重、版本保留、候选引用、持久决定与恢复补写。 |
 | `imports.py`、`publication.py` | 分别协调消费方上下文修订和生产方封存，维护已认证版本、闭包和导出投递。 |
@@ -48,11 +48,11 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 
 ### 3.1 两个队列与三个独立维度
 
-- Theory 生命周期为 `unattempted → running → suspended → running`，有在途异步任务时经由 `running → draining → suspended` 移交，或从 running 移交后台 `sealing → sealed`。封存失败按 §4.3 进入 `seal_retryable`、带修复任务的 `suspended` 或 `blocked`。空组先退出派发，再检查退役资格。仅 unattempted 和 suspended 进入等待队列。队列项持久化入队序号，重复通知按事件身份去重。
+- Theory 生命周期为 `unattempted → running → suspended → running`，有在途异步任务时经由 `running → draining → suspended` 移交，经由 `running → importing → suspended` 后台导入，或从 running 移交后台 `sealing → sealed`。封存失败按 §4.3 进入 `seal_retryable`、带修复任务的 `suspended` 或 `blocked`。空组先退出派发，再检查退役资格。仅 unattempted 和 suspended 进入等待队列。队列项持久化入队序号，重复通知按事件身份去重。
 - 原生任务独立记录 `queued / executing / terminal_unconsumed / consumed`。用 `waiting_check` 展示排队和等待检查的情况。发起检查的 Theory 保留原租约，可做 Construction 允许的无冲突编辑；同一 Theory 不再派发第二个写入者。
 - 事务记录正在排空、验证、提交或恢复的动作。某个 Theory 暂时阻塞时保留原队列次序和具体原因。管理保留只影响有关 Theory，普通检查沿用现有快照和目标保护。
 
-**调度顺序**。空闲 Worker 存在时，按稳定 FIFO 扫描可运行的 Unattempted，再扫 Suspended。校验基础环境、实际导入、可恢复工作区、未完成目标或明确修复任务、租约和冲突事务。全局 Checker 忙仍可派发独立 LLM 工作。可运行项不足时让剩余 Worker 闲置。再次 yield 进入暂停队尾。Library 新增经验供按需读取。P0 采用 `resume_policy=fifo`。按 PDF §8，R(T) 排序为 P2，届时只在没有可运行新 Theory 时比较符合 §2 结构相关性、去重和未尝试条件的工件，同分或全零按 FIFO。
+**调度顺序**由 `--scheduling` 决定。默认 `demand` 先检查租约、原生检查、预算和冷却状态，再优先选择被多个 consumer 请求的 provider 或等待条件已满足的 consumer。未开始的 Theory 按规划的 `suggested_imports` 被引用次数排序，同分按 FIFO。等待满一轮派发的任务提升至队首，未知或循环依赖只作为软提示。选择 `fifo` 可先按入队顺序扫描未开始的 Theory，再扫描已暂停的 Theory。两种模式都需要完整的封存证书和消费方复验才能提交跨 Theory 导入。
 
 **无进展与无工作**。Agent 依据原生结果、障碍与检索记录选择继续、切换目标或 yield。管理侧记录重复障碍和真实等待。全体暂时阻塞且存在推进中的事务、退役后置动作或定时重试时等待对应事件。若没有可推进任务、没有运行实例，也没有待到达的结果，输出具体阻塞原因，进入可恢复的 blocked 状态。非空 Theory 全部 Spec 已 GREEN 且无待修复项时自动发起封存预检。带修复任务的 Theory 优先交给 Worker 处理，禁止原样反复封存。
 
@@ -93,9 +93,9 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 
 | 动作 | 输入与时序 | 成功、失败和重试 |
 | --- | --- | --- |
-| `request_import` | provider_theory、seal_id、expected_context_revision，补充触发 entry、所需事实引用与理由。宿主捕获源摘要、journal head 和 ownership_revision。 | 初版对 Agent 同步返回，管理事件循环继续服务其他 Theory。成功返回新版本、imports 和 source_sha256，失败返回原版本及诊断。同证书重试幂等，替换已固定版本需单独修订。 |
+| `request_import` / `import_status` | 原参数为 `provider_theory`、`seal_id`、`expected_context_revision` 和可选理由。后台调用再加 `background=true` 和 `request_id`。 | 同步接口返回导入结果。后台接口要求先收齐检查回执，随即持久化请求、移交租约并返回 `importing`。原 Worker 结束，Management 在隔离上下文中构建并复验，通过事务日志提交后重新派发。查询和重发均按 Theory 与请求 ID 定位。 |
 | `propose_migrate_spec` | spec_id、目标 Theory、理由和预期源归属版本。管理层绑定目标版本，运行中的目的端也需进入安全边界。 | 成功通知双方新归属、版本与草稿摘要。冲突需刷新。目标为已有 Theory 或新建请求，将首次归属与创建合成一笔事务。 |
-| `yield_theory` / `on_yield` | Agent 提交障碍与摘要。checkpoint 只读取 Library 已确认的游标。忽略旧客户端传入的 `library_cursor`，仅由 Library 确认推进。 | checkpoint_id 唯一入队，退出后释放 Worker。未确认窗口允许重读。 |
+| `yield_theory` / `on_yield` | 提交障碍、摘要和可选的 `waiting_for_theories`、`waiting_for_artifacts`、`wait_mode`。游标由 Library 确认推进。 | 正常交接与后台排空都将等待条件写入 checkpoint。每个 checkpoint 只入队一次。 |
 | `request_seal` | 同步排空并执行 §4.3 预检，绑定 source_sha256、归属、上下文、证书闭包和接受链头。 | 预检失败时保持租约并返回条目和诊断。成功持久移交后返回 `sealing + tx_id`，停止该次派发。同步测试适配器可返回最终 sealed。 |
 
 **通用提交协议**。对涉及的 Theory 按稳定顺序保留事务，阻止冲突动作。通过短锁捕获版本，在独立候选目录准备工件、运行 Checker；等待期间释放协调器锁。提交前复核保留权、版本、图和证据。将包含新旧版本及候选摘要的决定持久写入 Campaign 日志，再按 tx_id 幂等物化到有关工作区、证书目录和队列。物化完成前封闭相关读写，Library 只看完整已提交视图。未决定的候选可丢弃，已有 commit 决定的事务只能补完。恢复先处理决定，再打开会按 package 解析文档的工作区。单条 Local GREEN 继续只通过原有 ProofCommits 提交。
@@ -130,7 +130,7 @@ Management 从已通过声明预检的初始组织启动一个 Campaign，管理
 - **后台执行**。预检成功后持久化 tx_id、不可变输入和接受版本映射，撤销原写租约。封存只从已核对的提交快照渲染，依次检查完整源码、依赖和信任、真实导出、独立子 Session 构建。验证消费者加载工件与认证源码一致。
 - 校验证书绑定的目标、源、上下文、导入、环境、依赖、信任和构建证据。提交后封存工作区，终止活动实例、释放临时资源。归档保留可重建源码、证书、journal、映射与成本。通过 `index_certified_export` 幂等投递。Library 暂时不可用只进入待补放状态，恢复时可从持久证书重建，禁止靠内存 seals_by_id 恢复。
 - **索引补放**。导入和封存提交后，SQLite 操作错误或索引 I/O 错误写入 `library_pending`。协调器在无活动派发和后台任务时重试，启动和终验按接受链和发布证书重新索引。补齐后写 `library_replayed`。索引持续不可用时允许其他可派发任务运行，终验不得签发。导入轮转时在同一事务清理失效的 FTS 行，检索先限制活跃版本再取前 150 条，历史脚本保留。
-- **失败分流**。构建超时、连接错误和可重试的 I/O 错误（EINTR、EAGAIN、EBUSY）进入 `seal_retryable`，在预算内按配置退避并限次重试相同快照，不占 LLM Worker；重试耗尽转 blocked。缺失文件或权限错误直接转 blocked。可由 Agent 修复的问题带诊断和具体允许操作转 suspended，即使固定目标全绿也可派发修复。涉及修改已接受证明时，必须先有可审计的失效与重新验证路径；若缺少该路径，或证据损坏、信任异常无法归因，转 blocked。禁止自动放宽校验或无限重试。
+- **封存阶段恢复**使用 `seal_stage` 记录成功阶段的内容摘要，绑定提交、依赖闭包、环境、策略和封存事务。完整审计复用前核验原始依赖文件。临时失败仅重试未完成或证据失效的阶段，provider heap 重新构建。常规审计根据非空依赖文件延续时间窗口，总时限最多为原时限两倍。达到重试上限后隔离为 blocked。
 - B 的请求、实际导入和接受后原生依赖分别记账。绑定证书和实际限定名、fact_index，按 helper 与消费者 revision 去重。若任务显式允许部分正向导出，单独固定认证范围和未完成目标，完整检查导出闭包，保留可继续工作的 Theory。首版默认完整封存。部分证书不能触发全仓完成。
 
 ### 4.4 归属、新建和清理

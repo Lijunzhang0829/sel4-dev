@@ -42,7 +42,7 @@ from regen.construction.document import (
     validate_document_commit,
 )
 from regen.construction.independent_checks import run_independent_checks
-from regen.construction.sketch import run_conditional_sketch
+from regen.construction.sketch import run_conditional_sketch, run_probe
 from regen.execution.proof_commits import ProofCommits
 
 
@@ -63,7 +63,7 @@ class MigrationRejectedError(RuntimeError):
 
 
 class NativeCheckerPool:
-    """Shared Native Isabelle Checker pool exposing only max_llm_workers and native_slots.
+    """Shared Native Isabelle Checker pool with optional active-job memory weights.
 
     Internally guarantees `resident_limit = max(native_slots, 2)` and executor
     thread capacity `>= max(max_llm_workers, native_slots) + 2`, while recording
@@ -72,7 +72,8 @@ class NativeCheckerPool:
 
     def __init__(self, directory: Path, *, max_llm_workers: int = 2, native_slots: int = 1,
                  threads: int = 2, cpus: float = 2, memory_mb: int = 4096,
-                 shared_host_lock_dir: Path | None = None, shared_host_slots: int = 1):
+                 shared_host_lock_dir: Path | None = None, shared_host_slots: int = 1,
+                 native_memory_units: int | None = None):
         if type(max_llm_workers) is not int or max_llm_workers < 1:
             raise ValueError('max_llm_workers must be a positive integer')
         if type(native_slots) is not int or native_slots < 1:
@@ -89,6 +90,7 @@ class NativeCheckerPool:
             resident_limit=internal_resident_limit,
             cpus=cpus,
             memory_mb=memory_mb,
+            native_memory_units=native_memory_units,
             shared_host_lock_dir=shared_host_lock_dir,
             shared_host_slots=shared_host_slots,
         )
@@ -119,7 +121,7 @@ class NativeCheckerPool:
         if sink:
             sink.emit('native', theory, getattr(self, 'operations', {}).get(theory), task_id,
                       event=event, details={k: fields[k] for k in ('queue_seconds','elapsed_seconds',
-                      'host_queue_seconds','outcome','worker','request_id') if k in fields})
+                      'host_queue_seconds','outcome','worker','request_id','memory_units') if k in fields})
         with self._events_lock:
             if len(self.events) >= 4096:
                 del self.events[:1024]
@@ -503,6 +505,7 @@ class TheoryWorkspace:
                 'pending_native_checks': self.pending_native_checks_count(),
                 'cost_ledger': deepcopy(self.meta['cost_ledger']),
                 'checkpoint': deepcopy(self.meta['checkpoint']),
+                'last_import': deepcopy(self.meta.get('import_receipts', {}).get(self.meta.get('last_import'))),
                 'consumption': consumption_report(self.meta['consumption_ledger']),
             }
 
@@ -925,6 +928,21 @@ class TheoryWorkspace:
             self._save_meta()
         return full
 
+    def check_probe(self, *, lease_epoch: int, target_entry_id: str,
+                    source_sha256: str | None = None, timeout_seconds: int = 15):
+        """Inspect a draft with the same fenced document and native resources as normal checks."""
+        with self.sync_native(lease_epoch):
+            with self._lock:
+                has_pending, _ = self._active_protected_entries()
+                if has_pending:
+                    raise ReservedByPendingCheckError('Collect the pending check before check_probe')
+                store, state = self._store()
+                source = store.checked_source(source_sha256)
+            return run_probe(
+                self.package, state, source, self.checker, target_entry_id=target_entry_id,
+                output_dir=self.root / 'probes' / uuid4().hex, timeout_seconds=timeout_seconds,
+            )
+
     def check_sketch(self, *, lease_epoch: int, target_entry_id: str, helper_ids: list[str],
                      source_sha256: str | None = None):
         with self.sync_native(lease_epoch):
@@ -1130,7 +1148,7 @@ class TheoryWorkspace:
                 'source_sha256': new_sha,
             }
 
-    def defer_yield(self, epoch, summary, obstacles, *, exiting=False):
+    def defer_yield(self, epoch, summary, obstacles, *, exiting=False, waiting=None):
         """Fence edits now. Only already submitted work keeps its commit lease."""
         with self._lock:
             self._assert_lease(epoch)
@@ -1142,7 +1160,7 @@ class TheoryWorkspace:
             self._closing_epoch = epoch
             tasks = [tid for tid, info in self._in_flight.items() if info['unconsumed']]
             self.meta.update(schedule_state='draining', drain_request=dict(
-                summary=summary, obstacles=obstacles, tasks=tasks))
+                summary=summary, obstacles=obstacles, tasks=tasks, waiting=waiting))
             self._save_meta()
             return True
 
@@ -1159,10 +1177,11 @@ class TheoryWorkspace:
                 receipts.append(dict(task_id=tid, status=row['status'],
                                      unresolved=[(e['entry_id'], e['status']) for e in entries
                                                  if not e['accepted']][:8]))
-            return self._complete_yield(epoch, request['summary'], request['obstacles'], receipts)
+            return self._complete_yield(epoch, request['summary'], request['obstacles'], receipts,
+                                        waiting=request.get('waiting'))
 
     def yield_theory(self, *, lease_epoch: int, summary: str, library_cursor: int | None = None,
-                     obstacles: list[str] | None = None, drain_mode: str = 'wait'):
+                     obstacles: list[str] | None = None, drain_mode: str = 'wait', waiting=None):
         """Voluntarily suspend this Theory and release the Worker lease & resident worker (C5a)."""
         with self._lock:
             self._assert_lease(lease_epoch)
@@ -1173,13 +1192,13 @@ class TheoryWorkspace:
             self._closing_epoch = lease_epoch
         try:
             self.drain(cancel=drain_mode == 'cancel')
-            return self._complete_yield(lease_epoch, summary, obstacles)
+            return self._complete_yield(lease_epoch, summary, obstacles, waiting=waiting)
         finally:
             with self._lock:
                 if self._closing_epoch == lease_epoch:
                     self._closing_epoch = None
 
-    def _complete_yield(self, lease_epoch, summary, obstacles, receipts=None):
+    def _complete_yield(self, lease_epoch, summary, obstacles, receipts=None, *, waiting=None):
         with self._lock:
             self._assert_current(lease_epoch)
             if self.pending_native_checks_count():
@@ -1206,6 +1225,8 @@ class TheoryWorkspace:
             }
             if receipts:
                 checkpoint['drained_checks'] = receipts
+            if waiting:
+                checkpoint['waiting'] = deepcopy(waiting)
             self.meta['checkpoint'] = checkpoint
             self.meta['lease_epoch'] += 1
             self._closing_epoch = None
@@ -1227,6 +1248,7 @@ class TheorySession:
         self.workspace = workspace
         self.worker_id = worker_id
         self.lease_epoch = lease_epoch
+        self.waiting_consumers = []
 
     @property
     def ownership_revision(self) -> int:
@@ -1290,6 +1312,13 @@ class TheorySession:
             self.workspace._assert_current(self.lease_epoch)
         return result
 
+    def check_probe(self, *, target_entry_id: str, source_sha256: str | None = None,
+                    timeout_seconds: int = 15):
+        return self.workspace.check_probe(
+            lease_epoch=self.lease_epoch, target_entry_id=target_entry_id,
+            source_sha256=source_sha256, timeout_seconds=timeout_seconds,
+        )
+
     def check_sketch(self, *, target_entry_id: str, helper_ids: list[str],
                      source_sha256: str | None = None):
         return self.workspace.check_sketch(
@@ -1313,13 +1342,14 @@ class TheorySession:
         )
 
     def yield_theory(self, summary: str, *, library_cursor: int | None = None,
-                     obstacles: list[str] | None = None, drain_mode: str = 'wait'):
+                     obstacles: list[str] | None = None, drain_mode: str = 'wait', waiting=None):
         return self.workspace.yield_theory(
             lease_epoch=self.lease_epoch,
             summary=summary,
             library_cursor=library_cursor,
             obstacles=obstacles,
             drain_mode=drain_mode,
+            waiting=waiting,
         )
 
 
@@ -1347,7 +1377,7 @@ def migrate_unstarted_spec(src: TheoryWorkspace, dst: TheoryWorkspace, spec_id: 
     deadline = time.monotonic() + drain_timeout
     with first._lock, second._lock:
         if any(ws._closing_epoch is not None or ws._migration_draining or ws._recovery_required
-               or ws.meta['schedule_state'] in {'sealing', 'retired', 'blocked'} for ws in (first, second)):
+               or ws.meta['schedule_state'] in {'sealing', 'importing', 'retired', 'blocked'} for ws in (first, second)):
             raise MigrationRejectedError('conflicting management operation')
         first._migration_draining = second._migration_draining = True
     try:

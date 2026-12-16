@@ -339,15 +339,15 @@ class Budget:
             self._recompute_phase_locked()
             return True
 
-    def interrupt_stalled(self, key):
+    def interrupt_stalled(self, key, *, reason='worker stalled'):
         """Preserve all observed receipts. Only wall-only runs may carry unknown tails."""
         with self.lock, self.db:
             if not self.limits.get('wall_seconds') or any('tokens' in k for k in self.limits):
                 return False
             changed = self.db.execute(
                 "UPDATE operations SET launch_state='interrupted_usage_unknown', "
-                "elapsed=heartbeat-started,note='worker stalled: usage tail unknown' "
-                "WHERE id=? AND launch_state='started' AND usage IS NULL", (key,))
+                "elapsed=heartbeat-started,note=? "
+                "WHERE id=? AND launch_state='started' AND usage IS NULL", (reason + ': usage tail unknown', key))
             self._recompute_phase_locked()
             return changed.rowcount == 1
 

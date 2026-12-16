@@ -169,10 +169,17 @@ class NativeResources:
                  cpus=4, memory_mb=16384, pids_limit=1024,
                  provider_build_timeout=1800, build_ml_heap_mb=None,
                  shared_host_lock_dir=None, shared_host_slots=1,
-                 shared_host_cleanup_timeout=30):
+                 shared_host_cleanup_timeout=30, native_memory_units=None):
         if any(type(v) is not int or v < 1 for v in (slots, threads, resident_limit)) or resident_limit < slots:
             raise ValueError('positive native slots/threads required; resident_limit must cover slots')
         self.policy = dict(native_slots=slots, threads=threads, resident_limit=resident_limit)
+        # Relative admission weights cover concurrent active jobs in this pool.
+        # Idle processes are bounded separately by resident_limit and Docker.
+        if native_memory_units is not None:
+            if type(native_memory_units) is not int or native_memory_units < 1:
+                raise ValueError('native_memory_units must be a positive integer')
+            self.policy['native_memory_units'] = native_memory_units
+        self.active_memory_units = 0
         if (type(cpus) not in (int, float) or not math.isfinite(cpus) or cpus <= 0
                 or any(type(v) is not int or v < 1 for v in (memory_mb, pids_limit))):
             raise ValueError('positive finite native CPU/memory/PID limits required')
@@ -211,17 +218,25 @@ class NativeResources:
         self.peak_active = 0
 
     @contextmanager
-    def lease(self, checker):
+    def lease(self, checker, *, memory_units=1):
+        if type(memory_units) is not int or memory_units < 1:
+            raise ValueError('memory_units must be a positive integer')
         key = id(checker)
+        # The outer native operation owns all resources, even if it delegates
+        # to another checker method. Never upgrade a held lease while waiting.
         if _LEASE.get() == (id(self), key, threading.get_ident()):
             check_cancelled()
             yield
             return
-        with _native_wait(), self._acquire(checker, key):
+        with _native_wait(), self._acquire(checker, key, memory_units):
             yield
 
     @contextmanager
-    def _acquire(self, checker, key):
+    def _acquire(self, checker, key, memory_units):
+        capacity = self.policy.get('native_memory_units')
+        if capacity is not None:
+            # An oversized job can still make progress by running alone.
+            memory_units = min(memory_units, capacity)
         ticket = object()
         queued = time.monotonic()
         from regen.checker._runtime_io import emit_event
@@ -242,6 +257,7 @@ class NativeResources:
                     if self.closed:
                         raise RuntimeError('native pool is closed')
                     if (self.queue[0] is ticket and len(self.active) < self.policy['native_slots']
+                            and (capacity is None or self.active_memory_units + memory_units <= capacity)
                             and key not in self.active and key not in self.evicting):
                         if key in self.residents or len(self.residents) < self.policy['resident_limit']:
                             break
@@ -252,6 +268,7 @@ class NativeResources:
                     self.condition.wait(.1)
                 self.queue.popleft()
                 self.active.add(key)
+                self.active_memory_units += memory_units
                 admitted = True
                 self.peak_active = max(self.peak_active,len(self.active))
                 if victim is not None:
@@ -281,6 +298,7 @@ class NativeResources:
                 self.evicting.discard(victim)
                 if admitted:
                     self.active.discard(key)
+                    self.active_memory_units -= memory_units
                 if inserted_resident:
                     self.residents.pop(key, None)
                 self.condition.notify_all()
@@ -292,6 +310,7 @@ class NativeResources:
         try:
             from regen.checker._runtime_io import emit_event
             emit_event('native_slot_acquired', checker=str(getattr(checker, 'work_dir', key)),
+                       memory_units=memory_units,
                        queue_seconds=round(started-queued,3),
                        host_queue_seconds=round(host_queue_seconds,3), host_slot=host_slot_index)
             yield
@@ -301,7 +320,9 @@ class NativeResources:
             try:
                 with self.condition:
                     self.active.remove(key)
+                    self.active_memory_units -= memory_units
                     self.metrics.append({'checker':str(getattr(checker,'work_dir',key)),
+                        'memory_units':memory_units,
                         'queue_seconds':started-queued,'host_queue_seconds':host_queue_seconds,
                         'host_slot':host_slot_index,'execution_seconds':time.monotonic()-started})
                     self.condition.notify_all()
@@ -333,7 +354,7 @@ class NativeResources:
             _raise_cleanup_errors(errors)
 
 
-def native_operation(function=None, *, on_timeout=None):
+def native_operation(function=None, *, on_timeout=None, memory_units=1):
     def decorate(fn):
         @wraps(fn)
         def call(checker, *args, **kwargs):
@@ -344,7 +365,7 @@ def native_operation(function=None, *, on_timeout=None):
             if not enabled(checker):
                 if resources is None:
                     return fn(checker, *args, **kwargs)
-                with resources.lease(checker):
+                with resources.lease(checker, memory_units=memory_units):
                     return fn(checker, *args, **kwargs)
             seconds = limit(checker, kwargs.get('timeout'))
             with total_call(checker, seconds):
@@ -353,7 +374,7 @@ def native_operation(function=None, *, on_timeout=None):
                     if resources is None:
                         remaining(); entered = True
                         return fn(checker, *args, **kwargs)
-                    with resources.lease(checker):
+                    with resources.lease(checker, memory_units=memory_units):
                         remaining(); entered = True
                         return fn(checker, *args, **kwargs)
                 except CheckDeadlineExceeded:
@@ -374,11 +395,13 @@ def native_run(command, *, timeout, **kwargs):
         return _native_run(owned, timeout=timeout, **kwargs)
 
 
-def _native_run(command, *, timeout, **kwargs):
+def _native_run(command, *, timeout, progress_deadline=None, **kwargs):
     """Only task-owned subprocesses are cancelled; old synchronous callers work unchanged."""
     token = CURRENT_TASK.get()
-    if token is None:
+    if token is None and progress_deadline is None:
         return subprocess.run(command, timeout=timeout, **kwargs)
+    if token is None:
+        token = Cancellation()
     token.check()
     # Existing callers use capture_output/text only; retain CompletedProcess API.
     options = dict(kwargs)
@@ -388,19 +411,28 @@ def _native_run(command, *, timeout, **kwargs):
         token.check()
         process = subprocess.Popen(command, **options)
     started = time.monotonic()
+    deadline = timeout
+    partial = None
     try:
         while True:
             token.check()
-            remaining = timeout-(time.monotonic()-started)
+            elapsed = time.monotonic() - started
+            if progress_deadline is not None:
+                deadline = min(timeout, progress_deadline(elapsed))
+            remaining = deadline - elapsed
             if remaining <= 0:
-                raise subprocess.TimeoutExpired(command, timeout)
+                if partial is not None:
+                    partial.timeout = deadline
+                    raise partial
+                raise subprocess.TimeoutExpired(command, deadline)
             try:
                 stdout, stderr = process.communicate(timeout=min(.2, remaining))
                 token.check()
                 return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
-            except subprocess.TimeoutExpired:
-                if time.monotonic()-started >= timeout:
-                    raise
+            except subprocess.TimeoutExpired as exc:
+                # communicate() retains the partial output across polls. Keep
+                # the latest snapshot for a deadline reached between polls.
+                partial = exc
     except BaseException:
         if '--name' in command:
             try:

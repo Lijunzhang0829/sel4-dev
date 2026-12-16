@@ -20,7 +20,12 @@ from regen.planning.workspace_planner import container_command
 INSTRUCTION = """Construct the Isabelle Theory in /input/summary.json. Use python3 /tool.py ACTION --payload JSON.
 Start from /input/summary.json (no initial summary call needed); use read_entry with entry_id for exact goals.
 Use lib_query with entry_id and lib_expand with artifact_id to reuse helper proofs. Cite only direct facts.
-For certified imports, request_import with provider_theory, seal_id and expected_context_revision.
+For certified imports first collect pending checks, then request_import with background=true,
+provider_theory, seal_id, expected_context_revision and a unique request_id. Reuse the ID if the
+reply was lost. If importing, finish immediately. Management will reassign this theory after rechecking.
+Read last_import on the next dispatch. import_status accepts a previous request_id.
+If waiting_consumers lists other theories, they need this provider's certified exports.
+Use prior_waiting to look up dependencies again. Confirm visibility with lib_query before citing a fact.
 To edit multiple goals at once, prefer edit_proofs with edits=[{entry_id, proof_body}, ...] and base_sha256.
 edit_proof, edit_proofs and add_helper return the updated source_sha256 directly—chain that source_sha256
 instead of calling summary between edits. For add_helper supply helper_id, statement, intended_consumers
@@ -29,7 +34,9 @@ Use submit_check with entry_ids and source_sha256, then work on independent open
 while checks run. Do not edit protected entries or change structure until checks finish.
 Use wait_check with task_id to collect results. still_running means the task remains live, do not resubmit.
 If yielding returns draining, exit immediately. Retry not_checked entries separately after a watchdog.
-Fix failures from diagnostics.
+For a hard or repeatedly failing draft, check_probe with target_entry_id, source_sha256 and optional
+timeout_seconds (1–30) gives disposable diagnostics. Only submit_check can accept the proof.
+If repeated probes leave the same goals, seek a helper or record the dependency when yielding.
 Do not use sorry or change fixed statements. Continue through open goals while progressing. If stuck, yield_theory
 with a summary and obstacles array. If waiting for a provider, include waiting_for_theories or
 waiting_for_artifacts as arrays of IDs and wait_mode (all or any). When all fixed goals are accepted, request_seal with latest source_sha256.

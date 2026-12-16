@@ -1,5 +1,6 @@
 """One disposable container and RPC endpoint per physical Worker lease."""
 from contextlib import ExitStack
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -165,6 +166,10 @@ class WorkerStalled(RuntimeError):
     """Raised after local process shutdown, before any usage settlement."""
 
 
+class ImportHandoffInterrupted(RuntimeError):
+    """The model lost its final usage receipt after transferring its lease."""
+
+
 class ProgressWatch:
     def __init__(self, now):
         self.last = now
@@ -184,12 +189,16 @@ class ProgressWatch:
 class UsageStream:
     """Shared JSONL usage state machine for Construction workers and Planning transcripts."""
 
-    def __init__(self, budget=None, dispatch=None, *, strict_json=False):
+    def __init__(self, budget=None, dispatch=None, *, strict_json=False, work_progress=None):
         self.budget = budget
         self.dispatch = dispatch
         self.strict_json = strict_json
         self.usage = {}
-        self.progress = self.errors = 0
+        self._work_progress = work_progress
+        self.activity = self.errors = 0
+        self.failed_commands = self.repeated_failures = 0
+        self._last_failure = None
+        self.reconnects = self.recovered_streams = 0
         self.transport_failure = False
         self.completed_turns = 0
         self.invalid_json_lines = 0
@@ -198,6 +207,17 @@ class UsageStream:
         self.turn_billable_activity = False
         self.zero_cost_failure_kind = None
         self.zero_cost_failure_reason = None
+
+    @property
+    def progress(self):
+        # Only host-side evidence can attest to work on the leased Theory.
+        return self._work_progress() if self._work_progress else 0
+
+    def _activity(self):
+        if self.transport_failure:
+            self.recovered_streams += 1
+        self.transport_failure = False
+        self.activity += 1
 
     def drain(self, events, *, eof):
         while True:
@@ -228,10 +248,11 @@ class UsageStream:
             etype = event.get('type')
             if etype == 'error':
                 self.errors += 1
-                self.transport_failure = bool(_IN_PROGRESS_RETRY_RE.search(str(event.get('message', ''))))
+                if _IN_PROGRESS_RETRY_RE.search(str(event.get('message', ''))):
+                    self.transport_failure = True
+                    self.reconnects += 1
             elif etype == 'turn.completed':
-                self.transport_failure = False
-                self.progress += 1
+                self._activity()
             if etype == 'turn.started':
                 self.uncertain |= self.open_turn
                 self.open_turn = True
@@ -242,8 +263,15 @@ class UsageStream:
             if etype in ('item.started', 'item.updated', 'item.completed'):
                 item = event.get('item')
                 if isinstance(item, dict) and item.get('type') not in (None, 'error'):
-                    self.progress += 1
-                    self.transport_failure = False
+                    self._activity()
+                    if etype == 'item.completed' and item.get('type') == 'command_execution':
+                        code = item.get('exit_code')
+                        if code not in (None, 0) or item.get('status') == 'failed':
+                            self.failed_commands += 1
+                            output = str(item.get('aggregated_output') or '')[-2048:].strip()
+                            signature = (code, hashlib.sha256(output.encode('utf8', 'replace')).digest())
+                            self.repeated_failures += int(signature == self._last_failure)
+                            self._last_failure = signature
                     self.turn_billable_activity = True
                     self.zero_cost_failure_kind = None
                     self.zero_cost_failure_reason = None
@@ -262,8 +290,9 @@ class UsageStream:
                 )
                 kind = _classify_provider_error(err if err is not None else msg)
                 self.transport_failure = kind is None and bool(re.search(
-                    r'connection (?:failed|reset)|error sending request|stream disconnected|'
-                    r'network unreachable|tls handshake|timed out connecting', msg, re.I))
+                    r'connection (?:failed|reset|refused|timed out)|error sending request|'
+                    r'(?:network|stream) disconnected|network (?:is )?unreachable|'
+                    r'tls handshake|timed out connecting', msg, re.I))
                 if self.open_turn and not self.turn_billable_activity and not self.uncertain and kind is not None:
                     self.open_turn = False
                     self.zero_cost_failure_kind = kind
@@ -317,7 +346,7 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
         with tempfile.TemporaryDirectory(prefix='pm-rpc-') as folder, ExitStack() as stack:
             api = Path(folder)
             server, thread, _ = start_theory_service(harness, api)
-            stream = UsageStream(budget, dispatch)
+            stream = UsageStream(budget, dispatch, work_progress=harness.work_progress)
             if isinstance(command, ModelWorker):
                 argv, source = stack.enter_context(command.launch(inputs, notes, api, dispatch))
                 name = 'regen-model-' + dispatch
@@ -341,7 +370,13 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                 with (inputs.parent / 'events.jsonl').open('rb') as events:
                     while True:
                         done = proc.poll() is not None
+                        before = stream.reconnects, stream.recovered_streams
                         stream.drain(events, eof=done)
+                        if before != (stream.reconnects, stream.recovered_streams):
+                            harness.management.telemetry.emit(
+                                'worker_transport', ws.theory_id, dispatch,
+                                reconnects=stream.reconnects, recovered_streams=stream.recovered_streams,
+                                awaiting_progress=stream.transport_failure, completed_turns=stream.completed_turns)
                         tokens = stream.usage.get('input_tokens', 0) + stream.usage.get('output_tokens', 0)
                         warnings = budget.warnings(ws.theory_id, tokens)
                         if warnings != harness.budget_warnings:
@@ -379,18 +414,45 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                                 harness.management.journal.add(
                                     'worker_' + event, theory=ws.theory_id, operation=dispatch,
                                     idle_seconds=int(now-watch.last), errors=stream.errors,
+                                    model_activity=stream.activity, work_progress=watch.progress,
+                                    failed_commands=stream.failed_commands,
+                                    repeated_failures=stream.repeated_failures,
+                                    reconnects=stream.reconnects, recovered_streams=stream.recovered_streams,
+                                    awaiting_transport_progress=stream.transport_failure,
                                     completed_turns=stream.completed_turns)
                                 stalled = event == 'stalled'
                         if stalled or stop.is_set() or limited or now >= cutoff:
                             stop_group(proc)
                         else:
                             time.sleep(.1)
+            # A socket request can still be committing the transfer when the
+            # client dies before reading its reply. Drain it before inspecting ownership.
+            server.shutdown()
+            server.server_close()
+            server = None
             with ws._lock:
                 targets = set(harness.spec_targets)
             waiting_checker = harness.snapshot_waiting_checker_seconds()
+            handed_off = ws.meta['lease_epoch'] != harness.session.lease_epoch
+            if handed_off and isinstance(command, ModelWorker):
+                from regen.management.import_jobs import owns_handoff
+                if owns_handoff(ws, dispatch):
+                    # A durable transfer survives a silent process exit. Only a
+                    # complete final receipt can settle the old dispatch normally.
+                    if (not stream.usage or stream.open_turn or stream.uncertain
+                            or stream.turn_billable_activity):
+                        raise ImportHandoffInterrupted(dispatch)
+                    budget.finish(dispatch, stream.usage, 'confirmed after import handoff',
+                                  targets=targets, waiting_checker=waiting_checker)
+                    return
             if stalled or (isinstance(command, ModelWorker) and stream.transport_failure
                            and proc.returncode and not stop.is_set() and closing_at is None
                            and not limited):
+                if not stalled:
+                    harness.management.journal.add(
+                        'worker_transport_exit', theory=ws.theory_id, operation=dispatch,
+                        returncode=proc.returncode, reconnects=stream.reconnects,
+                        completed_turns=stream.completed_turns)
                 if stream.usage and not stream.open_turn and not stream.uncertain:
                     budget.finish(dispatch, stream.usage, 'stalled after confirmed turns',
                                   targets=targets, waiting_checker=waiting_checker)
@@ -414,7 +476,6 @@ def run_worker(harness, budget, stop, command, image='python:3.11-slim', timeout
                     error.decision = decision
                     raise error
                 raise ProviderRequestError(stream.zero_cost_failure_reason)
-            handed_off = ws.meta['lease_epoch'] != harness.session.lease_epoch
             if (not stream.usage or stream.open_turn or stream.uncertain
                     or (proc.returncode and (handed_off or not limited))):
                 raise RuntimeError('Unconfirmed Worker usage: ' + dispatch)

@@ -58,6 +58,10 @@ def status(root):
         theories.append(dict(theory=key, state=m['schedule_state'], specs=len(m['spec_status']),
                              green=list(m['spec_status'].values()).count('green'),
                              tokens=t['input_tokens']+t['output_tokens'], **t))
+        job = m.get('pending_import')
+        if job and 'result' in job:
+            theories[-1]['pending_import'] = dict(provider=job['provider'], request_id=job['request_id'],
+                                                   job_id=job['result']['job_id'])
     return dict(theories=theories,
                 receipts_complete=not any(t.get('pending') or t.get('unknown_usage') for t in theories),
                 free_bytes=shutil.disk_usage(root).free,
@@ -138,6 +142,9 @@ def export(root, out, exclusions=None):
                 retrieval_hits='SELECT * FROM retrieval_hits ORDER BY query_seq,rank',
                 resource_usage="SELECT * FROM events WHERE kind='sample' ORDER BY seq",
                 native_checks="SELECT * FROM events WHERE kind='native' ORDER BY seq",
+                runtime_events="""SELECT * FROM events WHERE kind IN (
+                    'import_stage','import_paused','import_finished','worker_transport','worker_retry_started',
+                    'rpc_reply_lost','disk_level','storage_unavailable','storage_error') ORDER BY seq""",
                 tool_calls="SELECT * FROM events WHERE kind='tool' ORDER BY seq",
                 health='SELECT * FROM health ORDER BY segment_id').items():
             tables[name] = rows(root/'telemetry.sqlite', query)
@@ -145,12 +152,16 @@ def export(root, out, exclusions=None):
         tables['specs'] = [dict(segment=s['segment'], spec=key, **data)
                            for path in sorted(root.glob('snapshots/*/manifest.json'))
                            for s in [json.loads(path.read_text())] for key,data in s['specs'].items()]
+        changed = {p.get('segment_id') for p in tables['progress']}
+        tables['coordination'] = []
+        for path in sorted((root/'management').glob('*.json')):
+            event = json.loads(path.read_text())
+            if event['kind'] in ('decision','published','retired'):
+                changed.add(event.get('segment_id'))
+            if event['kind'] in ('enqueue', 'dispatch', 'seal_stage', 'seal_stage_reused', 'published',
+                                 'worker_stall_deferred', 'worker_stall_blocked', 'import_handoff_interrupted'):
+                tables['coordination'].append(event)
         if exclusions:
-            changed = {p.get('segment_id') for p in tables['progress']}
-            for path in (root/'management').glob('*.json'):
-                event = json.loads(path.read_text())
-                if event['kind'] in ('decision','published','retired'):
-                    changed.add(event.get('segment_id'))
             report['segments'] = tables['segments'] = adjudicate(tables['segments'], exclusions, changed)
         report['experiment'] = json.loads((root/'campaign.json').read_text())
         upgrade = root / 'upgrades' / 'upgrade-0001.json'
@@ -217,8 +228,14 @@ def main(argv):
                 'SELECT count(*) AS n FROM retrieval_queries')[0]['n'])
         elif args.view == 'storage':
             import os
+            from regen.management.storage import storage_paths, storage_pressure, storage_usage
             fs = os.statvfs(args.root)
+            identity = json.loads((args.root/'campaign.json').read_text())['identity']
+            devices = storage_usage(storage_paths(args.root, identity.get('environment')))
+            for usage in devices.values():
+                usage['pressure'] = storage_pressure(usage, identity['limits'])
             result = dict(free_bytes=result['free_bytes'], free_inodes=fs.f_favail,
+                          devices=devices,
                           sqlite_bytes={p.name:p.stat().st_size for p in args.root.glob('*.sqlite*')})
     print(json.dumps(result, indent=2))
     return 2 if args.action == 'audit-cutoff' and result['build'] != 'green' else 0

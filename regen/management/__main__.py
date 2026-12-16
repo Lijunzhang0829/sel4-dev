@@ -62,7 +62,11 @@ def main(argv=None, *, prog='python3 -m regen.management'):
         p.add_argument('--log-mode', choices=('research','debug'), default='research')
         p.add_argument('--policy', choices=['facts_only', 'raw_workspace_browse', 'structured_library'],
                        default='structured_library')
-        p.add_argument('--limits', type=json.loads, required=True)
+        p.add_argument('--limits', type=json.loads, required=True, help=(
+            'JSON budget and resource limits, including wall_seconds, tokens, disk_floor_gib, '
+            'disk_floor_inodes and optional native_memory_units (candidate 1, cold audit 2, build 4)'))
+        p.add_argument('--scheduling', choices=('demand', 'fifo'), default='demand',
+                       help='Prioritize requested providers and ready consumers, or use the original FIFO ordering')
         mode = p.add_mutually_exclusive_group(required=True)
         mode.add_argument('--worker-command', type=json.loads)
         mode.add_argument('--model')
@@ -108,7 +112,7 @@ def main(argv=None, *, prog='python3 -m regen.management'):
                     command=command_digest, model=args.model, worker_timeout=args.worker_timeout)
     with Campaign(args.root, args.bundle, checker_factory(ctx), resume=args.action == 'resume',
                   workers=args.workers, slots=args.slots, log_mode=args.log_mode, limits=args.limits, policy=args.policy,
-                  upgrade=upgrade, until_ms=args.until_generation_ms,
+                  upgrade=upgrade, until_ms=args.until_generation_ms, scheduling=args.scheduling,
                   worker_close_grace=args.worker_close_grace, foundation=ctx['premise_database_path'], environment=identity) as campaign:
         signal.signal(signal.SIGTERM, lambda *_: campaign.pause())
         signal.signal(signal.SIGINT, lambda *_: campaign.pause())
