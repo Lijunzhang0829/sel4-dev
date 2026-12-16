@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Disposable native exploration. This client cannot publish a check receipt."""
+import argparse
+import fcntl
+import json
+import os
+import sys
+import time
+import uuid
+
+from native import Inventory, ROOT, read_file, require
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("id", nargs="?")
+    parser.add_argument("file", nargs="?", default="-")
+    parser.add_argument("--aux")
+    parser.add_argument("--prefix", action="append", default=[])
+    parser.add_argument("--dep", action="append", default=[])
+    parser.add_argument("--raw", action="store_true")
+    parser.add_argument("--base", action="store_true")
+    a = parser.parse_args()
+    inv = Inventory()
+    ctx = "0" if a.base else "1"
+    text = read_file(a.file)
+    if a.id and not a.raw:
+        c = inv.contract(a.id)
+        ctx = str(int(bool(c["context"])))
+        require(all(line.strip() == "context begin interpretation Arch ." for line in c["context"]),
+                "Unsupported context for fast probe. Use pm check")
+        text = c["statement"] + "\n" + text
+    if a.aux:
+        text = read_file(a.aux) + "\n" + text
+    if a.id and not a.raw and len(c["context"]) > 1:
+        text = "\n".join([*c["context"][1:], text, *(["end"]*(len(c["context"])-1))])
+    prefix = [read_file(path) + "\n" for path in a.prefix]
+    if a.dep:
+        entries = inv.selected()
+        require(all(k in entries for k in a.dep), "Unselected import. Use --prefix for drafts")
+        _, order = inv.sources(entries, a.dep)
+        prefix = [entries[k]["aux"] + "\n" + inv.contract(k)["statement"] + "\n"
+                  + entries[k]["proof"] + "\n" for k in order] + prefix
+    run = uuid.uuid4().hex
+    d = ROOT / "state/probe"
+    folder = d / run
+    folder.mkdir(parents=True)
+    (folder/"input").write_text(run + ctx + chr(1).join(prefix + [text]))
+    queued = time.time()
+    with (d/"lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        start = time.time()
+        def event(status):
+            with (d/"probes.jsonl").open("a") as log:
+                print(json.dumps(dict(run=run, target=a.id, argv=sys.argv, status=status,
+                                      time=time.time(), queued=queued, publishable=False)), file=log)
+        with (d/"server.log").open("rb") as f, (folder/"diagnostic.log").open("wb") as out:
+            f.seek(0, 2)
+            os.link(folder/"input", d/"request")
+            event("running")
+            buf = bytearray()
+            marker = ("PROBE_DONE " + run + "\n").encode()
+            begin = ("PROBE_START " + run + "\n").encode()
+            while time.time()-start < 240:
+                data = f.read()
+                if not data:
+                    time.sleep(.03)
+                    continue
+                buf.extend(data)
+                if marker in buf:
+                    break
+            result = bytes(buf).partition(begin)[2]
+            out.write(result)
+            status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
+                      else "finished" if b"PROBE_FINISHED\n" in result else "partial")
+            event(status)
+            print(run, status, round(time.time()-start, 2), flush=True)
+            sys.stdout.buffer.write(result)
+            return int(status != "finished")
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))

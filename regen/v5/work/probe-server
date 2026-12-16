@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+mkdir -p state/probe
+cd state/probe
+exec 9>server.lock
+flock -n 9
+rm -f stop
+mkdir -p home/.isabelle/etc tmp
+export HOME="$PWD/home" USER_HOME="$PWD/home" TMPDIR="$PWD/tmp" L4V_ARCH=ARM
+printf '%s\n' 'source /agent-home/.isabelle/etc/settings' 'ML_OPTIONS="--minheap 3600"' 'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"' >home/.isabelle/etc/settings
+exec isabelle process -d /sel4-project/verification/l4v -d /semantic-base -l Semantic_Base -o threads=1 -o quick_and_dirty=false -o parallel_proofs=0 -e "$(cat ../../probe.ML)" >>server.log 2>&1

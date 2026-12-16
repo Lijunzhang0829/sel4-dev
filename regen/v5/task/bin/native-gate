@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -eu
+
+slot_count=$1
+shift
+while true; do
+    for ((slot=1; slot<=slot_count; slot++)); do
+        exec {lock}<>"/run/native-gate/slot-$slot.lock"
+        if flock -n -x "$lock"; then
+            exec "$@"
+        else
+            result=$?
+            exec {lock}>&-
+            if [ "$result" -ne 1 ]; then
+                exit "$result"
+            fi
+        fi
+    done
+    sleep 0.1
+done

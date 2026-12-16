@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /task/bin/native-gate 4 /workspace/verification/isabelle/bin/isabelle "$@"

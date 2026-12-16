@@ -1,3 +1,7 @@
+# ProofMason v5
+
+新版多 Agent 工作区见 [运行与验证](regen/v5/README.md)。入口为 `python3 -m regen.v5`，旧运行入口保持兼容。
+
 # seL4-docker
 
 [ProofMason v4 · Intervaltree 快速运行、模型配置与验收](docs/proofmason.md)

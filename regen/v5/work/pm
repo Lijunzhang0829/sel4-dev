@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""ProofMason v5 CLI, sharing one inventory for native and coordination tasks."""
+import sys
+import os
+from pathlib import Path
+
+args = sys.argv[1:]
+op = next((x for x in args if x != "--synthetic"), "")
+if op in {"list", "show", "check", "check-batch", "accept", "inspect", "build",
+          "generate", "status", "serve"}:
+    os.execv(sys.executable, [sys.executable, str(Path(__file__).with_name("native.py")), *args])
+if op in ("", "--help", "-h"):
+    print("Native: list show check check-batch accept inspect build generate status serve")
+    print("Exploration: probe-server probe. Run pm COMMAND --help for options.")
+if op in {"probe", "probe-server"}:
+    os.execv(str(Path(__file__).with_name(op)), args)
+from board import main
+try:
+    main()
+except (ValueError, KeyError, OSError, RuntimeError) as exc:
+    sys.exit(f"pm: {exc}")
