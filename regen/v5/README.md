@@ -54,10 +54,10 @@ bash regen/v5/supervisor-smoke.sh
 ## 两小时试验后的协议调整
 
 - `state/refine/built` 保留通过冷构建的最大兼容快照。新目标入选不会撤销已有快照。替换快照内任一证明或使其依赖失效会撤销链接。旧构建晚完成时不得覆盖更大快照。截止时 `cutoff/selected.json` 保存最新选择，`cutoff/built-selection.json` 对应构建文件。分别读取 selected_targets 和 built_targets。完整交付仍要求二者精确一致。
-- 探针默认单次 ML 软限时 10 秒。可用 `./pm probe-server --long` 启动独立长请求服务，`./pm probe --long` 优先使用该服务，未启动时回退主服务。长请求保留 140 秒总软限时和每段 32 秒限制。第二服务占用四槽之一，构建前可用 `touch state/probe-long/stop` 释放。避免同时常驻两个探针和一个正式服务再并行启动多个冷检查。
+- 探针默认单次 ML 软限时 10 秒。可用 `./pm probe-server --long` 启动独立长请求服务，`./pm probe --long` 优先使用该服务，未启动时回退主服务。长请求保留 140 秒总软限时和每段 32 秒限制。第二服务占用一个槽位，构建前可用 `touch state/probe-long/stop` 释放。避免同时常驻两个探针和一个正式服务再并行启动多个冷检查。
 - 队列提交预检整个依赖闭包。重复加载同一上游时可启用 serve 与 --resident，保留未改变的文件，每次强制重新加载本次目标。最终 build 始终冷启动。
 - checks.jsonl 的 theory_seconds 记录 Isabelle 实际打印的逐 Theory 耗时，target_seconds 与 dependency_seconds 按本次提交根节点分组。无对应诊断的时间不分摊。retrieval.jsonl 记录 find 内部耗时、结果字节和命中 ID。probes.jsonl 记录 lane、wait_seconds、seconds 和 prefix_bytes。各项均不能直接转换为 Token。
-- 正式 check、build、serve 和两种 Probe 均采用 Isabelle `threads=2`、`parallel_proofs=0`，与同规划 Codex 的原生命令对齐。四个进程槽位保持不变。历史 v5 的 `threads=1` 耗时不能直接归因于方法差异。
+- 正式 check、build、serve 和两种 Probe 均采用 Isabelle `threads=2`、`parallel_proofs=0`，与同规划 Codex 的原生命令对齐。槽位数由 PM_NATIVE_SLOTS 指定。历史 v5 的 `threads=1` 耗时不能直接归因于方法差异。
 - `./pm probe ID PROOF --aux FILE` 对无嵌套的固定目标按依赖、显式前缀、本地辅助声明、目标正文的顺序执行。辅助声明整块作为一个缓存段，避免用正则拆开注释、局部块或未完成声明。修改上游或该段会改变缓存键；仅修改目标正文可复用。嵌套上下文、自由输入和 `--raw` 保持原解析边界。已知稳定的独立辅助块可以按顺序多次传入 `--prefix`。两条通道使用各自独立的内存缓存。
 - 探针终态事件的 `aux_segment` 表示是否拆段，`aux_hit` 为 true、false 或 null，依次表示命中、未命中、未观察到查找。上游失败时可能没有辅助段查找。探针中的条件假设只用于探索，正式检查仍验证原始目标。
 
@@ -109,3 +109,30 @@ Use `python3 -m regen.v5.preflight NEW_DIRECTORY` for an offline ledger check an
 `bash regen/v5/restore-smoke.sh NEW_DIRECTORY` to exercise resume and pause on a
 disposable copy with a simulated CLI. See the [recovery assessment](../../docs/pm-v5/recovery-20261220/README.md)
 for measured costs, limitations and the boundaries of automatic recovery.
+
+### 可变槽位与上下文复用
+
+在容器启动前设置正整数 `PM_NATIVE_SLOTS`，默认 4。两组须采用相同预算和检查策略。启动脚本在 /run/native-gate/capacity 固定上限，Gate 在每次启动 Isabelle 前核对该值。环境清单、状态文件、恢复检查点和审计沿用同一预算。旧档案缺省为四槽。预算上限和实际占用需分别报告。
+
+在 /work 内运行 `./pm pool` 查看占用、服务及当前内存许可。Gate 对所有服务统一进行槽位与 cgroup 准入，移除了原先仅对正式检查生效的八份额锁。保留量仍为 Probe 和小冷检查各 7 GiB、中大型冷检查和 Resident 各 18 GiB，加 2 GiB 安全余量。在 34 GiB 下两个 Resident 无法并存。不要为了占满槽位降低预留。单槽时先停止 Probe 再运行冷检查，冷检查结束后按需重开 Probe。
+
+- `./pm probe-server --lane 2` 和 `./pm serve --lane 2` 各开一个独立实例。lane 是逻辑标识，实际物理槽由 Gate 选择。默认实例为 1。`./pm probe-server --long` 保持慢通道语义。普通 Probe 优先选择空闲通道，再比较同一代次的前缀命中提示。提示不具有证明效力。
+- `./pm submit batch.json --resident` 在可用 Resident 间路由。`--auto` 也考虑冷启动。`check` 和 `check-batch` 支持相同选项。无选项保留冷检查。fixed-cold 禁用 Resident。Management 提建议，协调 Agent 决定何时启动和释放服务。系统不会擅自增加实例。
+- `checker_route` 记录估计等待、缺失版本和路由。`context_cost` 记录实际出现加载标记的上游目标。节点版本覆盖输入和全部祖先。加载预测采用历史 Theory 时间，未知项初值 10 秒，冷启动初值 12 秒。内部并行、排队和 GC 均会造成误差。估算不能充当回执。正式检查总是重新加载目标，最终 build 仍从 Semantic_Base 冷构建。
+- 启动 `./pm serve --checkpoint RUN` 前先对稳定的已选节点运行 `./pm checkpoint c0001 c0002`。这会在独立进程中按闭包复验，保存 Poly/ML 子 Heap。装载时验证基准、父 Heap、源文件和子 Heap 哈希。与固定版本冲突的请求须换其他实例或冷检。保存本身有成本，建议先评估复用次数。仅使用本地可信工作区生成的 Heap。恢复副本保留 runs 目录，服务必须显式重新启动。
+- `./pm library helper.txt --arch --dep c0001 >lib.json` 打包独立引理。若无需 Arch 或上游，可省略对应参数。用 `./pm check c0002 proof --library lib.json --dep c0001` 验证。批量提案的可选 libraries 数组内嵌描述对象，库所需依赖须列入消费者 imports。相同内容在同一仓库中仅生成一个 Library_*.thy。选入后可通过 `./pm find TERMS` 搜索并用 `./pm get-library NAME` 取出。草稿和 Probe 均无正式信用。库名按描述内容计算，上游变更由依赖图和源码校验处理。
+- `./pm minimize c0002 --limit 3` 优先尝试能最大幅度缩小依赖闭包的删除，每次正式检查，只返回建议和最后一个通过的 run。默认不更新选集。显式 `./pm accept RUN --replace` 才会替换，可能撤销下游。它是有界贪心试验，不保证最小依赖集。
+
+### 离线实验
+
+在仓库根目录运行以下命令。真实检查使用独立禁网容器和小型固定命题，不读取模型凭据。
+
+```bash
+python3 -B -m unittest regen.v5.test_workflow regen.v5.test_reliability regen.v5.test_context
+PM_NATIVE_SLOTS=6 bash regen/v5/supervisor-smoke.sh
+bash regen/v5/smoke.sh "$ASSETS"
+bash regen/v5/heap-smoke.sh "$ASSETS"
+python3 -B -m regen.v5.replay_context reports/pm-v5-recovery-20261220-001 --checkers 1 2 --warm-selection reports/paired-v5-20261220-001/proofmason/log/cutoff/selected.json
+```
+
+replay_context 按历史完成次序比较依赖加载次数。它没有重跑原始 7 批证明，也没有预测并发实验的真实完工时间。仅输入先前已验证的稳定选集来计算理想热缓存下界。该下界不含 Heap 的生成和装载成本。多 Checker 模拟不执行内存准入。

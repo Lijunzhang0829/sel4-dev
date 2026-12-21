@@ -8,13 +8,14 @@ import sys
 import time
 import uuid
 
-from native import health, tr, Inventory, ROOT, read_file, require
+from native import libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("id", nargs="?")
     parser.add_argument("file", nargs="?", default="-")
+    parser.add_argument("--library", action="append", default=[])
     parser.add_argument("--aux")
     parser.add_argument("--prefix", action="append", default=[])
     parser.add_argument("--dep", action="append", default=[])
@@ -44,22 +45,22 @@ def main():
         entries = inv.selected()
         require(all(k in entries for k in a.dep), "Unselected import. Use --prefix for drafts")
         _, order = inv.sources(entries, a.dep)
-        prefix = [entries[k]["aux"] + "\n" + inv.contract(k)["statement"] + "\n"
-                  + entries[k]["proof"] + "\n" for k in order] + prefix
+        deps = []
+        seen = set()
+        for k in order:
+            for name,lib in libraries(entries[k]).items():
+                if name not in seen:
+                    deps.append(lib["aux"]+"\n")
+                    seen.add(name)
+            deps.append(entries[k]["aux"]+"\n"+inv.contract(k)["statement"]+"\n"+entries[k]["proof"]+"\n")
+        prefix = deps + prefix
+    for path in a.library:
+        prefix.append(json.loads(read_file(path))["aux"]+"\n")
     if cache_aux:
         prefix.append(aux + "\n")
     require(all(chr(1) not in part for part in [*prefix, text]), "Reserved probe separator")
     run = uuid.uuid4().hex
-    d = ROOT / "state/probe"
-    # Prefer the optional isolated lane only while its server holds the lock.
-    slow = ROOT / "state/probe-long"
-    if a.long and (slow / "server.lock").exists() and not (slow / "stop").exists():
-        with (slow / "server.lock").open("a") as guard:
-            try:
-                fcntl.flock(guard, fcntl.LOCK_SH | fcntl.LOCK_NB)
-            except BlockingIOError:
-                if (slow / "server.log").exists():
-                    d = slow
+    d = routing.probe_lane(ROOT/'state',ctx,prefix,a.long)
     folder = d / run
     folder.mkdir(parents=True)
     (folder/"input").write_text(run + ("L" if a.long else "S") + ctx + chr(1).join(prefix + [text]))
@@ -92,6 +93,9 @@ def main():
                                       prefix_bytes=sum(len(p.encode()) for p in prefix),
                                       aux_segment=cache_aux, aux_hit=aux_hit,
                                       cache=cache, publishable=False)), file=log)
+        if not (d/"server.log").exists():
+            event("service_lost")
+            raise FileNotFoundError("No Probe service. Start ./pm probe-server")
         with (d/"server.log").open("rb") as f, (folder/"diagnostic.log").open("wb") as out:
             if not health.live_probe(d, meta['checker_id']):
                 event("service_lost")
@@ -130,6 +134,11 @@ def main():
             out.write(result)
             status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
                       else "finished" if b"PROBE_FINISHED\n" in result else "partial")
+            if status in ("finished","partial") and prefix:
+                hints = routing.load(d/"prefixes.json")
+                prev = hints.get("keys",[]) if hints.get("generation")==meta["checker_id"] else []
+                keys = [tr.fingerprint([ctx,prefix[:i]]) for i in range(1,len(prefix)+1)]
+                atomic(d/"prefixes.json",dict(generation=meta["checker_id"],keys=list(dict.fromkeys(keys+prev))[:128]))
             event(status)
             print(run, status, round(time.monotonic()-start, 2), flush=True)
             sys.stdout.buffer.write(result)

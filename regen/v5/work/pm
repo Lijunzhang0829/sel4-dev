@@ -7,11 +7,11 @@ from pathlib import Path
 args = sys.argv[1:]
 op = next((x for x in args if x != "--synthetic"), "")
 if op in {"list", "show", "check", "check-batch", "accept", "inspect", "build",
-          "generate", "status", "serve"}:
+          "generate", "status", "serve", "library", "checkpoint"}:
     os.execv(sys.executable, [sys.executable, str(Path(__file__).with_name("native.py")), *args])
 if op in ("", "--help", "-h"):
-    print("Native: list show check check-batch accept inspect build generate status serve")
-    print("Exploration: probe-server probe. Run pm COMMAND --help for options.")
+    print("Native: checkpoint minimize library list show check check-batch accept inspect build generate status serve")
+    print("Exploration: probe-server probe. Coordination: pool advise find get-library. Run pm COMMAND --help for options.")
 if op in {"probe", "probe-server"}:
     os.execv(str(Path(__file__).with_name(op)), args)
 from board import main

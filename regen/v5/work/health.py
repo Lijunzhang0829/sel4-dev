@@ -33,7 +33,7 @@ def live_probe(folder, generation):
 def reservation(service, heap):
     if service == 'resident':
         return 18
-    if service in ('probe', 'probe-long'):
+    if service and service.startswith('probe'):
         return 7
     if service == 'cold':
         return 18 if heap >= 5600 else 7
@@ -61,3 +61,11 @@ def admit(folder, slots, requested, group=Path('/sys/fs/cgroup')):
     room = cap - max(used, active*GIB) - 2*GIB
     return requested*GIB <= room, dict(working_bytes=used, reserved_gib=active,
                                       requested_gib=requested, limit_bytes=cap)
+
+
+def capacity():
+    path = Path('/run/native-gate/capacity')
+    slots = int(path.read_text() if path.exists() else os.getenv('PM_NATIVE_SLOTS', '4'))
+    if slots < 1:
+        raise ValueError('Invalid slot budget')
+    return slots

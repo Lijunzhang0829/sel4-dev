@@ -59,7 +59,7 @@ def sample(log, identity):
 
 
 def environment(folder, common):
-    tools = ['pm','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','resident.ML']
+    tools = ['pm','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]
     files += list(Path('/internal/tooling').rglob('*.py'))
@@ -121,7 +121,7 @@ def network_events(log, folder, number, identity):
         log.emit('transport_summary', invocation_id=identity, source_file=path.name, counts=counts)
 
 
-def audit_timeline(events, selection, campaign):
+def audit_timeline(events, selection, campaign, native_slots=4):
     issues = Counter()
     ids, committed, slots, active = set(),set(),{},set()
     state = {}
@@ -168,7 +168,9 @@ def audit_timeline(events, selection, campaign):
             # Locks cannot survive the old container. Retain missing releases as unfinished.
             slots.clear()
         if kind=='gate_acquired':
-            if e['slot'] in slots or not 1<=e['slot']<=4:
+            if e.get('native_slots',native_slots)!=native_slots:
+                issues['slot_budget_mismatch']+=1
+            if e['slot'] in slots or not 1<=e['slot']<=native_slots:
                 issues['slot_conflict']+=1
             slots[e['slot']]=e['gate_id']
             peak=max(peak,len(slots))
@@ -261,7 +263,8 @@ def finalize(log, folder, home, state, deadline):
             print(json.dumps({k:v for k,v in x.items() if k!='source'}),file=stream)
     events=[] if state.parent.is_symlink() else list(lines(state.parent/'timeline.jsonl'))
     selection=folder/'cutoff/selected.json'
-    audit=audit_timeline(events,json.loads(selection.read_bytes()) if selection.exists() else {},log.run_id)
+    audit=audit_timeline(events,json.loads(selection.read_bytes()) if selection.exists() else {},log.run_id,
+                         int(os.environ.get("PM_NATIVE_SLOTS","4")))
     if not events:
         audit["issues"]["empty_timeline"]+=1
     if state.parent.is_symlink():

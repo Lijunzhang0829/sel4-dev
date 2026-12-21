@@ -13,6 +13,7 @@ test ! -e /agent-home/.codex/auth.json
 export HARNESS_UID=$(stat -c %u /agent-home/.codex)
 export HARNESS_GID=$(stat -c %g /agent-home/.codex)
 read -r CAMPAIGN_ID CAMPAIGN_SECONDS PM_ARM PM_CHECKER_POLICY EXPECTED_THREAD < <(python3 -c 'import json;r=json.load(open("/log/resume.json"));print(*(r[k] for k in ("run_id","budget_seconds","arm","checker_policy","thread_id")))')
+export PM_NATIVE_SLOTS=$(python3 -c 'import json;print(json.load(open("/log/resume.json")).get("native_slots",4))')
 export CAMPAIGN_ID CAMPAIGN_SECONDS PM_ARM PM_CHECKER_POLICY EXPECTED_THREAD
 printf '#!/bin/sh\nexec /task/bin/native-gate 4 /bin/echo simulation\n' > /task/bin/isabelle
 cat >/runtime/codex <<'MOCK'

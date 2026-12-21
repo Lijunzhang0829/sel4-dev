@@ -1,2 +1,2 @@
 #!/bin/sh
-exec /task/bin/native-gate 4 /workspace/verification/isabelle/bin/isabelle "$@"
+exec /task/bin/native-gate "${PM_NATIVE_SLOTS-4}" /workspace/verification/isabelle/bin/isabelle "$@"

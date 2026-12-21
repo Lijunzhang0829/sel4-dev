@@ -78,14 +78,18 @@ for i in $(seq 1 160); do
   kill -0 "$resident" || exit 1
   sleep 1
 done
-./pm check c0002 proof --dep c0001 --resident
-./pm check c0002 proof --dep c0001 --resident | tee result
+echo 'lemma pm_lib: "True" by simp' >helper
+./pm library helper --arch >lib.json
+echo 'by (rule pm_lib)' >use-lib
+./pm check c0002 use-lib --dep c0001 --library lib.json --resident
+./pm check c0002 use-lib --dep c0001 --library lib.json --auto | tee result
 touch "$(head -1 service.log)/stop"
 wait "$resident"
 ./pm accept "$(awk 'NR==1 {print $1}' result)"
 ./pm build
 ./pm status
 test -f state/refine/built/Goal_c0002.thy
+test -f state/refine/built/Library_*.thy
 PYTHONPATH=/src/tooling python3 -B - <<'AUDIT'
 from pathlib import Path
 import json

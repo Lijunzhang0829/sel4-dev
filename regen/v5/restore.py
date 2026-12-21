@@ -7,7 +7,7 @@ import subprocess
 import time
 import uuid
 
-from .tooling.vero.isabelle.campaign_log import audit_timeline, lines, sha, verify_archive
+from .tooling.vero.isabelle.campaign_log import hashed, audit_timeline, lines, sha, verify_archive
 
 
 def read(path):
@@ -26,11 +26,11 @@ def verify(root, source, run):
     timeline = root/'work/state/timeline.jsonl'
     check(sha(timeline) == sha(source/'log/timeline.jsonl'), 'Timeline changed since cutoff')
     events = list(lines(timeline))
-    check(not audit_timeline(events, selected, run)['issues'], 'Invalid selection timeline')
+    check(not audit_timeline(events, selected, run, read(source/'log/result.json')['native_slots'])['issues'], 'Invalid selection timeline')
     bench = read(root/'task/benchmark.json')
     proofs = set()
     for e in events:
-        if e['event_type'] != 'native_finished' or e['status'] != 'passed' or e['operation']=='build':
+        if e['event_type'] != 'native_finished' or e['status'] != 'passed' or e['operation'] not in ('check','check-batch'):
             continue
         folder = state/'runs'/e['native_run_id']
         m = read(folder/'manifest.json')
@@ -41,7 +41,8 @@ def verify(root, source, run):
               r['benchmark_id']==bench['benchmark_id'] and
               r.get('request_returncode',r.get('returncode'))==0 and
               set(e['target_ids']) <= m['inputs'].keys(), 'Invalid receipt')
-        check(set(m['files']) == {'ROOT', *(f'Goal_{k}.thy' for k in m['inputs'])}
+        libs = {'Library_'+hashed(lib)+'.thy' for item in m['inputs'].values() for lib in item.get('libraries', [])}
+        check(set(m['files']) == {'ROOT', *(f'Goal_{k}.thy' for k in m['inputs']), *libs}
               and all(not (folder/'repo'/k).is_symlink() and sha(folder/'repo'/k)==v
                       for k,v in m['files'].items()), 'Changed theory')
         proofs.update(e['target_ids'])
@@ -112,6 +113,10 @@ def stage(src, dst, arm, budget, policy):
         text += 'Use ./pm advise on recovery or queue pressure. Record decisions with ./pm note. '
     if policy=='fixed-cold':
         text += 'Use cold formal checks only. Never start serve or request --resident. '
+    text = text.replace("Four gated native slots total.",f"{result['native_slots']} gated native slots total.")
+    text += " Use ./pm pool before allocating services. With one slot stop Probe before cold checks."
+    if policy=="choice":
+        text += " Use submit --auto for context routing. Extra instances use serve --lane N and probe-server --lane N."
     prompt.write_text(text+'\n')
     (dst/'task/CONTINUE.txt').write_text(
         'Resume this campaign. Read /task/PROMPT.md and /log/status.json for remaining_seconds. '
@@ -131,7 +136,7 @@ def stage(src, dst, arm, budget, policy):
         selected_sha256=sha(state/'selected.json'),board_sha256=sha(state/'board.json'),
         benchmark_sha256=sha(dst/'task/benchmark.json'),verified_targets=verified,
         previous_archive_sha256=sha(old/'archive.json'),previous_container=prior['Id'],sessions=len(sessions),
-        arm=arm,checker_policy=policy,budget_seconds=budget,tools=files)
+        native_slots=result["native_slots"],arm=arm,checker_policy=policy,budget_seconds=budget,tools=files)
     (log/'resume.json').write_text(json.dumps(checkpoint,indent=2))
     return verified,len(sessions),budget-consumed
 

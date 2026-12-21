@@ -18,7 +18,10 @@ groupadd nativegate
 usermod -aG nativegate harnessagent
 install -d -m 755 /run/native-gate
 install -m 660 -o root -g nativegate /dev/null /run/native-gate/admit.lock
-for slot in 1 2 3 4; do
+export PM_NATIVE_SLOTS=${PM_NATIVE_SLOTS-4}
+[[ "$PM_NATIVE_SLOTS" =~ ^[1-9][0-9]*$ ]] || exit 2
+printf '%s\n' "$PM_NATIVE_SLOTS" >/run/native-gate/capacity
+for ((slot=1; slot<=PM_NATIVE_SLOTS; slot++)); do
     install -m 660 -o root -g nativegate /dev/null "/run/native-gate/slot-$slot.lock"
 done
 chgrp nativegate /root /root/.isabelle

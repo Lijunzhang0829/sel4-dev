@@ -16,10 +16,11 @@ import time
 import uuid
 
 if __package__:
-    from . import pmtrace as tr, health
+    from . import pmtrace as tr, health, routing
 else:
     import pmtrace as tr
     import health
+    import routing
 
 ROOT = Path(__file__).resolve().parent
 L4V = "/sel4-project/verification/l4v"
@@ -79,6 +80,28 @@ def validate(item):
                           item[field])
         if match:
             raise ValueError(f"forbidden token {match[0]} in {field}")
+
+
+def library_name(lib):
+    require(isinstance(lib,dict) and set(lib)=={"aux","imports","arch"} and
+            isinstance(lib["arch"],bool) and isinstance(lib["aux"],str) and
+            isinstance(lib["imports"],list) and all(isinstance(k,str) for k in lib["imports"]),
+            "Expected a library with aux, imports and arch")
+    validate(dict(aux=lib["aux"],proof="by simp"))
+    require(re.search(r"(?m)^\s*(lemma|theorem|corollary)\s+",lib["aux"]), "Expected a named lemma")
+    require(not re.search(r"\[\s*(simp|intro|elim|dest)\b",lib["aux"]), "Use local automation rules")
+    return "Library_"+tr.fingerprint(lib)
+
+
+def libraries(item):
+    libs = item.get("libraries", [])
+    require(isinstance(libs,list), "Expected libraries array")
+    result = {}
+    for lib in libs:
+        name = library_name(lib)
+        require(set(lib["imports"]) <= set(item["imports"]), "Declare library prerequisites in imports")
+        result[name] = lib
+    return result
 
 
 class Inventory:
@@ -172,6 +195,7 @@ class Inventory:
         if item:
             validate(item)
             lines.extend("  " + theory(dep) for dep in item["imports"])
+            lines.extend("  "+name for name in libraries(item))
         lines += ["begin", "", "(* " + key + " *)", *c["context"]]
         if item and item["aux"]:
             lines += [item["aux"], ""]
@@ -195,6 +219,14 @@ class Inventory:
                 for dep in item["imports"]:
                     require(dep in entries, f"missing selected dependency {dep}")
                     visit(dep)
+                for name,lib in libraries(item).items():
+                    lines = ["theory "+name, 'imports "' + self.spec["base_import"] + '"']
+                    lines += ["  "+theory(dep) for dep in lib["imports"]]
+                    lines += ["begin"]
+                    if lib["arch"]:
+                        lines += ["context begin interpretation Arch ."]
+                    lines += [lib["aux"]] + ["end"]*(1+int(lib["arch"])) + [""]
+                    files[name+".thy"] = "\n".join(lines).encode()
             files[theory(key) + ".thy"] = self.render(key, item)
             ordered.append(key)
             visiting.remove(key)
@@ -203,7 +235,7 @@ class Inventory:
             visit(key)
         require(ordered, "no selected proofs (use --full for unfilled slots)")
         header = f"session {SESSION} = Semantic_Base +\n  options [quick_and_dirty = false]\n  theories\n"
-        files["ROOT"] = (header + "".join("    " + theory(k) + "\n" for k in ordered)).encode()
+        files["ROOT"] = (header + "".join("    " + name[:-4] + "\n" for name in files)).encode()
         return files, ordered
 
     def command(self, ordered):
@@ -233,7 +265,7 @@ class Inventory:
             require(isinstance(proposals, dict) and proposals, "expected nonempty proposal object")
             for k, item in proposals.items():
                 self.contract(k)
-                require(isinstance(item, dict) and set(item) == {"proof", "aux", "imports"}
+                require(isinstance(item, dict) and set(item)-{"libraries"} == {"proof", "aux", "imports"}
                         and isinstance(item["proof"], str) and isinstance(item["aux"], str)
                         and isinstance(item["imports"], list)
                         and all(isinstance(dep, str) for dep in item["imports"]), "bad proposal for " + k)
@@ -245,9 +277,14 @@ class Inventory:
                 require(args.aux != "-" or args.file != "-", "only one input can use stdin")
                 entries[key] = dict(proof=read_file(args.file), aux=read_file(args.aux) if args.aux else "",
                                     imports=list(dict.fromkeys(args.dep)))
+                if args.library:
+                    entries[key]["libraries"] = [json.loads(path.read_bytes()) for path in args.library]
             else:
-                require(key in entries and not (args.dep or args.aux), "supply a proof file")
+                require(key in entries and not (args.dep or args.aux or args.library), "supply a proof file")
             roots = [key]
+        elif args.op == "checkpoint":
+            roots = sorted(set(args.providers))
+            require(all(k in entries for k in roots), "Only selected providers may be checkpointed")
         else:
             roots = list(self.by_id) if args.full else sorted(entries)
 
@@ -294,15 +331,26 @@ class Inventory:
                         dependencies={k:v["imports"] for k,v in filled.items()},
                         aux_versions={k:digest(v["aux"].encode()) for k,v in filled.items() if v["aux"]})
                 command = self.command(ordered)
+                if args.op == "checkpoint":
+                    image = work/"heap"/platform_id()/"PM_Warm"
+                    image.parent.mkdir(parents=True)
+                    (work/"heap"/"ROOT").write_text("session PM_Warm = Semantic_Base +\n")
+                    command.extend(["-e", "ML_Heap.save_child " + json.dumps(str(image))])
                 manifest = dict(files=hashes, inputs=filled, command=command)
                 atomic(work / 'manifest.json', manifest)
                 if args.op == "generate":
                     status = "generated"
                 else:
-                    if getattr(args, 'resident', False):
-                        rc = resident_check(self, work, out, args.timeout, files, ordered, roots, row, manifest)
-                    else:
-                        rc = native(work, command, out, args.timeout, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
+                    auto = getattr(args, 'auto', False)
+                    route = contextlib.nullcontext(None)
+                    if auto or getattr(args, 'resident', False):
+                        versions = routing.versions(ordered, filled)
+                        route = routing.route(self.home, versions, roots, args.timeout, auto)
+                    with route as choice:
+                        if choice:
+                            rc = resident_check(self, work, out, args.timeout, files, ordered, roots, row, manifest, choice, versions)
+                        else:
+                            rc = native(work, command, out, args.timeout, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
                     out.flush()
                     complete, error = False, False
                     timings = {}
@@ -327,6 +375,9 @@ class Inventory:
                     if rc in (137, -9, 75):
                         row["infrastructure_error"] = "memory_pressure" if rc == 75 else "checker_killed"
                     elif rc == 0 and complete and not error:
+                        if args.op == "checkpoint":
+                            row["heap_sha256"] = sha_file(image)
+                            row["parent_identity"] = parent_identity()
                         status = "passed"
                     elif error and rc >= 0:
                         status = "failed"
@@ -366,36 +417,6 @@ class Inventory:
         return 0
 
 
-@contextlib.contextmanager
-def memory_budget(work, heap):
-    # Serialize reservations, allowing releases without the queue lock.
-    folder = work.parent.parent
-    needed = {3000: 1, 5600: 2, 10500: 4}[heap]
-    queued = time.monotonic()
-    tr.emit("memory_queued", checker_id=work.name, units=needed, heap_mb=heap)
-    with contextlib.ExitStack() as stack:
-        with (folder / "memory.queue").open("a") as queue:
-            fcntl.flock(queue, fcntl.LOCK_EX)
-            free = [stack.enter_context((folder / f"memory.{i}").open("a")) for i in range(8)]
-            while needed:
-                for token in list(free):
-                    try:
-                        fcntl.flock(token, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    except BlockingIOError:
-                        continue
-                    free.remove(token)
-                    needed -= 1
-                    if not needed:
-                        break
-                if needed:
-                    time.sleep(2)
-        tr.emit("memory_acquired", checker_id=work.name, wait_s=time.monotonic()-queued)
-        try:
-            yield
-        finally:
-            tr.emit("memory_releasing", checker_id=work.name)
-
-
 def native(work, command, out, timeout, heap):
     home = work / "home"
     etc = home / ".isabelle/etc"
@@ -405,9 +426,14 @@ def native(work, command, out, timeout, heap):
     (etc / "settings").write_text('source /agent-home/.isabelle/etc/settings\n'
                                   f'ML_OPTIONS="--minheap {heap}"\n'
                                   'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"\n')
+    if (work/"heap.json").exists():
+        heap_dir = Path(json.loads((work/"heap.json").read_bytes()))
+        target = home/".isabelle/heaps"/platform_id()
+        target.mkdir(parents=True)
+        (target/"PM_Warm").symlink_to(heap_dir/platform_id()/"PM_Warm")
     env = dict(os.environ, PM_HEAP_MB=str(heap), PM_CHECKER=work.name, PM_SERVICE="resident" if work.parent.name=="services" else "cold", HOME=str(home), USER_HOME=str(home), TMPDIR=str(tmp),
                ISABELLE_TMP_PREFIX=str(tmp), L4V_ARCH="ARM")
-    with memory_budget(work, heap), subprocess.Popen(command, cwd=work / "repo", env=env, stdout=out,
+    with subprocess.Popen(command, cwd=work / "repo", env=env, stdout=out,
                           stderr=subprocess.STDOUT, start_new_session=True) as proc:
         try:
             return proc.wait(timeout=timeout or None)
@@ -422,17 +448,61 @@ def native(work, command, out, timeout, heap):
             raise
 
 
-def serve(inv):
-    """Keep a single gated theory loader for serialized, opt-in candidate checks."""
-    with (inv.home / 'service.lock').open('a') as lock:
+def sha_file(path):
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1048576), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def platform_id():
+    platforms = [p.parent.name for p in Path("/parent-heaps").glob("*/Semantic_Base")]
+    require(len(platforms)==1 and re.fullmatch("[A-Za-z0-9._-]+",platforms[0]), "Ambiguous parent heaps")
+    return platforms[0]
+
+
+def parent_identity():
+    parent = Path("/parent-heaps")/platform_id()
+    return tr.fingerprint([os.environ.get("PM_IMAGE_DIGEST"),sha_file(Path("/workspace/verification/isabelle/bin/isabelle")),
+                           {p.name:sha_file(p) for p in parent.iterdir() if p.is_file() and not p.suffix}])
+
+
+def checkpoint(inv, run):
+    require(re.fullmatch("[a-f0-9]{32}",run), "Invalid checkpoint ID")
+    work = inv.runs/run
+    receipt = json.loads((work/"result.json").read_bytes())
+    require(receipt["operation"]=="checkpoint" and receipt["status"]=="passed"
+            and receipt["returncode"]==0 and receipt["run"]==run
+            and receipt["benchmark_id"]==inv.spec["benchmark_id"], "Checkpoint did not pass")
+    entries = inv.selected()
+    files, ordered = inv.sources(entries, receipt["roots"])
+    require(digest(encode(file_hashes(files)))==receipt["source_sha256"], "Stale checkpoint inputs")
+    folder = work/"heap"
+    require((folder/"ROOT").read_text()=="session PM_Warm = Semantic_Base +\n"
+            and receipt["parent_identity"]==parent_identity()
+            and sha_file(folder/platform_id()/"PM_Warm")==receipt["heap_sha256"], "Checkpoint identity mismatch")
+    return folder, routing.versions(ordered,entries)
+
+
+def serve(inv, lane, warm):
+    service = routing.endpoint(inv.home, lane)
+    with service.with_suffix('.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         work = inv.home / 'services' / uuid.uuid4().hex
         (work / 'repo').mkdir(parents=True)
         command = inv.command([])[:-1] + [(ROOT / 'resident.ML').read_text()]
+        pinned = {}
+        if warm:
+            heap,pinned = checkpoint(inv,warm)
+            command[command.index("Semantic_Base")] = "PM_Warm"
+            command[2:2] = ["-d",str(heap)]
+            entries = inv.selected()
+            atomic(work/"cost.json",dict(versions=pinned,parents={k:entries[k]["imports"] for k in pinned}))
+            atomic(work/"heap.json",str(heap))
         atomic(work / 'command.json', command)
-        service = inv.home / 'service.json'
         print(work, flush=True)
-        atomic(service, dict(path=str(work), pid=os.getpid()))
+        atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned))
         try:
             with (work / 'diagnostic.log').open('wb') as out:
                 rc = native(work, command, out, 0, 10500)
@@ -442,85 +512,98 @@ def serve(inv):
             service.unlink(missing_ok=True)
 
 
-def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest):
-    endpoint = inv.home / 'service.json'
-    try:
-        service = json.loads(endpoint.read_bytes())
-    except FileNotFoundError:
-        raise health.ServiceLost("Resident unavailable") from None
-    folder = Path(service['path'])
+def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest, choice, versions):
+    endpoint,service,folder,state,started = choice
     log = folder / 'diagnostic.log'
     staged = folder / 'repo'
-    started = time.monotonic()
-    def wait():
+    def wait(delay=.25):
         if timeout and time.monotonic() - started > timeout:
             raise subprocess.TimeoutExpired('resident', timeout)
         try:
-            if (not health.locked(inv.home/'service.lock') or (folder/'stop').exists()
+            if (not health.locked(endpoint.with_suffix('.lock')) or (folder/'stop').exists()
                     or json.loads(endpoint.read_bytes()) != service):
                 raise health.ServiceLost("Resident generation expired")
         except FileNotFoundError:
             raise health.ServiceLost("Resident stopped") from None
-        time.sleep(0.25)
+        if delay:
+            time.sleep(delay)
 
-    tr.emit("resident_queued", checker_id=folder.name)
-    with (folder / 'client.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        tr.emit("resident_acquired", checker_id=folder.name, wait_s=time.monotonic()-started)
+    tr.emit("resident_acquired", checker_id=folder.name, wait_s=time.monotonic()-started)
+    wait(0)
+    require(not (folder / 'pending').exists(), 'previous service request interrupted, restart service')
+    while not log.exists() or log.stat().st_size == 0:
         wait()
-        require(not (folder / 'pending').exists(), 'previous service request interrupted, restart service')
-        while not log.exists() or log.stat().st_size == 0:
+    with log.open('rb') as trace:
+        while b'RESIDENT_READY' not in trace.read(8192).splitlines():
             wait()
-        with log.open('rb') as trace:
-            while b'RESIDENT_READY' not in trace.read(8192).splitlines():
+            trace.seek(0)
+        changed = []
+        for name, data in files.items():
+            dest = staged / name
+            if not dest.exists() or dest.read_bytes() != data:
+                changed.append(name)
+                dest.write_bytes(data)
+        request = '\n'.join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered))])
+        row['service'] = str(folder)
+        manifest.update(service=str(folder), request=request,
+            replay_command=manifest['command'], command=json.loads((folder / 'command.json').read_bytes()))
+        atomic(work / 'manifest.json', manifest)
+        trace.seek(0, 2)
+        row['service_log_start'] = trace.tell()
+        estimate = routing.prediction(state,versions,roots,time.time())
+        state['until'] = time.time()+estimate['load_s']+sum(state.get('seconds',{}).get(k,15) for k in roots)
+        atomic(folder/'cost.json',state)
+        (folder / 'pending').write_text(request)
+        (folder / 'new').write_text(request)
+        tr.emit("resident_dispatched", checker_id=folder.name, rewritten=changed, closure=ordered)
+        (folder / 'new').replace(folder / 'request')
+        end = ('RESIDENT_END ' + work.name).encode()
+        start = ('RESIDENT_START ' + work.name).encode()
+        loading = {f'Loading theory "{SESSION}.{theory(k)}"'.encode() for k in roots}
+        seen_start = complete = error = False
+        observed = []
+        timing = None
+        while True:
+            pos = trace.tell()
+            line = trace.readline()
+            if not line.endswith(b'\n'):
+                trace.seek(pos)
                 wait()
-                trace.seek(0)
-            changed = []
-            for name, data in files.items():
-                dest = staged / name
-                if not dest.exists() or dest.read_bytes() != data:
-                    changed.append(name)
-                    dest.write_bytes(data)
-            request = '\n'.join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered))])
-            row['service'] = str(folder)
-            manifest.update(service=str(folder), request=request,
-                replay_command=manifest['command'], command=json.loads((folder / 'command.json').read_bytes()))
-            atomic(work / 'manifest.json', manifest)
-            trace.seek(0, 2)
-            row['service_log_start'] = trace.tell()
-            (folder / 'pending').write_text(request)
-            (folder / 'new').write_text(request)
-            tr.emit("resident_dispatched", checker_id=folder.name, rewritten=changed, closure=ordered)
-            (folder / 'new').replace(folder / 'request')
-            end = ('RESIDENT_END ' + work.name).encode()
-            start = ('RESIDENT_START ' + work.name).encode()
-            loading = {f'Loading theory "{SESSION}.{theory(k)}"'.encode() for k in roots}
-            seen_start = complete = error = False
-            while True:
-                pos = trace.tell()
-                line = trace.readline()
-                if not line.endswith(b'\n'):
-                    trace.seek(pos)
-                    wait()
-                    continue
-                out.write(line)
-                if line.strip() == start:
-                    seen_start = True
-                    tr.emit("resident_started", checker_id=folder.name)
-                if line.strip() == end:
-                    break
-                if seen_start:
-                    complete |= line.strip() == b'HARNESS_COMPLETE'
-                    error |= line.startswith(b'***')
-                    loading.discard(line.strip())
-            row['service_log_end'] = trace.tell()
-            (folder / 'pending').unlink()
-            require(seen_start and (error or complete), 'missing service response')
-            if not error:
-                require(not loading, 'target was not freshly loaded')
-                require(all((staged / n).read_bytes() == data for n,data in files.items()),
-                        'service sources changed during check')
-            return 1 if error else 0
+                continue
+            out.write(line)
+            if line.strip() == start:
+                seen_start = True
+                tr.emit("resident_started", checker_id=folder.name)
+            if line.strip() == end:
+                break
+            if seen_start:
+                complete |= line.strip() == b'HARNESS_COMPLETE'
+                error |= line.startswith(b'***')
+                loading.discard(line.strip())
+                match = re.fullmatch(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
+                if match:
+                    observed.append(match[1].decode())
+                match = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"',line.strip())
+                if match:
+                    timing = match[1].decode()
+                elif timing and (elapsed := re.match(rb"### (\d+(?:\.\d+)?)s elapsed", line)):
+                    state.setdefault('seconds',{})[timing] = float(elapsed[1])
+                    timing = None
+        row['service_log_end'] = trace.tell()
+        (folder / 'pending').unlink()
+        require(seen_start and (error or complete), 'missing service response')
+        if not error:
+            require(not loading, 'target was not freshly loaded')
+            require(all((staged / n).read_bytes() == data for n,data in files.items()),
+                    'service sources changed during check')
+        state.pop('until',None)
+        routing.update(state,versions,roots,{k:v["imports"] for k,v in manifest["inputs"].items()},
+                       observed,not error)
+        atomic(folder/'cost.json',state)
+        tr.emit('context_cost', checker_id=folder.name, target_ids=roots,
+                loaded_dependencies=sorted(set(observed)-set(roots)),
+                predicted_missing=estimate['misses'], failed=error)
+        return 1 if error else 0
 
 
 def inspect_run(inv, args):
@@ -619,7 +702,7 @@ def progress(inv, args):
                         latest[row["run"]] = row
     checked = {}
     for row in latest.values():
-        if row["status"] != "passed":
+        if row["status"] != "passed" or row["operation"]=="checkpoint":
             continue
         targets = row["filled"]
         if all(k in entries for k in targets):
@@ -641,6 +724,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--synthetic", action="store_true", help="use isolated smoke-test inventory")
     sub = p.add_subparsers(dest="op", required=True)
+    lib = sub.add_parser("library", help="Package a helper draft. Only checked consumers can publish it.")
+    lib.add_argument("file", type=Path)
+    lib.add_argument("--dep", action="append",default=[])
+    lib.add_argument("--arch",action="store_true")
     sub.add_parser("list", help="list contract IDs and names")
     sub.add_parser("inspect", help="show result and verify snapshot hashes").add_argument("run")
     sub.add_parser("show", help="show the fixed contract and selected proof").add_argument("id")
@@ -651,6 +738,7 @@ def main():
     c = sub.add_parser("check", help="check a proof body or recheck a selection")
     c.add_argument("id")
     c.add_argument("file", nargs="?", help="UTF-8 proof body or - for stdin")
+    c.add_argument("--library", type=Path, action="append",default=[])
     c.add_argument("--aux", help="local helper declarations file")
     c.add_argument("--dep", action="append", default=[], help="selected ID to import (repeatable)")
     batch = sub.add_parser("check-batch", help="check an ID to submission JSON map together")
@@ -662,20 +750,33 @@ def main():
     for cmd in (c, b, batch):
         cmd.add_argument("--timeout", type=int, default=0, help="native wall seconds, 0 unlimited")
     for cmd in (c, batch):
-        cmd.add_argument('--resident', action='store_true', help='reuse unchanged imports in a running refine serve process')
-    sub.add_parser('serve', help='run one persistent gated candidate checker')
+        route = cmd.add_mutually_exclusive_group()
+        route.add_argument('--auto', action='store_true')
+        route.add_argument('--resident', action='store_true', help='reuse unchanged imports in a running refine serve process')
+    server = sub.add_parser('serve')
+    server.add_argument('--lane',type=int,default=1)
+    server.add_argument('--checkpoint')
+    snap = sub.add_parser('checkpoint')
+    snap.add_argument('providers',nargs='+')
+    snap.add_argument('--timeout',type=int,default=4500)
     args = p.parse_args()
     if os.getenv("PM_CHECKER_POLICY") == "fixed-cold":
+        args.auto = False
         require(args.op != "serve" and not getattr(args, "resident", False), "Cold checks only")
     inv = Inventory(args.synthetic)
     if args.op == 'serve':
         for attempt in range(3):
-            code = serve(inv)
+            code = serve(inv, args.lane, args.checkpoint)
             if code not in (137, -9) or attempt == 2:
                 return code
             tr.emit("service_restart", service="resident", returncode=code, retry=attempt+1)
             time.sleep(2**attempt)
-    if args.op == "list":
+    if args.op == "library":
+        lib = dict(aux=args.file.read_text(), imports=list(dict.fromkeys(args.dep)), arch=args.arch)
+        library_name(lib)
+        require(set(lib["imports"]) <= inv.selected().keys(), "Library requires selected imports")
+        print(json.dumps(lib))
+    elif args.op == "list":
         for key, contract in inv.by_id.items():
             print(key, contract["name"])
     elif args.op == "show":

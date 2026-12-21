@@ -12,7 +12,7 @@ import sys
 import time
 import uuid
 
-from native import tr, Inventory, ROOT, atomic, digest, encode, require
+from native import health, routing, libraries, tr, Inventory, ROOT, atomic, digest, encode, require
 
 WORD = re.compile(r"[a-zA-Z][a-zA-Z0-9']+")
 LEMMA = re.compile(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)")
@@ -150,6 +150,13 @@ class Board:
                     hits.append(dict(id=k, owner=data["owners"].get(k), state=state,
                                      version=digest(encode(item)) if item else draft and draft["version"],
                                      name=name, score=score, preview=" ".join(head.split())[:220]))
+        catalog = {key:lib for item in selected.values() for key,lib in libraries(item).items()}
+        for key,lib in catalog.items():
+            for name,text in declarations(lib["aux"]):
+                score = len(wanted & terms(text))+3*len(wanted & terms(name))
+                if score:
+                    hits.append(dict(id=key,owner=None,state="selected",version=key[8:],name=name,
+                                     score=score,preview=" ".join(text.split())[:220],imports=lib["imports"]))
         return sorted(hits, key=lambda h: (-h["score"], h["state"] != "selected", h["id"]))[:limit]
 
     def report(self):
@@ -160,7 +167,7 @@ class Board:
         cross = [(k, dep) for k, dep in pairs if k in owners and dep in owners
                  and owners[k] != owners[dep]]
         timings = {}
-        for log in (self.inv.log, ROOT / "state/probe/probes.jsonl", ROOT / "state/probe-long/probes.jsonl"):
+        for log in (self.inv.log, *sorted((ROOT/"state").glob("probe*/probes.jsonl"))):
             if not log.exists():
                 continue
             starts = {}
@@ -178,7 +185,7 @@ class Board:
                     bucket = timings.setdefault(op, dict(results=Counter(), seconds=0))
                     bucket["results"][row["status"]] += 1
                     if op == "probe":
-                        start = starts[row["run"]]
+                        start = starts.get(row["run"],row)
                         bucket["seconds"] += row.get("seconds", row["time"] - start["time"])
                         bucket["queue_seconds"] = bucket.get("queue_seconds", 0) + start.get("wait_seconds", start["time"] - start["queued"])
                     else:
@@ -220,13 +227,20 @@ class Board:
         transfer = [t["id"] for t in tasks if not t["waiting"] and t["id"] not in busy] if idle else []
         if transfer:
             advice.append("consider_transfer")
-        report = dict(options=advice, queued=len(backlog), oldest_s=oldest,
+        pool = routing.pool(self.inv.home)
+        if pool["can_probe"] and pool["busy_probes"] and pool["busy_probes"]==pool["probes"]:
+            advice.append("consider_probe_lane")
+        if len(pending)>1 and pool["can_resident"] and os.getenv("PM_CHECKER_POLICY")!="fixed-cold":
+            advice.append("consider_resident_lane")
+        if not pool["free"] and pending and not pool["residents"]:
+            advice.append("release_idle_probe_for_formal_check")
+        report = dict(options=advice, pool=pool, queued=len(backlog), oldest_s=oldest,
                       providers=[t["id"] for t in demand[:5]], idle=idle,
                       transferable=transfer[:5], open_tasks=len(tasks))
         tr.emit("management_advice", **report)
         return report
 
-    def submit(self, targets, timeout, resident):
+    def submit(self, targets, timeout, resident, auto=False):
         require(not resident or os.getenv("PM_CHECKER_POLICY") != "fixed-cold", "Cold checks only")
         require(isinstance(targets, dict) and targets and timeout > 0, "Expected batch and timeout")
         for k in targets:
@@ -241,7 +255,7 @@ class Board:
         tr.emit("job_submitted", job_id=job, attempt_id=attempt, target_ids=sorted(targets),
                 candidate=digest(encode(targets)), resident=resident, owner_at_submit=tr.owners(self.inv.home,targets))
         atomic(path, dict(id=job, submitter=actor, attempt_id=attempt, state="queued", inputs=targets, submitted=time.time(),
-                          timeout=timeout, resident=resident))
+                          timeout=timeout, resident=resident, auto=auto))
         return job
 
     def run_one(self):
@@ -280,6 +294,8 @@ class Board:
                 check = cmd + ["check-batch", "-", "--timeout", str(job["timeout"])]
                 if job["resident"]:
                     check.append("--resident")
+                elif job.get("auto"):
+                    check.append("--auto")
                 tr.emit("job_started", **fields, resident=job["resident"])
                 result = subprocess.run(check, env=env, input=encode(job["inputs"]), capture_output=True)
                 run = result.stdout.decode(errors="replace").partition(" ")[0]
@@ -316,10 +332,54 @@ class Board:
                 return [dict({k:v for k,v in j.items() if k != "inputs"}, targets=list(j["inputs"])) for j in jobs]
             time.sleep(.2)
 
+def minimize(board, args):
+    """Try removals one at a time. Never edit selected inputs or issue credit."""
+    inv = board.inv
+    entries = inv.selected()
+    inv.contract(args.id)
+    require(args.id in entries and args.limit > 0 and args.timeout > 0,"Need a selected goal and positive limits")
+    original = entries[args.id]
+    candidate = original
+    required = {d for lib in libraries(candidate).values() for d in lib["imports"]}
+    removable = set(candidate["imports"])-required
+    def reduction(dep):
+        trial = dict(candidate,imports=[k for k in candidate["imports"] if k!=dep])
+        return len(inv.sources({**entries,args.id:trial},[args.id])[1])
+    trials = []
+    passed = None
+    cmd = [sys.executable,str(ROOT/"native.py")]
+    if inv.scope=="synthetic":
+        cmd.append("--synthetic")
+    for dep in sorted(removable,key=lambda d:(reduction(d),d))[:args.limit]:
+        require(inv.selected()==entries, "Selection changed during minimization")
+        trial = dict(candidate,imports=[k for k in candidate["imports"] if k!=dep])
+        result = subprocess.run(cmd+["check-batch","-","--timeout",str(args.timeout),"--auto"],
+                                input=encode({args.id:trial}),capture_output=True)
+        rid = result.stdout.decode(errors="replace").partition(" ")[0]
+        require(re.fullmatch("[a-f0-9]{32}",rid), "Trial did not issue a receipt")
+        receipt = json.loads((inv.runs/rid/"result.json").read_bytes())
+        status = receipt["status"]
+        trials.append(dict(removed=dep,run=rid,status=status))
+        tr.emit("import_trial",target_ids=[args.id],provider=dep,native_run_id=rid,status=status)
+        if not result.returncode and status=="passed":
+            passed,candidate = rid,trial
+        elif status!="failed":
+            break
+    require(inv.selected()==entries, "Selection changed during minimization")
+    return dict(id=args.id,original=original["imports"],proposed=candidate["imports"],
+                          trials=trials,checked_run=passed,selected_unchanged=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--synthetic", action="store_true")
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("get-library").add_argument("name")
+    prune = sub.add_parser("minimize")
+    prune.add_argument("id")
+    prune.add_argument("--limit",type=int,default=3)
+    prune.add_argument("--timeout",type=int,default=300)
+    sub.add_parser("pool")
     sub.add_parser("report")
     sub.add_parser("advise")
     sub.add_parser("plan").add_argument("workers", nargs="+")
@@ -355,7 +415,9 @@ def main():
     p = sub.add_parser("submit")
     p.add_argument("file", type=Path)
     p.add_argument("--timeout", type=int, default=4500)
-    p.add_argument("--resident", action="store_true")
+    route = p.add_mutually_exclusive_group()
+    route.add_argument("--resident", action="store_true")
+    route.add_argument("--auto", action="store_true")
     p = sub.add_parser("worker")
     p.add_argument("--once", action="store_true")
     p.add_argument("--floor-gib", type=float, default=15)
@@ -365,7 +427,14 @@ def main():
     a = parser.parse_args()
     board = Board(Inventory(a.synthetic))
     op = a.action
-    if op == "advise":
+    if op == "minimize":
+        answer = minimize(board,a)
+    elif op == "pool":
+        answer = routing.pool(board.inv.home)
+    elif op == "get-library":
+        catalog = {key:lib for item in board.inv.selected().values() for key,lib in libraries(item).items()}
+        answer = catalog[a.name]
+    elif op == "advise":
         answer = board.advise()
     elif op == "report":
         answer = board.report()
@@ -395,7 +464,7 @@ def main():
         print(draft["text"], end="")
         return
     elif op == "submit":
-        answer = board.submit(json.loads(a.file.read_bytes()), a.timeout, a.resident)
+        answer = board.submit(json.loads(a.file.read_bytes()), a.timeout, a.resident, a.auto)
     elif op == "worker":
         while True:
             if shutil.disk_usage(ROOT).free < a.floor_gib*2**30 or os.statvfs(ROOT).f_favail < 10000:

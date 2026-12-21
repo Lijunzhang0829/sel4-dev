@@ -14,11 +14,12 @@ from pmtrace import emit
 from health import admit, reservation
 
 slots = int(sys.argv[1])
-if not 1 <= slots <= 4:
+capacity = Path('/run/native-gate/capacity')
+if slots < 1 or (capacity.exists() and slots != int(capacity.read_text())):
     sys.exit("Invalid slot count")
 attempt = uuid.uuid4().hex
 service = os.getenv("PM_SERVICE")
-fields = dict(gate_id=attempt, service=service, checker_id=os.getenv("PM_CHECKER"))
+fields = dict(native_slots=slots, gate_id=attempt, service=service, checker_id=os.getenv("PM_CHECKER"))
 start = time.monotonic()
 emit("gate_queued", **fields)
 folder = Path('/run/native-gate')

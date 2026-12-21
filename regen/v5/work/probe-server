@@ -4,6 +4,9 @@ cd "$(dirname "$0")"
 lane=probe
 case "${1:-}" in
     --long) lane=probe-long ;;
+    --lane)
+        [[ "$2" =~ ^[1-9][0-9]*$ ]] && (( $2 <= ${PM_NATIVE_SLOTS-4} )) || exit 2
+        if (( $2 > 1 )); then lane=probe-$2; fi ;;
     "") ;;
     *) exit 2 ;;
 esac

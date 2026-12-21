@@ -94,6 +94,11 @@ def verified_snapshot(expected, *, exact=False):
                 or any(dep not in inputs for dep in item["imports"])):
             return None
     names = {"ROOT", *(f"Goal_{k}.thy" for k in inputs)}
+    for item in inputs.values():
+        for lib in item.get("libraries", []):
+            if not set(lib["imports"]) <= set(item["imports"]):
+                return None
+            names.add("Library_"+audit.hashed(lib)+".thy")
     if (set(m["files"]) != names or
             {p.name for p in repo.iterdir()} != names or r["run"] != repo.parent.name
             or r["status"] != "passed" or r["operation"] != "build" or r["returncode"] != 0
@@ -160,8 +165,11 @@ def main():
         raise RuntimeError('Dedicated campaign container required')
     benchmark = json.loads((TASK / 'benchmark.json').read_bytes())
     expected = {entry['id'] for entry in benchmark['contracts']}
+    slots = int(os.environ.get("PM_NATIVE_SLOTS", "4"))
+    if slots <= 0:
+        raise ValueError("Expected positive native slot count")
     config = dict(budget_seconds=BUDGET, model=MODEL, reasoning_effort=EFFORT,
-                  agent_threads=3, native_slots=4, threads=2, parallel_proofs=0)
+                  agent_threads=3, native_slots=slots, threads=2, parallel_proofs=0)
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
     if config["checker_policy"] not in ("choice","fixed-cold"):
         raise ValueError("Unknown checker policy")
@@ -181,7 +189,8 @@ def main():
         consumed = previous["consumed_seconds"]
         number = previous["invocations"]
         thread = root_thread(LOG / "events-0001.jsonl")
-        if (previous.get("budget_seconds", BUDGET) != BUDGET or
+        if (previous.get("native_slots", 4) != slots or
+                previous.get("budget_seconds", BUDGET) != BUDGET or
                 previous.get("checker_policy", config["checker_policy"]) != config["checker_policy"] or
                 previous.get("arm") and previous["arm"] != os.getenv("PM_ARM") or
                 previous["run_id"] != RUN or not 0 < consumed < BUDGET or
@@ -201,7 +210,7 @@ def main():
     deadline = started + datetime.timedelta(seconds=BUDGET - consumed)
     common = {'run_id': RUN, 'started_at': started.isoformat(), 'deadline_at': deadline.isoformat(),
               'budget_seconds': BUDGET, 'targets': len(expected), 'model': MODEL, 'reasoning_effort': EFFORT,
-              'agent_threads': 3, 'native_slots': 4}
+              'agent_threads': 3, 'native_slots': slots}
     if previous:
         common.update(consumed_seconds=consumed, segment_budget_seconds=BUDGET-consumed,
                       original_started_at=previous["original_started_at"])

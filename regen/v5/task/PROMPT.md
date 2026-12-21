@@ -24,6 +24,17 @@ promising helpers and providers. Read the complete file before relying on it.
 Use ./pm draft PROVIDER VERSION to read an exact draft. A peer can immediately
 explore with that draft. Drafts, retrieval hits and probes carry no proof credit.
 
+Read ./pm pool before allocating checkers. With one slot, stop the probe
+(touch state/probe/stop) and wait for its release before cold checks, and restart
+it for exploration. For multiple slots, use submit --auto for context-aware
+routing. Start extra ./pm serve --lane N or ./pm probe-server --lane N only
+when the queue and memory permit. Release idle services before a cold build.
+For shared lemmas, ./pm library FILE [--arch] [--dep ID] emits a JSON descriptor.
+Include descriptors under libraries in each batch entry, and list all their
+prerequisites in imports. Use ./pm find and ./pm get-library NAME to reuse one.
+Only accepted consumers publish a library. Checkpoints are optional and costly.
+use ./pm checkpoint ID... only for stable, repeatedly loaded providers, then
+./pm serve --checkpoint RUN. Never count a checkpoint as a successful goal.
 Coordinator starts ./pm probe-server and two ./pm worker processes in the background
 with separate logs. Restart stopped services as needed. Use ./pm probe ID PROOF
 [--aux FILE] [--prefix DRAFT] [--dep SELECTED_ID] for disposable feedback or pipe
@@ -37,7 +48,7 @@ invalidated by a replacement. Direct commands ./pm check ID FILE --aux FILE
 --dep ID and ./pm check-batch FILE print a run ID. ./pm accept RUN selects passing
 runs only. --replace invalidates transitive consumers. Recheck all affected IDs.
 Use ./pm serve and submit --resident only when a slot is available for this service.
-Use the supplied four-slot isabelle on PATH and frozen semantic input only.
+Use the supplied gated isabelle on PATH and frozen semantic input only.
 No admissions, statement edits, raw source proofs or unverified dependencies.
 Build partial snapshots periodically with ./pm build in the background.
 Keep accepting new proofs during builds. A successful subset stays deliverable.
@@ -45,10 +56,10 @@ Never stop peer work to freeze submissions for a partial build. Check worker
 liveness at each batch completion. Resume idle peers with open tasks or reassign
 their goals. Only end a worker when its queue is empty or the budget expires.
 Probe has a 10s soft timeout. If slow retries impede other workers, start
-./pm probe-server --long as a separate fourth-slot service. Stop it with
+./pm probe-server --long as a separate service when capacity permits. Stop it with
 touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
 consumers sharing imports into batches. For repeated expensive dependencies
-start ./pm serve and use submit --resident within the four slots. Keep a slot
+start ./pm serve and use submit --resident within the configured slot budget. Keep a slot
 available for a build by limiting concurrent cold checks during that build. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
 Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
 For unproved prerequisites, explore a conditional lemma with explicit assumptions

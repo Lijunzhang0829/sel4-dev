@@ -2,7 +2,7 @@
 # Offline process double. No model calls, auth, or simulated proof credit.
 set -euo pipefail
 cd "$(dirname "$0")"
-docker run -i --rm --network none --memory 1g --cpus 1 -v "$PWD:/src:ro" \
+docker run -i --rm --network none --memory 1g --cpus 1 -e PM_NATIVE_SLOTS="${PM_NATIVE_SLOTS-4}" -v "$PWD:/src:ro" \
   sel4-public:tuned bash -se <<'SCRIPT'
 cp -r /src/work /work
 cp -r /src/task /task
@@ -28,7 +28,7 @@ SH
 chmod +x /runtime/codex
 export HARNESS_UID=19871 HARNESS_GID=19871 CAMPAIGN_SECONDS=90 CAMPAIGN_ID=pm-v5-smoke
 # Substitute only the toolchain version query. No proof command uses this script.
-printf '#!/bin/sh\nexec /task/bin/native-gate 4 /bin/echo smoke\n' >/task/bin/isabelle
+printf '#!/bin/sh\nexec /task/bin/native-gate "$PM_NATIVE_SLOTS" /bin/echo smoke\n' >/task/bin/isabelle
 bash /task/launch.sh
 test -e /work/resumed
 python3 - <<'PY'
@@ -61,10 +61,10 @@ mkdir -p /agent-home/.codex/sessions/fixture
 touch /agent-home/.codex/sessions/fixture/test-thread.jsonl
 echo '{}' >/work/state/refine/selected.json
 python3 - <<'PY'
-import hashlib,json,pathlib
+import hashlib,json,pathlib,os
 def digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
-json.dump(dict(run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
+json.dump(dict(native_slots=int(os.environ["PM_NATIVE_SLOTS"]),run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
                thread_id="test-thread", original_started_at=json.load(open("/previous/start.json"))["started_at"],
                selected_sha256=digest("/work/state/refine/selected.json"),
                board_sha256=digest("/work/state/refine/board.json"),
