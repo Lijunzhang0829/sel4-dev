@@ -1,0 +1,47 @@
+% Shared packages and manuscript commands.
+\usepackage{usenix2019_v3}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor,listings}
+\usepackage{xspace}
+
+
+\hypersetup{hidelinks}
+\pagestyle{plain}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\system}{\textsc{ProofMason}\xspace}
+\newcommand{\specset}{\mathcal{S}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\emptycell}{\textemdash}
+\newcommand{\zlj}[1]{{\textcolor{green}{#1}}}
+\newcommand{\tl}[1]{{\textcolor{magenta}{#1}}}
+\newcommand{\yy}[1]{{\textcolor{red}{#1}}}
+\newcommand{\hbd}[1]{{\textcolor{violet}{#1}}}
+
+% Short, source-grounded Isabelle excerpts. Math escapes typeset prover symbols;
+% the highlighted identifiers connect a generated fact to its consumers.
+\definecolor{proofaccent}{HTML}{40566C}
+\definecolor{proofcontext}{gray}{0.25}
+\lstdefinestyle{proofexample}{
+  basicstyle=\fontsize{8}{9.3}\selectfont\ttfamily\color{proofcontext},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  mathescape=true,
+  alsoletter={_},
+  emph={heap_tcb_relation,asid_machine_op},
+  emphstyle=\color{proofaccent}\bfseries,
+  aboveskip=3pt,
+  belowskip=5pt,
+  breaklines=false
+}
+
+
+% A separately numbered algorithm float using standard LaTeX only.
+\newcounter{proofalgorithm}
+\renewcommand{\theproofalgorithm}{\arabic{proofalgorithm}}

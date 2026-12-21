@@ -1,0 +1,71 @@
+% !TeX root = ../main.tex
+\section{Background and Problem Formulation}
+\label{sec:task}
+
+\subsection{Background}
+In deductive software verification based on interactive theorem provers (ITPs),
+desired properties are expressed as theorems to be proved, inducing \emph{proof
+obligations}. During proof development, the prover maintains a \emph{proof
+state} comprising outstanding goals and their local contexts, including
+available local variables, assumptions, and established facts. Proof commands or tactics
+operate on this state, for example, by transforming goals or discharging them, and the
+prover reports the resulting proof state after a successful step or provides diagnostic information when a step
+fails.
+This interactive feedback guides subsequent proof development~\cite{baldur2023}.
+A proof is complete when all goals have been discharged and the
+resulting derivation is accepted by the proof checker.
+
+A proof need not be constructed as a single monolithic derivation. A developer
+may introduce a \emph{supporting lemma} expressing an intermediate property,
+prove it under its own parameters and assumptions, and use it to discharge part
+of the original obligation. Once established, the lemma can support another
+proof only if it is visible in that proof's context and its parameters and
+assumptions can be instantiated or discharged there.
+In modular developments,
+modules group declarations and established facts, while dependencies make
+exported facts visible to downstream consumers. For example, Isabelle/HOL
+organizes proofs into theories connected by
+imports~\cite{isabelleisar,isabellesystem}. Because each proof's validity hinges on the module context and dependencies under which it was checked,
+changing module organization or dependencies changes which facts are visible
+and can require affected proofs to be rechecked.
+
+Note that proof attempts do not always succeed in establishing an obligation. An
+incomplete or unsuccessful attempt leaves the obligation open.
+Such a failed attempt does not imply that the initial claim is false, since a complete \emph{refutation} also requires checked
+evidence for the logical negation of the original claim under its original
+parameters, assumptions, and context.
+
+\subsection{Repository-Level Proof Generation}
+In this paper, we focus on repository-level proof generation, which constructs machine-checked proofs for a set of specifications spanning an entire software repository, rather than treating individual functions or files in isolation. Given a fixed set of target specifications, the proof generator must organize the proof development into modules and construct a library of supporting lemmas that can be reused across proofs.
+
+\smallskip
+\noindent\textbf{Task Scope and Inputs.}
+The task receives
+\begin{equation}
+\label{eq:task-input}
+\mathcal{I}=(M,S,\Gamma_0),
+\end{equation}
+where $M$ is the fixed formal implementation model, $S=\{s_1,\ldots,s_n\}$ is the set of fixed specifications,
+and $\Gamma_0$ is the permitted initial proof knowledge. Each specification $s_i$ states a property of $M$ to be
+established under its original parameters and assumptions. The initial knowledge $\Gamma_0$ may include definitions,
+explicitly supplied axioms, and previously checked results (e.g., from a partially verified repository).
+
+Proof generation preserves $M$ as well as the original meaning, parameters, and assumptions of each specification. It may extend the proof context with newly established facts but must neither strengthen the specification assumptions nor introduce unapproved axioms.
+
+\smallskip
+\noindent\textbf{Proof Development and the Proof Library.}
+Proof development starts from $\Gamma_0$. At each step $t$, the generator attempts to discharge a proof obligation $O_t$ corresponding either to a fixed target specification $s_i$ or to a proposed supporting lemma. The proof knowledge $\Gamma_t$ comprises the initial knowledge and all generated facts supported by currently valid proof checks. The proof attempt uses $M$ and those facts in $\Gamma_t$ accessible within the current proof context, and may introduce further supporting lemmas. Proof construction and checking update the available proof knowledge as follows:
+\begin{equation}
+\label{eq:proof-development}
+(M,O_t,\Gamma_t)
+\xrightarrow{\text{construct and check}}
+\Gamma_{t+1}.
+\end{equation}
+
+During the proof steps, the generated facts together with their organization and dependencies constitute the \emph{proof library}.
+Even when $O_t$ remains unresolved, successfully established supporting lemmas may extend the proof library. Proved specifications can likewise contribute reusable facts whose availability to subsequent proofs depends on module dependencies and the corresponding (local) proof contexts.
+
+\smallskip
+\noindent\textbf{Repository Completion.}
+At the end of proof generation, the generated repository contains the successfully established proofs of target specifications and supporting lemmas, together with their module organization, dependencies, and the artifacts required for independent proof checking.
+Complete verification requires an independently checked proof of every target specification under its original parameters and assumptions, relying only on the permitted foundation and checked derived facts. Accepted proofs must not rely on unapproved axioms, proof oracles, or skipped proofs. The integrated repository must also pass an independent build.

@@ -1,0 +1,4 @@
+Dec 20 10:31:13 lijun-VMware-Virtual-Platform kernel: Memory cgroup out of memory: Killed process 1900910 (poly) total-vm:24814052kB, anon-rss:16633848kB, file-rss:3324kB, shmem-rss:0kB, UID:1000 pgtables:33476kB oom_score_adj:0
+Dec 20 18:27:02 lijun-VMware-Virtual-Platform kernel: Memory cgroup out of memory: Killed process 2125350 (poly) total-vm:24158692kB, anon-rss:16495040kB, file-rss:11156kB, shmem-rss:0kB, UID:1000 pgtables:32940kB oom_score_adj:0
+Dec 20 18:54:02 lijun-VMware-Virtual-Platform kernel: Memory cgroup out of memory: Killed process 2054448 (poly) total-vm:24099288kB, anon-rss:11942148kB, file-rss:11212kB, shmem-rss:0kB, UID:1000 pgtables:23944kB oom_score_adj:0
+Dec 20 18:54:02 lijun-VMware-Virtual-Platform kernel: Memory cgroup out of memory: Killed process 2135582 (poly) total-vm:24289764kB, anon-rss:11934132kB, file-rss:11268kB, shmem-rss:0kB, UID:1000 pgtables:26392kB oom_score_adj:0

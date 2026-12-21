@@ -1,0 +1,53 @@
+[
+  {
+    "run": "codex-open-sameplan-astra63-medium-w3-c4-2h-20261217-001",
+    "response_ids": 1963,
+    "ledger_tokens": 239944055,
+    "usage_summary_known_tokens": 239944055,
+    "unknown_summaries": 0,
+    "unknown_tail": true,
+    "session_diff": {
+      "only_session": 0,
+      "only_ledger": 0,
+      "usage_mismatch": 0
+    },
+    "timing_attribution_mismatch": {},
+    "invocation_starts_without_source": 1,
+    "cli_error_rows": 0,
+    "probes": 699,
+    "probes_with_queue_fields": 0,
+    "native_starts": 210,
+    "native_with_thread": 0,
+    "passed": 174,
+    "selected": 174,
+    "max_compatible_build": 142,
+    "supervisor_froze_build": false
+  },
+  {
+    "run": "refine-v5-astra63-medium-w3-c4-2h-20261217-001",
+    "response_ids": 1397,
+    "ledger_tokens": 172928822,
+    "usage_summary_known_tokens": 169397149,
+    "unknown_summaries": 1,
+    "unknown_tail": true,
+    "session_diff": {
+      "only_session": 0,
+      "only_ledger": 0,
+      "usage_mismatch": 0
+    },
+    "timing_attribution_mismatch": {
+      "responses": 26,
+      "tokens": 3531673
+    },
+    "invocation_starts_without_source": 2,
+    "cli_error_rows": 78,
+    "probes": 1274,
+    "probes_with_queue_fields": 1274,
+    "native_starts": 58,
+    "native_with_thread": 0,
+    "passed": 160,
+    "selected": 155,
+    "max_compatible_build": 155,
+    "supervisor_froze_build": true
+  }
+]

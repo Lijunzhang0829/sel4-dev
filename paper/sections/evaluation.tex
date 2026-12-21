@@ -1,0 +1,236 @@
+% !TeX root = ../main.tex
+\section{Evaluation}
+\label{sec:evaluation}
+
+Our evaluation tests whether coordinating repository organization, supporting-lemma construction, and verification-governed reuse translates local proof steps into higher repository-level verification coverage and lower cost, and isolates which mechanisms account for those gains. Specifically, we address five research questions:
+\begin{description}
+  \item[RQ1:] \textbf{End-to-end repository generation}. Under matched formal inputs, model backends, hardware limits, and wall-clock budgets, how many target specifications do \system, an open general-purpose coding agent (Codex), and the Vero adaptation~\cite{vero2026} verify in an independent cold repository build, and at what time and token cost?
+  \item[RQ2:] \textbf{Controlled ablation of library and coordination mechanisms}. Holding the initial target partition and native checking resources fixed, how much do structured dual catalogs, cross-worker demand coordination, and verification-governed publication and invalidation contribute beyond ad-hoc workspace file sharing or isolated proving?
+  \item[RQ3:] \textbf{Module organization and incremental evolution}. Under the same downstream construction and management engine, how does consumer-driven planning with interface review compare against unreviewed, deterministic, and human-derived module layouts, and how effectively does \system extend partially verified repositories?
+  \item[RQ4:] \textbf{Parallel scaling, checking runtime, and fault recovery}. How does throughput scale with parallel agent workers under fixed native prover slots, how much dependency-loading overhead do prefix-cached probing and stateful resident checking eliminate, and does journal replay preserve verified progress across interruptions?
+  \item[RQ5:] \textbf{Generated versus human proof structure}. On \emph{seL4 Refine}, how do proofs and supporting libraries constructed from scratch by \system compare structurally with the withheld human verification development?
+\end{description}
+
+\subsection{Experimental Setup}
+\label{sec:eval-setup}
+
+\noindent\textbf{Benchmark repositories.}
+We evaluate all methods on four multi-module Isabelle/HOL software verification repositories: \emph{seL4 Refine}~\cite{sel42009}, \emph{Binomial heap}~\cite{calgorithms}, \emph{BilbyFs}~\cite{bilbyfs2015}, and \emph{Intervaltree}~\cite{vero2026} (Table~\ref{tab:datasets}). Each benchmark formalizes a multi-module software system with substantive domain types, operational semantics, and invariants rather than standalone functions:
+\begin{itemize}
+  \item \textbf{seL4 Refine}~\cite{sel42009} captures the ARM design-refinement layer of the seL4 OS microkernel. Its frozen foundation $(M,\Gamma_0)$ comprises 239 Isabelle theories and 40.2K lines of formalization across the abstract kernel specification (55 theories, 13.3K LoC) and the executable Haskell-derived design specification (184 theories, 27.0K LoC), with 287 operation-correspondence targets spanning thread management, capabilities, virtual memory, IPC, and scheduling.
+  \item \textbf{Binomial heap}~\cite{calgorithms} models the pointer-based binomial heap priority queue from the \texttt{c-algorithms} C library (1.2K lines of C source and headers). Its frozen HOL foundation spans 5 model theories (1.8K LoC; 5.0K LoC total frozen input) defining recursive heap trees, byte-level memory layout, dynamic allocation, and allocation-failure semantics across 91 target specifications.
+  \item \textbf{BilbyFs}~\cite{bilbyfs2015} models the Cogent systems-language implementation of the BilbyFs flash-memory file system. Its frozen foundation spans 54 theories (18.3K LoC), including 14.5K LoC of Cogent-compiler-generated functional definitions (338 implementation functions and 173 constants), with 166 target specifications covering inode lookup (\texttt{iget}), directory and page operations, transactions, crash recovery, and multi-request sequence composition.
+  \item \textbf{Intervaltree}~\cite{vero2026} formalizes a half-open interval algebra and a centered AVL interval-tree data structure ported from Vero's multi-module Lean benchmark~\cite{vero2026} and extended with an AVL query-refinement layer derived from a Python library. The cold-start configuration supplies 7 theories (1.5K LoC) and 91 targets; the incremental configuration supplies 9 theories (2.5K LoC) containing 56 verified baseline theorems and evaluates 35 new extension and refinement targets.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Scale and verification scope of the four benchmark repositories. \emph{\#Theories} and \emph{Formal LoC} count the frozen Isabelle/HOL model and foundation $(M,\Gamma_0)$ supplied before generation. For Intervaltree, parenthesized values denote the incremental extension configuration initialized with 56 verified baseline theorems.}
+\label{tab:datasets}
+\vspace{2mm}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l rrr >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Repository & \#Theories & Formal LoC & \#Targets & Software system \& verification scope & Target specification sources \\
+\midrule
+seL4 Refine~\cite{sel42009} & 239 & 40.2K & 287 &
+  OS microkernel (ARM): operational correspondence between abstract and executable design kernel specs. &
+  Operation refinement specs from the seL4 verification repository~\cite{sel42009} (proof layer withheld). \\
+\addlinespace
+Binomial heap~\cite{calgorithms} & 5 & 1.8K & 91 &
+  C priority-queue library (1.2K C LoC): recursive heap operations, byte-level memory, allocation, and failure paths. &
+  Newly authored specs over a frozen HOL model of \texttt{c-algorithms}~\cite{calgorithms}. \\
+\addlinespace
+BilbyFs~\cite{bilbyfs2015} & 54 & 18.3K & 166 &
+  Flash file system in Cogent: inode lookup, directory/page operations, transactions, and request sequences. &
+  78 extension specs, 83 specs migrated from BilbyFs verification~\cite{bilbyfs2015}, and 5 request-sequence specs. \\
+\addlinespace
+Intervaltree~\cite{vero2026} & 7 (9) & 1.5K (2.5K) & 91 (35) &
+  Interval \& centered AVL tree library: interval merging/chopping, AVL invariants, and query refinement. &
+  56 specs ported from Vero~\cite{vero2026}, 9 interval-extension specs, and 26 centered AVL tree specs. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Across all suites, \emph{seL4 Refine} and \emph{Binomial heap} evaluate building a target proof repository from scratch over $(M,\Gamma_0)$ with an empty target proof layer; for \emph{seL4 Refine}, all 207 original human proof theories (434K LoC), helper lemmas, and theory assignments are withheld during generation and consulted only post hoc in RQ5. \emph{BilbyFs} and \emph{Intervaltree} evaluate extending existing formal developments over established domain foundations or verified theorem baselines. All inputs are hashed and mounted read-only inside isolated execution containers, with path and prompt audits enforcing zero leakage of reference proofs or counterexamples.
+
+\smallskip
+\noindent\textbf{Compared workflows and fairness boundary.}
+To separate end-to-end system comparisons from controlled mechanism attribution, we evaluate two categories of comparators:
+\begin{enumerate}
+  \item \emph{End-to-end baselines (RQ1)}: \textbf{Codex (open)} runs the official multi-agent Codex CLI over the same container resources, frozen parent heaps, and Isabelle binaries, allowing agents to freely organize theories and write private workspace search, batch-checking, or coordination scripts within the charged wall-clock and token budget. \textbf{Vero adaptation} executes our Isabelle/HOL adaptation of Vero's repository-level verification harness~\cite{vero2026} under identical model, timeout, and checker resource limits.
+  \item \emph{Controlled same-plan baselines (RQ2)}: To rule out confounds from differing initial partitions or checker flags, \textbf{Codex-fixed} starts from the exact same frozen initial target-to-worker assignment (verified by SHA-256 manifest), native checking commands, Isabelle multithreading configuration (\texttt{threads=2}), and four prover process slots as \system, permitting proof edits, helper lemmas, and file/message sharing while disabling \system's structured dual catalogs, demand leases, and verification-governed publication scheduler.
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{Budgets and evaluation metrics.}
+Every run operates in an isolated container with identical CPU, memory, model-thread concurrency, native Isabelle process slots, and wall-clock cutoff, with zero manual target-specific proof hints. All planning, review, retrieval, workspace scripting, native probing, candidate checking, invalidation rechecks, and snapshot builds are charged to the run's wall-clock and token ledger. At the budget cutoff, workspace writes terminate and an independent trusted auditor replays a clean cold Isabelle session build from the frozen parent heap without post-cutoff repair.
+
+Because preserving a consistent multi-module repository differs from passing isolated local checks, we report both primary deliverable and diagnostic metrics:
+\begin{itemize}
+  \item \textbf{Cold-built targets (\emph{Built} $\uparrow$)}: Distinct fixed target specifications whose positive proofs simultaneously compile and pass specification-fidelity, hypothesis, and oracle-freedom checks in the post-cutoff independent cold session build. This is our primary deliverable metric.
+  \item \textbf{Locally verified targets (\emph{Local} $\uparrow$)}: Distinct fixed targets that pass at least one bound native proof check within the budget, distinguishing local proof discovery from repository-wide integration. Where newly authored benchmarks contain unprovable obligations, checked refutations ($\lnot s_i$) are audited and reported separately.
+  \item \textbf{Resource expenditure (\emph{Time} $\downarrow$, \emph{Tokens} $\downarrow$)}: Charged wall-clock time (\texttt{h:mm}), cumulative model usage decomposed into uncached input, output, and total tokens (in millions, M), and token cost per cold-built target (\emph{Tok./Built}).
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Reproducibility.}
+We log exact model checkpoints, reasoning-effort configurations, SHA-256 digests of frozen input packages and parent heaps, and complete event ledgers linking model requests, retrieval queries, probe runs, and native checker receipts. We will publicly release all four frozen benchmark packages and raw audit logs on GitHub.
+
+\subsection{End-to-End Repository Generation (RQ1)}
+\label{sec:eval-overall}
+
+\noindent\textbf{Protocol.}
+We run \system, Vero adaptation, and Codex (open) across all four repositories under matched wall-clock budgets and container allocations, repeating the primary comparison across distinct frontier and open-weight LLM backends to test whether repository-level coordination benefits hold across model capabilities. Table~\ref{tab:rq1-main} defines the end-to-end comparison matrix. Alongside final cutoff outcomes, we sample cumulative \emph{Local} and compatible \emph{Built} target counts at $25\%$, $50\%$, $75\%$, and $100\%$ of the wall-clock budget and plot verification trajectories against both charged hours and cumulative uncached/output tokens to examine whether library accumulation sustains late-stage progress once straightforward obligations are exhausted.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{End-to-end repository proof generation across benchmark suites under matched budgets (RQ1). \emph{Built} counts distinct target specifications verified in the post-cutoff independent cold session build; \emph{Local} counts distinct targets passing bound native checks during generation. \emph{Time} is charged wall-clock duration (\texttt{h:mm}); token columns report uncached input, output, total recorded tokens (millions), and total tokens per cold-built target. \emptycell{} denotes pending measurements.}
+\label{tab:rq1-main}
+\vspace{2mm}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X rrr rrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Verified targets $\uparrow$} & & \multicolumn{4}{c}{Model token usage (M) $\downarrow$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-9}
+Benchmark ($N$) & Workflow & Built & Local & Time $\downarrow$ & Uncached In & Output & Total & Tok./Built \\
+\midrule
+seL4 Refine (287)
+ & Codex (open)     & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & Vero adaptation  & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & \system          & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\addlinespace
+Binomial heap (91)
+ & Codex (open)     & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & Vero adaptation  & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & \system          & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\addlinespace
+BilbyFs (166)
+ & Codex (open)     & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & Vero adaptation  & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & \system          & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\addlinespace
+Intervaltree, cold-start (91)
+ & Codex (open)     & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & Vero adaptation  & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & \system          & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\addlinespace
+Intervaltree, incremental (35)
+ & Codex (open)     & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & Vero adaptation  & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+ & \system          & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Controlled Ablation of Coordination Mechanisms (RQ2)}
+\label{sec:eval-coordination}
+\label{sec:eval-construction}
+
+\noindent\textbf{Protocol.}
+End-to-end differences can reflect initial partitioning, workspace tooling, or library coordination. To isolate the contribution of \system's proof-library and management mechanisms, we freeze a single deterministic initial target partition and queue order on \emph{seL4 Refine} (3 model workers, 4 native Isabelle slots with \texttt{threads=2}, identical parent heaps and wall-clock cutoff) and evaluate five nested conditions (Table~\ref{tab:rq2-ablation}):
+(1) \emph{Isolated}, where each target task sees only $\Gamma_0$ and its own local lemmas without cross-task file or catalog visibility;
+(2) \emph{Codex-fixed (ad-hoc sharing)}, where workers share workspace files, lexical text search, and inter-agent notes over the same native checker interface without structured catalogs or publication gating;
+(3) \emph{Dual catalog (on-demand)}, which enables the foundation and generated catalogs with verified export publication, retrieving facts on demand when local attempts stall;
+(4) \emph{Dual catalog + demand leases}, which adds cross-worker demand registration and atomic helper-claim leases so concurrent workers coordinate a single provider instead of synthesizing duplicate lemmas; and
+(5) \emph{Full} \system, which adds verification-governed dependency scheduling, transitive invalidation tracking, and compatible cold-build snapshot preservation.
+
+Beyond target completion and token efficiency, we extract actual theorem-level reuse from Isabelle's kernel \texttt{Thm\_Deps} dependency graph rather than counting lexical name occurrences in source files, and measure duplicate helper synthesis across workers and cumulative consumer wait time on unpublished dependencies.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Same-plan controlled ablation on \emph{seL4 Refine} ($N=287$) under identical initial partitions, worker threads, and native checker slots (RQ2). \emph{Kernel Reuse} counts cold-built targets whose Isabelle \texttt{Thm\_Deps} closure depends on at least one generated fact from another module; \emph{Dup.\ Helpers} counts equivalent supporting lemmas independently proved by multiple workers; \emph{Wait} is cumulative worker time blocked on upstream providers (minutes). \texttt{N/A} indicates structural inapplicability; \emptycell{} denotes pending measurements.}
+\label{tab:rq2-ablation}
+\vspace{2mm}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X rr rrr r@{}}
+\toprule
+Variant & Mechanism isolated & Built $\uparrow$ & Local $\uparrow$ & Kernel Reuse & Dup.\ Helpers $\downarrow$ & Wait (m) $\downarrow$ & Tok./Built $\downarrow$ \\
+\midrule
+Isolated & No cross-task fact visibility & \emptycell & \emptycell & N/A & \emptycell & N/A & \emptycell \\
+Codex-fixed & Unstructured file search \& notes & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
++ Dual catalog & Structured indexing \& gated exports & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
++ Demand leases & Cross-worker need \& lease coordination & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+Full \system & Dependency scheduling \& snapshot mgmt. & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell & \emptycell \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Module Organization and Incremental Evolution (RQ3)}
+\label{sec:eval-planning}
+
+\noindent\textbf{Module organization and consumer review.}
+To test whether consumer-driven planning improves downstream proof development rather than merely adding upfront token overhead, we hold \system's construction and management runtime fixed on \emph{seL4 Refine} and compare five initial organizations charged to the same total budget (Table~\ref{tab:rq3-planning}):
+(1) a \emph{balanced hash partition} that distributes targets uniformly without semantic grouping;
+(2) \emph{deterministic symbol-IDF clustering} over rare constants in the public target statements;
+(3) the \emph{human theory layout}, which supplies the original seL4 target-to-theory grouping as an oracle structural control while still withholding all target proofs and supporting lemmas;
+(4) \system's \emph{planner without consumer review}; and
+(5) \emph{consumer-driven planning with interface review}.
+We measure planning cost (wall-clock minutes and tokens), median transitive prerequisite count per module, downstream consumer wait time prior to provider publication, dependency-revision rechecks during construction, and final cold-built target coverage.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Comparison of initial module organizations on \emph{seL4 Refine} under identical construction and management policies (RQ3). \emph{Plan Tok.} is upfront planning/review token cost (M); \emph{Prereq.} is median transitive target prerequisites; \emph{Rechecks} counts proofs revalidated after dependency revisions. \emptycell{} denotes pending measurements.}
+\label{tab:rq3-planning}
+\vspace{2mm}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\columnwidth}{@{}X rrrr@{}}
+\toprule
+Organization policy & Built $\uparrow$ & Plan Tok. & Prereq. $\downarrow$ & Rechecks $\downarrow$ \\
+\midrule
+Balanced hash       & \emptycell & 0.0 & \emptycell & \emptycell \\
+Symbol-IDF cluster  & \emptycell & 0.0 & \emptycell & \emptycell \\
+Human layout (ctrl) & \emptycell & 0.0 & \emptycell & \emptycell \\
+Planner w/o review  & \emptycell & \emptycell & \emptycell & \emptycell \\
+Consumer-driven     & \emptycell & \emptycell & \emptycell & \emptycell \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\smallskip
+\noindent\textbf{Incremental repository extension.}
+On \emph{Intervaltree} (extending the 56-theorem verified repository with 35 new specifications) and \emph{BilbyFs}, we measure how many existing verified baseline theorems remain valid without re-proving, how many modules require rechecking when shared interfaces are extended, and the wall-clock time and tokens needed to reach a clean integrated build compared with cold-start regeneration.
+
+\subsection{Parallel Scaling, Checking Runtime, and Recovery (RQ4)}
+\label{sec:eval-parallel}
+
+\noindent\textbf{Worker scaling and stateful checking.}
+In multi-module ITP repositories, repeatedly reloading upstream theory closures can dominate prover CPU time. We evaluate \system's runtime efficiency along two dimensions on \emph{seL4 Refine}:
+first, varying parallel agent workers $w \in \{1, 2, 3, 4\}$ under fixed total memory and four native Isabelle slots to measure wall-clock speedup to common cold-built milestones, worker ready-versus-blocked ratios, and checker queue latency;
+second, replaying identical candidate-check traces across (i) cold per-submission Isabelle invocations, (ii) prefix-cached interactive probing (\texttt{probe-server}), and (iii) dependency-affinity resident checking (\texttt{serve}), followed by an independent cold session build. We report attributed target versus upstream-dependency Isabelle CPU seconds, P50/P95 queue wait times, peak resident memory (RSS), and cold-versus-warm verdict consistency.
+
+\smallskip
+\noindent\textbf{Fault and interruption recovery.}
+We evaluate continuation fidelity by terminating active prover and agent workers mid-campaign and resuming from the hash-linked workspace journal. We verify that journal replay restores all previously certified facts and dependencies with zero model calls, discards only unconfirmed in-flight checks, and preserves strict cold-build validity and budget accounting.
+
+\subsection{Generated and Human Proof Structure (RQ5)}
+\label{sec:eval-refine-proof-structure}
+
+To understand how machine-coordinated proof libraries differ from human-engineered developments, we pair every cold-built \emph{seL4 Refine} target produced by \system in the owner-blind setting against its corresponding theorem in the withheld human \texttt{proof/refine} repository under the shared foundation boundary $\Gamma_0$ (Table~\ref{tab:rq5-structure}). Using nonblank, noncomment line counts and Isabelle's kernel \texttt{Thm\_Deps} dependency closures stopped at $\Gamma_0$, we compare per-target proof-body length, direct and transitive supporting-lemma fan-in, deduplicated closure size across all paired targets, multi-consumer lemma sharing (facts reused by $\ge 2$ targets), and cross-theory dependency reach.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired structural comparison of withheld human proofs and \system-generated proofs on \emph{seL4 Refine} over the shared foundation $\Gamma_0$ (RQ5). Closure rows deduplicate supporting facts and proof bodies across the union of paired target closures. \emptycell{} denotes pending measurements.}
+\label{tab:rq5-structure}
+\vspace{2mm}
+\begin{tabularx}{\columnwidth}{@{}X rr@{}}
+\toprule
+Structural measure & Human & \system \\
+\midrule
+Target proof-body lines (median) & \emptycell & \emptycell \\
+Direct supporting facts (median) & \emptycell & \emptycell \\
+Transitive supporting facts (median) & \emptycell & \emptycell \\
+Targets reusing cross-theory facts & \emptycell & \emptycell \\
+\addlinespace
+Target proof-body lines (total) & \emptycell & \emptycell \\
+Distinct supporting facts in union closure & \emptycell & \emptycell \\
+Supporting facts used by $\ge 2$ targets & \emptycell & \emptycell \\
+Supporting proof lines in union closure & \emptycell & \emptycell \\
+\bottomrule
+\end{tabularx}
+\end{table}

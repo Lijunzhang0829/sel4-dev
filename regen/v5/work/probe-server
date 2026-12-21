@@ -1,12 +1,33 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-mkdir -p state/probe
-cd state/probe
+lane=probe
+case "${1:-}" in
+    --long) lane=probe-long ;;
+    "") ;;
+    *) exit 2 ;;
+esac
+mkdir -p "state/$lane"
+cd "state/$lane"
 exec 9>server.lock
 flock -n 9
 rm -f stop
 mkdir -p home/.isabelle/etc tmp
 export HOME="$PWD/home" USER_HOME="$PWD/home" TMPDIR="$PWD/tmp" L4V_ARCH=ARM
 printf '%s\n' 'source /agent-home/.isabelle/etc/settings' 'ML_OPTIONS="--minheap 3600"' 'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"' >home/.isabelle/etc/settings
-exec isabelle process -d /sel4-project/verification/l4v -d /semantic-base -l Semantic_Base -o threads=1 -o quick_and_dirty=false -o parallel_proofs=0 -e "$(cat ../../probe.ML)" >>server.log 2>&1
+export PM_SERVICE="$lane"
+for attempt in 1 2 3; do
+    [ ! -e stop ] || exit 0
+    # Never let a replacement loader consume an earlier generation's input.
+    rm -f generation
+    if [ -f request ]; then mv request "abandoned.$(cat /proc/sys/kernel/random/uuid)"; fi
+    export PM_CHECKER="$(cat /proc/sys/kernel/random/uuid)"
+    printf '%s\n' "$PM_CHECKER" > generation.tmp
+    mv generation.tmp generation
+    code=0
+    isabelle process -d /sel4-project/verification/l4v -d /semantic-base -l Semantic_Base -o threads=2 -o quick_and_dirty=false -o parallel_proofs=0 -e "$(cat ../../probe.ML)" >>server.log 2>&1 || code=$?
+    rm -f generation
+    [ "$code" = 137 ] && [ "$attempt" -lt 3 ] && [ ! -e stop ] || exit "$code"
+    python3 -c 'import sys; sys.path.insert(0,"../.."); import pmtrace; pmtrace.emit("service_restart", service=sys.argv[1], retry=int(sys.argv[2]), returncode=137)' "$lane" "$attempt"
+    sleep "$attempt"
+done

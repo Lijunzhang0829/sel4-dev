@@ -341,7 +341,9 @@ class ResponseUsageCollector:
             for meta in metadata.values():
                 thread = meta.get("id", meta.get("thread_id"))
                 if thread in self.bindings and thread not in self.threads:
-                    self.threads.add(thread)
+                    # A resumed exclusive home retains all three thread IDs.
+                    # Rebind before reading appended responses. _owner uses timestamps.
+                    self.bind(thread, parent_thread_id=next(parents(meta.get("source", {})), None))
                 elif not list(parents(meta.get("source", {}))):
                     self._adopt_auxiliary(thread)
         changed = True
@@ -459,7 +461,9 @@ def reconcile_usage(log, *, codex_home):
         collector = ResponseUsageCollector(
             log,
             codex_home=codex_home,
-            cli_events=Path(invocation["source"]) / "agent_events.jsonl",
+            cli_events=(Path(invocation["source"]) / "agent_events.jsonl"
+                        if invocation.get("source") and not invocation.get("cli_file")
+                        else log.directory.parent / invocation.get("cli_file", "events-"+ident.rsplit(":",1)[-1]+".jsonl")),
             invocation_id=ident,
             model=invocation.get("requested_model", invocation.get("model")),
             reasoning_effort=invocation.get("reasoning_effort"),
@@ -486,7 +490,7 @@ def reconcile_usage(log, *, codex_home):
         unknown = (
             unclosed
             or ident in missing_invocations
-            or terminal.get("status") != "completed"
+            or terminal.get("status", "completed" if terminal.get("returncode")==0 else None) != "completed"
             or bool((terminal.get("accounting") or {}).get("unreported_usage_possible"))
             or not collector.records
             or any(

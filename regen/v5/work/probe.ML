@@ -7,7 +7,7 @@ let
   val base = Toplevel.make_state (SOME (init ()))
   val arch = run "context begin interpretation Arch ." base
   val cache = Unsynchronized.ref ([] : (string * Toplevel.state) list)
-  fun evaluate text =
+  fun evaluate id text =
     let
       val pieces = String.fields (fn c => c = Char.chr 1) (String.extract (text,1,NONE))
       val start = if String.isPrefix "0" text then base else arch
@@ -16,9 +16,14 @@ let
         | more prefix state (piece::parts) =
           let
             val key = prefix ^ String.str (Char.chr 1) ^ piece
-            val next = (case AList.lookup (op =) (!cache) key of
+            val cached = AList.lookup (op =) (!cache) key
+            val _ = writeln ("PROBE_PREFIX " ^ id ^ " " ^ Int.toString (length parts) ^
+              (if is_some cached then " hit" else " miss"))
+            val next = (case cached of
                  SOME old => old
                | NONE => timed piece state)
+            val _ = if Toplevel.is_theory next andalso not (is_some cached)
+                      andalso length (!cache) >= 128 then writeln ("PROBE_PREFIX " ^ id ^ " eviction") else ()
             val _ = if Toplevel.is_theory next then
                cache := take 128 ((key,next)::AList.delete (op =) key (!cache)) else ()
           in more key next parts end
@@ -28,10 +33,11 @@ let
   fun job () =
    let val raw = File.read req
        val id = String.substring (raw, 0, 32)
-       val text = String.extract (raw, 32, NONE)
+       val budget = if String.sub (raw, 32) = #"L" then 140 else 10
+       val text = String.extract (raw, 33, NONE)
        val _ = writeln ("PROBE_START " ^ id)
        val _ = File.rm req
-       val result = Exn.capture (Timeout.apply (Time.fromSeconds 140) evaluate) text
+       val result = Exn.capture (Timeout.apply (Time.fromSeconds budget) (evaluate id)) text
    in (case result of Exn.Res st => if Toplevel.is_proof st then writeln (Toplevel.string_of_state st) else writeln "PROBE_FINISHED"
         | Exn.Exn e => writeln ("PROBE_ERROR " ^ Runtime.exn_message e));
        writeln ("PROBE_DONE " ^ id); TextIO.flushOut TextIO.stdOut

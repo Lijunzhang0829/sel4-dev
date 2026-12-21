@@ -15,6 +15,12 @@ import sys
 import time
 import uuid
 
+if __package__:
+    from . import pmtrace as tr, health
+else:
+    import pmtrace as tr
+    import health
+
 ROOT = Path(__file__).resolve().parent
 L4V = "/sel4-project/verification/l4v"
 SESSION = "Refine_Proofs"
@@ -100,19 +106,46 @@ class Inventory:
     def lock(self):
         with (self.home / "lock").open("a") as f:
             fcntl.flock(f, fcntl.LOCK_EX)
+            self.recover_selection()
             yield
+
+    def recover_selection(self):
+        # Called under inventory lock. The atomic index rename is the commit point.
+        pending = self.home / "selection.pending"
+        if pending.exists():
+            tx = json.loads(pending.read_bytes())
+            actual = tr.fingerprint(self.selected())
+            require(actual in (tx["before"], tx["after"]), "Unrecoverable selection journal")
+            self.finish_selection(tx, actual == tx["after"])
+
+    def finish_selection(self, tx, committed):
+        if committed:
+            atomic(self.home / "selection.seq", tx["selection_seq"])
+        tr.emit("selection_committed" if committed else "selection_aborted", **tx)
+        (self.home / "selection.pending").unlink()
 
     def selected(self):
         return json.loads(self.index.read_bytes()) if self.index.exists() else {}
 
     def publish(self, repo, entries):
         with self.lock():
-            if entries == self.selected():
+            current = self.selected()
+            # Additions preserve an earlier closed DAG. Replacements do not.
+            compatible = all(current.get(k) == item for k, item in entries.items())
+            existing = 0
+            if self.built.is_symlink():
+                previous = self.built.resolve().parent / "manifest.json"
+                existing = len(json.loads(previous.read_bytes())["inputs"])
+            if compatible and len(entries) >= existing:
                 temp = self.home / (".link-" + repo.parent.name)
                 temp.symlink_to(repo.relative_to(self.home))
                 os.replace(temp, self.built)
+                tr.emit("build_published", native_run_id=repo.parent.name,
+                        selection_hash=tr.fingerprint(entries), count=len(entries))
                 print(f"Built selection: {self.built}")
             else:
+                tr.emit("build_skipped", native_run_id=repo.parent.name,
+                        reason="incompatible" if not compatible else "smaller", count=len(entries))
                 print("Selection changed during build. Kept snapshot only.")
 
     def event(self, row):
@@ -184,12 +217,16 @@ class Inventory:
               f'ignore (Thy_Info.use_theories (Options.default ()) "{SESSION}" group)) '
               f'[{groups}]; writeln "HARNESS_COMPLETE"))')
         return ["isabelle", "process", "-d", L4V, "-d", "/semantic-base",
-                "-l", "Semantic_Base", "-o", "threads=1", "-o", "quick_and_dirty=false",
+                "-l", "Semantic_Base", "-o", "threads=2", "-o", "quick_and_dirty=false",
                 "-o", "parallel_proofs=0", "-e", ml]
 
     def execute(self, args):
         key = getattr(args, "id", None)
-        entries = self.selected()
+        with self.lock():
+            entries = self.selected()
+            snapshot = tr.fingerprint(entries)
+            seqfile = self.home / "selection.seq"
+            revision = json.loads(seqfile.read_bytes()) if seqfile.exists() else 0
         batch = args.op == "check-batch"
         if batch:
             proposals = json.loads(read_file(args.file))
@@ -215,6 +252,9 @@ class Inventory:
             roots = list(self.by_id) if args.full else sorted(entries)
 
         run = uuid.uuid4().hex
+        os.environ["PM_NATIVE_RUN"] = run
+        os.environ.setdefault("PM_EXECUTION", run)
+        os.environ.setdefault("PM_ATTEMPT", run)
         work = self.runs / run
         repo = work / "repo"
         repo.mkdir(parents=True)
@@ -232,6 +272,9 @@ class Inventory:
             row.update(targets=roots, submission_sha256=digest(encode(proposals)),
                        proof_hashes={k: digest(v["proof"].encode()) for k,v in proposals.items()})
             atomic(work / "submission.json", proposals)
+        row.update(tr.identity(), target_ids=roots, selection_seq=revision, selection_hash=snapshot)
+        tr.emit("native_started", operation=args.op, target_ids=roots, selection_seq=revision,
+                selection_hash=snapshot, owner_at_start=tr.owners(self.home,roots), candidate=row.get("submission_sha256"), scope=self.scope)
         self.event(row)
         print(f"{run} {args.op} {key or SESSION}  {diag}", flush=True)
         status, rc = "error", None
@@ -243,6 +286,13 @@ class Inventory:
                 hashes = file_hashes(files)
                 filled = {k: entries[k] for k in ordered if k in entries}
                 row.update(ids=ordered, filled=list(filled), source_sha256=digest(encode(hashes)))
+                row.update(roots=roots, dependency_count=len(ordered)-len(roots),
+                           aux_bytes=sum(len(v["aux"].encode()) for v in filled.values()),
+                           source_bytes=sum(map(len, files.values())))
+                tr.emit("context_ready", requested=ordered, target_ids=roots,
+                        versions={k:tr.fingerprint(v) for k,v in filled.items()},
+                        dependencies={k:v["imports"] for k,v in filled.items()},
+                        aux_versions={k:digest(v["aux"].encode()) for k,v in filled.items() if v["aux"]})
                 command = self.command(ordered)
                 manifest = dict(files=hashes, inputs=filled, command=command)
                 atomic(work / 'manifest.json', manifest)
@@ -255,11 +305,28 @@ class Inventory:
                         rc = native(work, command, out, args.timeout, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
                     out.flush()
                     complete, error = False, False
+                    timings = {}
+                    loaded = []
+                    pending = None
                     with diag.open("rb") as stream:
                         for line in stream:
+                            loading = re.fullmatch(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
+                            if loading:
+                                loaded.append(loading[1].decode())
+                            name = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
+                            if name:
+                                pending = name[1].decode()
+                            elif pending and (elapsed := re.match(rb"### (\d+(?:\.\d+)?)s elapsed", line)):
+                                timings[pending] = float(elapsed[1])
+                                pending = None
                             complete |= line.strip() == b"HARNESS_COMPLETE"
                             error |= line.startswith(b"***")
-                    if rc == 0 and complete and not error:
+                    row.update(theory_seconds=timings, loaded=loaded,
+                               target_seconds=sum(v for k,v in timings.items() if k in roots),
+                               dependency_seconds=sum(v for k,v in timings.items() if k not in roots))
+                    if rc in (137, -9, 75):
+                        row["infrastructure_error"] = "memory_pressure" if rc == 75 else "checker_killed"
+                    elif rc == 0 and complete and not error:
                         status = "passed"
                     elif error and rc >= 0:
                         status = "failed"
@@ -268,6 +335,9 @@ class Inventory:
                 out.write(b"\nTime limit exceeded\n")
             except KeyboardInterrupt:
                 status = "interrupted"
+            except health.ServiceLost as exc:
+                row["infrastructure_error"] = "resident_lost"
+                out.write((str(exc) + "\n").encode())
             except (OSError, ValueError) as exc:
                 out.write((str(exc) + "\n").encode())
             finally:
@@ -280,6 +350,11 @@ class Inventory:
                     row['returncode'] = None
                 atomic(work / "result.json", row)
                 self.event(row)
+                tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
+                        target_ids=roots, loaded=row.get("loaded"), resident=bool(row.get("service")),
+                        theory_seconds=row.get("theory_seconds"), diagnostic=str(diag),
+                        returncode=rc, scope=self.scope,
+                        dependency_seconds=row.get("dependency_seconds"), target_seconds=row.get("target_seconds"))
         if args.op == "build" and status == "passed":
             self.publish(repo, entries)
         print(f"{run} {status} {row['seconds']}s  {repo}")
@@ -296,6 +371,8 @@ def memory_budget(work, heap):
     # Serialize reservations, allowing releases without the queue lock.
     folder = work.parent.parent
     needed = {3000: 1, 5600: 2, 10500: 4}[heap]
+    queued = time.monotonic()
+    tr.emit("memory_queued", checker_id=work.name, units=needed, heap_mb=heap)
     with contextlib.ExitStack() as stack:
         with (folder / "memory.queue").open("a") as queue:
             fcntl.flock(queue, fcntl.LOCK_EX)
@@ -312,7 +389,11 @@ def memory_budget(work, heap):
                         break
                 if needed:
                     time.sleep(2)
-        yield
+        tr.emit("memory_acquired", checker_id=work.name, wait_s=time.monotonic()-queued)
+        try:
+            yield
+        finally:
+            tr.emit("memory_releasing", checker_id=work.name)
 
 
 def native(work, command, out, timeout, heap):
@@ -324,7 +405,7 @@ def native(work, command, out, timeout, heap):
     (etc / "settings").write_text('source /agent-home/.isabelle/etc/settings\n'
                                   f'ML_OPTIONS="--minheap {heap}"\n'
                                   'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"\n')
-    env = dict(os.environ, HOME=str(home), USER_HOME=str(home), TMPDIR=str(tmp),
+    env = dict(os.environ, PM_HEAP_MB=str(heap), PM_CHECKER=work.name, PM_SERVICE="resident" if work.parent.name=="services" else "cold", HOME=str(home), USER_HOME=str(home), TMPDIR=str(tmp),
                ISABELLE_TMP_PREFIX=str(tmp), L4V_ARCH="ARM")
     with memory_budget(work, heap), subprocess.Popen(command, cwd=work / "repo", env=env, stdout=out,
                           stderr=subprocess.STDOUT, start_new_session=True) as proc:
@@ -362,7 +443,11 @@ def serve(inv):
 
 
 def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest):
-    service = json.loads((inv.home / 'service.json').read_bytes())
+    endpoint = inv.home / 'service.json'
+    try:
+        service = json.loads(endpoint.read_bytes())
+    except FileNotFoundError:
+        raise health.ServiceLost("Resident unavailable") from None
     folder = Path(service['path'])
     log = folder / 'diagnostic.log'
     staged = folder / 'repo'
@@ -370,12 +455,19 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
     def wait():
         if timeout and time.monotonic() - started > timeout:
             raise subprocess.TimeoutExpired('resident', timeout)
-        os.kill(service['pid'], 0)
-        require(not (folder / 'stop').exists(), 'service stopping')
+        try:
+            if (not health.locked(inv.home/'service.lock') or (folder/'stop').exists()
+                    or json.loads(endpoint.read_bytes()) != service):
+                raise health.ServiceLost("Resident generation expired")
+        except FileNotFoundError:
+            raise health.ServiceLost("Resident stopped") from None
         time.sleep(0.25)
 
+    tr.emit("resident_queued", checker_id=folder.name)
     with (folder / 'client.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        tr.emit("resident_acquired", checker_id=folder.name, wait_s=time.monotonic()-started)
+        wait()
         require(not (folder / 'pending').exists(), 'previous service request interrupted, restart service')
         while not log.exists() or log.stat().st_size == 0:
             wait()
@@ -383,8 +475,12 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
             while b'RESIDENT_READY' not in trace.read(8192).splitlines():
                 wait()
                 trace.seek(0)
+            changed = []
             for name, data in files.items():
-                (staged / name).write_bytes(data)
+                dest = staged / name
+                if not dest.exists() or dest.read_bytes() != data:
+                    changed.append(name)
+                    dest.write_bytes(data)
             request = '\n'.join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered))])
             row['service'] = str(folder)
             manifest.update(service=str(folder), request=request,
@@ -394,6 +490,7 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
             row['service_log_start'] = trace.tell()
             (folder / 'pending').write_text(request)
             (folder / 'new').write_text(request)
+            tr.emit("resident_dispatched", checker_id=folder.name, rewritten=changed, closure=ordered)
             (folder / 'new').replace(folder / 'request')
             end = ('RESIDENT_END ' + work.name).encode()
             start = ('RESIDENT_START ' + work.name).encode()
@@ -409,6 +506,7 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
                 out.write(line)
                 if line.strip() == start:
                     seen_start = True
+                    tr.emit("resident_started", checker_id=folder.name)
                 if line.strip() == end:
                     break
                 if seen_start:
@@ -479,9 +577,30 @@ def accept(inv, args):
             archive = inv.home / "invalidated"
             archive.mkdir(exist_ok=True)
             atomic(archive / (args.run + ".json"), {k: entries.pop(k) for k in removed})
-        if entries != inv.selected():
-            inv.built.unlink(missing_ok=True)
+        before = inv.selected()
+        if entries != before:
+            seq = inv.home / "selection.seq"
+            tx = dict(tx_id=uuid.uuid4().hex, selection_seq=1+(json.loads(seq.read_bytes()) if seq.exists() else 0),
+                      before=tr.fingerprint(before), after=tr.fingerprint(entries),
+                      native_run_id=args.run, scope=inv.scope, removed=removed,
+                      added=sorted(proposals.keys()-before.keys()), replaced=sorted(changed),
+                      versions={k:tr.fingerprint(v) for k,v in proposals.items()})
+            tx["helpers"] = {k:[dict(name=name, helper_id=k+"/"+name,
+                                    aux_version=digest(v["aux"].encode())) for name in
+                                    re.findall(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)",v["aux"])]
+                             for k,v in proposals.items() if v["aux"]}
+            atomic(inv.home / "selection.pending", tx)
+            tr.emit("selection_prepared", **tx)
+            if inv.built.is_symlink():
+                manifest = inv.built.resolve().parent / "manifest.json"
+                built = json.loads(manifest.read_bytes())["inputs"]
+                if any(entries.get(k) != item for k, item in built.items()):
+                    tr.emit("build_invalidating", native_run_id=manifest.parent.name, tx_id=tx["tx_id"])
+                    inv.built.unlink()
             atomic(inv.index, entries)
+            inv.finish_selection(tx, True)
+        else:
+            tr.emit("selection_unchanged", native_run_id=args.run)
     if removed:
         print("Invalidated:", *removed)
     for k in proposals:
@@ -546,9 +665,16 @@ def main():
         cmd.add_argument('--resident', action='store_true', help='reuse unchanged imports in a running refine serve process')
     sub.add_parser('serve', help='run one persistent gated candidate checker')
     args = p.parse_args()
+    if os.getenv("PM_CHECKER_POLICY") == "fixed-cold":
+        require(args.op != "serve" and not getattr(args, "resident", False), "Cold checks only")
     inv = Inventory(args.synthetic)
     if args.op == 'serve':
-        return serve(inv)
+        for attempt in range(3):
+            code = serve(inv)
+            if code not in (137, -9) or attempt == 2:
+                return code
+            tr.emit("service_restart", service="resident", returncode=code, retry=attempt+1)
+            time.sleep(2**attempt)
     if args.op == "list":
         for key, contract in inv.by_id.items():
             print(key, contract["name"])

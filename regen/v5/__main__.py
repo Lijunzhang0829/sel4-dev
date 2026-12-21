@@ -43,9 +43,9 @@ def prepare(source, output):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp) / "stage"
         for folder, files in {
-            "work": "pm native.py board.py probe probe-server probe.ML resident.ML",
+            "work": "pm health.py pmtrace.py native.py board.py probe probe-server probe.ML resident.ML",
             "task": "agent_harness_campaign.py launch.sh bin/isabelle bin/native-gate PROMPT.md CONTINUE.txt",
-            "tooling/vero/isabelle": "response_usage.py telemetry.py",
+            "tooling/vero/isabelle": "response_usage.py telemetry.py campaign_log.py watchdog.py",
         }.items():
             for name in files.split():
                 target = root / folder / name

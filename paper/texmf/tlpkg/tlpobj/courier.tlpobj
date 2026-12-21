@@ -1,0 +1,137 @@
+name courier
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap ucr.map
+containersize 481072
+containerchecksum ee1362c4cfc812f733caa3e110703da940b2baeaa64e9d55592d281b1d45c028f16dbd34d763eb34c3cc5c0468db80ae32ce0c70fe129f06bdc0f2c6e00c2586
+runfiles size=291
+ dvips/courier/config.ucr
+ fonts/afm/adobe/courier/pcrb8a.afm
+ fonts/afm/adobe/courier/pcrbo8a.afm
+ fonts/afm/adobe/courier/pcrr8a.afm
+ fonts/afm/adobe/courier/pcrro8a.afm
+ fonts/afm/urw/courier/ucrb8a.afm
+ fonts/afm/urw/courier/ucrbo8a.afm
+ fonts/afm/urw/courier/ucrr8a.afm
+ fonts/afm/urw/courier/ucrro8a.afm
+ fonts/map/dvips/courier/ucr.map
+ fonts/tfm/adobe/courier/pcrb.tfm
+ fonts/tfm/adobe/courier/pcrb7t.tfm
+ fonts/tfm/adobe/courier/pcrb8c.tfm
+ fonts/tfm/adobe/courier/pcrb8r.tfm
+ fonts/tfm/adobe/courier/pcrb8t.tfm
+ fonts/tfm/adobe/courier/pcrbc.tfm
+ fonts/tfm/adobe/courier/pcrbc7t.tfm
+ fonts/tfm/adobe/courier/pcrbc8t.tfm
+ fonts/tfm/adobe/courier/pcrbo.tfm
+ fonts/tfm/adobe/courier/pcrbo7t.tfm
+ fonts/tfm/adobe/courier/pcrbo8c.tfm
+ fonts/tfm/adobe/courier/pcrbo8r.tfm
+ fonts/tfm/adobe/courier/pcrbo8t.tfm
+ fonts/tfm/adobe/courier/pcrr.tfm
+ fonts/tfm/adobe/courier/pcrr7t.tfm
+ fonts/tfm/adobe/courier/pcrr8c.tfm
+ fonts/tfm/adobe/courier/pcrr8r.tfm
+ fonts/tfm/adobe/courier/pcrr8t.tfm
+ fonts/tfm/adobe/courier/pcrrc.tfm
+ fonts/tfm/adobe/courier/pcrrc7t.tfm
+ fonts/tfm/adobe/courier/pcrrc8t.tfm
+ fonts/tfm/adobe/courier/pcrro.tfm
+ fonts/tfm/adobe/courier/pcrro7t.tfm
+ fonts/tfm/adobe/courier/pcrro8c.tfm
+ fonts/tfm/adobe/courier/pcrro8r.tfm
+ fonts/tfm/adobe/courier/pcrro8t.tfm
+ fonts/tfm/urw35vf/courier/ucrb7t.tfm
+ fonts/tfm/urw35vf/courier/ucrb8c.tfm
+ fonts/tfm/urw35vf/courier/ucrb8r.tfm
+ fonts/tfm/urw35vf/courier/ucrb8t.tfm
+ fonts/tfm/urw35vf/courier/ucrbc7t.tfm
+ fonts/tfm/urw35vf/courier/ucrbc8t.tfm
+ fonts/tfm/urw35vf/courier/ucrbo7t.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8c.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8r.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8t.tfm
+ fonts/tfm/urw35vf/courier/ucrr7t.tfm
+ fonts/tfm/urw35vf/courier/ucrr8c.tfm
+ fonts/tfm/urw35vf/courier/ucrr8r.tfm
+ fonts/tfm/urw35vf/courier/ucrr8t.tfm
+ fonts/tfm/urw35vf/courier/ucrrc7t.tfm
+ fonts/tfm/urw35vf/courier/ucrrc8t.tfm
+ fonts/tfm/urw35vf/courier/ucrro7t.tfm
+ fonts/tfm/urw35vf/courier/ucrro8c.tfm
+ fonts/tfm/urw35vf/courier/ucrro8r.tfm
+ fonts/tfm/urw35vf/courier/ucrro8t.tfm
+ fonts/type1/adobe/courier/pcrb8a.pfb
+ fonts/type1/adobe/courier/pcrbi8a.pfb
+ fonts/type1/adobe/courier/pcrbo8a.pfb
+ fonts/type1/adobe/courier/pcri8a.pfb
+ fonts/type1/adobe/courier/pcrr8a.pfb
+ fonts/type1/adobe/courier/pcrro8a.pfb
+ fonts/type1/urw/courier/ucrb8a.pfb
+ fonts/type1/urw/courier/ucrb8a.pfm
+ fonts/type1/urw/courier/ucrbo8a.pfb
+ fonts/type1/urw/courier/ucrbo8a.pfm
+ fonts/type1/urw/courier/ucrr8a.pfb
+ fonts/type1/urw/courier/ucrr8a.pfm
+ fonts/type1/urw/courier/ucrro8a.pfb
+ fonts/type1/urw/courier/ucrro8a.pfm
+ fonts/vf/adobe/courier/pcrb.vf
+ fonts/vf/adobe/courier/pcrb7t.vf
+ fonts/vf/adobe/courier/pcrb8c.vf
+ fonts/vf/adobe/courier/pcrb8t.vf
+ fonts/vf/adobe/courier/pcrbc.vf
+ fonts/vf/adobe/courier/pcrbc7t.vf
+ fonts/vf/adobe/courier/pcrbc8t.vf
+ fonts/vf/adobe/courier/pcrbo.vf
+ fonts/vf/adobe/courier/pcrbo7t.vf
+ fonts/vf/adobe/courier/pcrbo8c.vf
+ fonts/vf/adobe/courier/pcrbo8t.vf
+ fonts/vf/adobe/courier/pcrr.vf
+ fonts/vf/adobe/courier/pcrr7t.vf
+ fonts/vf/adobe/courier/pcrr8c.vf
+ fonts/vf/adobe/courier/pcrr8t.vf
+ fonts/vf/adobe/courier/pcrrc.vf
+ fonts/vf/adobe/courier/pcrrc7t.vf
+ fonts/vf/adobe/courier/pcrrc8t.vf
+ fonts/vf/adobe/courier/pcrro.vf
+ fonts/vf/adobe/courier/pcrro7t.vf
+ fonts/vf/adobe/courier/pcrro8c.vf
+ fonts/vf/adobe/courier/pcrro8t.vf
+ fonts/vf/urw35vf/courier/ucrb7t.vf
+ fonts/vf/urw35vf/courier/ucrb8c.vf
+ fonts/vf/urw35vf/courier/ucrb8t.vf
+ fonts/vf/urw35vf/courier/ucrbc7t.vf
+ fonts/vf/urw35vf/courier/ucrbc8t.vf
+ fonts/vf/urw35vf/courier/ucrbo7t.vf
+ fonts/vf/urw35vf/courier/ucrbo8c.vf
+ fonts/vf/urw35vf/courier/ucrbo8t.vf
+ fonts/vf/urw35vf/courier/ucrr7t.vf
+ fonts/vf/urw35vf/courier/ucrr8c.vf
+ fonts/vf/urw35vf/courier/ucrr8t.vf
+ fonts/vf/urw35vf/courier/ucrrc7t.vf
+ fonts/vf/urw35vf/courier/ucrrc8t.vf
+ fonts/vf/urw35vf/courier/ucrro7t.vf
+ fonts/vf/urw35vf/courier/ucrro8c.vf
+ fonts/vf/urw35vf/courier/ucrro8t.vf
+ tex/latex/courier/8rucr.fd
+ tex/latex/courier/omlucr.fd
+ tex/latex/courier/omsucr.fd
+ tex/latex/courier/ot1ucr.fd
+ tex/latex/courier/t1ucr.fd
+ tex/latex/courier/ts1ucr.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection

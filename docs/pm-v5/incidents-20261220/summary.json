@@ -1,0 +1,508 @@
+{
+  "PM": {
+    "turn_abort": [
+      [
+        "peer1",
+        "00:50:30",
+        "interrupted"
+      ],
+      [
+        "peer2",
+        "00:50:35",
+        "interrupted"
+      ],
+      [
+        "peer2",
+        "02:50:15",
+        "interrupted"
+      ]
+    ],
+    "responses": [
+      9051,
+      9051,
+      0,
+      0,
+      0
+    ],
+    "archive_old": [],
+    "archive_resume": [],
+    "same_prefix": true,
+    "selected": 287,
+    "unchanged": 231,
+    "audit": {
+      "issues": {},
+      "plan_hashes": [
+        "e4d84827dcf0a562357b43b5a73942ea338e923d24631416c6f41801fd18981b"
+      ],
+      "historical_best": 287,
+      "compatible_best": 287,
+      "peak_slots": 4,
+      "selection_commits": 207,
+      "unfinished": {
+        "gate_released": 2
+      },
+      "open_slots": [
+        1
+      ],
+      "counts": {
+        "gate_queued": 31,
+        "gate_acquired": 31,
+        "gate_released": 29,
+        "board_plan": 1,
+        "retrieved": 66,
+        "probe_queued": 6082,
+        "probe_acquired": 6082,
+        "probe_started": 6082,
+        "probe_finished": 6082,
+        "job_submitted": 231,
+        "board_note": 187,
+        "helper_decision": 606,
+        "job_claimed": 231,
+        "job_started": 231,
+        "native_started": 232,
+        "context_ready": 232,
+        "memory_queued": 19,
+        "memory_acquired": 19,
+        "memory_releasing": 18,
+        "native_finished": 232,
+        "job_checked": 231,
+        "selection_prepared": 207,
+        "selection_committed": 207,
+        "job_finished": 231,
+        "board_share": 64,
+        "board_need": 8,
+        "board_assign": 35,
+        "resident_queued": 215,
+        "resident_acquired": 215,
+        "resident_dispatched": 215,
+        "resident_started": 215,
+        "draft_read": 32,
+        "container_restarted": 1,
+        "build_published": 1
+      },
+      "unidentified": {}
+    },
+    "plan_hash": [
+      "e4d84827dcf0a562357b43b5a73942ea338e923d24631416c6f41801fd18981b"
+    ],
+    "hash_drift": [],
+    "1": {
+      "status": "budget_exhausted",
+      "seconds": 7200,
+      "selected": 231,
+      "swap_limit": [
+        "0",
+        "0"
+      ],
+      "min_free_gib": 80.14,
+      "mem_peak_gib": 27.659,
+      "sample_intervals": [
+        1426,
+        5.099,
+        5.166
+      ],
+      "oom_kill": 0,
+      "swapcached": [],
+      "transport": {
+        "model_list": 1,
+        "websocket": 1,
+        "killed": 1
+      },
+      "cli_failed": {
+        "exit": 7,
+        "PROBE_ERROR": 6,
+        "JSONDecodeError": 1,
+        "syntax error near": 1
+      },
+      "check": {
+        "failed": 7,
+        "passed": 154
+      },
+      "gate": {
+        "resident -15": 1
+      },
+      "queue": {
+        "probe_acquired": [
+          2134,
+          7.42,
+          21.975
+        ],
+        "resident_acquired": [
+          147,
+          20.458,
+          58.272
+        ],
+        "job_claimed": [
+          161,
+          26.213,
+          82.144
+        ],
+        "gate_acquired": [
+          18,
+          0.001,
+          0.001
+        ],
+        "memory_acquired": [
+          15,
+          0.002,
+          0.002
+        ],
+        "first_claim": [
+          161,
+          26.213,
+          82.144
+        ]
+      },
+      "probe": {
+        "finished": 908,
+        "partial": 220,
+        "error": 903,
+        "ml_timeout": 103
+      }
+    },
+    "2": {
+      "status": "full_submission_ready_for_audit",
+      "seconds": 26893,
+      "selected": 287,
+      "swap_limit": [
+        "0",
+        "max"
+      ],
+      "min_free_gib": 78.12,
+      "mem_peak_gib": 34.0,
+      "sample_intervals": [
+        5305,
+        5.12,
+        6.425
+      ],
+      "oom_kill": 1,
+      "swapcached": [
+        "13:59:18",
+        "15:48:38"
+      ],
+      "transport": {
+        "duplicate_peer": 1,
+        "websocket": 16,
+        "model_list": 3,
+        "cache_ttl": 1,
+        "tls": 4,
+        "SSE": 3,
+        "transport": 15,
+        "waiting": 9
+      },
+      "cli_failed": {
+        "exit": 18,
+        "syntax error near": 1,
+        "PROBE_ERROR": 2
+      },
+      "check": {
+        "passed": 53,
+        "failed": 16,
+        "error": 1
+      },
+      "gate": {
+        "resident 137": 1,
+        "probe 143": 1,
+        "resident 143": 1
+      },
+      "queue": {
+        "probe_acquired": [
+          3948,
+          5.406,
+          128.671
+        ],
+        "resident_acquired": [
+          68,
+          23.795,
+          215.368
+        ],
+        "job_claimed": [
+          70,
+          1.005,
+          38.789
+        ],
+        "gate_acquired": [
+          13,
+          0.002,
+          0.002
+        ],
+        "memory_acquired": [
+          4,
+          0.003,
+          0.003
+        ],
+        "first_claim": [
+          70,
+          1.005,
+          38.789
+        ]
+      },
+      "probe": {
+        "error": 1949,
+        "finished": 1676,
+        "ml_timeout": 196,
+        "partial": 127
+      }
+    },
+    "missing_receipts": [],
+    "monitor": {
+      "disconnect": 29,
+      "socket_checked": 36,
+      "session_active": 27,
+      "silent": 60,
+      "group_disconnect": 7,
+      "manual": 2
+    },
+    "cut_failed": 0
+  },
+  "CX": {
+    "turn_abort": [
+      [
+        "main",
+        "04:50:38",
+        "interrupted"
+      ],
+      [
+        "peer1",
+        "02:50:57",
+        "interrupted"
+      ],
+      [
+        "peer1",
+        "04:50:38",
+        "interrupted"
+      ],
+      [
+        "peer2",
+        "02:51:02",
+        "interrupted"
+      ],
+      [
+        "peer2",
+        "04:50:38",
+        "interrupted"
+      ]
+    ],
+    "responses": [
+      7224,
+      7224,
+      0,
+      0,
+      0
+    ],
+    "archive_old": [],
+    "archive_resume": null,
+    "same_prefix": true,
+    "selected": 271,
+    "unchanged": 203,
+    "audit": {
+      "issues": {},
+      "plan_hashes": [
+        "e4d84827dcf0a562357b43b5a73942ea338e923d24631416c6f41801fd18981b"
+      ],
+      "historical_best": 0,
+      "compatible_best": 0,
+      "peak_slots": 3,
+      "selection_commits": 205,
+      "unfinished": {
+        "job_finished": 2,
+        "probe_finished": 1,
+        "gate_released": 3,
+        "native_finished": 4
+      },
+      "open_slots": [
+        1,
+        2,
+        3
+      ],
+      "counts": {
+        "gate_queued": 233,
+        "gate_acquired": 233,
+        "gate_released": 230,
+        "board_plan": 1,
+        "probe_queued": 5044,
+        "probe_acquired": 5044,
+        "probe_started": 5044,
+        "probe_finished": 5043,
+        "helper_decision": 572,
+        "job_submitted": 224,
+        "job_claimed": 226,
+        "job_started": 226,
+        "native_started": 226,
+        "context_ready": 226,
+        "memory_queued": 226,
+        "memory_acquired": 226,
+        "memory_releasing": 222,
+        "native_finished": 222,
+        "job_checked": 222,
+        "selection_prepared": 205,
+        "selection_committed": 205,
+        "job_finished": 222,
+        "board_assign": 16,
+        "container_restarted": 1,
+        "job_abandoned": 2
+      },
+      "unidentified": {}
+    },
+    "plan_hash": [
+      "e4d84827dcf0a562357b43b5a73942ea338e923d24631416c6f41801fd18981b"
+    ],
+    "hash_drift": [],
+    "1": {
+      "status": "budget_exhausted",
+      "seconds": 7200,
+      "selected": 203,
+      "swap_limit": [
+        "0",
+        "0"
+      ],
+      "min_free_gib": 79.9,
+      "mem_peak_gib": 24.893,
+      "sample_intervals": [
+        1423,
+        5.105,
+        5.162
+      ],
+      "oom_kill": 0,
+      "swapcached": [],
+      "transport": {
+        "websocket": 19,
+        "grpc_pipe": 1,
+        "killed": 1,
+        "tls": 4,
+        "waiting": 7,
+        "transport": 2
+      },
+      "cli_failed": {
+        "exit": 8,
+        "PROBE_ERROR": 7,
+        "No such file": 1
+      },
+      "check": {
+        "passed": 149,
+        "unfinished": 2
+      },
+      "gate": {
+        "probe -15": 1,
+        "cold -15": 2
+      },
+      "queue": {
+        "probe_acquired": [
+          1859,
+          6.243,
+          24.739
+        ],
+        "resident_acquired": [],
+        "job_claimed": [
+          151,
+          131.952,
+          272.19
+        ],
+        "gate_acquired": [
+          154,
+          0.001,
+          0.001
+        ],
+        "memory_acquired": [
+          151,
+          0.001,
+          0.001
+        ],
+        "first_claim": [
+          151,
+          131.952,
+          272.19
+        ]
+      },
+      "probe": {
+        "partial": 495,
+        "error": 723,
+        "finished": 563,
+        "ml_timeout": 78
+      }
+    },
+    "2": {
+      "status": "running",
+      "seconds": 17780,
+      "selected": 271,
+      "swap_limit": [
+        "0"
+      ],
+      "min_free_gib": 77.68,
+      "mem_peak_gib": 34.0,
+      "sample_intervals": [
+        3511,
+        5.11,
+        7.767
+      ],
+      "oom_kill": 3,
+      "swapcached": [],
+      "transport": {
+        "websocket": 15,
+        "tls": 4,
+        "waiting": 6,
+        "transport": 6,
+        "SSE": 2
+      },
+      "cli_failed": {
+        "No such file": 3,
+        "PROBE_ERROR": 1,
+        "exit": 41
+      },
+      "check": {
+        "passed": 56,
+        "failed": 15,
+        "error": 2,
+        "unfinished": 2
+      },
+      "gate": {
+        "cold 137": 2,
+        "probe 137": 1
+      },
+      "queue": {
+        "probe_acquired": [
+          3185,
+          5.324,
+          233.835
+        ],
+        "resident_acquired": [],
+        "job_claimed": [
+          75,
+          418.395,
+          39760.912
+        ],
+        "gate_acquired": [
+          79,
+          0.001,
+          0.004
+        ],
+        "memory_acquired": [
+          75,
+          0.001,
+          0.001
+        ],
+        "first_claim": [
+          73,
+          385.217,
+          516.346
+        ]
+      },
+      "probe": {
+        "finished": 455,
+        "ml_timeout": 149,
+        "partial": 1042,
+        "error": 1537,
+        "timeout": 1
+      }
+    },
+    "missing_receipts": [],
+    "monitor": {
+      "silent": 18,
+      "disconnect": 11,
+      "socket_checked": 17,
+      "group_disconnect": 6,
+      "session_active": 11
+    },
+    "cut_failed": 0
+  }
+}

@@ -1,5 +1,11 @@
 Build the entire repository of fixed Isabelle contracts in /task/benchmark.json.
 Use the three long-lived native Codex threads (yourself plus two subagents).
+For every pm command set PM_AGENT to your assigned name (main for the coordinator).
+Preserve CODEX_THREAD_ID. Set PM_ATTEMPT to the same unique ID when linking probes
+and a submission for one candidate. Change it for a revised proof or dependency.
+Record important reuse decisions with ./pm decision TARGET PROVIDER CHOICE
+[--name LEMMA] [--version HASH] [--reason simple|context|available|pending|mismatch|unknown].
+Use import, template, draft, local or reject for CHOICE.
 You are a proving worker and coordinator. Inspect ./pm list and statements.
 Choose descriptive domain names for the two agents. Run ./pm plan main NAME NAME
 once for a balanced initial partition. Inspect ./pm tasks [NAME]. Adjust ownership
@@ -33,7 +39,25 @@ runs only. --replace invalidates transitive consumers. Recheck all affected IDs.
 Use ./pm serve and submit --resident only when a slot is available for this service.
 Use the supplied four-slot isabelle on PATH and frozen semantic input only.
 No admissions, statement edits, raw source proofs or unverified dependencies.
-Build partial snapshots periodically with ./pm build. Reserve time and a slot
-for a fresh ./pm build after all contracts are selected. Verify the built snapshot
-matches this selection. Report pending work truthfully. Independent audit follows.
+Build partial snapshots periodically with ./pm build in the background.
+Keep accepting new proofs during builds. A successful subset stays deliverable.
+Never stop peer work to freeze submissions for a partial build. Check worker
+liveness at each batch completion. Resume idle peers with open tasks or reassign
+their goals. Only end a worker when its queue is empty or the budget expires.
+Probe has a 10s soft timeout. If slow retries impede other workers, start
+./pm probe-server --long as a separate fourth-slot service. Stop it with
+touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
+consumers sharing imports into batches. For repeated expensive dependencies
+start ./pm serve and use submit --resident within the four slots. Keep a slot
+available for a build by limiting concurrent cold checks during that build. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
+Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
+For unproved prerequisites, explore a conditional lemma with explicit assumptions
+via ./pm probe --raw. Discharge all assumptions against checked dependencies
+before claiming the original goal. Report pending work truthfully. Independent audit follows.
 Read /log/status.json for the remaining shared budget.
+
+At recovery, prolonged queue waits or an ownership imbalance, the coordinator
+can run ./pm advise. Review open provider needs, queue age and possible transfers
+with peers. Use only supplied operations and record the decision via ./pm note.
+Do not change the harness or create schedulers. In fixed-cold mode use only cold
+formal checks. Stop idle services and free reserved memory before a large build.

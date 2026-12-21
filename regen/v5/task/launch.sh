@@ -17,6 +17,7 @@ chown -R harnessagent /work
 groupadd nativegate
 usermod -aG nativegate harnessagent
 install -d -m 755 /run/native-gate
+install -m 660 -o root -g nativegate /dev/null /run/native-gate/admit.lock
 for slot in 1 2 3 4; do
     install -m 660 -o root -g nativegate /dev/null "/run/native-gate/slot-$slot.lock"
 done
@@ -33,7 +34,8 @@ SETTINGS
 chown harnessagent /agent-home/.isabelle/etc/settings
 export CODEX_HOME=/agent-home/.codex L4V_ARCH=ARM
 export PATH=/task/bin:/runtime:/runtime/codex-path:/opt/conda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-runuser -u harnessagent -- isabelle getenv ML_SYSTEM ML_IDENTIFIER ISABELLE_JDK_HOME >/log/toolchain.txt
+PM_AGENT=supervisor PM_SERVICE=toolchain runuser -u harnessagent -- isabelle getenv ML_SYSTEM ML_IDENTIFIER ISABELLE_JDK_HOME >/log/toolchain.txt
+PM_AGENT=supervisor PM_SERVICE=toolchain runuser -u harnessagent -- isabelle version >>/log/toolchain.txt
 runuser -u harnessagent -- /runtime/codex --version >>/log/toolchain.txt
 chown root:root /log
 chmod 755 /log

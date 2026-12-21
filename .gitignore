@@ -93,3 +93,6 @@ test_output.log
 __pycache__/
 *.pyc
 .DS_Store
+
+# LaTeX paper build products.
+/paper/build/

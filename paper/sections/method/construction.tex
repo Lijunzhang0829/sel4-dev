@@ -1,0 +1,50 @@
+% !TeX root = ../../main.tex
+\subsection{Modular Proof Construction}
+\label{sec:construction}
+
+Given an open proof goal, an agent uses feedback from the proof checker to identify the supporting knowledge needed to advance the proof. It may retrieve existing facts, establish new supporting lemmas, or combine both strategies (Figure~\ref{fig:overview}). Locally accepted results accumulate in the workspace and become available to subsequent proofs.
+
+\smallskip
+\noindent\textbf{Identifying useful supporting lemmas.}
+The agent analyzes remaining subgoals, diagnostics from the proof checker, and relevant definitions to identify missing intermediate properties. It looks for a supporting lemma whose conclusion advances the current proof and whose premises can be established in the consumer's context.
+For example, the heap bridge in Figure~\ref{fig:repository-reuse}(b) relates an abstract thread-object lookup to its concrete counterpart under a relation between the two heaps. The agent can establish such a lemma before the consumer in the same workspace. While checking the lemma establishes its validity, checking the consumer determines whether the lemma can be applied with the available premises and suitable instantiations.
+
+\smallskip
+\noindent\textbf{Retrieving facts from dual catalogs.}
+To make verified knowledge searchable across the repository, \system maintains two structured fact indexes, termed \emph{catalogs}. Each catalog entry represents a verified theorem or lemma and stores its canonical identifier, formal statement (conclusion and required premises), referenced constants and types, and originating module and context revision, indexed for full-text and lexical similarity lookup.
+The \emph{foundation catalog} is built once before generation and indexes all permitted theorems, definitions, and simplification rules in $\Gamma_0$.
+The \emph{generated catalog} starts empty and is populated dynamically with verified lemmas and target theorems exported by generated modules once they pass provider publication checks (\S\ref{sec:management}).
+
+Given a workspace entry or a residual subgoal $g$ recorded by the proof checker, the agent queries both catalogs: the foundation catalog ranks candidates from $\Gamma_0$ via reciprocal-rank-fused BM25 search over constant and goal tokens, while the generated catalog filters published exports via full-text search and scores them by lexical cosine similarity, interleaving the two ranked lists into a bounded candidate set.
+Because the generated catalog indexes all published modules, it can surface relevant facts outside the consumer's current dependencies. To cite such a fact, the agent proposes a dependency revision; the proof checker verifies that the extended dependency graph remains acyclic and that the revised context preserves the exact meaning, parameters, and assumptions of every fixed specification in the consumer module, rechecking affected local proofs as needed.
+
+For the current entry and its accepted dependencies in module $j$, the facts legally available as candidate premises are
+\begin{equation}
+\label{eq:legal-premises}
+\mathcal{F}_j=\operatorname{ExternalFacts}(\Gamma_t,j)\cup L_j,
+\end{equation}
+where $\operatorname{ExternalFacts}(\Gamma_t,j)$ selects facts in
+$\Gamma_t$ visible from outside the module under its current dependencies (permitted foundation facts plus published exports of imported providers), and $L_j$ contains locally checked facts established earlier in module $j$ that are in scope at the current entry.
+The proof checker determines whether any visible fact applies to the goal.
+
+\smallskip
+\noindent\textbf{Decomposing proofs with checked sketches.}
+An agent proves ordinary supporting lemmas directly by default. For a difficult goal $G$,
+it can write a conditional proof sketch that introduces proposed supporting lemmas
+$H_1,\ldots,H_k$, following POETRY and Quarry~\cite{poetry2024,quarry2026}.
+The checker first tests whether that sketch closes $G$ when $H_1,\ldots,H_k$
+are temporarily assumed. Passing this check establishes sufficiency, while a structured review of the open obligations---recording each proposed lemma's use sites, inspected definitions, premise provenance, and a brief diagnostic probe or proof route---assesses whether the sketch has genuinely simplified the goal rather than merely shifting the original difficulty into an unprovable helper.
+
+Let $\Gamma$ be the proof context of $G$ before adding temporary assumptions. Ordering $H_1,\ldots,H_k$ so that each lemma may use earlier ones, verification proceeds in three stages:
+\[
+\begin{aligned}
+\text{Check the sketch:}\qquad & \Gamma,H_1,\ldots,H_k\vdash G \\
+\text{Prove each }H_i:\qquad & \Gamma,H_1,\ldots,H_{i-1}\vdash H_i \\
+\text{Recheck the goal:}\qquad & \Gamma\vdash G .
+\end{aligned}
+\]
+Each $H_i$ must pass an ordinary proof check without temporary assumptions in stage two, and the checker rechecks $G$ against the proved lemmas in stage three before admitting $G$.
+
+\smallskip
+\noindent\textbf{Accumulating checked facts.}
+Each workspace keeps an editable draft alongside its checked local prefix. A snapshot binds each check to the submitted source and context. Once a lemma or target proof passes checking, its fact extends the local prefix $L_j$ and contributes to $\Gamma_{t+1}$ in Eq.~\eqref{eq:proof-development}. This lets later proofs in the same module build immediately on accepted facts while other obligations remain open. Failed checks return diagnostics without disturbing previously verified entries. Local checks enforce the fixed-input and proof-validity constraints in Section~\ref{sec:task}; Section~\ref{sec:management} governs when other modules can reuse these facts.

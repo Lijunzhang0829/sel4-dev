@@ -1,0 +1,57 @@
+% !TeX root = ../../main.tex
+\subsection{Verification-governed Management}
+\label{sec:management}
+
+The proof library in $\Gamma_t$ grows as Modular Proof Construction establishes
+new facts. Local proof acceptance makes a fact available at subsequent
+proof entries within the same module where it is in scope.
+To make a locally proved fact available across modules, however, its provider module must pass publication checks, and each consuming module must establish a valid dependency and pass proof checking in its own local context.
+Verification-governed Management therefore separates three distinct states: local proof acceptance, certified publication of provider modules, and context-checked reuse in consumer proofs (Table~\ref{tab:runtime-gates}).
+
+Before admitting a provider module's facts into the generated catalog as published
+exports, the manager enforces a \emph{provider publication gate}: every fixed
+target specification assigned to the provider must be resolved, the complete export artifact and its
+dependencies must pass auditing (verifying exact target bindings and the absence of hidden hypotheses, proof oracles, or skipped proofs), and an isolated module build must succeed.
+When a consumer adds or revises a dependency to cite a published fact from the generated catalog, the manager verifies
+that the provider's publication certificate still matches its current artifact and
+dependencies, while the proof checker validates the consumer proof in its
+revised context.
+
+In benchmarks with newly authored specifications where a target $s_i$ may turn out to be unprovable, a machine-checked \emph{refutation}---establishing $\lnot s_i$ under $s_i$'s original parameters, assumptions, and context as defined in Section~\ref{sec:task}---marks $s_i$ as resolved for the purpose of the publication gate. This prevents a faulty specification from blocking its module from publishing other verified positive lemmas, while the manager excludes the refutation itself from the generated catalog so that only positive theorems are ever exported for downstream reuse.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Evidence required to accept local results, publish provider exports, and reuse them across modules.}
+\label{tab:runtime-gates}
+\vspace{2mm}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Transition & Check required to proceed \\
+\midrule
+Candidate $\rightarrow L_j$ & Native receipt matches the submitted source and context. \\
+Revised dependencies $\rightarrow L_j'$ & Preserve fixed target meanings and recheck affected proofs. \\
+Local facts $\rightarrow$ published exports & Require resolved provider targets, complete export-artifact checking, dependency audits, and an isolated build. \\
+Published fact $\rightarrow \mathcal F_j$ & Verify provider publication and valid dependency; check applicability in the consumer proof. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Consumer-driven Planning anticipates dependencies among modules, and the manager schedules ready work according to verified availability.
+When a module waits for supporting knowledge from an unpublished upstream provider, the
+manager preserves its verified local prefix and dispatches independent ready modules. To prevent concurrent edits from invalidating an active check, at most one native check is permitted in flight per module while distinct modules execute in parallel. If provider
+publication times out after local checks pass, the manager retains the locally
+accepted proofs while withholding publication so independent modules can continue.
+
+For fault tolerance and auditable continuation, the manager maintains a hash-linked journal for each module recording accepted proofs, dependency revisions, and publication certificates. Before appending a record, the manager loads the last verified state $X_{k-1}$ and validates the proposed transition $e_k$ to $X_k$ against native checking evidence $\varepsilon_k$ under run and context binding $b$:
+\[
+ \operatorname{Validate}_{e_k}(X_{k-1},X_k,\varepsilon_k;b)
+ = \mathrm{true}.
+\]
+Upon validation, the manager appends the new state and evidence chained to the predecessor digest $h_{k-1}$:
+\[
+ J_k = (k,h_{k-1},b,e_k,X_k,\varepsilon_k), \quad
+ h_k = H(J_k),
+\]
+where $H$ hashes a canonical serialization of $J_k$.
+After an interruption or a timed-out prover worker restart, replaying the journal recomputes the digest chain, restores all locally accepted facts and publication certificates with valid evidence (Figure~\ref{fig:repository-reuse}(c)), leaves unconfirmed checks open, and rebuilds prover contexts so proof search resumes strictly on remaining obligations.

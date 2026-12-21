@@ -1,0 +1,78 @@
+% !TeX root = ../main.tex
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textbf{Task boundaries.} Supporting lemma generation and reuse occur in several proof-generation settings; their tasks differ in which proof organization is supplied and which decisions remain to be made during generation (Table~\ref{tab:task-boundaries}). At the obligation level, Baldur generates and repairs whole Isabelle proofs within a supplied theory context~\cite{baldur2023}, while POETRY and Quarry decompose difficult obligations into intermediate conjectures that are checked conditionally and proved recursively~\cite{poetry2024,quarry2026}. At the module level, IsabeLLM completes lemma bodies within supplied Isabelle theories and session files while permitting supporting lemma and definition insertions~\cite{isabellm2026}. These task interfaces provide the enclosing context or module structure; they do not preclude generating supporting lemmas. In our repository-level setting, target-layer module assignments, dependencies, and supporting lemmas are not pre-supplied, making repository organization an explicit responsibility of generation.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+System / benchmark & Reported input $\rightarrow$ generated artifacts \\
+\midrule
+Baldur~\cite{baldur2023} & Target theorem, optionally with preceding theory text $\rightarrow$ whole Isabelle proof with diagnostic-guided repair. \\
+POETRY / Quarry~\cite{poetry2024,quarry2026} & Theorem and proof context $\rightarrow$ checked decompositions, intermediate conjectures, and completed subproofs in Isabelle / Rocq. \\
+IsabeLLM~\cite{isabellm2026} & Supplied theory and session $\rightarrow$ completed lemma proofs; permits inserting lemmas and definitions. \\
+Vero~\cite{vero2026}\newline (proof-only) & Multi-module Lean repository with fixed code, APIs, and specifications $\rightarrow$ repository proofs and reusable proof libraries. \\
+\system & Fixed formal model, target specifications, and permitted initial proof knowledge $\rightarrow$ module assignments, dependencies, supporting lemmas, target proofs, and certified exports. \\
+\bottomrule
+\end{tabularx}
+\caption{Reported task inputs and generated artifacts. These are task boundaries,
+not capability exclusions: supporting lemma generation occurs in several approaches, and
+Vero already supports repository-level proof-only tasks.}
+\label{tab:task-boundaries}
+\end{table}
+
+\paragraph{Single-obligation and neuro-symbolic proof search.}
+FVEL extracts C-verification obligations and seL4-derived lemmas for interactive
+proving~\cite{fvel2024}. Stepwise combines neural proof-step generation with
+symbolic Isabelle search~\cite{he2026}. PROMISE guides proof generation by
+retrieving traces of proof-state transitions and lemmas relevant to the
+current context~\cite{promise2026}. \system{} organizes the development
+around such proof attempts: its optional reviewed conditional sketches build on the recursive
+conjecture decomposition of POETRY and Quarry~\cite{poetry2024,quarry2026},
+embedding them inside persistent workspaces that develop multiple targets
+and retain checked facts for later proofs.
+
+\smallskip
+\noindent\textbf{Agentic software verification.}
+In the Verus ecosystem, AutoVerus orchestrates generation, refinement, and
+error-guided repair for Rust functions~\cite{autoverus2025}, RAG-Verus retrieves
+repository dependencies and proof examples~\cite{ragverus2025}, and
+VeruSAGE-Bench evaluates proof generation with and without pre-supplied
+supporting lemma declarations~\cite{verusage2025}. At the
+repository scale, Vero evaluates agents on multi-module Lean projects with a
+supplied scaffold and analyzes the shared proof libraries that agents
+develop~\cite{vero2026}. $P^3$ jointly plans implementation code and
+proofs~\cite{p32026}, and Inductive Deductive Synthesis (IDS) incrementally
+revises implementations and proofs in response to verification
+feedback~\cite{ids2026}. \system{} takes formal models and target obligations as
+fixed inputs and generates the organization of the target proof layer.
+
+VeriBase generalizes implementations and their associated theorems from
+successful Lean verification tasks, then merges overlapping declarations into
+a library for reuse across tasks~\cite{veribase2026}. \system{} builds its proof
+library during development of the target repository. It plans supporting
+lemmas around anticipated consumers and makes checked facts available through
+the target proof modules and their dependencies.
+
+\smallskip
+\noindent\textbf{Repository planning and proof dependencies.}
+CodePlan uses incremental dependency and change-impact analysis to plan
+repository-wide code edits~\cite{codeplan2023}. CoCo-Prover links proof-search
+graphs to a dynamically constructed dependency graph over declarations,
+using shared lemmas to coordinate proof work under a budget~\cite{cocoprover2026}.
+Maestro uses a coordinator to dispatch workers in a shared Lean workspace
+and revise proof plans from their diagnoses. The coordinator can introduce a
+shared lemma or retract a branch while retaining proved lemmas~\cite{maestro2026}.
+\system{} also assigns targets to proof modules and reviews their
+interfaces. Those assignments and dependencies constrain which premises
+are available to prove a supporting lemma and which downstream proofs can
+reuse it. The system uses this information to coordinate proof development.
+
+In mathematical autoformalization, ProofLoom and Theo construct definitions
+and supporting lemmas across growing developments~\cite{proofloom2026,theo2026},
+while distributed formalization coordinates work across
+contributors~\cite{munkres2026,choir2026}. Axolocl extracts local SMT contexts
+from completed proofs to accelerate verification~\cite{axolocl2025}.

@@ -50,3 +50,62 @@ bash regen/v5/supervisor-smoke.sh
 原生候选检查器、常驻服务、Probe ML、四槽门控和监督器沿用机器 B 运行 codex-refine-astra63-medium-w3-c4-24h-20261215-001 的通用工具部分。使用本项目 VERO 的 telemetry 与 response_usage 采集器。未复制任何候选证明、分配表、Agent 笔记或已学习的目标脚本。新旧版运行结果不能直接混合，公平对照应共享冻结的 Harness，并单独计量工具开发成本。
 
 单元测试使用替身检查外部进程边界。smoke.sh 运行真实 Semantic_Base 合成依赖链，supervisor-smoke.sh 使用离线 Codex 替身验证退出与恢复。二者不发起付费模型请求。
+
+## 两小时试验后的协议调整
+
+- `state/refine/built` 保留通过冷构建的最大兼容快照。新目标入选不会撤销已有快照。替换快照内任一证明或使其依赖失效会撤销链接。旧构建晚完成时不得覆盖更大快照。截止时 `cutoff/selected.json` 保存最新选择，`cutoff/built-selection.json` 对应构建文件。分别读取 selected_targets 和 built_targets。完整交付仍要求二者精确一致。
+- 探针默认单次 ML 软限时 10 秒。可用 `./pm probe-server --long` 启动独立长请求服务，`./pm probe --long` 优先使用该服务，未启动时回退主服务。长请求保留 140 秒总软限时和每段 32 秒限制。第二服务占用四槽之一，构建前可用 `touch state/probe-long/stop` 释放。避免同时常驻两个探针和一个正式服务再并行启动多个冷检查。
+- 队列提交预检整个依赖闭包。重复加载同一上游时可启用 serve 与 --resident，保留未改变的文件，每次强制重新加载本次目标。最终 build 始终冷启动。
+- checks.jsonl 的 theory_seconds 记录 Isabelle 实际打印的逐 Theory 耗时，target_seconds 与 dependency_seconds 按本次提交根节点分组。无对应诊断的时间不分摊。retrieval.jsonl 记录 find 内部耗时、结果字节和命中 ID。probes.jsonl 记录 lane、wait_seconds、seconds 和 prefix_bytes。各项均不能直接转换为 Token。
+- 正式 check、build、serve 和两种 Probe 均采用 Isabelle `threads=2`、`parallel_proofs=0`，与同规划 Codex 的原生命令对齐。四个进程槽位保持不变。历史 v5 的 `threads=1` 耗时不能直接归因于方法差异。
+- `./pm probe ID PROOF --aux FILE` 对无嵌套的固定目标按依赖、显式前缀、本地辅助声明、目标正文的顺序执行。辅助声明整块作为一个缓存段，避免用正则拆开注释、局部块或未完成声明。修改上游或该段会改变缓存键；仅修改目标正文可复用。嵌套上下文、自由输入和 `--raw` 保持原解析边界。已知稳定的独立辅助块可以按顺序多次传入 `--prefix`。两条通道使用各自独立的内存缓存。
+- 探针终态事件的 `aux_segment` 表示是否拆段，`aux_hit` 为 true、false 或 null，依次表示命中、未命中、未观察到查找。上游失败时可能没有辅助段查找。探针中的条件假设只用于探索，正式检查仍验证原始目标。
+
+## 同一 Harness 的日志与配对检查
+
+两组从同一版 v5 各生成一个新 stage。旧报告不会自动获得新字段。两组保持相同的工具、标识约定、角色名与初始分工。将方法差异写在 PROMPT.md 和 CONTINUE.txt 中。启动容器时通过 PM_IMAGE_DIGEST 和 PM_REVISION 提供实际镜像摘要与源版本。主管另行计算挂载文件哈希，启动和结束各一次。第二组可将第一组的 log/environment-manifest.json 只读挂载到 /reference/environment-manifest.json 并设置 PM_REQUIRE_PAIR=1。缺少此文件或共享配置不同会在首次模型调用前退出。运行后从项目根目录执行
+
+```bash
+python3 -m regen.v5.tooling.vero.isabelle.campaign_log /path/to/A/log
+python3 -m regen.v5.tooling.vero.isabelle.campaign_log /path/to/A/log /path/to/B/log
+```
+
+单目录检查 archive.json 列出的文件摘要，双目录另查环境、实际初始分配的哈希及两组 log_integrity。非零退出需检查差异。初始分配由 ./pm plan 产生，包含角色名，运行前不能仅根据提示词确认一致。指纹只覆盖已列文件，镜像与提交来自启动者声明。启动和结束的采样无法发现中途修改再还原。日志由工作区进程写入，仍需独立冷审计。
+
+| log 下的证据 | 分析口径 |
+|---|---|
+| campaign-usage.json、session-usage.json、reconciliation.json | 按 response_id 去重，按原始时间分截止前后与线程。缺失计量保留 null。known_usage 表示已观察总量，unreported_usage_possible 为真时精确成本未知。缓存输入属于输入。 |
+| accounting.jsonl | 主管调用、恢复、资源采样和协作元数据。重连通知按连续片段合并，结束为观察到 turn.completed 或 unknown。观察间隔不能代表网络中断时长。 |
+| timeline.jsonl | 工作区 state/timeline.jsonl 的截止副本。用 campaign_id、invocation_id、thread_id、agent_id、attempt_id、job_id、execution_id、native_run_id、probe_id 串联。使用 monotonic_ns 计算同机间隔，utc_ns 对齐时间。缺少身份单列。 |
+| integrity.json、cutoff/ | 核对选集事务与最终内容，区分历史最大通过构建、截止仍兼容的最大构建及实际冻结产物。检查未配对操作、槽位冲突、截断、重复和跨启动窗口归属。result.json 的 review 表示需逐项审阅，failed 表示采集或核验异常。 |
+
+每个线程传 PM_AGENT，保留运行时提供的 CODEX_THREAD_ID。同一候选跨 Probe、检索、提交时显式复用 PM_ATTEMPT，改动候选时更换。缺省自动 ID 仅关联单次请求。异步检查使用提交者和执行者两套身份。不要将一个批次的总 Token 分别计给每个目标。
+
+Probe 以 probe_queued 到 probe_acquired 表示客户端锁等待，另报服务代次、各前缀段命中与淘汰、诊断路径和执行状态。finished 仅表示探索闭合。分开统计 job、memory、resident 和 gate 的等待，常驻进程持槽时间含空闲，多个区间可能重叠。只对已完成等待计算分位数，同时报告未结束数量。
+
+用 `./pm decision c0002 c0001 import --name lemma_name --version HASH --reason available` 登记重要决策。声明名来自源码匹配，版本对应整个 aux，决策由 Agent 自报。imports、实际加载、检索与内核事实依赖各有不同含义。研究复放应另行保留受控的 work/state/refine/runs、drafts、各 Probe 请求与诊断。archive.json 未覆盖整个工作区。仅在授权范围内保存原始会话和 CLI 日志，勿分发 HOME、凭据或原始对话。
+
+## 在已结束的实验上续跑
+
+主管支持在独立副本上续接已退出的容器。原实验的选集、截止快照和报告应保持只读。续跑保留 CAMPAIGN_ID 和原会话身份，容器另取名称。CAMPAIGN_SECONDS 表示累计可用秒数。以前各段的实际预算消耗记入 consumed_seconds，停机等待不计入。start.json 中 started_at 是本段起点，original_started_at 是第一段起点。分析吞吐量时按段累计活跃时间。
+
+续跑副本需要原工作区、专用 Codex 会话、历史 metrics、events-NNNN.jsonl 和独立的新日志目录。启动前核对旧容器已退出、选集与正式回执匹配，归档失效的 service.json、探针代次和旧请求。时间线以 container_restarted 分隔容器，旧槽位锁不会跨容器持有，缺失的释放记录保留为未闭合。新容器必须重新启动 Isabelle 服务。切勿将个人 HOME 挂载到容器。
+
+由可信启动器在新日志目录写入 resume.json，包括 run_id、consumed_seconds、original_started_at、invocations、thread_id、selected_sha256、board_sha256、benchmark_sha256。三项摘要按文件原始字节计算。主管复核身份、版本和上次结束记录，续接下一编号，读取 CONTINUE.txt。保持旧响应事件，以 response_id 去重。运行中的 status.json 用量对应当前调用，最终 campaign-usage.json 汇总各段。旧尾账未知时继续保留未知标记。
+
+运行 bash regen/v5/supervisor-smoke.sh 可离线测试拒绝损坏的选集、恢复原线程、调用编号递增和预算扣减。本入口仍需准备副本，不会在宿主机重启后自行拉起容器。
+
+### Recovery and controlled comparison
+
+Use `python3 -m regen.v5.restore SOURCE NEW_DIRECTORY --arm proofmason --budget 43200 --policy choice`
+to stage a stopped, archived campaign in a new directory. The budget is cumulative.
+The source container must still exist and be exited. Staging never starts the model.
+Set `PM_ARM` to `proofmason` or `codex` and `PM_CHECKER_POLICY` to `choice` or
+`fixed-cold` consistently with the staged checkpoint. Use the same checker policy
+for both arms. Send SIGUSR1 to the running campaign supervisor for a checkpointed
+pause. Docker freeze alone cannot finalize the ledger.
+
+Use `python3 -m regen.v5.preflight NEW_DIRECTORY` for an offline ledger check and
+`bash regen/v5/restore-smoke.sh NEW_DIRECTORY` to exercise resume and pause on a
+disposable copy with a simulated CLI. See the [recovery assessment](../../docs/pm-v5/recovery-20261220/README.md)
+for measured costs, limitations and the boundaries of automatic recovery.

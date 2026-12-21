@@ -1,0 +1,48 @@
+% !TeX root = ../../main.tex
+\subsection{Consumer-driven Planning}
+\label{sec:planning}
+
+\noindent\textbf{Planning repository organization.}
+A fact established while proving one specification may also help prove
+another. Module boundaries shape how later proofs can draw on the growing
+proof library. Within a module, a later proof can use a checked fact as
+soon as it is in scope. Separate modules can develop independently and
+run in parallel when their dependencies permit. To reuse a newly
+established fact across modules, \system requires the provider to pass
+publication checks and the consumer to have a valid dependency path to
+that provider. These checks take time and can delay the consumer.
+
+The planner reads the fixed specifications in $S$ and consults relevant
+definitions in $M$ and permitted facts in $\Gamma_0$
+(Eq.~\eqref{eq:task-input}). Shared operations and invariants suggest which
+proofs may need a common intermediate property. The planner uses these
+anticipated needs to assign each specification to one module. When it
+expects cross-module reuse, it proposes where the property could be established
+given the provider's available premises and how the intended consumers
+could reach it. It may also suggest supporting lemmas and proof strategies
+for construction to explore.
+
+\smallskip
+\noindent\textbf{Consumer-oriented plan review.}
+The review asks what a proposed interface would establish for its consumer
+and when the consumer could use it. In Figure~\ref{fig:repository-reuse}(a),
+the proposed object-creation adapter assumes the creation fact the
+consumer needs. Access to that adapter alone leaves the creation
+obligation open. Even a suitable interface can arrive late: under our
+module publication gate, an unrelated open obligation in the provider can
+delay its release to downstream consumers.
+
+\begin{enumerate}
+\item \emph{Structural validation.} The framework checks that the plan assigns every fixed specification exactly once and that the dependency graph is acyclic. It then runs a native prover preflight that loads the specification declarations under their planned dependencies and contexts.
+
+\item \emph{Dependency impact analysis.} The framework follows the proposed dependencies transitively to identify each consumer's upstream providers and each provider's downstream modules and targets that may have to wait for its facts.
+
+\item \emph{Interface review.} A read-only LLM reviewer examines each consumer's anticipated needs and flags gaps in the supporting knowledge its proposed providers would supply. Where the plan identifies a candidate theorem, the reviewer compares its conclusion with the property the consumer needs and its premises with the consumer's available assumptions. It uses the dependency analysis to flag placements that could delay reuse. Each finding cites the relevant statements and
+explains the downstream consequence.
+
+\item \emph{Plan refinement.} For each finding, the planner revises the organization or dependencies, assigns supporting proof work to a module, or justifies retaining the plan. The framework checks the claimed changes, repeats structural validation after revisions, and requires follow-up review of each disposition. If any finding lacks an accepted disposition
+at the revision limit, the framework withholds approval.
+\end{enumerate}
+
+These checks validate the structure of the plan, whereas the reviewer's assessment of interface adequacy remains a heuristic judgment: an accepted disposition can assign a missing property to a module while leaving its proof open.
+The approved plan fixes specification assignments and supplies initial module dependencies. Construction inherits the open interface obligations and can draw on the planner's suggestions as proof attempts reveal which supporting lemmas to develop (\S\ref{sec:construction}). Revising a dependency later during construction requires validating the new context, and affected proofs must pass fresh checks before their facts can be reused there (\S\ref{sec:management}).

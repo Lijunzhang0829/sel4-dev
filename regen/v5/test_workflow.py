@@ -105,6 +105,79 @@ class Workflow(unittest.TestCase):
         self.assertTrue(all(j["state"]=="accepted" for j in results))
         self.assertEqual(len(json.loads((self.home / "selected.json").read_bytes())), 3)
 
+        events = [json.loads(x) for x in (self.home.parent/"timeline.jsonl").read_text().splitlines()]
+        self.assertEqual(sum(e["event_type"]=="job_abandoned" for e in events), 1)
+        completed = {e["job_id"]:e["execution_id"] for e in events if e["event_type"]=="job_finished"}
+        self.assertEqual(completed, {j["id"]:j["execution_id"] for j in results})
+        self.assertEqual(set(completed.values()), {e["execution_id"] for e in events
+                                                  if e["event_type"]=="native_started"})
+
+    def test_interrupted_selection(self):
+        self.commit(dict(c0001=candidate()))
+        path = self.home.parent/"timeline.jsonl"
+        tx = next(json.loads(line) for line in path.read_text().splitlines()
+                  if json.loads(line)["event_type"]=="selection_prepared")
+        pending = self.home/"selection.pending"
+        for expected in ("selection_committed","selection_aborted"):
+            pending.write_text(json.dumps(tx))
+            self.pm("status")
+            self.assertFalse(pending.exists())
+            self.assertEqual(json.loads(path.read_text().splitlines()[-1])["event_type"],expected)
+            tx["before"],tx["after"] = tx["after"],tx["before"]
+
+    def test_probe_killed_in_queue(self):
+        import fcntl
+        import time
+        from regen.v5.tooling.vero.isabelle import campaign_log as audit
+        # Redirect only the staged benchmark path. Exercise real CLI, lock and process exit.
+        native = self.work/"native.py"
+        native.write_text(native.read_text().replace("/task/benchmark.json", str(self.stage/"task/benchmark.json")))
+        state = self.home.parent
+        path = state/"timeline.jsonl"
+        with (state/"probe/lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with subprocess.Popen([str(self.work/"pm"),"probe","--raw"], cwd=self.work,
+                                  stdin=subprocess.DEVNULL, env=dict(os.environ,CAMPAIGN_ID="fixture",
+                                      PM_AGENT="main", PM_ATTEMPT="draft")) as proc:
+                try:
+                    until = time.monotonic()+5
+                    while not any(e.get("event_type")=="probe_queued" for e in audit.lines(path)):
+                        self.assertIsNone(proc.poll())
+                        self.assertLess(time.monotonic(),until)
+                        time.sleep(.02)
+                finally:
+                    proc.terminate()
+                    proc.wait(timeout=3)
+        events = list(audit.lines(path))
+        self.assertEqual(events[0]["attempt_id"],"draft")
+        result = audit.audit_timeline(events,{},"fixture")
+        self.assertEqual(result["unfinished"],{"probe_finished":1})
+        self.assertNotIn("probe_acquired",result["counts"])
+        self.assertFalse(result["unidentified"])
+
+    def test_environment_pair(self):
+        from regen.v5.tooling.vero.isabelle import campaign_log as audit
+        files = dict.fromkeys(["/parent-heaps/x/Semantic_Base", "/task/benchmark.json",
+                               "/work/pm","/runtime/codex","/task/PROMPT.md"],"abc")
+        baseline = dict(config=dict(threads=2), files=files, source_revision="r", image_digest="i")
+        other = {**baseline, "files":{**files,"/task/PROMPT.md":"other"}}
+        self.assertFalse(audit.pair_differences(baseline,other))
+        other["config"] = dict(threads=1)
+        other["files"]["/work/pm"] = "modified"
+        self.assertEqual(audit.pair_differences(baseline,other),["config","files"])
+        self.assertIn("missing_image_digest",audit.pair_differences(baseline,dict(other,image_digest=None)))
+
+    def test_timeline_damage(self):
+        from regen.v5.tooling.vero.isabelle import campaign_log as audit
+        event = dict(campaign_id="a", event_id="1", event_type="gate_queued", gate_id="x")
+        path = self.base/"torn"
+        path.write_text(json.dumps(event)+"\n{")
+        events = list(audit.lines(path))
+        events.extend([dict(event,event_type="gate_acquired",slot=1)]*2)
+        result = audit.audit_timeline(events, {}, "a")
+        self.assertEqual(result["unfinished"]["gate_released"], 1)
+        self.assertEqual(result["issues"], dict(torn=1,duplicate_event=2,slot_conflict=1,initial_plan=1))
+
     def test_cross_owner_report_and_visibility(self):
         self.pm("plan", "a", "b", "c")
         tasks = json.loads(self.pm("tasks"))
@@ -131,6 +204,27 @@ class Workflow(unittest.TestCase):
         self.pm("accept",run,fail=True)
         self.assertFalse((self.home/"selected.json").exists())
 
+    def test_missing_dependency_rejected_before_queue(self):
+        batch = self.work / "bad.json"
+        batch.write_text(json.dumps(dict(c0001=candidate("c0002"))))
+        self.pm("submit", batch, fail=True)
+        self.assertEqual(list((self.home/"jobs").glob("*.json")), [])
+
+    def test_partial_snapshot_survives_growth(self):
+        self.commit(dict(c0001=candidate()))
+        self.pm("build")
+        self.commit(dict(c0002=candidate("c0001")))
+        with patch.dict(os.environ, CAMPAIGN_ID="test", CAMPAIGN_SECONDS="300"), patch.object(
+                sys, "path", [str(self.stage/"tooling"), *sys.path]):
+            from regen.v5.task import agent_harness_campaign as app
+        with patch.multiple(app, STATE=self.home, TASK=self.stage/"task", LOG=self.stage/"log"):
+            expected = {"c0001", "c0002"}
+            self.assertFalse(app.verified_snapshot(expected, exact=True))
+            self.assertTrue(app.freeze_snapshot(expected))
+            cutoff = self.stage/"log/cutoff"
+            self.assertEqual(set(json.loads((cutoff/"built-selection.json").read_bytes())), {"c0001"})
+            self.assertEqual(set(json.loads((cutoff/"selected.json").read_bytes())), expected)
+
     def test_snapshot(self):
         self.commit(dict(c0001=candidate()))
         self.pm("build")
@@ -143,6 +237,72 @@ class Workflow(unittest.TestCase):
             self.assertFalse(app.verified_snapshot({"c0001"}))
             (self.home/"built/Goal_c0001.thy").unlink()
             self.assertFalse(app.freeze_snapshot({"c0001"}))
+
+    def test_resume_rebinds_existing_threads_before_cli_start(self):
+        from regen.v5.tooling.vero.isabelle.response_usage import ResponseUsageCollector
+        from regen.v5.tooling.vero.isabelle.telemetry import EventLog
+        log = EventLog(self.base/"metrics", {"schema_version":1, "run_id":"resume"})
+        sessions = self.base/"sessions"
+        sessions.mkdir()
+        for i in (1, 2):
+            log.emit("invocation_started", event_id=f"start:{i}", timestamp=i*10, invocation_id=str(i))
+            for thread in ("root", "child"):
+                path = sessions/(thread+".jsonl")
+                with path.open("a") as f:
+                    if i == 1:
+                        source = {} if thread=="root" else {"parent_thread_id":"root"}
+                        print(json.dumps(dict(type="session_meta", payload=dict(id=thread, source=source))),file=f)
+                    payload = dict(thread_id=thread, response_id=f"{thread}-{i}", usage=dict(
+                        input_tokens=2, output_tokens=1, total_tokens=3))
+                    print(json.dumps(dict(type="token_usage_record", timestamp=i*10+1, payload=payload)),file=f)
+            cli = self.base/"cli"
+            cli.write_text('{"type":"thread.started","thread_id":"root"}\n' if i==1 else "")
+            collector = ResponseUsageCollector(log, codex_home=self.base, cli_events=cli,
+                invocation_id=str(i), model="test", reasoning_effort="medium", exclusive_home=True)
+            collector.poll()
+            collector.poll()
+            self.assertEqual(collector.summary()["usage"]["total_tokens"], 6)
+            self.assertEqual({r["role"] for r in collector.records.values()}, {"repository_agent", "subagent"})
+
+        from regen.v5.tooling.vero.isabelle import campaign_log as audit
+        for _ in range(2):
+            report, checks = audit.finalize(log,self.base,self.base,self.home,15)
+            self.assertEqual(report["known_usage"]["total_tokens"],12)
+            self.assertEqual(report["after_deadline"]["total_tokens"],6)
+            self.assertFalse(any(checks["session_diff"].values()))
+            self.assertTrue(checks["projection_ok"])
+        with (log.directory/"events.jsonl").open("a") as f:
+            f.write("{")
+        self.assertFalse(audit.finalize(log,self.base,self.base,self.home,15)[1]["projection_ok"])
+
+    def test_probe_aux_boundary(self):
+        import runpy
+        from regen.v5.work import native
+        arch = "context begin interpretation Arch ."
+        aux = self.base / "local"
+        aux.write_text('lemma local_fact: "True" by simp')
+        proof = self.base / "body"
+        proof.write_text("by simp")
+        with patch.dict(sys.modules, native=native):
+            main = runpy.run_path(str(self.work/"probe"))["main"]
+        for depth, raw, split in [(0, False, True), (1, False, True),
+                                  (2, False, False), (1, True, False)]:
+            argv = ["probe", "c0001", str(proof), "--aux", str(aux)]
+            if raw:
+                argv.append("--raw")
+            with patch.object(native.tr, "ROOT", self.work), patch.object(sys, "argv", argv), patch.dict(main.__globals__, ROOT=self.work), \
+                 patch.dict(main.__globals__, Inventory=lambda: self), \
+                 patch.object(self, "contract", create=True, return_value=dict(
+                     context=[arch]*depth, statement='lemma target: "True"')), \
+                 patch("uuid.uuid4") as token:
+                token.return_value.hex = "run%d%d" % (depth, raw)
+                # The test has no server. Inspect the serialized request before dispatch.
+                with self.assertRaises(FileNotFoundError):
+                    main()
+                body = (self.work/"state/probe"/token.return_value.hex/"input").read_text()
+                self.assertEqual(chr(1) in body, split)
+                if depth == 2:
+                    self.assertIn(arch+"\n"+aux.read_text(), body)
 
     def test_inventory_isolation(self):
         self.assertNotIn("secret", (self.stage/"task/benchmark.json").read_text())

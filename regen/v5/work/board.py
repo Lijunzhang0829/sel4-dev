@@ -12,7 +12,7 @@ import sys
 import time
 import uuid
 
-from native import Inventory, ROOT, atomic, digest, encode, require
+from native import tr, Inventory, ROOT, atomic, digest, encode, require
 
 WORD = re.compile(r"[a-zA-Z][a-zA-Z0-9']+")
 LEMMA = re.compile(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)")
@@ -76,7 +76,7 @@ class Board:
             if action == "plan":
                 require(not owners, "Already planned. Use assign for transfers")
                 data["owners"] = plan(self.inv.spec["contracts"], workers)
-                event["workers"] = workers
+                event.update(workers=workers, plan_hash=tr.fingerprint(data["owners"]), scope=self.inv.scope)
             else:
                 require(owners and worker in data["events"][0]["workers"], "Unknown worker")
                 if action == "assign":
@@ -89,6 +89,9 @@ class Board:
                     require(owners[k] == worker and k not in selected, "Expected own open task")
                     require(text.strip(), "Empty draft")
                     version = digest(text.encode())
+                    archive = self.inv.home / "drafts"
+                    archive.mkdir(exist_ok=True)
+                    atomic(archive / (version+".json"), text)
                     data["drafts"][k] = dict(version=version, seq=event["seq"], text=text)
                     event["version"] = version
                 elif action == "need":
@@ -104,6 +107,7 @@ class Board:
                     raise ValueError("Unknown board action")
             data["events"].append(event)
             atomic(self.file, data)
+            tr.emit("board_"+action, target_ids=list(ids), **{k:v for k,v in event.items() if k not in ("text","reason")})
             return event
 
     def tasks(self, worker=None):
@@ -156,7 +160,7 @@ class Board:
         cross = [(k, dep) for k, dep in pairs if k in owners and dep in owners
                  and owners[k] != owners[dep]]
         timings = {}
-        for log in (self.inv.log, ROOT / "state/probe/probes.jsonl"):
+        for log in (self.inv.log, ROOT / "state/probe/probes.jsonl", ROOT / "state/probe-long/probes.jsonl"):
             if not log.exists():
                 continue
             starts = {}
@@ -175,10 +179,13 @@ class Board:
                     bucket["results"][row["status"]] += 1
                     if op == "probe":
                         start = starts[row["run"]]
-                        bucket["seconds"] += row["time"] - start["time"]
-                        bucket["queue_seconds"] = bucket.get("queue_seconds", 0) + start["time"] - start["queued"]
+                        bucket["seconds"] += row.get("seconds", row["time"] - start["time"])
+                        bucket["queue_seconds"] = bucket.get("queue_seconds", 0) + start.get("wait_seconds", start["time"] - start["queued"])
                     else:
                         bucket["seconds"] += row["seconds"]
+                        for metric in ("target_seconds", "dependency_seconds"):
+                            if metric in row:
+                                bucket[metric] = bucket.get(metric, 0) + row[metric]
         return dict(total=len(self.inv.by_id), selected=len(selected),
                     by_current_owner=Counter(owners.get(k, "unassigned") for k in selected),
                     named_lemma_declarations=sum(len(LEMMA.findall(x["aux"])) for x in selected.values()),
@@ -188,13 +195,52 @@ class Board:
                     jobs=Counter(j["state"] for j in self.poll([], 0)), timings=timings,
                     built_link=self.inv.built.is_symlink(), independent_audit="pending")
 
+    def advise(self):
+        """Return bounded options. Only the coordinator can act on the advice."""
+        require(os.getenv("PM_ARM", "proofmason") == "proofmason", "Advice disabled for baseline")
+        tasks = self.tasks()
+        jobs = self.poll([], 0)
+        pending = [j for j in jobs if j["state"] in ("running","queued")]
+        backlog = [j for j in pending if j["state"]=="queued" and not j.get("attempts")]
+        oldest = max([0] + [int(time.time()-j["submitted"]) for j in backlog])
+        advice = []
+        if oldest >= 60 or len(backlog) >= 3:
+            advice.append("group_shared_imports")
+            if os.getenv("PM_CHECKER_POLICY") != "fixed-cold" and not (self.inv.home/"service.json").exists():
+                advice.append("consider_resident")
+        busy = {k for j in pending for k in j["targets"]}
+        demand = sorted((t for t in tasks if t["requested_by"]),
+                        key=lambda t:-len(t["requested_by"]))
+        if demand:
+            advice.append("prioritize_requested_providers")
+        if any(len(t["requested_by"]) >= 2 for t in demand):
+            advice.append("consider_shared_draft")
+        workers = set(self.read()["owners"].values())
+        idle = sorted(workers-{t["owner"] for t in tasks})
+        transfer = [t["id"] for t in tasks if not t["waiting"] and t["id"] not in busy] if idle else []
+        if transfer:
+            advice.append("consider_transfer")
+        report = dict(options=advice, queued=len(backlog), oldest_s=oldest,
+                      providers=[t["id"] for t in demand[:5]], idle=idle,
+                      transferable=transfer[:5], open_tasks=len(tasks))
+        tr.emit("management_advice", **report)
+        return report
+
     def submit(self, targets, timeout, resident):
+        require(not resident or os.getenv("PM_CHECKER_POLICY") != "fixed-cold", "Cold checks only")
         require(isinstance(targets, dict) and targets and timeout > 0, "Expected batch and timeout")
         for k in targets:
             self.inv.contract(k)
+        entries = self.inv.selected()
+        entries.update(targets)
+        self.inv.sources(entries, sorted(targets))
         job = digest(encode([self.inv.spec["benchmark_id"], targets, timeout, resident, uuid.uuid4().hex]))
         path = self.jobs / (job + ".json")
-        atomic(path, dict(id=job, state="queued", inputs=targets, submitted=time.time(),
+        actor = tr.identity()
+        attempt = actor["attempt_id"] or job
+        tr.emit("job_submitted", job_id=job, attempt_id=attempt, target_ids=sorted(targets),
+                candidate=digest(encode(targets)), resident=resident, owner_at_submit=tr.owners(self.inv.home,targets))
+        atomic(path, dict(id=job, submitter=actor, attempt_id=attempt, state="queued", inputs=targets, submitted=time.time(),
                           timeout=timeout, resident=resident))
         return job
 
@@ -210,25 +256,53 @@ class Board:
                 job = json.loads(path.read_bytes())
                 if job["state"] not in ("queued", "running"):
                     continue
-                job.update(state="running", started=time.time(), attempts=job.get("attempts", 0)+1)
+                if time.time() < job.get("retry_at", 0):
+                    continue
+                if job["state"] == "running":
+                    tr.emit("job_abandoned", job_id=job["id"], execution_id=job.get("execution_id"))
+                execution = uuid.uuid4().hex
+                job.pop("run", None)
+                job.update(execution_id=execution, state="running", started=time.time(), attempts=job.get("attempts", 0)+1)
                 atomic(path, job)
+                fields = dict(job_id=job["id"], execution_id=execution,
+                              attempt_id=job.get("attempt_id", job["id"]),
+                              target_ids=sorted(job["inputs"]), submitter=job.get("submitter"))
+                tr.emit("job_claimed", **fields, number=job["attempts"],
+                        age_s=job["started"]-job["submitted"],
+                        first_claim=job["attempts"] == 1,
+                        queue_wait_s=(job["started"]-job["submitted"] if job["attempts"] == 1 else None),
+                        retry_wait_s=(max(0, job["started"]-job["retry_at"]) if "retry_at" in job else None))
+                env = dict(os.environ, PM_JOB=job["id"], PM_EXECUTION=execution,
+                           PM_ATTEMPT=fields["attempt_id"])
                 cmd = [sys.executable, str(ROOT / "native.py")]
                 if self.inv.scope == "synthetic":
                     cmd.append("--synthetic")
                 check = cmd + ["check-batch", "-", "--timeout", str(job["timeout"])]
                 if job["resident"]:
                     check.append("--resident")
-                result = subprocess.run(check, input=encode(job["inputs"]), capture_output=True)
+                tr.emit("job_started", **fields, resident=job["resident"])
+                result = subprocess.run(check, env=env, input=encode(job["inputs"]), capture_output=True)
                 run = result.stdout.decode(errors="replace").partition(" ")[0]
                 if re.fullmatch("[a-f0-9]{32}", run):
                     job["run"] = run
+                tr.emit("job_checked", **fields, native_run_id=job.get("run"), returncode=result.returncode)
+                if result.returncode and "run" in job:
+                    receipt = self.inv.runs/run/"result.json"
+                    failure = json.loads(receipt.read_bytes()).get("infrastructure_error") if receipt.exists() else None
+                    if failure and job["attempts"] < 3:
+                        job.setdefault("retries", []).append(dict(run=run, error=failure, execution=execution))
+                        job.update(state="queued", retry_at=time.time()+2**job["attempts"])
+                        atomic(path, job)
+                        tr.emit("job_retry", **fields, native_run_id=run, reason=failure, retry_at=job["retry_at"])
+                        return job["id"]
                 if not result.returncode and "run" in job:
-                    result = subprocess.run(cmd + ["accept", run], capture_output=True)
+                    result = subprocess.run(cmd + ["accept", run], capture_output=True, env=env)
                     job["state"] = "conflict" if result.returncode else "accepted"
                 else:
                     job["state"] = "failed"
                 job.update(finished=time.time(), diagnostic=result.stderr.decode(errors="replace")[-1500:])
                 atomic(path, job)
+                tr.emit("job_finished", **fields, native_run_id=job.get("run"), status=job["state"])
                 return job["id"]
         return None
 
@@ -247,6 +321,7 @@ def main():
     parser.add_argument("--synthetic", action="store_true")
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("report")
+    sub.add_parser("advise")
     sub.add_parser("plan").add_argument("workers", nargs="+")
     sub.add_parser("tasks").add_argument("worker", nargs="?")
     sub.add_parser("events").add_argument("--since", type=int, default=0)
@@ -267,6 +342,13 @@ def main():
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--target")
     p.add_argument("--limit", type=int, default=6)
+    p = sub.add_parser("decision")
+    p.add_argument("target")
+    p.add_argument("provider")
+    p.add_argument("choice", choices=["import","template","local","reject","draft"])
+    p.add_argument("--name")
+    p.add_argument("--version")
+    p.add_argument("--reason", choices=["simple","context","available","pending","mismatch","unknown"], default="unknown")
     p = sub.add_parser("draft")
     p.add_argument("id")
     p.add_argument("version")
@@ -283,17 +365,33 @@ def main():
     a = parser.parse_args()
     board = Board(Inventory(a.synthetic))
     op = a.action
-    if op == "report":
+    if op == "advise":
+        answer = board.advise()
+    elif op == "report":
         answer = board.report()
     elif op == "tasks":
         answer = board.tasks(a.worker)
     elif op == "events":
         answer = board.read()["events"][a.since:]
     elif op == "find":
+        start = time.monotonic()
         answer = board.find(a.query, a.target, a.limit)
+        with (board.inv.home / "retrieval.jsonl").open("a") as log:
+            print(json.dumps(dict(time=time.time(), seconds=time.monotonic()-start,
+                                  target=a.target, hits=[h["id"] for h in answer],
+                                  output_bytes=len(json.dumps(answer, ensure_ascii=False).encode()))), file=log)
+        tr.emit("retrieved", target_ids=[a.target] if a.target else [],
+                query_hash=digest(a.query.encode()), hits=[{k:h[k] for k in
+                ("id","name","version","state","score")} for h in answer])
+    elif op == "decision":
+        board.inv.contract(a.target)
+        board.inv.contract(a.provider)
+        answer = tr.emit("helper_decision", target_ids=[a.target], provider=a.provider,
+                         choice=a.choice, reason=a.reason, name=a.name, version=a.version, source="declared")
     elif op == "draft":
         draft = board.read()["drafts"][a.id]
         require(a.version == draft["version"], "Draft changed. Refresh find")
+        tr.emit("draft_read", provider=a.id, version=a.version)
         print(draft["text"], end="")
         return
     elif op == "submit":

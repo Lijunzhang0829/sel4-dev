@@ -1,0 +1,787 @@
+name 00texlive.installation
+category TLCore
+depend opt_location:https://mirror.ctan.org/systems/texlive/tlnet
+depend setting_available_architectures:
+depend setting_usertree:1
+
+name breakurl
+category Package
+revision 79618
+shortdesc Line-breakable \url-like links in hyperref when compiling via dvips/ps2pdf
+longdesc This package provides a command much like hyperref's \url that
+longdesc typesets a URL using a typewriter-like font. However, if the
+longdesc dvips driver is being used, the original \url doesn't allow
+longdesc line breaks in the middle of the created link: the link comes
+longdesc in one atomic piece. This package allows such line breaks in
+longdesc the generated links.
+containersize 3096
+containerchecksum 5ef3e83e5d4c7665c3521692337cf1367fe108050444b2a8f33551af20932739bb970bfafd4fd28fad10ee6d8d9ea6d2518098510cc7ef837aa59de16a7f74f4
+doccontainersize 107520
+doccontainerchecksum 307945c749a4a8f3d63b8e6367c43aa044d5c1ddf140e24f60b14b270688281154bd9cd18c8f1c4104daf6aef8075dedab35c2a86973a65c48dfb40e80d2f5b8
+srccontainersize 10328
+srccontainerchecksum dd55bf2f0b6d5f311c69bfcc9dc3f0f2783433132171a9b0c16f7053a89ba8c755a4c1a8a9add43cc4f7e53729e9d484d76a1620a4f3551c8da3525ca0abcf24
+runfiles size=3
+ tex/latex/breakurl/breakurl.sty
+catalogue-also hyperref
+catalogue-ctan /macros/latex/contrib/breakurl
+catalogue-license lppl1.2
+catalogue-topics hyper tagged-pdf-incompatible
+catalogue-version 1.40
+
+name courier
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap ucr.map
+containersize 481072
+containerchecksum ee1362c4cfc812f733caa3e110703da940b2baeaa64e9d55592d281b1d45c028f16dbd34d763eb34c3cc5c0468db80ae32ce0c70fe129f06bdc0f2c6e00c2586
+runfiles size=291
+ dvips/courier/config.ucr
+ fonts/afm/adobe/courier/pcrb8a.afm
+ fonts/afm/adobe/courier/pcrbo8a.afm
+ fonts/afm/adobe/courier/pcrr8a.afm
+ fonts/afm/adobe/courier/pcrro8a.afm
+ fonts/afm/urw/courier/ucrb8a.afm
+ fonts/afm/urw/courier/ucrbo8a.afm
+ fonts/afm/urw/courier/ucrr8a.afm
+ fonts/afm/urw/courier/ucrro8a.afm
+ fonts/map/dvips/courier/ucr.map
+ fonts/tfm/adobe/courier/pcrb.tfm
+ fonts/tfm/adobe/courier/pcrb7t.tfm
+ fonts/tfm/adobe/courier/pcrb8c.tfm
+ fonts/tfm/adobe/courier/pcrb8r.tfm
+ fonts/tfm/adobe/courier/pcrb8t.tfm
+ fonts/tfm/adobe/courier/pcrbc.tfm
+ fonts/tfm/adobe/courier/pcrbc7t.tfm
+ fonts/tfm/adobe/courier/pcrbc8t.tfm
+ fonts/tfm/adobe/courier/pcrbo.tfm
+ fonts/tfm/adobe/courier/pcrbo7t.tfm
+ fonts/tfm/adobe/courier/pcrbo8c.tfm
+ fonts/tfm/adobe/courier/pcrbo8r.tfm
+ fonts/tfm/adobe/courier/pcrbo8t.tfm
+ fonts/tfm/adobe/courier/pcrr.tfm
+ fonts/tfm/adobe/courier/pcrr7t.tfm
+ fonts/tfm/adobe/courier/pcrr8c.tfm
+ fonts/tfm/adobe/courier/pcrr8r.tfm
+ fonts/tfm/adobe/courier/pcrr8t.tfm
+ fonts/tfm/adobe/courier/pcrrc.tfm
+ fonts/tfm/adobe/courier/pcrrc7t.tfm
+ fonts/tfm/adobe/courier/pcrrc8t.tfm
+ fonts/tfm/adobe/courier/pcrro.tfm
+ fonts/tfm/adobe/courier/pcrro7t.tfm
+ fonts/tfm/adobe/courier/pcrro8c.tfm
+ fonts/tfm/adobe/courier/pcrro8r.tfm
+ fonts/tfm/adobe/courier/pcrro8t.tfm
+ fonts/tfm/urw35vf/courier/ucrb7t.tfm
+ fonts/tfm/urw35vf/courier/ucrb8c.tfm
+ fonts/tfm/urw35vf/courier/ucrb8r.tfm
+ fonts/tfm/urw35vf/courier/ucrb8t.tfm
+ fonts/tfm/urw35vf/courier/ucrbc7t.tfm
+ fonts/tfm/urw35vf/courier/ucrbc8t.tfm
+ fonts/tfm/urw35vf/courier/ucrbo7t.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8c.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8r.tfm
+ fonts/tfm/urw35vf/courier/ucrbo8t.tfm
+ fonts/tfm/urw35vf/courier/ucrr7t.tfm
+ fonts/tfm/urw35vf/courier/ucrr8c.tfm
+ fonts/tfm/urw35vf/courier/ucrr8r.tfm
+ fonts/tfm/urw35vf/courier/ucrr8t.tfm
+ fonts/tfm/urw35vf/courier/ucrrc7t.tfm
+ fonts/tfm/urw35vf/courier/ucrrc8t.tfm
+ fonts/tfm/urw35vf/courier/ucrro7t.tfm
+ fonts/tfm/urw35vf/courier/ucrro8c.tfm
+ fonts/tfm/urw35vf/courier/ucrro8r.tfm
+ fonts/tfm/urw35vf/courier/ucrro8t.tfm
+ fonts/type1/adobe/courier/pcrb8a.pfb
+ fonts/type1/adobe/courier/pcrbi8a.pfb
+ fonts/type1/adobe/courier/pcrbo8a.pfb
+ fonts/type1/adobe/courier/pcri8a.pfb
+ fonts/type1/adobe/courier/pcrr8a.pfb
+ fonts/type1/adobe/courier/pcrro8a.pfb
+ fonts/type1/urw/courier/ucrb8a.pfb
+ fonts/type1/urw/courier/ucrb8a.pfm
+ fonts/type1/urw/courier/ucrbo8a.pfb
+ fonts/type1/urw/courier/ucrbo8a.pfm
+ fonts/type1/urw/courier/ucrr8a.pfb
+ fonts/type1/urw/courier/ucrr8a.pfm
+ fonts/type1/urw/courier/ucrro8a.pfb
+ fonts/type1/urw/courier/ucrro8a.pfm
+ fonts/vf/adobe/courier/pcrb.vf
+ fonts/vf/adobe/courier/pcrb7t.vf
+ fonts/vf/adobe/courier/pcrb8c.vf
+ fonts/vf/adobe/courier/pcrb8t.vf
+ fonts/vf/adobe/courier/pcrbc.vf
+ fonts/vf/adobe/courier/pcrbc7t.vf
+ fonts/vf/adobe/courier/pcrbc8t.vf
+ fonts/vf/adobe/courier/pcrbo.vf
+ fonts/vf/adobe/courier/pcrbo7t.vf
+ fonts/vf/adobe/courier/pcrbo8c.vf
+ fonts/vf/adobe/courier/pcrbo8t.vf
+ fonts/vf/adobe/courier/pcrr.vf
+ fonts/vf/adobe/courier/pcrr7t.vf
+ fonts/vf/adobe/courier/pcrr8c.vf
+ fonts/vf/adobe/courier/pcrr8t.vf
+ fonts/vf/adobe/courier/pcrrc.vf
+ fonts/vf/adobe/courier/pcrrc7t.vf
+ fonts/vf/adobe/courier/pcrrc8t.vf
+ fonts/vf/adobe/courier/pcrro.vf
+ fonts/vf/adobe/courier/pcrro7t.vf
+ fonts/vf/adobe/courier/pcrro8c.vf
+ fonts/vf/adobe/courier/pcrro8t.vf
+ fonts/vf/urw35vf/courier/ucrb7t.vf
+ fonts/vf/urw35vf/courier/ucrb8c.vf
+ fonts/vf/urw35vf/courier/ucrb8t.vf
+ fonts/vf/urw35vf/courier/ucrbc7t.vf
+ fonts/vf/urw35vf/courier/ucrbc8t.vf
+ fonts/vf/urw35vf/courier/ucrbo7t.vf
+ fonts/vf/urw35vf/courier/ucrbo8c.vf
+ fonts/vf/urw35vf/courier/ucrbo8t.vf
+ fonts/vf/urw35vf/courier/ucrr7t.vf
+ fonts/vf/urw35vf/courier/ucrr8c.vf
+ fonts/vf/urw35vf/courier/ucrr8t.vf
+ fonts/vf/urw35vf/courier/ucrrc7t.vf
+ fonts/vf/urw35vf/courier/ucrrc8t.vf
+ fonts/vf/urw35vf/courier/ucrro7t.vf
+ fonts/vf/urw35vf/courier/ucrro8c.vf
+ fonts/vf/urw35vf/courier/ucrro8t.vf
+ tex/latex/courier/8rucr.fd
+ tex/latex/courier/omlucr.fd
+ tex/latex/courier/omsucr.fd
+ tex/latex/courier/ot1ucr.fd
+ tex/latex/courier/t1ucr.fd
+ tex/latex/courier/ts1ucr.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+
+name helvetic
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap uhv.map
+containersize 539616
+containerchecksum 931f91344575e545590c1ab037c094ae1bb3cad8b81d8dcdf28fce87b237c1013d20e841cc1fd334c488ad0c6a08b82c7fdaa14ec162f55c31df780c7a3bb849
+runfiles size=594
+ dvips/helvetic/config.uhv
+ fonts/afm/adobe/helvetic/phvb8a.afm
+ fonts/afm/adobe/helvetic/phvb8an.afm
+ fonts/afm/adobe/helvetic/phvbo8a.afm
+ fonts/afm/adobe/helvetic/phvbo8an.afm
+ fonts/afm/adobe/helvetic/phvr8a.afm
+ fonts/afm/adobe/helvetic/phvr8an.afm
+ fonts/afm/adobe/helvetic/phvro8a.afm
+ fonts/afm/adobe/helvetic/phvro8an.afm
+ fonts/afm/urw/helvetic/uhvb8a.afm
+ fonts/afm/urw/helvetic/uhvb8ac.afm
+ fonts/afm/urw/helvetic/uhvbo8a.afm
+ fonts/afm/urw/helvetic/uhvbo8ac.afm
+ fonts/afm/urw/helvetic/uhvr8a.afm
+ fonts/afm/urw/helvetic/uhvr8ac.afm
+ fonts/afm/urw/helvetic/uhvro8a.afm
+ fonts/afm/urw/helvetic/uhvro8ac.afm
+ fonts/map/dvips/helvetic/uhv.map
+ fonts/tfm/adobe/helvetic/phvb.tfm
+ fonts/tfm/adobe/helvetic/phvb7t.tfm
+ fonts/tfm/adobe/helvetic/phvb7tn.tfm
+ fonts/tfm/adobe/helvetic/phvb8c.tfm
+ fonts/tfm/adobe/helvetic/phvb8cn.tfm
+ fonts/tfm/adobe/helvetic/phvb8r.tfm
+ fonts/tfm/adobe/helvetic/phvb8rn.tfm
+ fonts/tfm/adobe/helvetic/phvb8t.tfm
+ fonts/tfm/adobe/helvetic/phvb8tn.tfm
+ fonts/tfm/adobe/helvetic/phvbc.tfm
+ fonts/tfm/adobe/helvetic/phvbc7t.tfm
+ fonts/tfm/adobe/helvetic/phvbc7tn.tfm
+ fonts/tfm/adobe/helvetic/phvbc8t.tfm
+ fonts/tfm/adobe/helvetic/phvbc8tn.tfm
+ fonts/tfm/adobe/helvetic/phvbo.tfm
+ fonts/tfm/adobe/helvetic/phvbo7t.tfm
+ fonts/tfm/adobe/helvetic/phvbo7tn.tfm
+ fonts/tfm/adobe/helvetic/phvbo8c.tfm
+ fonts/tfm/adobe/helvetic/phvbo8cn.tfm
+ fonts/tfm/adobe/helvetic/phvbo8r.tfm
+ fonts/tfm/adobe/helvetic/phvbo8rn.tfm
+ fonts/tfm/adobe/helvetic/phvbo8t.tfm
+ fonts/tfm/adobe/helvetic/phvbo8tn.tfm
+ fonts/tfm/adobe/helvetic/phvbon.tfm
+ fonts/tfm/adobe/helvetic/phvbrn.tfm
+ fonts/tfm/adobe/helvetic/phvr.tfm
+ fonts/tfm/adobe/helvetic/phvr7t.tfm
+ fonts/tfm/adobe/helvetic/phvr7tn.tfm
+ fonts/tfm/adobe/helvetic/phvr8c.tfm
+ fonts/tfm/adobe/helvetic/phvr8cn.tfm
+ fonts/tfm/adobe/helvetic/phvr8r.tfm
+ fonts/tfm/adobe/helvetic/phvr8rn.tfm
+ fonts/tfm/adobe/helvetic/phvr8t.tfm
+ fonts/tfm/adobe/helvetic/phvr8tn.tfm
+ fonts/tfm/adobe/helvetic/phvrc.tfm
+ fonts/tfm/adobe/helvetic/phvrc7t.tfm
+ fonts/tfm/adobe/helvetic/phvrc7tn.tfm
+ fonts/tfm/adobe/helvetic/phvrc8t.tfm
+ fonts/tfm/adobe/helvetic/phvrc8tn.tfm
+ fonts/tfm/adobe/helvetic/phvro.tfm
+ fonts/tfm/adobe/helvetic/phvro7t.tfm
+ fonts/tfm/adobe/helvetic/phvro7tn.tfm
+ fonts/tfm/adobe/helvetic/phvro8c.tfm
+ fonts/tfm/adobe/helvetic/phvro8cn.tfm
+ fonts/tfm/adobe/helvetic/phvro8r.tfm
+ fonts/tfm/adobe/helvetic/phvro8rn.tfm
+ fonts/tfm/adobe/helvetic/phvro8t.tfm
+ fonts/tfm/adobe/helvetic/phvro8tn.tfm
+ fonts/tfm/adobe/helvetic/phvron.tfm
+ fonts/tfm/adobe/helvetic/phvrrn.tfm
+ fonts/tfm/monotype/helvetic/arb10u.tfm
+ fonts/tfm/monotype/helvetic/arb2n.tfm
+ fonts/tfm/monotype/helvetic/arb7j.tfm
+ fonts/tfm/monotype/helvetic/arb8u.tfm
+ fonts/tfm/monotype/helvetic/arb9t.tfm
+ fonts/tfm/monotype/helvetic/ari10u.tfm
+ fonts/tfm/monotype/helvetic/ari2n.tfm
+ fonts/tfm/monotype/helvetic/ari7j.tfm
+ fonts/tfm/monotype/helvetic/ari8u.tfm
+ fonts/tfm/monotype/helvetic/ari9t.tfm
+ fonts/tfm/monotype/helvetic/arj10u.tfm
+ fonts/tfm/monotype/helvetic/arj2n.tfm
+ fonts/tfm/monotype/helvetic/arj7j.tfm
+ fonts/tfm/monotype/helvetic/arj8u.tfm
+ fonts/tfm/monotype/helvetic/arj9t.tfm
+ fonts/tfm/monotype/helvetic/arr10u.tfm
+ fonts/tfm/monotype/helvetic/arr2n.tfm
+ fonts/tfm/monotype/helvetic/arr7j.tfm
+ fonts/tfm/monotype/helvetic/arr8u.tfm
+ fonts/tfm/monotype/helvetic/arr9t.tfm
+ fonts/tfm/monotype/helvetic/mhvb.tfm
+ fonts/tfm/monotype/helvetic/mhvb8t.tfm
+ fonts/tfm/monotype/helvetic/mhvbi.tfm
+ fonts/tfm/monotype/helvetic/mhvbi8t.tfm
+ fonts/tfm/monotype/helvetic/mhvr.tfm
+ fonts/tfm/monotype/helvetic/mhvr8t.tfm
+ fonts/tfm/monotype/helvetic/mhvri.tfm
+ fonts/tfm/monotype/helvetic/mhvri8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8cn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8rn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvb8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbc7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbc7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbc8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbc8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbi7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbi8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbi8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbi8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8cn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8rn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvbo8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8cn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8rn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvr8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvrc7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvrc7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvrc8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvrc8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8cn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8rn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvri8tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro7t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro7tn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8c.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8cn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8r.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8rn.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8t.tfm
+ fonts/tfm/urw35vf/helvetic/uhvro8tn.tfm
+ fonts/type1/urw/helvetic/uhvb8a.pfb
+ fonts/type1/urw/helvetic/uhvb8a.pfm
+ fonts/type1/urw/helvetic/uhvb8ac.pfb
+ fonts/type1/urw/helvetic/uhvb8ac.pfm
+ fonts/type1/urw/helvetic/uhvbo8a.pfb
+ fonts/type1/urw/helvetic/uhvbo8a.pfm
+ fonts/type1/urw/helvetic/uhvbo8ac.pfb
+ fonts/type1/urw/helvetic/uhvbo8ac.pfm
+ fonts/type1/urw/helvetic/uhvr8a-105.pfb
+ fonts/type1/urw/helvetic/uhvr8a.pfb
+ fonts/type1/urw/helvetic/uhvr8a.pfm
+ fonts/type1/urw/helvetic/uhvr8ac.pfb
+ fonts/type1/urw/helvetic/uhvr8ac.pfm
+ fonts/type1/urw/helvetic/uhvro8a-105.pfb
+ fonts/type1/urw/helvetic/uhvro8a.pfb
+ fonts/type1/urw/helvetic/uhvro8a.pfm
+ fonts/type1/urw/helvetic/uhvro8ac.pfb
+ fonts/type1/urw/helvetic/uhvro8ac.pfm
+ fonts/vf/adobe/helvetic/phvb.vf
+ fonts/vf/adobe/helvetic/phvb7t.vf
+ fonts/vf/adobe/helvetic/phvb7tn.vf
+ fonts/vf/adobe/helvetic/phvb8c.vf
+ fonts/vf/adobe/helvetic/phvb8cn.vf
+ fonts/vf/adobe/helvetic/phvb8t.vf
+ fonts/vf/adobe/helvetic/phvb8tn.vf
+ fonts/vf/adobe/helvetic/phvbc.vf
+ fonts/vf/adobe/helvetic/phvbc7t.vf
+ fonts/vf/adobe/helvetic/phvbc7tn.vf
+ fonts/vf/adobe/helvetic/phvbc8t.vf
+ fonts/vf/adobe/helvetic/phvbc8tn.vf
+ fonts/vf/adobe/helvetic/phvbo.vf
+ fonts/vf/adobe/helvetic/phvbo7t.vf
+ fonts/vf/adobe/helvetic/phvbo7tn.vf
+ fonts/vf/adobe/helvetic/phvbo8c.vf
+ fonts/vf/adobe/helvetic/phvbo8cn.vf
+ fonts/vf/adobe/helvetic/phvbo8t.vf
+ fonts/vf/adobe/helvetic/phvbo8tn.vf
+ fonts/vf/adobe/helvetic/phvbon.vf
+ fonts/vf/adobe/helvetic/phvbrn.vf
+ fonts/vf/adobe/helvetic/phvr.vf
+ fonts/vf/adobe/helvetic/phvr7t.vf
+ fonts/vf/adobe/helvetic/phvr7tn.vf
+ fonts/vf/adobe/helvetic/phvr8c.vf
+ fonts/vf/adobe/helvetic/phvr8cn.vf
+ fonts/vf/adobe/helvetic/phvr8t.vf
+ fonts/vf/adobe/helvetic/phvr8tn.vf
+ fonts/vf/adobe/helvetic/phvrc.vf
+ fonts/vf/adobe/helvetic/phvrc7t.vf
+ fonts/vf/adobe/helvetic/phvrc7tn.vf
+ fonts/vf/adobe/helvetic/phvrc8t.vf
+ fonts/vf/adobe/helvetic/phvrc8tn.vf
+ fonts/vf/adobe/helvetic/phvro.vf
+ fonts/vf/adobe/helvetic/phvro7t.vf
+ fonts/vf/adobe/helvetic/phvro7tn.vf
+ fonts/vf/adobe/helvetic/phvro8c.vf
+ fonts/vf/adobe/helvetic/phvro8cn.vf
+ fonts/vf/adobe/helvetic/phvro8t.vf
+ fonts/vf/adobe/helvetic/phvro8tn.vf
+ fonts/vf/adobe/helvetic/phvron.vf
+ fonts/vf/adobe/helvetic/phvrrn.vf
+ fonts/vf/monotype/helvetic/mhvb.vf
+ fonts/vf/monotype/helvetic/mhvb8t.vf
+ fonts/vf/monotype/helvetic/mhvbi.vf
+ fonts/vf/monotype/helvetic/mhvbi8t.vf
+ fonts/vf/monotype/helvetic/mhvr.vf
+ fonts/vf/monotype/helvetic/mhvr8t.vf
+ fonts/vf/monotype/helvetic/mhvri.vf
+ fonts/vf/monotype/helvetic/mhvri8t.vf
+ fonts/vf/urw35vf/helvetic/uhvb7t.vf
+ fonts/vf/urw35vf/helvetic/uhvb7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvb8c.vf
+ fonts/vf/urw35vf/helvetic/uhvb8cn.vf
+ fonts/vf/urw35vf/helvetic/uhvb8t.vf
+ fonts/vf/urw35vf/helvetic/uhvb8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvbc7t.vf
+ fonts/vf/urw35vf/helvetic/uhvbc7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvbc8t.vf
+ fonts/vf/urw35vf/helvetic/uhvbc8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvbi7t.vf
+ fonts/vf/urw35vf/helvetic/uhvbi8c.vf
+ fonts/vf/urw35vf/helvetic/uhvbi8t.vf
+ fonts/vf/urw35vf/helvetic/uhvbo7t.vf
+ fonts/vf/urw35vf/helvetic/uhvbo7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvbo8c.vf
+ fonts/vf/urw35vf/helvetic/uhvbo8cn.vf
+ fonts/vf/urw35vf/helvetic/uhvbo8t.vf
+ fonts/vf/urw35vf/helvetic/uhvbo8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvr7t.vf
+ fonts/vf/urw35vf/helvetic/uhvr7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvr8c.vf
+ fonts/vf/urw35vf/helvetic/uhvr8cn.vf
+ fonts/vf/urw35vf/helvetic/uhvr8t.vf
+ fonts/vf/urw35vf/helvetic/uhvr8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvrc7t.vf
+ fonts/vf/urw35vf/helvetic/uhvrc7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvrc8t.vf
+ fonts/vf/urw35vf/helvetic/uhvrc8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvri7t.vf
+ fonts/vf/urw35vf/helvetic/uhvri7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvri8c.vf
+ fonts/vf/urw35vf/helvetic/uhvri8cn.vf
+ fonts/vf/urw35vf/helvetic/uhvri8t.vf
+ fonts/vf/urw35vf/helvetic/uhvri8tn.vf
+ fonts/vf/urw35vf/helvetic/uhvro7t.vf
+ fonts/vf/urw35vf/helvetic/uhvro7tn.vf
+ fonts/vf/urw35vf/helvetic/uhvro8c.vf
+ fonts/vf/urw35vf/helvetic/uhvro8cn.vf
+ fonts/vf/urw35vf/helvetic/uhvro8t.vf
+ fonts/vf/urw35vf/helvetic/uhvro8tn.vf
+ tex/latex/helvetic/8ruhv.fd
+ tex/latex/helvetic/omluhv.fd
+ tex/latex/helvetic/omsuhv.fd
+ tex/latex/helvetic/ot1uhv.fd
+ tex/latex/helvetic/t1uhv.fd
+ tex/latex/helvetic/ts1uhv.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+
+name sttools
+category Package
+revision 77682
+shortdesc Various macros
+longdesc A collection of tools and macros, providing: miscellaneous
+longdesc float control, page styles for floats, multipage tabulars, even
+longdesc columns at end of twocolumn region, switching between one- and
+longdesc two-column anywhere,
+containersize 12916
+containerchecksum 1aec9639771d08f2c6af2112ee227e9c88a93e9325535c5a41272d67fb29383cb7d22938c1b2dd7c24dd961a333374b525f8ec4cfd69eb070f9985476b64a38c
+doccontainersize 554436
+doccontainerchecksum f50ca8a6022ee2344eaecc8c266bd126b8ddbc2516790ec3679d367d6ef539c496cb299d050c6af4b62d91224849caaffd57ba328f812763a349b597e0e28ae0
+srccontainersize 19640
+srccontainerchecksum 9e8f811aab43df0a9131e3171fb9c2b3daac1e9e167881e56295537ac7ccd99aa6b5118283100d9d13a7bfeb4027caceada77b3cf79d279402730a66f91aa406
+runfiles size=24
+ tex/latex/sttools/cuted.sty
+ tex/latex/sttools/floatpag.sty
+ tex/latex/sttools/flushend.sty
+ tex/latex/sttools/stabular.sty
+ tex/latex/sttools/stfloats.sty
+catalogue-ctan /macros/latex/contrib/sttools
+catalogue-license lppl1.3
+catalogue-topics collection tagged-pdf
+catalogue-version 3.5
+
+name symbol
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap usy.map
+containersize 36104
+containerchecksum 058eb735dc19f76b9431069de9f5ce2fcbeb1d52a1e49906744e824c48567c0e9c76dc09dec6d078e5c3c79caa08f1cabad8933f9dcfec47b5385d62328154b5
+runfiles size=25
+ dvips/symbol/config.usy
+ fonts/afm/adobe/symbol/psyb.afm
+ fonts/afm/adobe/symbol/psyr.afm
+ fonts/afm/urw/symbol/usyr.afm
+ fonts/map/dvips/symbol/usy.map
+ fonts/tfm/adobe/symbol/psyr.tfm
+ fonts/tfm/monotype/symbol/msyr.tfm
+ fonts/tfm/urw35vf/symbol/usyr.tfm
+ fonts/type1/urw/symbol/usyr.pfb
+ fonts/type1/urw/symbol/usyr.pfm
+ tex/latex/symbol/uusy.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+
+name times
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap utm.map
+containersize 286900
+containerchecksum 74488187fdda4db0343f11f225ca97ba27d9e612a6670673f907d8859fd9b22d6fd99edff0e91ee612ad1d879ada94d8f34ea9c8197e58d6e6e988b67ae42931
+runfiles size=335
+ dvips/times/config.utm
+ fonts/afm/adobe/times/ptmb8a.afm
+ fonts/afm/adobe/times/ptmbi8a.afm
+ fonts/afm/adobe/times/ptmr8a.afm
+ fonts/afm/adobe/times/ptmri8a.afm
+ fonts/afm/urw/times/utmb8a.afm
+ fonts/afm/urw/times/utmbi8a.afm
+ fonts/afm/urw/times/utmr8a.afm
+ fonts/afm/urw/times/utmri8a.afm
+ fonts/map/dvips/times/utm.map
+ fonts/tfm/adobe/times/psyro.tfm
+ fonts/tfm/adobe/times/ptmb.tfm
+ fonts/tfm/adobe/times/ptmb7t.tfm
+ fonts/tfm/adobe/times/ptmb8c.tfm
+ fonts/tfm/adobe/times/ptmb8r.tfm
+ fonts/tfm/adobe/times/ptmb8t.tfm
+ fonts/tfm/adobe/times/ptmbc.tfm
+ fonts/tfm/adobe/times/ptmbc7t.tfm
+ fonts/tfm/adobe/times/ptmbc8t.tfm
+ fonts/tfm/adobe/times/ptmbi.tfm
+ fonts/tfm/adobe/times/ptmbi7t.tfm
+ fonts/tfm/adobe/times/ptmbi8c.tfm
+ fonts/tfm/adobe/times/ptmbi8r.tfm
+ fonts/tfm/adobe/times/ptmbi8t.tfm
+ fonts/tfm/adobe/times/ptmbo.tfm
+ fonts/tfm/adobe/times/ptmbo7t.tfm
+ fonts/tfm/adobe/times/ptmbo8c.tfm
+ fonts/tfm/adobe/times/ptmbo8r.tfm
+ fonts/tfm/adobe/times/ptmbo8t.tfm
+ fonts/tfm/adobe/times/ptmr.tfm
+ fonts/tfm/adobe/times/ptmr7t.tfm
+ fonts/tfm/adobe/times/ptmr8c.tfm
+ fonts/tfm/adobe/times/ptmr8r.tfm
+ fonts/tfm/adobe/times/ptmr8rn.tfm
+ fonts/tfm/adobe/times/ptmr8t.tfm
+ fonts/tfm/adobe/times/ptmrc.tfm
+ fonts/tfm/adobe/times/ptmrc7t.tfm
+ fonts/tfm/adobe/times/ptmrc8t.tfm
+ fonts/tfm/adobe/times/ptmri.tfm
+ fonts/tfm/adobe/times/ptmri7t.tfm
+ fonts/tfm/adobe/times/ptmri8c.tfm
+ fonts/tfm/adobe/times/ptmri8r.tfm
+ fonts/tfm/adobe/times/ptmri8t.tfm
+ fonts/tfm/adobe/times/ptmro.tfm
+ fonts/tfm/adobe/times/ptmro7t.tfm
+ fonts/tfm/adobe/times/ptmro8c.tfm
+ fonts/tfm/adobe/times/ptmro8r.tfm
+ fonts/tfm/adobe/times/ptmro8t.tfm
+ fonts/tfm/adobe/times/ptmrr8re.tfm
+ fonts/tfm/adobe/times/ptmrre.tfm
+ fonts/tfm/adobe/times/ptmrrn.tfm
+ fonts/tfm/adobe/times/zpsycmrv.tfm
+ fonts/tfm/adobe/times/zptmcm7m.tfm
+ fonts/tfm/adobe/times/zptmcm7t.tfm
+ fonts/tfm/adobe/times/zptmcm7v.tfm
+ fonts/tfm/adobe/times/zptmcm7y.tfm
+ fonts/tfm/adobe/times/zptmcmr.tfm
+ fonts/tfm/adobe/times/zptmcmrm.tfm
+ fonts/tfm/adobe/times/zpzccmry.tfm
+ fonts/tfm/urw35vf/times/utmb7t.tfm
+ fonts/tfm/urw35vf/times/utmb8c.tfm
+ fonts/tfm/urw35vf/times/utmb8r.tfm
+ fonts/tfm/urw35vf/times/utmb8t.tfm
+ fonts/tfm/urw35vf/times/utmbc7t.tfm
+ fonts/tfm/urw35vf/times/utmbc8t.tfm
+ fonts/tfm/urw35vf/times/utmbi7t.tfm
+ fonts/tfm/urw35vf/times/utmbi8c.tfm
+ fonts/tfm/urw35vf/times/utmbi8r.tfm
+ fonts/tfm/urw35vf/times/utmbi8t.tfm
+ fonts/tfm/urw35vf/times/utmbo7t.tfm
+ fonts/tfm/urw35vf/times/utmbo8c.tfm
+ fonts/tfm/urw35vf/times/utmbo8r.tfm
+ fonts/tfm/urw35vf/times/utmbo8t.tfm
+ fonts/tfm/urw35vf/times/utmr7t.tfm
+ fonts/tfm/urw35vf/times/utmr8c.tfm
+ fonts/tfm/urw35vf/times/utmr8r.tfm
+ fonts/tfm/urw35vf/times/utmr8t.tfm
+ fonts/tfm/urw35vf/times/utmrc7t.tfm
+ fonts/tfm/urw35vf/times/utmrc8t.tfm
+ fonts/tfm/urw35vf/times/utmri7t.tfm
+ fonts/tfm/urw35vf/times/utmri8c.tfm
+ fonts/tfm/urw35vf/times/utmri8r.tfm
+ fonts/tfm/urw35vf/times/utmri8t.tfm
+ fonts/tfm/urw35vf/times/utmro7t.tfm
+ fonts/tfm/urw35vf/times/utmro8c.tfm
+ fonts/tfm/urw35vf/times/utmro8r.tfm
+ fonts/tfm/urw35vf/times/utmro8t.tfm
+ fonts/type1/urw/times/utmb8a.pfb
+ fonts/type1/urw/times/utmb8a.pfm
+ fonts/type1/urw/times/utmbi8a.pfb
+ fonts/type1/urw/times/utmbi8a.pfm
+ fonts/type1/urw/times/utmr8a.pfb
+ fonts/type1/urw/times/utmr8a.pfm
+ fonts/type1/urw/times/utmri8a.pfb
+ fonts/type1/urw/times/utmri8a.pfm
+ fonts/vf/adobe/times/ptmb.vf
+ fonts/vf/adobe/times/ptmb7t.vf
+ fonts/vf/adobe/times/ptmb8c.vf
+ fonts/vf/adobe/times/ptmb8t.vf
+ fonts/vf/adobe/times/ptmbc.vf
+ fonts/vf/adobe/times/ptmbc7t.vf
+ fonts/vf/adobe/times/ptmbc8t.vf
+ fonts/vf/adobe/times/ptmbi.vf
+ fonts/vf/adobe/times/ptmbi7t.vf
+ fonts/vf/adobe/times/ptmbi8c.vf
+ fonts/vf/adobe/times/ptmbi8t.vf
+ fonts/vf/adobe/times/ptmbo.vf
+ fonts/vf/adobe/times/ptmbo7t.vf
+ fonts/vf/adobe/times/ptmbo8c.vf
+ fonts/vf/adobe/times/ptmbo8t.vf
+ fonts/vf/adobe/times/ptmr.vf
+ fonts/vf/adobe/times/ptmr7t.vf
+ fonts/vf/adobe/times/ptmr8c.vf
+ fonts/vf/adobe/times/ptmr8t.vf
+ fonts/vf/adobe/times/ptmrc.vf
+ fonts/vf/adobe/times/ptmrc7t.vf
+ fonts/vf/adobe/times/ptmrc8t.vf
+ fonts/vf/adobe/times/ptmri.vf
+ fonts/vf/adobe/times/ptmri7t.vf
+ fonts/vf/adobe/times/ptmri8c.vf
+ fonts/vf/adobe/times/ptmri8t.vf
+ fonts/vf/adobe/times/ptmro.vf
+ fonts/vf/adobe/times/ptmro7t.vf
+ fonts/vf/adobe/times/ptmro8c.vf
+ fonts/vf/adobe/times/ptmro8t.vf
+ fonts/vf/adobe/times/ptmrre.vf
+ fonts/vf/adobe/times/ptmrrn.vf
+ fonts/vf/adobe/times/zpsycmrv.vf
+ fonts/vf/adobe/times/zptmcm7m.vf
+ fonts/vf/adobe/times/zptmcm7t.vf
+ fonts/vf/adobe/times/zptmcm7v.vf
+ fonts/vf/adobe/times/zptmcm7y.vf
+ fonts/vf/adobe/times/zptmcmr.vf
+ fonts/vf/adobe/times/zptmcmrm.vf
+ fonts/vf/adobe/times/zpzccmry.vf
+ fonts/vf/urw35vf/times/utmb7t.vf
+ fonts/vf/urw35vf/times/utmb8c.vf
+ fonts/vf/urw35vf/times/utmb8t.vf
+ fonts/vf/urw35vf/times/utmbc7t.vf
+ fonts/vf/urw35vf/times/utmbc8t.vf
+ fonts/vf/urw35vf/times/utmbi7t.vf
+ fonts/vf/urw35vf/times/utmbi8c.vf
+ fonts/vf/urw35vf/times/utmbi8t.vf
+ fonts/vf/urw35vf/times/utmbo7t.vf
+ fonts/vf/urw35vf/times/utmbo8c.vf
+ fonts/vf/urw35vf/times/utmbo8t.vf
+ fonts/vf/urw35vf/times/utmr7t.vf
+ fonts/vf/urw35vf/times/utmr8c.vf
+ fonts/vf/urw35vf/times/utmr8t.vf
+ fonts/vf/urw35vf/times/utmrc7t.vf
+ fonts/vf/urw35vf/times/utmrc8t.vf
+ fonts/vf/urw35vf/times/utmri7t.vf
+ fonts/vf/urw35vf/times/utmri8c.vf
+ fonts/vf/urw35vf/times/utmri8t.vf
+ fonts/vf/urw35vf/times/utmro7t.vf
+ fonts/vf/urw35vf/times/utmro8c.vf
+ fonts/vf/urw35vf/times/utmro8t.vf
+ tex/latex/times/8rutm.fd
+ tex/latex/times/omlutm.fd
+ tex/latex/times/omsutm.fd
+ tex/latex/times/ot1utm.fd
+ tex/latex/times/t1utm.fd
+ tex/latex/times/ts1utm.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+
+name zapfchan
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap uzc.map
+containersize 79900
+containerchecksum dd5c97379d53809e3550627b2de861804ebc0b162f7a4a8a6afb45add942f7af900f89a901509a848a9859935fae12dce4d14e2bec6a090391d519f4123ba55f
+runfiles size=59
+ dvips/zapfchan/config.uzc
+ fonts/afm/adobe/zapfchan/pzcmi8a.afm
+ fonts/afm/urw/zapfchan/uzcmi8a.afm
+ fonts/map/dvips/zapfchan/uzc.map
+ fonts/tfm/adobe/zapfchan/pzcmi.tfm
+ fonts/tfm/adobe/zapfchan/pzcmi7t.tfm
+ fonts/tfm/adobe/zapfchan/pzcmi8c.tfm
+ fonts/tfm/adobe/zapfchan/pzcmi8r.tfm
+ fonts/tfm/adobe/zapfchan/pzcmi8t.tfm
+ fonts/tfm/urw35vf/zapfchan/uzcmi7t.tfm
+ fonts/tfm/urw35vf/zapfchan/uzcmi8c.tfm
+ fonts/tfm/urw35vf/zapfchan/uzcmi8r.tfm
+ fonts/tfm/urw35vf/zapfchan/uzcmi8t.tfm
+ fonts/type1/urw/zapfchan/uzcmi8a.pfb
+ fonts/type1/urw/zapfchan/uzcmi8a.pfm
+ fonts/vf/adobe/zapfchan/pzcmi.vf
+ fonts/vf/adobe/zapfchan/pzcmi7t.vf
+ fonts/vf/adobe/zapfchan/pzcmi8c.vf
+ fonts/vf/adobe/zapfchan/pzcmi8t.vf
+ fonts/vf/urw35vf/zapfchan/uzcmi7t.vf
+ fonts/vf/urw35vf/zapfchan/uzcmi8c.vf
+ fonts/vf/urw35vf/zapfchan/uzcmi8t.vf
+ tex/latex/zapfchan/8ruzc.fd
+ tex/latex/zapfchan/omluzc.fd
+ tex/latex/zapfchan/omsuzc.fd
+ tex/latex/zapfchan/ot1uzc.fd
+ tex/latex/zapfchan/t1uzc.fd
+ tex/latex/zapfchan/ts1uzc.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+
+name zapfding
+category Package
+revision 77161
+catalogue urw-base35
+shortdesc URW 'Base 35' font pack for LaTeX
+longdesc A set of fonts for use as "drop-in" replacements for Adobe's
+longdesc basic set, comprising: Century Schoolbook (substituting for
+longdesc Adobe's New Century Schoolbook); Dingbats (substituting for
+longdesc Adobe's Zapf Dingbats); Nimbus Mono L (substituting for Adobe's
+longdesc Courier); Nimbus Roman No9 L (substituting for Adobe's Times);
+longdesc Nimbus Sans L (substituting for Adobe's Helvetica); Standard
+longdesc Symbols L (substituting for Adobe's Symbol); URW Bookman; URW
+longdesc Chancery L Medium Italic (substituting for Adobe's Zapf
+longdesc Chancery); URW Gothic L Book (substituting for Adobe's Avant
+longdesc Garde); and URW Palladio L (substituting for Adobe's Palatino).
+execute addMap uzd.map
+containersize 46940
+containerchecksum 20b91c6136a12eb88b104d1171e1c9d7f09f592f70231404af9eadeee2c29d00e957a4628697649436476fd5385a39843bef0007959897c87a6789af3ab21eb5
+runfiles size=24
+ dvips/zapfding/config.uzd
+ fonts/afm/adobe/zapfding/pzdr.afm
+ fonts/afm/urw/zapfding/uzdr.afm
+ fonts/map/dvips/zapfding/uzd.map
+ fonts/tfm/adobe/zapfding/pzdr.tfm
+ fonts/tfm/urw35vf/zapfding/uzdr.tfm
+ fonts/type1/urw/zapfding/uzdr.pfb
+ fonts/type1/urw/zapfding/uzdr.pfm
+ tex/latex/zapfding/uuzd.fd
+catalogue-also tex-gyre
+catalogue-ctan /fonts/urw/base35
+catalogue-license gpl
+catalogue-topics font font-type1 font-collection
+

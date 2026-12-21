@@ -1,0 +1,92 @@
+% !TeX root = ../main.tex
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=.9\textwidth]{figures/overview.pdf}
+  \caption{\system coordinates proof-library construction and reuse over
+fixed models and target specifications. The planning agent assigns targets to
+modules, proposes dependencies, and revises the plan in response to consumer-oriented
+review. When a proof needs a supporting fact, the construction agent queries the
+foundation and generated fact catalogs or develops a supporting lemma, optionally
+via a checked sketch. The proof checker validates lemmas, dependencies, and
+consumer proofs in their respective contexts. Checked provider exports enter the
+generated catalog for downstream reuse. Dashed arrows indicate coordination
+governed by hash-linked verification evidence.}
+  \label{fig:overview}
+\end{figure*}
+
+\section{The \system Method}
+\label{sec:method}
+
+Figure~\ref{fig:overview} shows how \system organizes the knowledge
+updates in Eq.~\eqref{eq:proof-development} across a repository.
+The supporting knowledge required to discharge fixed target obligations may not be fully known in advance, but instead emerges during proof development as proof attempts expose missing facts. Where these facts should be established and which proofs can reuse them depend on the organization of proof modules and their dependencies.
+Specifically, \textbf{consumer-driven planning} uses the fixed specifications and initial
+knowledge to assign targets to modules and review their proposed
+dependencies from the consumers' perspective (\S\ref{sec:planning});
+\textbf{modular proof construction} draws on $\Gamma_t$ to solve open
+obligations and adds checked results to $\Gamma_{t+1}$
+(\S\ref{sec:construction}); and \textbf{verification-governed management}
+tracks the evidence and dependencies that determine which results can
+support later proofs, using their availability to schedule work and support recovery
+(\S\ref{sec:management}). Figure~\ref{fig:repository-reuse} illustrates three concrete coordination episodes across these mechanisms.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.31\textwidth}
+\vspace{0pt}\small
+\textbf{(a) Organize useful interfaces.}\par
+\smallskip\footnotesize
+A planned provider offers an adapter whose premise is the fact its consumer needs.
+\[
+\begin{array}{@{}l@{}}
+\texttt{createObjects\_corres'}:\\
+\quad C_{\mathrm{create}}\Rightarrow C_{\mathrm{adapted}}\\[3pt]
+\text{Consumer needs: } C_{\mathrm{create}}
+\end{array}
+\]
+\textbf{Review outcome:} assign explicit creation and placement obligations; review does not prove or discharge $C_{\mathrm{create}}$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}
+\vspace{0pt}\small
+\textbf{(b) Gate shared knowledge.}\par
+\smallskip\footnotesize
+Thread-object and capability-lookup proofs need the same heap-relation step.
+\begin{lstlisting}[style=proofexample,basicstyle=\fontsize{7.3}{8.5}\selectfont\ttfamily\color{proofcontext}]
+lemma heap_tcb_relation:
+  assumes "pspace_relation a c"
+          "a p = Some (TCB t)"
+  shows "$\exists$t'. c p = Some (KOTCB t') $\wedge$
+                tcb_relation t t'"
+\end{lstlisting}
+\textbf{Checked reuse:} local acceptance supports thread-object proofs.
+The capability-lookup proof uses the lemma through a checked dependency.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\textwidth}
+\vspace{0pt}\small
+\textbf{(c) Recover reusable facts.}\par
+\smallskip\footnotesize
+An interruption can leave accepted proofs and unchecked drafts in the
+same workspace.
+\[
+\begin{gathered}
+\text{Saved proofs and evidence}\\
+\Downarrow\\
+\text{Reusable facts after restart}
+\end{gathered}
+\]
+\textbf{Checked recovery:} Replay restores accepted facts and identifies
+checks that remain unfinished.
+\end{minipage}
+\caption{Illustrative examples of proof coordination.
+In (a), planning review identifies a missing premise behind the proposed
+\texttt{createObjects\_corres'} interface and assigns the remaining proof
+work. In (b), a downstream consumer reuses a generated heap-relation lemma
+through a checked module dependency. In (c), recorded evidence lets a restarted
+run recover accepted facts while leaving unfinished checks open.}
+\label{fig:repository-reuse}
+\end{figure*}
+
+\input{sections/method/planning}
+\input{sections/method/construction}
+\input{sections/method/management}

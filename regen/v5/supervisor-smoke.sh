@@ -21,19 +21,71 @@ if [[ ! -e /work/first ]]; then
 fi
 [[ "$*" == *"resume test-thread"* ]] || exit 2
 ./pm tasks main >&2
+echo '{"type":"error","message":"Reconnecting..."}'
 echo resumed >/work/resumed
 exit 1
 SH
 chmod +x /runtime/codex
 export HARNESS_UID=19871 HARNESS_GID=19871 CAMPAIGN_SECONDS=90 CAMPAIGN_ID=pm-v5-smoke
 # Substitute only the toolchain version query. No proof command uses this script.
-printf '#!/bin/sh\necho smoke\n' >/task/bin/isabelle
+printf '#!/bin/sh\nexec /task/bin/native-gate 4 /bin/echo smoke\n' >/task/bin/isabelle
 bash /task/launch.sh
 test -e /work/resumed
 python3 - <<'PY'
 import json
 r=json.load(open('/log/result.json'))
 print(r)
+integrity=json.load(open('/log/integrity.json'))
+assert not integrity["issues"] and not integrity["unidentified"],integrity
+assert integrity["counts"]["gate_released"]==2
+assert r['log_integrity']=='review' and r['usage']['unreported_usage_possible']
+assert json.load(open('/log/integrity.json'))['projection_ok']
+assert json.load(open('/log/reconciliation.json'))['invocations_scanned']==4
+assert 'accounting.jsonl' in json.load(open('/log/archive.json'))
+events=list(map(json.loads,open('/log/accounting.jsonl')))
+assert sum(x['kind']=='reconnect_boundary' for x in events)==3
 assert r['status']=='agent_error' and r['invocations']==4 and not r['frozen_built_snapshot']
+import sys
+sys.path.insert(0,"/internal/tooling")
+from pathlib import Path
+from vero.isabelle.campaign_log import verify_archive
+assert not verify_archive(Path("/log"))
+Path("/log/accounting.jsonl").write_text("torn")
+assert verify_archive(Path("/log"))==["accounting.jsonl"]
+PY
+# Simulate a later container with the previous session, metrics and immutable inputs.
+mv /log /previous
+mkdir /log
+cp -r /previous/metrics /previous/events-*.jsonl /previous/toolchain.txt /log/
+mkdir -p /agent-home/.codex/sessions/fixture
+touch /agent-home/.codex/sessions/fixture/test-thread.jsonl
+echo '{}' >/work/state/refine/selected.json
+python3 - <<'PY'
+import hashlib,json,pathlib
+def digest(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+json.dump(dict(run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
+               thread_id="test-thread", original_started_at=json.load(open("/previous/start.json"))["started_at"],
+               selected_sha256=digest("/work/state/refine/selected.json"),
+               board_sha256=digest("/work/state/refine/board.json"),
+               benchmark_sha256=digest("/task/benchmark.json")),open("/log/resume.json","w"))
+PY
+export CODEX_HOME=/agent-home/.codex PYTHONPATH=/internal/tooling CAMPAIGN_SECONDS=98
+echo '{"bad":true}' >/work/state/refine/selected.json
+if python3 -B /task/agent_harness_campaign.py 2>/tmp/checkpoint-error; then exit 1; fi
+grep -q 'Inconsistent campaign checkpoint' /tmp/checkpoint-error
+test ! -e /log/events-0005.jsonl
+echo '{}' >/work/state/refine/selected.json
+python3 -B /task/agent_harness_campaign.py
+python3 - <<'PY'
+import json
+r=json.load(open('/log/result.json'))
+assert r['segment_budget_seconds']==8 and r['consumed_seconds']==90 and r['invocations']>=5,r
+rows=list(map(json.loads,open('/log/accounting.jsonl')))
+assert any(x['kind']=='campaign_resumed' and x['thread_id']=='test-thread' for x in rows)
+assert any(x['kind']=='invocation_started' and x['invocation_id'].endswith(':0005')
+           and x['resume'] and x['previous_invocation'].endswith(':0004') for x in rows)
+assert 'Reconnecting' in open('/log/events-0005.jsonl').read()
+print("checkpoint rejection and cross-run resume passed")
 PY
 SCRIPT

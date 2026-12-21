@@ -1,0 +1,43 @@
+% !TeX root = ../main.tex
+\section{Introduction}
+\label{sec:introduction}
+
+Formal verification provides rigorous guarantees that software satisfies its specifications. Recent advances in large language models (LLMs) and agentic techniques have opened new opportunities for automating deductive software verification, particularly the generation of machine-checked proofs. However, extending these capabilities from proving individual theorems in a fixed context to conducting repository-level verification introduces challenges that cannot be addressed solely by improving the success rate on isolated proof tasks. Proof obligations across a software repository are often interdependent: proving one theorem may require locating and applying supporting facts established during other proof tasks, such as project-specific invariants, representation relations, or operation lemmas, and multiple proofs frequently rely on the same underlying facts. Such supporting knowledge must be discovered and verified during proof development, organized into a reusable proof library, and made available to other proofs in valid proof contexts. The central challenge is therefore not merely to discharge individual obligations, but to coordinate how locally established knowledge contributes to verification progress across the repository.
+
+In large verification developments such as seL4---a formally verified operating-system microkernel whose refinement layers relate an abstract specification, an executable design specification, and a C implementation~\cite{sel42009}---access to verified supporting lemmas substantially reduces downstream proof-search effort and enables proofs that stall in isolation. Yet in a new proof development, that supporting library does not exist in advance: the required intermediate lemmas must first be discovered, placed in appropriate modules, and proved alongside the target specifications.
+
+Existing LLM-based approaches address important parts of proof construction. Whole-theorem and module-completion approaches generate missing lemma proofs within a supplied module file and context~\cite{baldur2023,isabellm2026}, while recursive approaches decompose a theorem into intermediate conjectures and prove them recursively~\cite{poetry2024,quarry2026}. Moving beyond single-module tasks, Vero~\cite{vero2026} shows that coding agents can construct shared proof libraries in multi-module verification.
+
+These advances raise a fundamental coordination question: how should the construction and reuse of supporting knowledge be organized as proof development progresses? A lemma discovered while proving one target may be needed by several others, while its own proof may depend on results yet to be established. Moreover, where a lemma is placed and how dependencies are structured determine when it becomes visible to other modules, and passing a local proof check in one module does not guarantee applicability in a consumer's context. Coordinating these evolving knowledge requirements and dependencies is essential for turning local proof steps into repository-wide verification progress.
+
+In this paper, we study repository-level proof generation given a fixed formal implementation model, fixed target specifications, and permitted initial proof knowledge~\cite{autocorres2012,sel42009,vero2026}. The generator must construct both the target proofs and supporting lemmas and the module organization and dependencies through which verified facts are shared.
+
+\smallskip
+\noindent\textbf{Our insight.}
+The construction and organization of supporting knowledge should be driven by the anticipated needs of its consumers, rather than solely by the local proof tasks from which it originates. Equally importantly, its availability to other proofs should be governed by explicit verification evidence and the contexts in which it is used. By coordinating consumer-driven construction with verification-governed reuse as knowledge requirements and dependencies evolve, local proof progress can accumulate across the repository while preserving the original verification obligations.
+
+\smallskip
+\noindent\textbf{Our approach.}
+We present \system, a framework that realizes these principles through three interacting mechanisms.
+\textbf{Consumer-driven Planning} assigns target specifications to proof modules, proposes initial dependencies, and reviews provider interfaces from the perspective of downstream consumers.
+\textbf{Modular Proof Construction} develops target proofs and supporting lemmas in persistent workspaces, combining dual-catalog fact retrieval, direct proof generation, and optional conditional sketch decomposition guided by prover diagnostics.
+\textbf{Verification-governed Management} distinguishes local proof acceptance, provider module publication, and context-checked consumer reuse, scheduling ready tasks according to verified fact availability and maintaining hash-linked evidence for resumption after interruptions.
+
+These three mechanisms operate over an evolving proof repository. Planning establishes an initial module organization around anticipated shared knowledge. As proof construction proceeds, newly exposed proof gaps can motivate supporting lemmas or validated dependency revisions. Management certifies when a module's locally proved facts can be exported to the generated catalog for cross-module reuse and dispatches ready obligations accordingly. Proofs that consume published facts can in turn establish further lemmas for the library, allowing verified progress to accumulate without conflating unfinished drafts, locally accepted proofs, and cross-module exports.
+
+\smallskip
+\noindent\textbf{Evaluation.}
+We implement \system in Isabelle/HOL, representing proof modules as theories, module dependencies as theory imports, and validity checks via a native Isabelle checking runtime. Our evaluation spans four multi-module software verification repositories---\emph{seL4 Refine}~\cite{sel42009}, \emph{Binomial heap}~\cite{calgorithms}, \emph{BilbyFs}~\cite{bilbyfs2015}, and \emph{Intervaltree}~\cite{vero2026}---covering both from-scratch construction of a target proof layer and extension of existing formal developments (91 to 287 target specifications and 1.5K to 40.2K lines of formal foundation per repository). To separate end-to-end effectiveness from mechanism-specific gains, we pair end-to-end comparisons against open coding-agent (Codex) and repository-verification (Vero~\cite{vero2026}) workflows with same-plan controlled ablations that hold initial module assignments and native checker resources fixed while isolating catalog indexing, demand coordination, consumer-oriented plan review, stateful checking, and proof-structure characteristics (Section~\ref{sec:evaluation}).
+
+\smallskip
+\noindent\textbf{Summary.}
+This paper makes three contributions:
+\begin{itemize}
+\item We formulate repository-level proof generation around a coordinated planning--construction--management framework that integrates Consumer-driven Planning, Modular Proof Construction, and Verification-governed Management, enabling locally verified facts to accumulate and advance downstream obligations across a repository (\S\ref{sec:method}).
+
+\item We implement \system in Isabelle/HOL with persistent workspace checking, dual-catalog fact indexing, and hash-linked publication and dependency management, supporting both from-scratch repository proof generation and extension of partially verified repositories (\S\ref{sec:task} and \S\ref{sec:method}).
+
+\item We establish a multi-repository benchmark and evaluation protocol across \emph{seL4 Refine}, \emph{Binomial heap}, \emph{BilbyFs}, and \emph{Intervaltree} that disentangles end-to-end target completion and cold-build validity from controlled library-sharing, module-planning, parallel-checking, and proof-structure effects (\S\ref{sec:evaluation}).
+\end{itemize}
+
+\noindent\emph{Structure.} Section~\ref{sec:task} formulates the repository-level proof-generation task and its acceptance criteria. Section~\ref{sec:method} presents \system and its three mechanisms. Section~\ref{sec:evaluation} details the benchmark repositories and experimental evaluation. Section~\ref{sec:related} surveys related work, and Section~\ref{sec:conclusion} concludes.
