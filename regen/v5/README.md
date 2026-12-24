@@ -28,9 +28,11 @@ bash regen/v5/supervisor-smoke.sh
 | 数据集 checker-assets/semantic-base | /semantic-base | 只读 |
 | 数据集 checker-assets/heaps | /parent-heaps | 只读 |
 
-在专属的 sel4-public:tuned 容器中以 root 执行 `bash /task/launch.sh`，设置非零且未占用的 HARNESS_UID、HARNESS_GID，唯一 CAMPAIGN_ID 和正整数 CAMPAIGN_SECONDS。为该 UID 单独准备已授权的 /agent-home/.codex。不要挂载项目源码、历史结果、宿主 socket 或个人 HOME。内部 Codex 采用原生多 Agent，执行隔离依赖外层容器，勿在宿主运行启动器。由外层按实验环境限制网络及资源。监督器继承 B 的 Astra medium、可配置的 Agent 上限与 Isabelle 槽位和独占用量采集。已有线程异常退出最多恢复三次，共用原截止时间。低于 15 GiB 或 10000 个可用 inode 停止。宿主机重启后不能自动恢复整个 Campaign。
+在专属的 sel4-public:tuned 容器中以 root 执行 `bash /task/launch.sh`，设置非零且未占用的 HARNESS_UID、HARNESS_GID，唯一 CAMPAIGN_ID 和正整数 CAMPAIGN_SECONDS。为该 UID 单独准备已授权的 /agent-home/.codex。不要挂载项目源码、历史结果、宿主 socket 或个人 HOME。内部 Codex 采用原生多 Agent，执行隔离依赖外层容器，勿在宿主运行启动器。由外层按实验环境限制网络及资源。监督器继承 B 的 Astra medium、可配置的 Agent 上限与 Isabelle 槽位和独占用量采集。主调用连续异常退出最多恢复三次，共用原截止时间。单次调用运行至少 600 秒且有响应回执后，重新计算连续失败次数。低于 15 GiB 或 10000 个可用 inode 停止。宿主机重启后不能自动恢复整个 Campaign。
 
 启动时分别传入正整数 `PM_MAX_AGENTS`（含主 Agent，默认 3）和 `PM_NATIVE_SLOTS`（默认 4）。单 Agent 禁用子 Agent，其余配置把子 Agent 上限设为总数减一。恢复时沿用原上限。检查队列的 Worker 数量按需选择。Probe、Resident、冷检查与构建竞争同一槽池，无固定预留。每个运行中的 Isabelle 服务持有一个槽，停止后释放。实际并发还受内存准入限制。
+
+运行期间 `/log/status.json` 的 `thread_alerts` 列出当前调用中收到中止事件的线程和无在途工具且静默至少 90 秒的线程。协调者结合任务、笔记和会话状态优先续接原线程。告警本身不触发替换。全部活动线程静默 300 秒或单线程持续静默 600 秒时，主管在无在途工具、运行中队列作业或常驻请求时尝试恢复主调用。中断时间和回执缺失保留在实验记录中。
 
 ## 协作协议
 

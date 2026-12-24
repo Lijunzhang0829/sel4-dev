@@ -11,6 +11,7 @@ class Watchdog:
         self.offset = {p:p.stat().st_size for p in self.files()}
         self.active = {}
         self.warned = set()
+        self.interrupted = set()
         self.since = clock()
         self.started = False
         self.swap = self.read('memory.swap.max')
@@ -25,6 +26,9 @@ class Watchdog:
 
     def oom(self):
         return int(dict(line.split() for line in self.read('memory.events').splitlines()).get('oom_kill', 0))
+
+    def alerts(self):
+        return dict(silent=sorted(self.warned), interrupted=sorted(self.interrupted))
 
     def poll(self, safe_to_restart=lambda: True):
         now = self.clock()
@@ -52,12 +56,24 @@ class Watchdog:
                     kind = data.get('type')
                     tid = p.stem[-36:]
                     if kind in ('task_complete','turn_aborted','task_aborted'):
+                        if kind != 'task_complete':
+                            self.interrupted.add(tid)
+                            self.emit('thread_interrupted', thread_id=tid, reason=kind)
+                        else:
+                            self.interrupted.discard(tid)
                         self.active.pop(tid, None)
                         self.warned.discard(tid)
                         continue
                     if kind == 'task_started':
+                        if tid in self.interrupted or tid in self.warned:
+                            self.emit('activity_resumed', thread_id=tid)
+                        self.interrupted.discard(tid)
+                        self.warned.discard(tid)
                         self.started = True
                         self.active[tid] = (now, set())
+                    # A trailing token counter after an abort is not a new turn.
+                    if tid in self.interrupted:
+                        continue
                     if kind not in ('function_call','custom_tool_call','function_call_output',
                                     'custom_tool_call_output','message','reasoning','token_count'):
                         continue

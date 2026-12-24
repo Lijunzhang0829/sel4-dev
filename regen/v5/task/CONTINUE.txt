@@ -1,1 +1,2 @@
 Resume /task/PROMPT.md in the existing workspace. Read notes, events, jobs and selections. Restart workers and probe-server if needed. Do not reset the plan or reuse stale evidence.
+First reconcile the existing peer threads and their notes. Resume interrupted peers with outstanding tasks in their original threads where possible. Check ./pm pool and pending jobs before restarting queue workers. Preserve ownership and already verified work. Record any reassignment.

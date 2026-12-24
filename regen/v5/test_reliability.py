@@ -125,6 +125,21 @@ class Watch(unittest.TestCase):
         self.t += 301
         self.assertEqual(self.w.poll(),'stalled')
 
+    def test_interrupted_peer_alert_until_new_turn(self):
+        self.put('task_started')
+        self.put('turn_aborted')
+        self.put('token_count')
+        self.put('message', 'main')
+        self.assertEqual(self.w.alerts(), dict(silent=[], interrupted=['peer']))
+        self.put('task_started')
+        self.assertEqual(self.w.alerts()['interrupted'], [])
+        self.assertEqual(self.events, ['thread_interrupted', 'activity_resumed'])
+        self.t = 95
+        self.put('message', 'main')
+        self.assertEqual(self.w.alerts()['silent'], ['peer'])
+        self.put('task_complete')
+        self.assertEqual(self.w.alerts(), dict(silent=[], interrupted=[]))
+
     def test_peer_progress(self):
         self.put('task_started')
         self.t += 301

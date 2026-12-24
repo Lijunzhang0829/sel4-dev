@@ -243,6 +243,7 @@ def main():
                                                invocation_id=identity, model=MODEL, reasoning_effort=EFFORT,
                                                exclusive_home=True)
             monitor = audit.Transport(log, identity, events)
+            invocation_start = time.monotonic()
             next_usage = 0
             def incident(kind, **fields):
                 log.emit('supervisor_incident', invocation_id=identity, incident=kind, **fields)
@@ -272,6 +273,7 @@ def main():
                         reason = 'storage_pressure'
                         break
                     write_json(LOG / 'status.json', {**common, 'status': 'running', 'invocation': number,
+                               'thread_alerts': watchdog.alerts(),
                                'selected_targets': len(expected & selected_contracts()),
                                'remaining_seconds': max(0, int(until - time.monotonic())),
                                'observed_at': utc_now().isoformat(), 'usage': {**collector.summary(missing=True), 'provisional': True}})
@@ -305,6 +307,10 @@ def main():
                 reason = 'interrupted' if received else 'budget_exhausted'
                 break
             if code or action:
+                # Independent incidents separated by a productive interval get
+                # their own retry budget. Never reset on a silent reconnect loop.
+                if time.monotonic() - invocation_start >= 600 and summary.get('reported_responses', 0):
+                    failures = 0
                 failures += 1
                 thread = thread or root_thread(events)
                 if not thread or failures > 3:

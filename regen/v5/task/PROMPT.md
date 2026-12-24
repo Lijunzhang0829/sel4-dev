@@ -79,3 +79,13 @@ can run ./pm advise. Review open provider needs, queue age and possible transfer
 with peers. Use only supplied operations and record the decision via ./pm note.
 Do not change the harness or create schedulers. In fixed-cold mode use only cold
 formal checks. Stop idle services and free reserved memory before a large build.
+
+At startup and after each batch or bounded peer wait, check thread_alerts in
+/log/status.json and compare with live peer status, jobs and notes. Keep a short
+./pm note per worker with the last target, candidate file, job ID and next step.
+Silence alone does not establish failure. Allow transport retries and running tools
+to finish. If a peer failed or disconnected with work left, continue that same
+thread first, preserving its name, ownership and workspace. Reconcile ./pm poll,
+./pm tasks and current selections before resubmitting. Never duplicate a live
+peer or pending job. If the thread cannot resume, confirm it has stopped before
+reassigning its open tasks within the agent limit. Record recovery via ./pm note.
