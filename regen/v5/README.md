@@ -119,7 +119,7 @@ for measured costs, limitations and the boundaries of automatic recovery.
 - `./pm probe-server --lane 2` 和 `./pm serve --lane 2` 各开一个独立实例。lane 是逻辑标识，实际物理槽由 Gate 选择。默认实例为 1。`./pm probe-server --long` 保持慢通道语义。普通 Probe 优先选择空闲通道，再比较同一代次的前缀命中提示。提示不具有证明效力。
 - `./pm submit batch.json --resident` 在可用 Resident 间路由。`--auto` 也考虑冷启动。`check` 和 `check-batch` 支持相同选项。无选项保留冷检查。fixed-cold 禁用 Resident。Management 提建议，协调 Agent 决定何时启动和释放服务。系统不会擅自增加实例。
 - `checker_route` 记录估计等待、缺失版本和路由。`context_cost` 记录实际出现加载标记的上游目标。节点版本覆盖输入和全部祖先。加载预测采用历史 Theory 时间，未知项初值 10 秒，冷启动初值 12 秒。内部并行、排队和 GC 均会造成误差。估算不能充当回执。正式检查总是重新加载目标，最终 build 仍从 Semantic_Base 冷构建。
-- 启动 `./pm serve --checkpoint RUN` 前先对稳定的已选节点运行 `./pm checkpoint c0001 c0002`。这会在独立进程中按闭包复验，保存 Poly/ML 子 Heap。装载时验证基准、父 Heap、源文件和子 Heap 哈希。与固定版本冲突的请求须换其他实例或冷检。保存本身有成本，建议先评估复用次数。仅使用本地可信工作区生成的 Heap。恢复副本保留 runs 目录，服务必须显式重新启动。
+- 启动 `./pm serve --checkpoint RUN` 前先对稳定的已选节点运行 `./pm checkpoint c0001 c0002 --expected-reuse 3`。这会在独立进程中按闭包复验，保存 Poly/ML 子 Heap。装载时验证基准、父 Heap、源文件和子 Heap 哈希。与固定版本冲突的请求须换其他实例或冷检。保存本身有成本，建议先评估复用次数。仅使用本地可信工作区生成的 Heap。恢复副本保留 runs 目录，服务必须显式重新启动。
 - `./pm library helper.txt --arch --dep c0001 >lib.json` 打包独立引理。若无需 Arch 或上游，可省略对应参数。用 `./pm check c0002 proof --library lib.json --dep c0001` 验证。批量提案的可选 libraries 数组内嵌描述对象，库所需依赖须列入消费者 imports。相同内容在同一仓库中仅生成一个 Library_*.thy。选入后可通过 `./pm find TERMS` 搜索并用 `./pm get-library NAME` 取出。草稿和 Probe 均无正式信用。库名按描述内容计算，上游变更由依赖图和源码校验处理。
 - `./pm minimize c0002 --limit 3` 优先尝试能最大幅度缩小依赖闭包的删除，每次正式检查，只返回建议和最后一个通过的 run。默认不更新选集。显式 `./pm accept RUN --replace` 才会替换，可能撤销下游。它是有界贪心试验，不保证最小依赖集。
 
@@ -136,3 +136,13 @@ python3 -B -m regen.v5.replay_context reports/pm-v5-recovery-20261220-001 --chec
 ```
 
 replay_context 按历史完成次序比较依赖加载次数。它没有重跑原始 7 批证明，也没有预测并发实验的真实完工时间。仅输入先前已验证的稳定选集来计算理想热缓存下界。该下界不含 Heap 的生成和装载成本。多 Checker 模拟不执行内存准入。
+
+### Heap 配额和恢复
+
+创建镜像时通过 `--expected-reuse N` 填写预计会复用该上下文的检查次数。该值由调用方估计。默认准入下限为 3，运行环境可用 `PM_HEAP_MIN_REUSE` 设置。每个工作区的每个 scope 默认最多保留 3 份镜像，合计 8 GiB，可通过 `PM_HEAP_MAX_COUNT` 和 `PM_HEAP_MAX_GIB` 调整。两个实验组应使用相同设置。恢复时按原环境清单冻结这三项配置，启动时拒绝不一致的值。没有记录配额的旧检查点只允许默认配置。
+
+构建串行化。保留配额按 PM_Warm 文件大小计算，构建期间还需要容纳一份新镜像。新镜像和成功回执持久化后按最近命中时间淘汰旧镜像，未命中过的使用写入时间。Resident 自验证前至退出持有共享锁。空间不足且旧镜像正在使用时，拒绝新镜像。淘汰仅删除镜像，保留源文件、回执和统计。旧 RUN 的检查成功记录不保证镜像仍可加载。
+
+- `heap_build` 的 `queue_s` 记录获取构建锁前的等待，`execution_s` 记录获得锁后至发布回执前的执行和校验，`total_s` 与 `build_s` 均包含两段时间。`--timeout` 覆盖排队和原生执行，收尾持久化另计。事件还记录镜像字节、配额、预计复用次数和结果。`heap_evicted` 记录回收。
+- `heap_hit` 和对应 RUN 下的 `heap-stats.json` 统计实际成功检查中跳过重载的固定依赖。每次请求至多记一次命中。估算节省秒数按构建时的 Theory 耗时计算，同一 Resident 实例对同一依赖仅计一次。未测到耗时的依赖列入 `untimed`，不贡献秒数。该估计未扣除镜像加载时间，不能代替对照实验的净加速。
+- 恢复副本按实际目录归档 Probe 的旧请求、代际、提示和服务日志，以及所有编号的 Resident 端点。保留历史诊断与证明，按新槽位预算重新启动服务。

@@ -16,11 +16,12 @@ import time
 import uuid
 
 if __package__:
-    from . import pmtrace as tr, health, routing
+    from . import pmtrace as tr, health, routing, heaps
 else:
     import pmtrace as tr
     import health
     import routing
+    import heaps
 
 ROOT = Path(__file__).resolve().parent
 L4V = "/sel4-project/verification/l4v"
@@ -315,8 +316,13 @@ class Inventory:
         self.event(row)
         print(f"{run} {args.op} {key or SESSION}  {diag}", flush=True)
         status, rc = "error", None
-        with diag.open("wb") as out:
+        with diag.open("wb") as out, contextlib.ExitStack() as locks:
+            acquired = None
+            timeout = args.timeout if args.op == "checkpoint" else None
             try:
+                if args.op == "checkpoint":
+                    locks.enter_context(heaps.builder(self.home/"heap-build.lock", start + timeout))
+                    acquired = time.monotonic()
                 files, ordered = self.sources(entries, roots)
                 for name, data in files.items():
                     (repo / name).write_bytes(data)
@@ -350,7 +356,12 @@ class Inventory:
                         if choice:
                             rc = resident_check(self, work, out, args.timeout, files, ordered, roots, row, manifest, choice, versions)
                         else:
-                            rc = native(work, command, out, args.timeout, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
+                            remaining = args.timeout
+                            if args.op == "checkpoint":
+                                remaining = start + timeout - time.monotonic()
+                                if remaining <= 0:
+                                    raise subprocess.TimeoutExpired(command, timeout)
+                            rc = native(work, command, out, remaining, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
                     out.flush()
                     complete, error = False, False
                     timings = {}
@@ -378,10 +389,11 @@ class Inventory:
                         if args.op == "checkpoint":
                             row["heap_sha256"] = sha_file(image)
                             row["parent_identity"] = parent_identity()
+                            row.update(heap_bytes=image.stat().st_size, expected_reuse=args.expected_reuse)
                         status = "passed"
                     elif error and rc >= 0:
                         status = "failed"
-            except subprocess.TimeoutExpired:
+            except (subprocess.TimeoutExpired, TimeoutError):
                 status = "timeout"
                 out.write(b"\nTime limit exceeded\n")
             except KeyboardInterrupt:
@@ -399,7 +411,36 @@ class Inventory:
                 if 'service' in row:
                     row['request_returncode'] = row.pop('returncode')
                     row['returncode'] = None
-                atomic(work / "result.json", row)
+                if args.op == "checkpoint":
+                    def publish_checkpoint():
+                        finished = time.monotonic()
+                        row.update(queue_s=round((acquired or finished)-start, 3),
+                                   execution_s=round(finished-(acquired or finished), 3),
+                                   total_s=round(finished-start, 3))
+                        row["seconds"] = row["total_s"]
+                        row["finished"] = now()
+                        atomic(work/"result.json", row)
+
+                    if status == "passed":
+                        try:
+                            heaps.retain(image, args.heap_limits, publish_checkpoint)
+                        except (ValueError, OSError) as exc:
+                            if (work/"result.json").exists():
+                                # A committed checkpoint survives a failed eviction.
+                                tr.emit("heap_cleanup_pending", checkpoint_id=run, error=str(exc))
+                            else:
+                                status = row["status"] = "error"
+                                out.write((str(exc) + "\n").encode())
+                    if status != "passed":
+                        for partial in (work/"heap").glob("*/PM_Warm"):
+                            partial.unlink()
+                        publish_checkpoint()
+                    tr.emit("heap_build", checkpoint_id=run, build_s=row["total_s"],
+                            queue_s=row["queue_s"], execution_s=row["execution_s"], total_s=row["total_s"],
+                            heap_bytes=row.get("heap_bytes"), status=status,
+                            expected_reuse=args.expected_reuse, limits=args.heap_limits)
+                else:
+                    atomic(work / "result.json", row)
                 self.event(row)
                 tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
                         target_ids=roots, loaded=row.get("loaded"), resident=bool(row.get("service")),
@@ -487,7 +528,8 @@ def checkpoint(inv, run):
 
 def serve(inv, lane, warm):
     service = routing.endpoint(inv.home, lane)
-    with service.with_suffix('.lock').open('a') as lock:
+    with service.with_suffix('.lock').open('a') as lock, (
+            heaps.lease(inv.runs, warm) if warm else contextlib.nullcontext()):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         work = inv.home / 'services' / uuid.uuid4().hex
         (work / 'repo').mkdir(parents=True)
@@ -502,7 +544,7 @@ def serve(inv, lane, warm):
             atomic(work/"heap.json",str(heap))
         atomic(work / 'command.json', command)
         print(work, flush=True)
-        atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned))
+        atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned, checkpoint=warm))
         try:
             with (work / 'diagnostic.log').open('wb') as out:
                 rc = native(work, command, out, 0, 10500)
@@ -596,6 +638,12 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
             require(not loading, 'target was not freshly loaded')
             require(all((staged / n).read_bytes() == data for n,data in files.items()),
                     'service sources changed during check')
+        if not error and complete and service.get('checkpoint'):
+            reused = {k for k, v in service['pinned'].items() if versions.get(k) == v}
+            reused.difference_update(roots, observed)
+            if reused:
+                row.update(checkpoint_id=service['checkpoint'], heap_reused=sorted(reused))
+                heaps.hit(inv.runs/service['checkpoint'], folder.name, reused, atomic)
         state.pop('until',None)
         routing.update(state,versions,roots,{k:v["imports"] for k,v in manifest["inputs"].items()},
                        observed,not error)
@@ -757,6 +805,7 @@ def main():
     server.add_argument('--lane',type=int,default=1)
     server.add_argument('--checkpoint')
     snap = sub.add_parser('checkpoint')
+    snap.add_argument('--expected-reuse', type=int, required=True)
     snap.add_argument('providers',nargs='+')
     snap.add_argument('--timeout',type=int,default=4500)
     args = p.parse_args()
@@ -764,6 +813,10 @@ def main():
         args.auto = False
         require(args.op != "serve" and not getattr(args, "resident", False), "Cold checks only")
     inv = Inventory(args.synthetic)
+    if args.op == 'checkpoint':
+        args.heap_limits = heaps.policy(args.expected_reuse)
+        require(args.timeout > 0, "Checkpoint timeout must be positive")
+        return inv.execute(args)
     if args.op == 'serve':
         for attempt in range(3):
             code = serve(inv, args.lane, args.checkpoint)

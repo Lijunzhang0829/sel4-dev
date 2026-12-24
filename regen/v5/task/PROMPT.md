@@ -33,7 +33,7 @@ For shared lemmas, ./pm library FILE [--arch] [--dep ID] emits a JSON descriptor
 Include descriptors under libraries in each batch entry, and list all their
 prerequisites in imports. Use ./pm find and ./pm get-library NAME to reuse one.
 Only accepted consumers publish a library. Checkpoints are optional and costly.
-use ./pm checkpoint ID... only for stable, repeatedly loaded providers, then
+use ./pm checkpoint ID... --expected-reuse N (forecast checks, default minimum 3) only for stable, repeatedly loaded providers, then
 ./pm serve --checkpoint RUN. Never count a checkpoint as a successful goal.
 Coordinator starts ./pm probe-server and two ./pm worker processes in the background
 with separate logs. Restart stopped services as needed. Use ./pm probe ID PROOF

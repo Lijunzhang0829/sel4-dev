@@ -42,6 +42,7 @@ assert r['log_integrity']=='review' and r['usage']['unreported_usage_possible']
 assert json.load(open('/log/integrity.json'))['projection_ok']
 assert json.load(open('/log/reconciliation.json'))['invocations_scanned']==4
 assert 'accounting.jsonl' in json.load(open('/log/archive.json'))
+assert '/work/heaps.py' in json.load(open('/log/environment-manifest.json'))['files']
 events=list(map(json.loads,open('/log/accounting.jsonl')))
 assert sum(x['kind']=='reconnect_boundary' for x in events)==3
 assert r['status']=='agent_error' and r['invocations']==4 and not r['frozen_built_snapshot']

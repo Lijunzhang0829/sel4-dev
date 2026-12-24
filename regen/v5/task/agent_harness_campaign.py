@@ -173,6 +173,9 @@ def main():
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
     if config["checker_policy"] not in ("choice","fixed-cold"):
         raise ValueError("Unknown checker policy")
+    checkpoint = LOG / "resume.json"
+    previous = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
+    config["heap_policy"] = audit.heap_policy(previous)
     initial = audit.environment(LOG, config)
     write_json(LOG / "environment-manifest.json", initial)
     reference = Path("/reference/environment-manifest.json")
@@ -181,8 +184,6 @@ def main():
         write_json(LOG/"pair-check.json", dict(differences=differences))
         if differences:
             raise ValueError("Incompatible reference environment: "+str(differences))
-    checkpoint = LOG / "resume.json"
-    previous = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
     consumed, number, thread = 0, 0, None
     log = EventLog(LOG / 'metrics', {'schema_version': 1, 'run_id': RUN})
     if previous:
@@ -210,7 +211,7 @@ def main():
     deadline = started + datetime.timedelta(seconds=BUDGET - consumed)
     common = {'run_id': RUN, 'started_at': started.isoformat(), 'deadline_at': deadline.isoformat(),
               'budget_seconds': BUDGET, 'targets': len(expected), 'model': MODEL, 'reasoning_effort': EFFORT,
-              'agent_threads': 3, 'native_slots': slots}
+              'agent_threads': 3, 'native_slots': slots, 'heap_policy': config['heap_policy']}
     if previous:
         common.update(consumed_seconds=consumed, segment_budget_seconds=BUDGET-consumed,
                       original_started_at=previous["original_started_at"])

@@ -10,6 +10,21 @@ from .telemetry import TOKEN_FIELDS, normalize_usage
 from .response_usage import reconcile_usage
 
 
+DEFAULT_HEAP_POLICY = dict(max_count=3, max_gib=8.0, min_reuse=3)
+
+
+def heap_policy(previous):
+    defaults = DEFAULT_HEAP_POLICY
+    current = dict(max_count=int(os.getenv("PM_HEAP_MAX_COUNT", defaults["max_count"])),
+                   max_gib=float(os.getenv("PM_HEAP_MAX_GIB", defaults["max_gib"])),
+                   min_reuse=int(os.getenv("PM_HEAP_MIN_REUSE", defaults["min_reuse"])))
+    if min(current["max_count"], current["min_reuse"], int(current["max_gib"] * 2**30)) < 1:
+        raise ValueError("Invalid heap policy")
+    if previous is not None and previous.get("heap_policy", defaults) != current:
+        raise ValueError("Heap policy differs from campaign checkpoint")
+    return current
+
+
 def sha(path):
     h = hashlib.sha256()
     with path.open('rb') as f:
@@ -59,7 +74,7 @@ def sample(log, identity):
 
 
 def environment(folder, common):
-    tools = ['pm','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','resident.ML']
+    tools = ['pm','heaps.py','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]
     files += list(Path('/internal/tooling').rglob('*.py'))

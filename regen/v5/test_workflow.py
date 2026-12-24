@@ -52,6 +52,19 @@ class Workflow(unittest.TestCase):
     def commit(self, data):
         self.pm("accept", self.batch(data))
 
+    def test_checkpoint_queue_timeout(self):
+        import fcntl
+        self.commit(dict(c0001=candidate()))
+        with (self.home/"heap-build.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            run = self.pm("checkpoint", "--timeout", "1", "--expected-reuse", "3",
+                          "c0001", fail=True).split()[0]
+        row = json.loads((self.home/"runs"/run/"result.json").read_bytes())
+        self.assertEqual(row["status"], "timeout")
+        self.assertGreaterEqual(row["queue_s"], 0.95)
+        self.assertEqual(row["execution_s"], 0)
+        self.assertEqual(row["total_s"], row["queue_s"])
+
     def test_plan_share_transfer(self):
         self.pm("plan", "a", "b", "c")
         tasks = json.loads(self.pm("tasks"))

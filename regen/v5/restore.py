@@ -2,12 +2,13 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import time
 import uuid
 
-from .tooling.vero.isabelle.campaign_log import hashed, audit_timeline, lines, sha, verify_archive
+from .tooling.vero.isabelle.campaign_log import DEFAULT_HEAP_POLICY, hashed, audit_timeline, lines, sha, verify_archive
 
 
 def read(path):
@@ -51,6 +52,23 @@ def verify(root, source, run):
     return len(proofs)
 
 
+def retire_checkers(root, invocation):
+    """Retire only copied process state, including lanes above the new slot limit."""
+    state = root/'refine'
+    check(not root.is_symlink() and not state.is_symlink(), 'Unsafe checker state')
+    for lane in root.iterdir():
+        if not re.fullmatch(r'probe(?:-long|-[1-9][0-9]*)?', lane.name):
+            continue
+        check(not lane.is_symlink() and lane.is_dir(), 'Unsafe probe lane')
+        for name in ('generation', 'generation.tmp', 'request', 'stop', 'server.log', 'prefixes.json'):
+            path = lane/name
+            if path.exists() or path.is_symlink():
+                path.rename(lane/f'{name}.previous.{invocation}')
+    for path in state.glob('service*.json'):
+        if re.fullmatch(r'service(?:-[1-9][0-9]*)?\.json', path.name):
+            path.rename(state/f'{path.stem}.previous.{invocation}.json')
+
+
 def stage(src, dst, arm, budget, policy):
     old = src/'log'
     result = read(old/'result.json')
@@ -80,17 +98,14 @@ def stage(src, dst, arm, budget, policy):
             shutil.copyfile(f,log/f.name)
     verified = verify(dst,src,run)
     state = dst/'work/state/refine'
-    for lane in ('probe','probe-long'):
-        for f in ('generation','request','stop','server.log'):
-            path = dst/'work/state'/lane/f
-            if path.exists():
-                path.rename(path.with_name(f+'.previous.'+str(result['invocations'])))
-    if (state/'service.json').exists():
-        (state/'service.json').rename(state/f"service.previous.{result['invocations']}.json")
+    retire_checkers(state.parent, result['invocations'])
     thread = next(e['thread_id'] for e in lines(log/'events-0001.jsonl') if e.get('type')=='thread.started')
     sessions = list((home/'.codex/sessions').rglob('*.jsonl'))
     check(any(thread in p.name for p in sessions), 'Original session missing')
-    original = read(old/'environment-manifest.json')['files']
+    manifest = read(old/'environment-manifest.json')
+    original = manifest['files']
+    heap_policy = manifest['config'].get('heap_policy', DEFAULT_HEAP_POLICY)
+    check(result.get('heap_policy', heap_policy) == heap_policy, 'Heap policy mismatch')
     for k in ('/task/benchmark.json','/task/initial-plan.json'):
         if k in original:
             check(sha(dst/k[1:]) == original[k], 'Changed fixed input')
@@ -117,6 +132,7 @@ def stage(src, dst, arm, budget, policy):
     text += " Use ./pm pool before allocating services. With one slot stop Probe before cold checks."
     if policy=="choice":
         text += " Use submit --auto for context routing. Extra instances use serve --lane N and probe-server --lane N."
+        text += " For stable providers use ./pm checkpoint ID... --expected-reuse N (forecast checks, default minimum 3)."
     prompt.write_text(text+'\n')
     (dst/'task/CONTINUE.txt').write_text(
         'Resume this campaign. Read /task/PROMPT.md and /log/status.json for remaining_seconds. '
@@ -136,7 +152,7 @@ def stage(src, dst, arm, budget, policy):
         selected_sha256=sha(state/'selected.json'),board_sha256=sha(state/'board.json'),
         benchmark_sha256=sha(dst/'task/benchmark.json'),verified_targets=verified,
         previous_archive_sha256=sha(old/'archive.json'),previous_container=prior['Id'],sessions=len(sessions),
-        native_slots=result["native_slots"],arm=arm,checker_policy=policy,budget_seconds=budget,tools=files)
+        native_slots=result["native_slots"],heap_policy=heap_policy,arm=arm,checker_policy=policy,budget_seconds=budget,tools=files)
     (log/'resume.json').write_text(json.dumps(checkpoint,indent=2))
     return verified,len(sessions),budget-consumed
 

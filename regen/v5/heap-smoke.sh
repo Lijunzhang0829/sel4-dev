@@ -24,7 +24,7 @@ export PM_NATIVE_SLOTS=1
 echo 'by simp' >proof
 ./pm check c0001 proof | tee source
 ./pm accept "$(head -c32 source)"
-./pm checkpoint c0001 | tee saved
+./pm checkpoint c0001 --expected-reuse 3 | tee saved
 snap=$(head -c32 saved)
 ./pm serve --checkpoint "$snap" >service.log &
 pid=$!
@@ -44,5 +44,9 @@ import json
 r=json.load(open('state/refine/runs/'+open('result').read(32)+'/result.json'))
 print('loading',r['loaded'])
 assert r['loaded']==['c0002']
+assert r['heap_reused']==['c0001']
+saved='state/refine/runs/'+open('saved').read(32)
+assert json.load(open(saved+'/heap-stats.json'))['hits']==1
+print('heap bytes',json.load(open(saved+'/result.json'))['heap_bytes'])
 PY
 SCRIPT
