@@ -45,7 +45,7 @@ def prepare(source, output):
         for folder, files in {
             "work": "pm heaps.py routing.py health.py pmtrace.py native.py board.py probe probe-server probe.ML batch.ML resident.ML",
             "task": "agent_harness_campaign.py launch.sh bin/isabelle bin/native-gate PROMPT.md CONTINUE.txt",
-            "tooling/vero/isabelle": "response_usage.py telemetry.py campaign_log.py watchdog.py",
+            "tooling/vero/isabelle": "response_usage.py usage_audit.py telemetry.py campaign_log.py watchdog.py",
         }.items():
             for name in files.split():
                 target = root / folder / name

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .telemetry import TOKEN_FIELDS, normalize_usage, timestamp
+from .usage_audit import groups, summarize
 
 
 class ResponseUsageCollector:
@@ -59,11 +60,18 @@ class ResponseUsageCollector:
         self.turns_completed = 0
         self.cli_usage = {}
         self.records = {}
+        self.campaign_records = {}
+        self.pending_lines = {}
+        self.prior_issues = set()
         self.warnings = 0
         self.warning_ids = set()
         self.invocations = {}
         self.bindings = {}
         for event in self.log.events():
+            if event["kind"] == "response_usage":
+                self.campaign_records[event["event_id"]] = event
+            elif event["kind"] == "usage_missing":
+                self.prior_issues.add(event["reason"])
             if event["kind"] == "invocation_started":
                 self.invocations[event["invocation_id"]] = event
             elif event["kind"] == "invocation_thread":
@@ -96,6 +104,10 @@ class ResponseUsageCollector:
                 position = stream.tell()
                 line = stream.readline()
                 if not line.endswith(b"\n"):
+                    if line:
+                        self.pending_lines[path] = position
+                    else:
+                        self.pending_lines.pop(path, None)
                     break  # Never consume a partially flushed record.
                 self.offsets[path] = (stat.st_ino, stream.tell())
                 try:
@@ -216,8 +228,12 @@ class ResponseUsageCollector:
         if not response_id or event.get("timestamp") is None:
             self._warning("response_identity_or_timestamp_missing", str(path), position)
             return
-        when = timestamp(event["timestamp"])
-        usage = normalize_usage(payload.get("usage"))
+        try:
+            when = timestamp(event["timestamp"])
+            usage = normalize_usage(payload.get("usage"))
+        except (AttributeError, TypeError, ValueError):
+            self._warning("invalid_response_metadata", str(path), position)
+            return
         event_id = "response:" + str(response_id)
         previous = self.log.get(event_id)
         if previous:
@@ -275,6 +291,7 @@ class ResponseUsageCollector:
                 else {}
             ),
         )
+        self.campaign_records[event_id] = row
         if row.get("invocation_id") == self.invocation_id:
             self.records[event_id] = row
 
@@ -377,8 +394,20 @@ class ResponseUsageCollector:
             for position, event in self._lines(path):
                 self._session_event(path, position, event)
 
+    def live_usage(self):
+        # In-memory records only. A live invocation cannot certify its own end.
+        rows = self.campaign_records.values()
+        return dict(campaign_id=self.log.run_id, invocation_id=self.invocation_id,
+                    observed_at=timestamp(), provisional=True, usage_complete=False,
+                    prior_issues=sorted(self.prior_issues), warnings=self.warnings,
+                    turns_started=self.turns_started, turns_completed=self.turns_completed,
+                    **summarize(rows), by_thread=groups(rows, "thread_id"),
+                    by_invocation=groups(rows, "invocation_id"))
+
     def finish(self, status):
         self.poll()
+        for path, offset in self.pending_lines.items():
+            self._warning("incomplete_final_line", str(path), offset)
         incomplete = any(
             row.get("usage") is None or row["usage"].get("total_tokens") is None
             for row in self.records.values()
@@ -429,6 +458,8 @@ class ResponseUsageCollector:
             or bool(self.auxiliary_threads),
             "auxiliary_sessions": len(self.auxiliary_threads),
             "cli_turn_usage": self.cli_usage,
+            "turns_started": self.turns_started,
+            "turns_completed": self.turns_completed,
             "accounting_basis": "individual_session_token_usage_record",
         }
 

@@ -86,6 +86,8 @@ python3 -m regen.v5.tooling.vero.isabelle.campaign_log /path/to/A/log /path/to/B
 | log 下的证据 | 分析口径 |
 |---|---|
 | campaign-usage.json、session-usage.json、reconciliation.json | 按 response_id 去重，按原始时间分截止前后与线程。缺失计量保留 null。known_usage 表示已观察总量，unreported_usage_possible 为真时精确成本未知。缓存输入属于输入。 |
+| usage-live.json | 主管轮询时约每 30 秒及调用结束覆盖写一次。已观测的全程、分调用、分线程累计，含续跑前的用量。provisional 永远为真。 |
+| usage-audit.json | 最终对账。分调用给出起止、停止请求、退出码、问题列表及各线程用量，observed_agents 给出时间线上的名字。线程名不唯一时保留全部。 |
 | accounting.jsonl | 主管调用、恢复、资源采样和协作元数据。重连通知按连续片段合并，结束为观察到 turn.completed 或 unknown。观察间隔不能代表网络中断时长。 |
 | timeline.jsonl | 工作区 state/timeline.jsonl 的截止副本。用 campaign_id、invocation_id、thread_id、agent_id、attempt_id、job_id、execution_id、native_run_id、probe_id 串联。使用 monotonic_ns 计算同机间隔，utc_ns 对齐时间。缺少身份单列。 |
 | integrity.json、cutoff/ | 核对选集事务与最终内容，区分历史最大通过构建、截止仍兼容的最大构建及实际冻结产物。检查未配对操作、槽位冲突、截断、重复和跨启动窗口归属。result.json 的 review 表示需逐项审阅，failed 表示采集或核验异常。 |
@@ -157,3 +159,11 @@ replay_context 按历史完成次序比较依赖加载次数。它没有重跑�
 - `heap_build` 的 `queue_s` 记录获取构建锁前的等待，`execution_s` 记录获得锁后至发布回执前的执行和校验，`total_s` 与 `build_s` 均包含两段时间。`--timeout` 覆盖排队和原生执行，收尾持久化另计。事件还记录镜像字节、配额、预计复用次数和结果。`heap_evicted` 记录回收。
 - `heap_hit` 和对应 RUN 下的 `heap-stats.json` 统计实际成功检查中跳过重载的固定依赖。每次请求至多记一次命中。估算节省秒数按构建时的 Theory 耗时计算，同一 Resident 实例对同一依赖仅计一次。未测到耗时的依赖列入 `untimed`，不贡献秒数。该估计未扣除镜像加载时间，不能代替对照实验的净加速。
 - 恢复副本按实际目录归档 Probe 的旧请求、代际、提示和服务日志，以及所有编号的 Resident 端点。保留历史诊断与证明，按新槽位预算重新启动服务。
+
+### Token 对账
+
+每条响应以 response_id 去重，CLI turn 汇总只做诊断。按响应计算 uncached_input_tokens = input_tokens − cached_input_tokens。reasoning_output_tokens 已包含在 output_tokens 内。known_usage 每列只累加有回执的数值，整列未知为 null。核价前同时检查 usage_complete、cache_split_complete、missing_fields、invalid_subsets 和适用费率。缺少缓存字段时不要用总输入减去部分缓存合计。不要把已知用量当成账单或把未知尾部估为零。
+
+invocations 的时间为主管墙钟秒，elapsed_seconds 不填补未观测到的结束。线程 first_response_at 和 last_response_at 只界定响应观察范围，无法推算活跃推理时间。每段统计 各自保留 issues，正常续跑不清除旧段风险。session_diff 对比已有回执，不涵盖中断时服务端可能已处理但客户端未收到的请求。停止流程在发送信号前记录 invocation_stop_requested，原截止与终止策略不变。
+
+历史日志可只读执行 `python3 -B -m regen.v5.tooling.vero.isabelle.usage_audit RUN/log`。如只有暂停归档可追加 `--snapshot SNAPSHOT.tar`，仅逐行读取 sessions 和 archived_sessions 里的回执，不解包。无单事件读取权限时退回 metrics/events.jsonl，标记 projection_unchecked。详见 [两次历史 Refine 核查](../../docs/pm-v5/usage-audit/README.md)。新字段由新准备的环境生成，旧实验副本不会自动升级。

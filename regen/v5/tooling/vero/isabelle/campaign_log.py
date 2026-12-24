@@ -8,6 +8,7 @@ import time
 
 from .telemetry import TOKEN_FIELDS, normalize_usage
 from .response_usage import reconcile_usage
+from .usage_audit import agent_labels, breakdown, compare_sessions
 
 
 DEFAULT_HEAP_POLICY = dict(max_count=3, max_gib=8.0, min_reuse=3)
@@ -245,12 +246,15 @@ def finalize(log, folder, home, state, deadline):
                     broken+=1
                 if x.get('type')!='token_usage_record':
                     continue
-                p=x['payload']
-                rid=p.get('response_id')
-                usage=normalize_usage(p.get('usage'))
+                p=x.get('payload')
+                try:
+                    rid=p.get('response_id')
+                    usage=normalize_usage(p.get('usage'))
+                except (AttributeError, TypeError, ValueError):
+                    broken+=1
+                    continue
                 if not rid or raw.setdefault(rid,usage)!=usage:
                     broken+=1
-    differences=sum(responses[k]['usage']!=raw[k] for k in responses.keys() & raw.keys())
     fields=(*TOKEN_FIELDS,'total_tokens')
     def totals(records):
         records=list(records)
@@ -259,12 +263,15 @@ def finalize(log, folder, home, state, deadline):
             known=[x['usage'][key] for x in records if (x.get('usage') or {}).get(key) is not None]
             result[key]=sum(known) if known else None
         return result
-    missing=any(x['kind']=='usage_missing' for x in rows)
-    unknown=missing or not responses or any(not x['usage_complete'] for x in recovery['invocations'])
-    diff=dict(only_session=len(raw.keys()-responses.keys()),only_ledger=len(responses.keys()-raw.keys()),
-              mismatches=differences,invalid_session_records=broken)
-    unknown |= any(diff.values())
-    report=dict(campaign_id=log.run_id, known_usage=totals(responses.values()), responses=len(responses),
+    diff = compare_sessions(responses, raw, broken)
+    detail = breakdown(rows, session_diff=diff, projection_ok=projection_ok,
+                       recovery=recovery['invocations'])
+    unknown = not detail['usage_complete']
+    events=[] if state.parent.is_symlink() else list(lines(state.parent/'timeline.jsonl'))
+    dump(folder/'usage-audit.json', dict(campaign_id=log.run_id, observed_agents=agent_labels(events,log.run_id), **detail))
+    report=dict(campaign_id=log.run_id, known_usage=detail['known_usage'], responses=len(responses),
+                issues=detail['issues'], missing_fields=detail['missing_fields'],
+                cache_split_complete=detail['cache_split_complete'],
                 after_deadline=totals(x for x in responses.values() if x['timestamp']>deadline),
                 before_deadline=totals(x for x in responses.values() if x['timestamp']<=deadline),
                 by_thread={t:totals(x for x in responses.values() if (x.get('thread_id') or 'unknown')==t)
@@ -276,7 +283,6 @@ def finalize(log, folder, home, state, deadline):
     with (folder/'accounting.jsonl').open('w') as stream:
         for x in rows:
             print(json.dumps({k:v for k,v in x.items() if k!='source'}),file=stream)
-    events=[] if state.parent.is_symlink() else list(lines(state.parent/'timeline.jsonl'))
     selection=folder/'cutoff/selected.json'
     audit=audit_timeline(events,json.loads(selection.read_bytes()) if selection.exists() else {},log.run_id,
                          int(os.environ.get("PM_NATIVE_SLOTS","4")))

@@ -237,6 +237,7 @@ def main():
                                                invocation_id=identity, model=MODEL, reasoning_effort=EFFORT,
                                                exclusive_home=True)
             monitor = audit.Transport(log, identity, events)
+            next_usage = 0
             def incident(kind, **fields):
                 log.emit('supervisor_incident', invocation_id=identity, incident=kind, **fields)
             watchdog = Watchdog(Path(env['CODEX_HOME']), incident)
@@ -248,6 +249,9 @@ def main():
                                            cwd='/work', env=env, start_new_session=True)
                 while process.poll() is None and time.monotonic() < until and not received:
                     collector.poll()
+                    if time.monotonic() >= next_usage:
+                        write_json(LOG / "usage-live.json", collector.live_usage())
+                        next_usage = time.monotonic() + 30
                     monitor.poll()
                     audit.sample(log, identity)
                     action = watchdog.poll(no_running_checks)
@@ -260,13 +264,17 @@ def main():
                     write_json(LOG / 'status.json', {**common, 'status': 'running', 'invocation': number,
                                'selected_targets': len(expected & selected_contracts()),
                                'remaining_seconds': max(0, int(until - time.monotonic())),
-                               'observed_at': utc_now().isoformat(), 'usage': collector.summary()})
+                               'observed_at': utc_now().isoformat(), 'usage': {**collector.summary(missing=True), 'provisional': True}})
                     time.sleep(min(5, max(0, until - time.monotonic())))
                 if process.poll() is None:
+                    cause = action or ("storage_pressure" if reason=="storage_pressure" else
+                            "pause" if signal.SIGUSR1 in received else "signal" if received else "deadline")
+                    log.emit("invocation_stop_requested", invocation_id=identity, cause=cause)
                     stop_agent_processes()
                 code = process.wait(timeout=15)
             completed = code == 0 and not (action or received or time.monotonic() >= until or reason == "storage_pressure")
             summary = collector.finish('completed' if completed else 'interrupted')
+            write_json(LOG / "usage-live.json", collector.live_usage())
             monitor.poll(final=True)
             audit.network_events(log, LOG, number, identity)
             log.emit('invocation_finished', event_id=f'end:{identity}', invocation_id=identity, returncode=code,
