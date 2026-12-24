@@ -18,6 +18,8 @@ groupadd nativegate
 usermod -aG nativegate harnessagent
 install -d -m 755 /run/native-gate
 install -m 660 -o root -g nativegate /dev/null /run/native-gate/admit.lock
+export PM_MAX_AGENTS=${PM_MAX_AGENTS-3}
+[[ "$PM_MAX_AGENTS" =~ ^[1-9][0-9]*$ ]] || exit 2
 export PM_NATIVE_SLOTS=${PM_NATIVE_SLOTS-4}
 [[ "$PM_NATIVE_SLOTS" =~ ^[1-9][0-9]*$ ]] || exit 2
 printf '%s\n' "$PM_NATIVE_SLOTS" >/run/native-gate/capacity

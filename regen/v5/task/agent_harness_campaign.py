@@ -135,14 +135,16 @@ def freeze_snapshot(expected):
     return bool(verified)
 
 
-def cli_args(thread):
+def cli_args(thread, agents):
     args = ['runuser', '-u', 'harnessagent', '--', '/runtime/codex', 'exec', '--json',
             '--skip-git-repo-check', '--cd', '/work', '--dangerously-bypass-approvals-and-sandbox',
             '--model', MODEL, '-c', f'model_reasoning_effort="{EFFORT}"',
-            '-c', 'features.multi_agent=true', '-c', 'features.multi_agent_v2=false',
-            '-c', 'agents.max_threads=2', '-c', 'agents.max_depth=1',
+            '-c', f'features.multi_agent={str(agents > 1).lower()}', '-c', 'features.multi_agent_v2=false',
+            '-c', 'agents.max_depth=1',
             '-c', f'agents.default_subagent_model="{MODEL}"',
             '-c', f'agents.default_subagent_reasoning_effort="{EFFORT}"', '-c', 'web_search="disabled"']
+    if agents > 1:
+        args.extend(['-c', f'agents.max_threads={agents - 1}'])
     if thread:
         args.extend(['resume', thread])
     return args + ['-']
@@ -166,10 +168,13 @@ def main():
     benchmark = json.loads((TASK / 'benchmark.json').read_bytes())
     expected = {entry['id'] for entry in benchmark['contracts']}
     slots = int(os.environ.get("PM_NATIVE_SLOTS", "4"))
+    agents = int(os.environ.get("PM_MAX_AGENTS", "3"))
+    if agents <= 0:
+        raise ValueError("Expected positive agent limit")
     if slots <= 0:
         raise ValueError("Expected positive native slot count")
     config = dict(budget_seconds=BUDGET, model=MODEL, reasoning_effort=EFFORT,
-                  agent_threads=3, native_slots=slots, threads=2, parallel_proofs=0)
+                  agent_threads=agents, native_slots=slots, threads=2, parallel_proofs=0)
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
     if config["checker_policy"] not in ("choice","fixed-cold"):
         raise ValueError("Unknown checker policy")
@@ -190,7 +195,8 @@ def main():
         consumed = previous["consumed_seconds"]
         number = previous["invocations"]
         thread = root_thread(LOG / "events-0001.jsonl")
-        if (previous.get("native_slots", 4) != slots or
+        if (previous.get("agent_threads", 3) != agents or
+                previous.get("native_slots", 4) != slots or
                 previous.get("budget_seconds", BUDGET) != BUDGET or
                 previous.get("checker_policy", config["checker_policy"]) != config["checker_policy"] or
                 previous.get("arm") and previous["arm"] != os.getenv("PM_ARM") or
@@ -211,7 +217,7 @@ def main():
     deadline = started + datetime.timedelta(seconds=BUDGET - consumed)
     common = {'run_id': RUN, 'started_at': started.isoformat(), 'deadline_at': deadline.isoformat(),
               'budget_seconds': BUDGET, 'targets': len(expected), 'model': MODEL, 'reasoning_effort': EFFORT,
-              'agent_threads': 3, 'native_slots': slots, 'heap_policy': config['heap_policy']}
+              'agent_threads': agents, 'native_slots': slots, 'heap_policy': config['heap_policy']}
     if previous:
         common.update(consumed_seconds=consumed, segment_budget_seconds=BUDGET-consumed,
                       original_started_at=previous["original_started_at"])
@@ -243,9 +249,13 @@ def main():
             watchdog = Watchdog(Path(env['CODEX_HOME']), incident)
             action = None
             prompt = TASK / ('CONTINUE.txt' if thread else 'PROMPT.md')
-            with prompt.open('rb') as stdin, events.open('wb') as stdout, \
+            with tempfile.TemporaryFile() as stdin, events.open('wb') as stdout, \
                     (LOG / f'stderr-{number:04d}.log').open('wb') as stderr:
-                process = subprocess.Popen(cli_args(thread), stdin=stdin, stdout=stdout, stderr=stderr,
+                stdin.write((f"At most {agents} agents including main ({agents-1} subagents maximum). "
+                             f"Shared Isabelle slots: {slots}. No dedicated Probe or build slots.\n").encode())
+                stdin.write(prompt.read_bytes())
+                stdin.seek(0)
+                process = subprocess.Popen(cli_args(thread, agents), stdin=stdin, stdout=stdout, stderr=stderr,
                                            cwd='/work', env=env, start_new_session=True)
                 while process.poll() is None and time.monotonic() < until and not received:
                     collector.poll()

@@ -1,5 +1,5 @@
 Build the entire repository of fixed Isabelle contracts in /task/benchmark.json.
-Use the three long-lived native Codex threads (yourself plus two subagents).
+Use up to PM_MAX_AGENTS native Codex threads including yourself. Spawn long-lived peers as useful.
 For every pm command set PM_AGENT to your assigned name (main for the coordinator).
 Preserve CODEX_THREAD_ID. Set PM_ATTEMPT to the same unique ID when linking probes
 and a submission for one candidate. Change it for a revised proof or dependency.
@@ -7,7 +7,7 @@ Record important reuse decisions with ./pm decision TARGET PROVIDER CHOICE
 [--name LEMMA] [--version HASH] [--reason simple|context|available|pending|mismatch|unknown].
 Use import, template, draft, local or reject for CHOICE.
 You are a proving worker and coordinator. Inspect ./pm list and statements.
-Choose descriptive domain names for the two agents. Run ./pm plan main NAME NAME
+Choose one descriptive name per active peer. Run ./pm plan main followed by those names
 once for a balanced initial partition. Inspect ./pm tasks [NAME]. Adjust ownership
 with ./pm assign NEW ID... --from OLD, preserving domain expertise. Tell each agent
 its worker name, directory and interface. Keep proving while checks run. Send
@@ -35,8 +35,10 @@ prerequisites in imports. Use ./pm find and ./pm get-library NAME to reuse one.
 Only accepted consumers publish a library. Checkpoints are optional and costly.
 use ./pm checkpoint ID... --expected-reuse N (forecast checks, default minimum 3) only for stable, repeatedly loaded providers, then
 ./pm serve --checkpoint RUN. Never count a checkpoint as a successful goal.
-Coordinator starts ./pm probe-server and two ./pm worker processes in the background
-with separate logs. Restart stopped services as needed. Use ./pm probe ID PROOF
+Choose the number of ./pm worker processes for queued checks based on demand and
+./pm pool. Use separate logs. Workers are not Codex agents. Start ./pm probe-server
+only for exploration. Each running server holds one shared slot until stopped.
+Release idle servers when formal checks need capacity. No service is mandatory. Use ./pm probe ID PROOF
 [--aux FILE] [--prefix DRAFT] [--dep SELECTED_ID] for disposable feedback or pipe
 a free fragment to ./pm probe. Probe dependencies are an approximation. Store
 auxiliary lemmas as independent reusable declarations. Avoid name collisions.
@@ -65,8 +67,7 @@ retry with --warm-prefix (40s total, 10s body), then resume normal probes. If sl
 ./pm probe-server --long as a separate service when capacity permits. Stop it with
 touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
 consumers sharing imports into batches. For repeated expensive dependencies
-start ./pm serve and use submit --resident within the configured slot budget. Keep a slot
-available for a build by limiting concurrent cold checks during that build. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
+start ./pm serve and use submit --resident within the configured slot budget. Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
 Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
 For unproved prerequisites, explore a conditional lemma with explicit assumptions
 via ./pm probe --raw. Discharge all assumptions against checked dependencies

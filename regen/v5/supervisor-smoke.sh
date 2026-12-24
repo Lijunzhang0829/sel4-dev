@@ -2,7 +2,7 @@
 # Offline process double. No model calls, auth, or simulated proof credit.
 set -euo pipefail
 cd "$(dirname "$0")"
-docker run -i --rm --network none --memory 1g --cpus 1 -e PM_NATIVE_SLOTS="${PM_NATIVE_SLOTS-4}" -v "$PWD:/src:ro" \
+docker run -i --rm --network none --memory 1g --cpus 1 -e PM_MAX_AGENTS="${PM_MAX_AGENTS-3}" -e PM_NATIVE_SLOTS="${PM_NATIVE_SLOTS-4}" -v "$PWD:/src:ro" \
   sel4-public:tuned bash -se <<'SCRIPT'
 cp -r /src/work /work
 cp -r /src/task /task
@@ -13,6 +13,13 @@ cat >/runtime/codex <<'SH'
 #!/bin/bash
 set -eu
 if [[ $1 == --version ]]; then echo test; exit 0; fi
+if (( PM_MAX_AGENTS == 1 )); then
+    [[ "$*" == *"features.multi_agent=false"* && "$*" != *"agents.max_threads="* ]]
+else
+    [[ "$*" == *"agents.max_threads=$((PM_MAX_AGENTS-1)) "* ]]
+fi
+read -r header
+[[ "$header" == "At most $PM_MAX_AGENTS agents including main "*"Shared Isabelle slots: $PM_NATIVE_SLOTS."* ]]
 echo '{"type":"thread.started","thread_id":"test-thread"}'
 if [[ ! -e /work/first ]]; then
     ./pm plan main >&2
@@ -69,7 +76,7 @@ python3 - <<'PY'
 import hashlib,json,pathlib,os
 def digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
-json.dump(dict(native_slots=int(os.environ["PM_NATIVE_SLOTS"]),run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
+json.dump(dict(agent_threads=int(os.environ["PM_MAX_AGENTS"]),native_slots=int(os.environ["PM_NATIVE_SLOTS"]),run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
                thread_id="test-thread", original_started_at=json.load(open("/previous/start.json"))["started_at"],
                selected_sha256=digest("/work/state/refine/selected.json"),
                board_sha256=digest("/work/state/refine/board.json"),

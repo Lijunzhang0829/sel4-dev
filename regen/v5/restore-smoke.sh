@@ -13,11 +13,12 @@ test ! -e /agent-home/.codex/auth.json
 export HARNESS_UID=$(stat -c %u /agent-home/.codex)
 export HARNESS_GID=$(stat -c %g /agent-home/.codex)
 read -r CAMPAIGN_ID CAMPAIGN_SECONDS PM_ARM PM_CHECKER_POLICY EXPECTED_THREAD < <(python3 -c 'import json;r=json.load(open("/log/resume.json"));print(*(r[k] for k in ("run_id","budget_seconds","arm","checker_policy","thread_id")))')
+export PM_MAX_AGENTS=$(python3 -c 'import json;print(json.load(open("/log/resume.json")).get("agent_threads",3))')
 export PM_NATIVE_SLOTS=$(python3 -c 'import json;print(json.load(open("/log/resume.json")).get("native_slots",4))')
 read -r PM_HEAP_MAX_COUNT PM_HEAP_MAX_GIB PM_HEAP_MIN_REUSE < <(python3 -c 'import json;p=json.load(open("/log/resume.json")).get("heap_policy",{});print(p.get("max_count",3),p.get("max_gib",8),p.get("min_reuse",3))')
 export PM_HEAP_MAX_COUNT PM_HEAP_MAX_GIB PM_HEAP_MIN_REUSE
 export CAMPAIGN_ID CAMPAIGN_SECONDS PM_ARM PM_CHECKER_POLICY EXPECTED_THREAD
-printf '#!/bin/sh\nexec /task/bin/native-gate 4 /bin/echo simulation\n' > /task/bin/isabelle
+printf '#!/bin/sh\nexec /task/bin/native-gate "$PM_NATIVE_SLOTS" /bin/echo simulation\n' > /task/bin/isabelle
 cat >/runtime/codex <<'MOCK'
 #!/bin/bash
 set -eu

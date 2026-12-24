@@ -135,6 +135,7 @@ def stage(src, dst, arm, budget, policy):
     sessions = list((home/'.codex/sessions').rglob('*.jsonl'))
     check(any(thread in p.name for p in sessions), 'Original session missing')
     manifest = read(old/'environment-manifest.json')
+    check(result.get("agent_threads",3) == manifest["config"].get("agent_threads",3), "Agent limit mismatch")
     original = manifest['files']
     heap_policy = manifest['config'].get('heap_policy', DEFAULT_HEAP_POLICY)
     check(result.get('heap_policy', heap_policy) == heap_policy, 'Heap policy mismatch')
@@ -153,7 +154,7 @@ def stage(src, dst, arm, budget, policy):
             files[str(rel)] = sha(p)
     prompt = dst/'task/PROMPT.md'
     text = prompt.read_text().replace('7200-second cutoff',f'{budget}-second cumulative active cutoff')
-    text = text.replace(text.splitlines()[1], 'Keep the existing plan and ownership. Resume main, peer1 and peer2. Do not run plan again.')
+    text = text.replace(text.splitlines()[1], 'Keep the existing plan and ownership. Resume the existing agents within the configured limit. Do not run plan again.')
     text += '\nNever create new harnesses, schedulers, cache layers or proof automation. Use the supplied CLI only. '
     text += 'Stop idle services before large checks or the final build. '
     if arm=='proofmason':
@@ -184,6 +185,7 @@ def stage(src, dst, arm, budget, policy):
         selected_sha256=sha(state/'selected.json'),board_sha256=sha(state/'board.json'),
         benchmark_sha256=sha(dst/'task/benchmark.json'),verified_targets=verified,
         previous_archive_sha256=sha(old/'archive.json'),previous_container=prior['Id'],sessions=len(sessions),
+        agent_threads=result.get("agent_threads",3),
         native_slots=result["native_slots"],heap_policy=heap_policy,arm=arm,checker_policy=policy,budget_seconds=budget,tools=files)
     (log/'resume.json').write_text(json.dumps(checkpoint,indent=2))
     return verified,len(sessions),budget-consumed
