@@ -142,13 +142,14 @@ def probe_lane(root, ctx, prefix, slow):
     if slow and health.live_probe(root/'probe-long', generation(root/'probe-long')):
         return root/'probe-long'
     choices = []
+    hashes = [tr.fingerprint([ctx,prefix[:i]]) for i in range(1,len(prefix)+1)]
     for path in [primary, *sorted(root.glob("probe-[0-9]*"))]:
         gen = generation(path)
         if not health.live_probe(path, gen):
             continue
         seen = load(path/'prefixes.json')
         keys = seen.get('keys',[]) if seen.get('generation') == gen else []
-        matched = sum(tr.fingerprint([ctx,prefix[:i]]) in keys for i in range(1,len(prefix)+1))
+        matched = max((i for i,key in enumerate(hashes,1) if key in keys), default=0)
         choices.append((health.locked(path/'lock'), -matched, path))
     return min(choices)[2] if choices else primary
 

@@ -2,6 +2,7 @@ import concurrent.futures
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,6 +52,48 @@ class Workflow(unittest.TestCase):
 
     def commit(self, data):
         self.pm("accept", self.batch(data))
+
+    def test_restore_independent_batch_target_and_ignore_synthetic(self):
+        from regen.v5.restore import verify
+        native = self.work/"native.py"
+        native.write_text(native.read_text().replace("/task/benchmark.json", str(self.stage/"task/benchmark.json")))
+        state = self.work/"state"
+        log = self.base/"log"
+        (log/"cutoff").mkdir(parents=True)
+        (log/"result.json").write_text('{"native_slots":4}')
+
+        def cli(*args):
+            return subprocess.check_output([str(self.work/"pm"), *args], cwd=self.work,
+                text=True, env=dict(os.environ, PATH=str(self.base)+":"+os.environ["PATH"],
+                                    CAMPAIGN_ID="fixture", PM_AGENT="main")).split()[0]
+
+        def cutoff():
+            shutil.copy(state/"refine/selected.json", log/"cutoff")
+            shutil.copy(state/"timeline.jsonl", log)
+            self.assertEqual(verify(self.stage, self.base, "fixture"), 2)
+
+        cli("plan", "a", "b")
+        path = self.work/"batch.json"
+        path.write_text(json.dumps(dict(c0001=candidate(), c0002=candidate())))
+        original = cli("check-batch", path)
+        cli("accept", original)
+        cutoff()
+        path.write_text(json.dumps(dict(c0001=candidate(proof="by auto"))))
+        cli("accept", cli("check-batch", path), "--replace")
+        cutoff()
+        cli("--synthetic", "check-batch", path)
+        cutoff()
+        (state/"refine/runs"/original/"repo/Goal_c0002.thy").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "Changed theory"):
+            verify(self.stage, self.base, "fixture")
+
+    def test_restore_requires_transitive_inputs(self):
+        from regen.v5.restore import confirmed_targets
+        inputs = dict(a=candidate(), b=candidate("a"), c=candidate("b"), d=candidate())
+        changed = dict(inputs, a=candidate(proof="by auto"))
+        self.assertEqual(confirmed_targets(inputs, changed, ["c", "d"]), {"d"})
+        self.assertEqual(confirmed_targets(inputs, inputs, ["c", "d"]), {"c", "d"})
+        self.assertFalse(confirmed_targets(dict(c=inputs["c"]), inputs, ["c"]))
 
     def test_checkpoint_queue_timeout(self):
         import fcntl

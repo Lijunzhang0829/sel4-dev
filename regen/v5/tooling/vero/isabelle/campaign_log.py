@@ -74,7 +74,7 @@ def sample(log, identity):
 
 
 def environment(folder, common):
-    tools = ['pm','heaps.py','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','resident.ML']
+    tools = ['pm','heaps.py','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','batch.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]
     files += list(Path('/internal/tooling').rglob('*.py'))

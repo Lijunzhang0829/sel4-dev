@@ -185,11 +185,21 @@ class Board:
                     bucket = timings.setdefault(op, dict(results=Counter(), seconds=0))
                     bucket["results"][row["status"]] += 1
                     if op == "probe":
+                        if "prefix_segments" in row:
+                            for metric in ("prefix_segments", "resumed_segments", "stored_segments"):
+                                bucket[metric] = bucket.get(metric, 0) + row.get(metric, 0)
+                            bucket.setdefault("purposes", Counter())[row.get("probe_purpose", "unknown")] += 1
+                            if row.get("ml_timeout"):
+                                phase = "body" if row.get("body_started") else "prefix"
+                                bucket.setdefault("timeouts", Counter())[phase] += 1
                         start = starts.get(row["run"],row)
                         bucket["seconds"] += row.get("seconds", row["time"] - start["time"])
                         bucket["queue_seconds"] = bucket.get("queue_seconds", 0) + start.get("wait_seconds", start["time"] - start["queued"])
                     else:
                         bucket["seconds"] += row["seconds"]
+                        if row["status"] == "partial":
+                            for metric in ("verified", "unverified"):
+                                bucket[metric] = bucket.get(metric, 0) + len(row[metric])
                         for metric in ("target_seconds", "dependency_seconds"):
                             if metric in row:
                                 bucket[metric] = bucket.get(metric, 0) + row[metric]
@@ -240,7 +250,7 @@ class Board:
         tr.emit("management_advice", **report)
         return report
 
-    def submit(self, targets, timeout, resident, auto=False):
+    def submit(self, targets, timeout, resident, auto=False, partial=False):
         require(not resident or os.getenv("PM_CHECKER_POLICY") != "fixed-cold", "Cold checks only")
         require(isinstance(targets, dict) and targets and timeout > 0, "Expected batch and timeout")
         for k in targets:
@@ -253,9 +263,9 @@ class Board:
         actor = tr.identity()
         attempt = actor["attempt_id"] or job
         tr.emit("job_submitted", job_id=job, attempt_id=attempt, target_ids=sorted(targets),
-                candidate=digest(encode(targets)), resident=resident, owner_at_submit=tr.owners(self.inv.home,targets))
+                candidate=digest(encode(targets)), resident=resident, allow_partial=partial, owner_at_submit=tr.owners(self.inv.home,targets))
         atomic(path, dict(id=job, submitter=actor, attempt_id=attempt, state="queued", inputs=targets, submitted=time.time(),
-                          timeout=timeout, resident=resident, auto=auto))
+                          timeout=timeout, resident=resident, auto=auto, allow_partial=partial))
         return job
 
     def run_one(self):
@@ -292,6 +302,8 @@ class Board:
                 if self.inv.scope == "synthetic":
                     cmd.append("--synthetic")
                 check = cmd + ["check-batch", "-", "--timeout", str(job["timeout"])]
+                if job.get("allow_partial"):
+                    check.append("--partial")
                 if job["resident"]:
                     check.append("--resident")
                 elif job.get("auto"):
@@ -302,23 +314,35 @@ class Board:
                 if re.fullmatch("[a-f0-9]{32}", run):
                     job["run"] = run
                 tr.emit("job_checked", **fields, native_run_id=job.get("run"), returncode=result.returncode)
+                receipt = self.inv.runs/run/"result.json" if "run" in job else None
+                checked = json.loads(receipt.read_bytes()) if receipt and receipt.exists() else {}
                 if result.returncode and "run" in job:
-                    receipt = self.inv.runs/run/"result.json"
-                    failure = json.loads(receipt.read_bytes()).get("infrastructure_error") if receipt.exists() else None
+                    failure = checked.get("infrastructure_error")
                     if failure and job["attempts"] < 3:
                         job.setdefault("retries", []).append(dict(run=run, error=failure, execution=execution))
                         job.update(state="queued", retry_at=time.time()+2**job["attempts"])
                         atomic(path, job)
                         tr.emit("job_retry", **fields, native_run_id=run, reason=failure, retry_at=job["retry_at"])
                         return job["id"]
-                if not result.returncode and "run" in job:
-                    result = subprocess.run(cmd + ["accept", run], capture_output=True, env=env)
-                    job["state"] = "conflict" if result.returncode else "accepted"
+                partial = (result.returncode == 3 and job.get("allow_partial", False)
+                           and checked.get("status") == "partial")
+                if (not result.returncode or partial) and "run" in job:
+                    diagnostic = result.stderr
+                    result = subprocess.run(cmd + ["accept", run] + (["--partial"] if partial else []),
+                                            capture_output=True, env=env)
+                    if result.returncode:
+                        job["state"] = "conflict"
+                    elif partial:
+                        job.update(state="partial", verified=checked["verified"], unverified=checked["unverified"])
+                        result.stderr = diagnostic
+                    else:
+                        job["state"] = "accepted"
                 else:
                     job["state"] = "failed"
                 job.update(finished=time.time(), diagnostic=result.stderr.decode(errors="replace")[-1500:])
                 atomic(path, job)
-                tr.emit("job_finished", **fields, native_run_id=job.get("run"), status=job["state"])
+                tr.emit("job_finished", **fields, native_run_id=job.get("run"), status=job["state"],
+                        verified=job.get("verified"), unverified=job.get("unverified"))
                 return job["id"]
         return None
 
@@ -413,6 +437,7 @@ def main():
     p.add_argument("id")
     p.add_argument("version")
     p = sub.add_parser("submit")
+    p.add_argument("--partial", action="store_true", help="select verified targets even if siblings fail")
     p.add_argument("file", type=Path)
     p.add_argument("--timeout", type=int, default=4500)
     route = p.add_mutually_exclusive_group()
@@ -464,7 +489,7 @@ def main():
         print(draft["text"], end="")
         return
     elif op == "submit":
-        answer = board.submit(json.loads(a.file.read_bytes()), a.timeout, a.resident, a.auto)
+        answer = board.submit(json.loads(a.file.read_bytes()), a.timeout, a.resident, a.auto, a.partial)
     elif op == "worker":
         while True:
             if shutil.disk_usage(ROOT).free < a.floor_gib*2**30 or os.statvfs(ROOT).f_favail < 10000:

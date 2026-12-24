@@ -45,6 +45,16 @@ bash regen/v5/supervisor-smoke.sh
 - `./pm report` 汇总 Probe、检查与构建耗时、队列、辅助引理声明数和跨责任组导入。声明按源码匹配统计，导入边不能解释为 Isabelle 实际使用的事实。阶段总时间包含并行区间，不等于墙钟时间。
 - `./pm build` 在全新进程检查当前选择并发布一致快照。先检查目标数量，再验证 /log/cutoff 中的文件。结束状态 full_submission_ready_for_audit 表示提交就绪。工作区中的结果和 CLI 由同一用户写入，仍需独立可信评估器在干净环境中对照固定规约冷重放。缺文件、失效快照和哈希错误均不能认定为通过。
 
+## 部分验收和前缀复用
+
+[配对实验、计时口径和适用范围](../../docs/pm-v5/PARTIAL-CHECKS-20261222.md)
+
+- 保留默认的整批验收。对可独立交付的目标使用 `./pm submit batch.json --partial --auto`。Worker 返回 `partial` 时，`poll` 的 `verified` 已入选，`unverified` 包含失败、受阻和未运行的目标。先查诊断和当前选择，只修复仍未完成的部分。旧作业不会自动开启此选项。
+- 直接调用 `./pm check-batch batch.json --partial` 时，退出码 0 表示全部通过，3 表示部分通过，1 表示失败，2 表示超时、冲突或其他错误。部分通过需显式 `./pm accept RUN --partial`，不能同时替换已入选证明。整批失败、进程中断和超时不提供部分验收凭证。
+- Isabelle 在加载前清除本批根节点，异常后只对已加载的目标再次调用理论加载器并查询结果。仅当复核顺利结束才写入本次运行专属的文件。Harness 核对加载记录、导入闭包和源码哈希，接受时在锁内重新渲染子集，沿用选择事务。恢复审计只认可事件与凭证共同确认的子集。大批次在一组报错后可能尚有未执行的目标。正式交付仍需独立冷构建和审计。
+- Probe 从上下文与分段字节完全匹配的最长缓存前缀恢复。只把已验证的前缀发布为路由提示，最终片段失败也保留已完成前缀。最后的试探性片段始终重新执行，不能发布。查询借用其他上下文时用 `./pm probe --raw --target c0002 --purpose query`，用途可选 `proof`、`query`、`helper`、`diagnostic`。
+- `context_target` 记录位置参数，`logical_target` 表示实际目标，原始片段未明确目标时留空。终态事件记录 `prefix_segments`、`resumed_segments`、`stored_segments`。`body_started` 表示 ML 已进入最终片段，`prefix_seconds` 记录进入时的前缀准备耗时，未进入时留空。`pm report` 按发生阶段汇总 ML 超时。命中一个快照可能恢复多段，跨版本比较时按恢复段数和实际耗时统计。`pm report` 的 verified 和 unverified 是检查次数，当前成功数以 selected 为准。
+
 ## 实现来源与验证范围
 
 原生候选检查器、常驻服务、Probe ML、四槽门控和监督器沿用机器 B 运行 codex-refine-astra63-medium-w3-c4-24h-20261215-001 的通用工具部分。使用本项目 VERO 的 telemetry 与 response_usage 采集器。未复制任何候选证明、分配表、Agent 笔记或已学习的目标脚本。新旧版运行结果不能直接混合，公平对照应共享冻结的 Harness，并单独计量工具开发成本。
@@ -54,6 +64,7 @@ bash regen/v5/supervisor-smoke.sh
 ## 两小时试验后的协议调整
 
 - `state/refine/built` 保留通过冷构建的最大兼容快照。新目标入选不会撤销已有快照。替换快照内任一证明或使其依赖失效会撤销链接。旧构建晚完成时不得覆盖更大快照。截止时 `cutoff/selected.json` 保存最新选择，`cutoff/built-selection.json` 对应构建文件。分别读取 selected_targets 和 built_targets。完整交付仍要求二者精确一致。
+- 仅在准备可复用前缀时超时，可用 `./pm probe ID FILE --dep PROVIDER --warm-prefix` 重试。普通通道的该次请求总软限时 40 秒，单段前缀仍限 32 秒，最终片段最多 10 秒，总限时也可能先到。需要至少一个前缀段，与 `--long` 互斥。命中后恢复普通模式，避免长请求占用其他 Worker 的通道。
 - 探针默认单次 ML 软限时 10 秒。可用 `./pm probe-server --long` 启动独立长请求服务，`./pm probe --long` 优先使用该服务，未启动时回退主服务。长请求保留 140 秒总软限时和每段 32 秒限制。第二服务占用一个槽位，构建前可用 `touch state/probe-long/stop` 释放。避免同时常驻两个探针和一个正式服务再并行启动多个冷检查。
 - 队列提交预检整个依赖闭包。重复加载同一上游时可启用 serve 与 --resident，保留未改变的文件，每次强制重新加载本次目标。最终 build 始终冷启动。
 - checks.jsonl 的 theory_seconds 记录 Isabelle 实际打印的逐 Theory 耗时，target_seconds 与 dependency_seconds 按本次提交根节点分组。无对应诊断的时间不分摊。retrieval.jsonl 记录 find 内部耗时、结果字节和命中 ID。probes.jsonl 记录 lane、wait_seconds、seconds 和 prefix_bytes。各项均不能直接转换为 Token。

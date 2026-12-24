@@ -136,6 +136,21 @@ class Pool(unittest.TestCase):
                 fcntl.flock(guard,fcntl.LOCK_EX)
                 self.assertEqual(routing.probe_lane(p,'1',['foo'],False),p/'probe')
 
+    def test_longest_prefix_beats_multiple_shorter_hits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parts = ["a", "b", "c"]
+            for name, depths in [("probe", [1, 2]), ("probe-2", [3])]:
+                lane = root / name
+                lane.mkdir()
+                (lane/"generation").write_text("g")
+                native.atomic(lane/"prefixes.json", dict(generation="g", keys=[
+                    routing.tr.fingerprint(["1",parts[:n]]) for n in depths]))
+            with patch.object(health, "live_probe", return_value=True):
+                self.assertEqual(routing.probe_lane(root,"1",parts,False),root/"probe-2")
+                (root/"probe-2/generation").write_text("restarted")
+                self.assertEqual(routing.probe_lane(root,"1",parts,False),root/"probe")
+
     def test_trace(self):
         row = dict(versions={'a':'v','b':'1'},roots=['b'],imports={'a':[],'b':['a']},run='test',
                    passed=True,seconds={})

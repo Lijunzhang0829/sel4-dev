@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -20,10 +21,17 @@ def main():
     parser.add_argument("--prefix", action="append", default=[])
     parser.add_argument("--dep", action="append", default=[])
     parser.add_argument("--raw", action="store_true")
-    parser.add_argument("--long", action="store_true", help="Allow expensive exploration")
+    budget = parser.add_mutually_exclusive_group()
+    budget.add_argument("--long", action="store_true", help="Allow expensive exploration")
+    budget.add_argument("--warm-prefix", action="store_true",
+                        help="Allow 40s total for a cold prefix with a 10s cap on the final fragment")
     parser.add_argument("--base", action="store_true")
+    parser.add_argument("--target", help="actual goal if borrowing another context")
+    parser.add_argument("--purpose", choices=["proof","helper","query","diagnostic"])
     a = parser.parse_args()
     inv = Inventory()
+    if a.target:
+        inv.contract(a.target)
     ctx = "0" if a.base else "1"
     text = read_file(a.file)
     if a.id and not a.raw:
@@ -59,16 +67,21 @@ def main():
     if cache_aux:
         prefix.append(aux + "\n")
     require(all(chr(1) not in part for part in [*prefix, text]), "Reserved probe separator")
+    require(not a.warm_prefix or prefix, "--warm-prefix requires a cacheable prefix")
+    mode = "L" if a.long else "W" if a.warm_prefix else "S"
     run = uuid.uuid4().hex
     d = routing.probe_lane(ROOT/'state',ctx,prefix,a.long)
     folder = d / run
     folder.mkdir(parents=True)
-    (folder/"input").write_text(run + ("L" if a.long else "S") + ctx + chr(1).join(prefix + [text]))
+    (folder/"input").write_text(run + mode + ctx + chr(1).join(prefix + [text]))
     meta = dict(probe_id=run, target_ids=[a.id] if a.id else [],
+                context_target=a.id, logical_target=a.target or (a.id if not a.raw else None),
+                probe_purpose=a.purpose or ("proof" if a.id and not a.raw else "unknown"),
+                prefix_segments=len(prefix), resumed_segments=0,
                 attempt_id=os.getenv("PM_ATTEMPT", run), lane=d.name,
                 request_hash=tr.fingerprint([ctx,prefix,text]), publishable=False,
                 context_hash=tr.fingerprint([ctx,prefix]),
-                long_requested=a.long, diagnostic=f"state/{d.name}/{run}/diagnostic.log")
+                long_requested=a.long, warm_prefix=a.warm_prefix, diagnostic=f"state/{d.name}/{run}/diagnostic.log")
     tr.emit("probe_queued", **meta, prefix_hashes=[tr.fingerprint(p) for p in prefix],
             dependencies=a.dep, closure=order if a.dep else [], raw=a.raw, long=a.long,
             segment_bytes=[len(p.encode()) for p in prefix])
@@ -123,25 +136,47 @@ def main():
                 if marker in buf:
                     break
             result = bytes(buf).partition(begin)[2]
+            stored = []
+            body_start = None
             for line in result.splitlines():
-                if line.startswith(("PROBE_PREFIX "+run+" ").encode()):
-                    cache.append(line.decode(errors="replace").split()[2:])
-            if cache_aux:
-                tag = ("PROBE_PREFIX " + run + " 1 ").encode()
-                for line in result.splitlines():
-                    if line in (tag+b"hit", tag+b"miss"):
-                        aux_hit = line == tag+b"hit"
+                match = re.fullmatch(rb"PROBE_PREFIX (\w+) (\d{1,8}) (hit|miss|eviction)", line)
+                if match and match[1] == run.encode() and 1 <= int(match[2]) <= len(prefix):
+                    cache.append([match[2].decode(), match[3].decode()])
+                    if cache_aux and match[2] == b"1" and match[3] != b"eviction":
+                        aux_hit = match[3] == b"hit"
+                match = re.fullmatch(rb"PROBE_STORED (\w+) (\d{1,8})", line)
+                if match and match[1] == run.encode() and 1 <= int(match[2]) <= len(prefix):
+                    stored.append(int(match[2]))
+                match = re.fullmatch(rb"PROBE_BODY (\w+) (\d{1,8}\.\d+)", line)
+                if match and match[1] == run.encode():
+                    body_start = float(match[2])
+            meta["prefix_seconds"] = body_start
+            meta["body_started"] = body_start is not None
+            meta["ml_timeout"] = b"PROBE_ERROR Timeout" in result
             out.write(result)
             status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
                       else "finished" if b"PROBE_FINISHED\n" in result else "partial")
-            if status in ("finished","partial") and prefix:
+            # A failed body does not invalidate an already checked prefix.
+            # Update only segments explicitly acknowledged by this generation.
+            resumed = [len(prefix)+1-int(n) for n,action in cache if action == "hit"]
+            touched = [n for n in resumed+stored if 1 <= n <= len(prefix)]
+            meta["resumed_segments"] = max(resumed, default=0)
+            meta["stored_segments"] = len(stored)
+            if touched and marker in result and routing.generation(d)==meta["checker_id"]:
                 hints = routing.load(d/"prefixes.json")
                 prev = hints.get("keys",[]) if hints.get("generation")==meta["checker_id"] else []
-                keys = [tr.fingerprint([ctx,prefix[:i]]) for i in range(1,len(prefix)+1)]
+                keys = [tr.fingerprint([ctx,prefix[:i]]) for i in reversed(touched)]
                 atomic(d/"prefixes.json",dict(generation=meta["checker_id"],keys=list(dict.fromkeys(keys+prev))[:128]))
             event(status)
             print(run, status, round(time.monotonic()-start, 2), flush=True)
-            sys.stdout.buffer.write(result)
+            if meta["ml_timeout"] and not meta["body_started"] and prefix and mode == "S":
+                print("Prefix timed out before the final fragment. Retry with --warm-prefix if reusable.",
+                      file=sys.stderr)
+            # Keep the full evidence in diagnostic.log. Internal timing and
+            # routing markers are not useful in the agent context.
+            for line in result.splitlines(keepends=True):
+                if not line.startswith((b"PROBE_STORED ", b"PROBE_BODY ")):
+                    sys.stdout.buffer.write(line)
             return int(status != "finished")
 
 

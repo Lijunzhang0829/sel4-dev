@@ -105,6 +105,33 @@ def libraries(item):
     return result
 
 
+def verified_subset(work, row, inputs):
+    """Validate a per-run ML receipt against fresh loads and the import DAG."""
+    run = row["run"]
+    marker = work / ("verified-" + run)
+    require(row["operation"] == "check-batch" and row.get("allow_partial")
+            and row.get("request_returncode", row.get("returncode")) == 0
+            and not row.get("infrastructure_error") and marker.is_file() and not marker.is_symlink(),
+            "missing successful subset check")
+    names = marker.read_text().splitlines()
+    roots = set(row["targets"])
+    by_name = {theory(k): k for k in roots}
+    good = sorted({by_name[n] for n in names if n in by_name})
+    require(names == list(map(theory, good)) and 0 < len(good) < len(roots)
+            and set(good) <= set(row["loaded"]), "invalid or stale subset")
+    pending, seen = list(good), set()
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        require(key in inputs and (key not in roots or key in good),
+                "subset depends on an unverified target")
+        seen.add(key)
+        pending.extend(inputs[key]["imports"])
+        libraries(inputs[key])  # library imports must also be declared by their consumer
+    return good
+
+
 class Inventory:
     def __init__(self, synthetic=False):
         self.scope = "synthetic" if synthetic else "refine"
@@ -261,6 +288,7 @@ class Inventory:
             seqfile = self.home / "selection.seq"
             revision = json.loads(seqfile.read_bytes()) if seqfile.exists() else 0
         batch = args.op == "check-batch"
+        partial = batch and getattr(args, "partial", False)
         if batch:
             proposals = json.loads(read_file(args.file))
             require(isinstance(proposals, dict) and proposals, "expected nonempty proposal object")
@@ -307,7 +335,7 @@ class Inventory:
                        submission_sha256=digest(encode(entries[key])))
             atomic(work / "submission.json", entries[key])
         if batch:
-            row.update(targets=roots, submission_sha256=digest(encode(proposals)),
+            row.update(targets=roots, allow_partial=partial, submission_sha256=digest(encode(proposals)),
                        proof_hashes={k: digest(v["proof"].encode()) for k,v in proposals.items()})
             atomic(work / "submission.json", proposals)
         row.update(tr.identity(), target_ids=roots, selection_seq=revision, selection_hash=snapshot)
@@ -337,6 +365,13 @@ class Inventory:
                         dependencies={k:v["imports"] for k,v in filled.items()},
                         aux_versions={k:digest(v["aux"].encode()) for k,v in filled.items() if v["aux"]})
                 command = self.command(ordered)
+                if partial:
+                    width = 12 if len(ordered) >= 80 else len(ordered)
+                    command[-1] = ("Runtime.toplevel_program (fn () => let " +
+                        (ROOT / "batch.ML").read_text() +
+                        f'in check_batch "{run}" true {width} ' +
+                        json.dumps(list(map(theory, roots))) + " " +
+                        json.dumps(list(map(theory, ordered))) + " end)")
                 if args.op == "checkpoint":
                     image = work/"heap"/platform_id()/"PM_Warm"
                     image.parent.mkdir(parents=True)
@@ -391,6 +426,14 @@ class Inventory:
                             row["parent_identity"] = parent_identity()
                             row.update(heap_bytes=image.stat().st_size, expected_reuse=args.expected_reuse)
                         status = "passed"
+                    elif partial and rc == 0 and error and not complete and (work / ("verified-" + run)).exists():
+                        good = verified_subset(work, row | {"returncode": rc}, filled)
+                        subset, ids = self.sources(filled, good)
+                        require(all(files[n] == data for n, data in subset.items() if n != "ROOT"),
+                                "subset sources differ from batch")
+                        row.update(verified=good, unverified=sorted(set(roots)-set(good)),
+                                   subset_ids=ids, subset_sha256=digest(encode(file_hashes(subset))))
+                        status = "partial"
                     elif error and rc >= 0:
                         status = "failed"
             except (subprocess.TimeoutExpired, TimeoutError):
@@ -443,7 +486,9 @@ class Inventory:
                     atomic(work / "result.json", row)
                 self.event(row)
                 tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
-                        target_ids=roots, loaded=row.get("loaded"), resident=bool(row.get("service")),
+                        target_ids=roots, verified=row.get("verified"), unverified=row.get("unverified"),
+                        subset_sha256=row.get("subset_sha256"), loaded=row.get("loaded"),
+                        resident=bool(row.get("service")),
                         theory_seconds=row.get("theory_seconds"), diagnostic=str(diag),
                         returncode=rc, scope=self.scope,
                         dependency_seconds=row.get("dependency_seconds"), target_seconds=row.get("target_seconds"))
@@ -454,6 +499,10 @@ class Inventory:
             with diag.open("rb") as stream:
                 stream.seek(max(0, diag.stat().st_size - 3000))
                 print(stream.read().decode(errors="replace"), file=sys.stderr)
+            if status == "partial":
+                print("Verified:", *row["verified"])
+                print("Unverified:", *row["unverified"])
+                return 3
             return 1 if status == "failed" else 2
         return 0
 
@@ -533,7 +582,8 @@ def serve(inv, lane, warm):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         work = inv.home / 'services' / uuid.uuid4().hex
         (work / 'repo').mkdir(parents=True)
-        command = inv.command([])[:-1] + [(ROOT / 'resident.ML').read_text()]
+        ml = (ROOT / "resident.ML").read_text().replace("(* BATCH_CHECK *)", (ROOT / "batch.ML").read_text())
+        command = inv.command([])[:-1] + [ml]
         pinned = {}
         if warm:
             heap,pinned = checkpoint(inv,warm)
@@ -585,7 +635,8 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
             if not dest.exists() or dest.read_bytes() != data:
                 changed.append(name)
                 dest.write_bytes(data)
-        request = '\n'.join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered))])
+        policy = "partial" if row.get("allow_partial") else "atomic"
+        request = "\n".join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered)), policy])
         row['service'] = str(folder)
         manifest.update(service=str(folder), request=request,
             replay_command=manifest['command'], command=json.loads((folder / 'command.json').read_bytes()))
@@ -634,8 +685,14 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
         row['service_log_end'] = trace.tell()
         (folder / 'pending').unlink()
         require(seen_start and (error or complete), 'missing service response')
-        if not error:
-            require(not loading, 'target was not freshly loaded')
+        marker = folder / ("verified-" + work.name)
+        partial = error and policy == "partial" and marker.is_file()
+        if not error or partial:
+            if partial:
+                require(not marker.is_symlink(), "unexpected subset link")
+                marker.replace(work / marker.name)
+            else:
+                require(not loading, 'target was not freshly loaded')
             require(all((staged / n).read_bytes() == data for n,data in files.items()),
                     'service sources changed during check')
         if not error and complete and service.get('checkpoint'):
@@ -651,7 +708,7 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
         tr.emit('context_cost', checker_id=folder.name, target_ids=roots,
                 loaded_dependencies=sorted(set(observed)-set(roots)),
                 predicted_missing=estimate['misses'], failed=error)
-        return 1 if error else 0
+        return 1 if error and not partial else 0
 
 
 def inspect_run(inv, args):
@@ -672,7 +729,8 @@ def inspect_run(inv, args):
 
 def accept(inv, args):
     work, row = inspect_run(inv, args)
-    require(row["operation"] in ("check", "check-batch") and row["status"] == "passed"
+    partial = row["status"] == "partial" and getattr(args, "partial", False)
+    require(row["operation"] in ("check", "check-batch") and (row["status"] == "passed" or partial)
             and row["benchmark_id"] == inv.spec["benchmark_id"] and row["run"] == args.run,
             "need a successful candidate check for this benchmark")
     key = row["target"]
@@ -681,6 +739,14 @@ def accept(inv, args):
     if row["operation"] == "check-batch":
         proposals = item
         require(sorted(proposals) == row["targets"], "batch targets changed")
+        if partial:
+            manifest = json.loads((work / "manifest.json").read_bytes())
+            require(digest(encode(manifest["files"])) == row["source_sha256"]
+                    and all(manifest["inputs"].get(k) == v for k,v in proposals.items()),
+                    "changed batch manifest")
+            good = verified_subset(work, row, manifest["inputs"])
+            require(good == row["verified"] and not args.replace, "changed subset or partial replacement")
+            proposals = {k: item[k] for k in good}
     else:
         proposals = {key: item}
     with inv.lock():
@@ -702,7 +768,7 @@ def accept(inv, args):
             entries[k] = candidate
         files, _ = inv.sources(entries, sorted(proposals))
         hashes = file_hashes(files)
-        require(digest(encode(hashes)) == row["source_sha256"],
+        require(digest(encode(hashes)) == row["subset_sha256" if partial else "source_sha256"],
                 "generated source or dependencies changed, recheck")
         if removed:
             archive = inv.home / "invalidated"
@@ -750,12 +816,13 @@ def progress(inv, args):
                         latest[row["run"]] = row
     checked = {}
     for row in latest.values():
-        if row["status"] != "passed" or row["operation"]=="checkpoint":
+        if row["status"] not in ("passed", "partial") or row["operation"]=="checkpoint":
             continue
-        targets = row["filled"]
+        partial = row["status"] == "partial"
+        targets = row["subset_ids"] if partial else row["filled"]
         if all(k in entries for k in targets):
-            files, _ = inv.sources(entries, row["ids"])
-            if digest(encode(file_hashes(files))) == row["source_sha256"]:
+            files, _ = inv.sources(entries, row["verified"] if partial else row["ids"])
+            if digest(encode(file_hashes(files))) == row["subset_sha256" if partial else "source_sha256"]:
                 checked.update(dict.fromkeys(targets, row["run"]))
     print(f"{inv.scope}: {len(checked)} checked, {len(entries)} selected, {len(inv.by_id)} total")
     if inv.built.is_symlink():
@@ -783,6 +850,7 @@ def main():
     a = sub.add_parser("accept", help="select a successful check by run ID")
     a.add_argument("run")
     a.add_argument("--replace", action="store_true")
+    a.add_argument("--partial", action="store_true", help="allow only the checked subset of a partial batch")
     c = sub.add_parser("check", help="check a proof body or recheck a selection")
     c.add_argument("id")
     c.add_argument("file", nargs="?", help="UTF-8 proof body or - for stdin")
@@ -790,6 +858,7 @@ def main():
     c.add_argument("--aux", help="local helper declarations file")
     c.add_argument("--dep", action="append", default=[], help="selected ID to import (repeatable)")
     batch = sub.add_parser("check-batch", help="check an ID to submission JSON map together")
+    batch.add_argument("--partial", action="store_true", help="verify independent successes on failure (exit 3)")
     batch.add_argument("file", help="JSON file or - for stdin")
     b = sub.add_parser("build", help="generate and verify repository with Isabelle")
     g = sub.add_parser("generate", help="emit a repository without checking")

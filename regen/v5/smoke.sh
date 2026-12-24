@@ -30,7 +30,7 @@ done
 grep -q PROBE_READY state/probe/server.log
 echo 'lemma pm_shared: "True" by simp' > prefix
 echo 'by (rule pm_shared)' > proof
-./pm probe c0002 proof --prefix prefix
+./pm probe c0002 proof --prefix prefix --warm-prefix
 ./pm probe c0002 proof --prefix prefix
 echo 'lemma pm_local: "True" by (rule pm_shared)' > aux
 echo 'by (rule pm_local)' > local-proof
@@ -48,10 +48,17 @@ echo 'lemma pm_shared: "True" by auto' > prefix
 python3 - <<'ASSERT'
 import json
 rows = [json.loads(l) for l in open("state/probe/probes.jsonl")]
+assert rows[1]["warm_prefix"] and rows[1]["body_started"] and rows[1]["prefix_seconds"] >= 0
+assert rows[3]["resumed_segments"] == 1 and not rows[3]["warm_prefix"]
 done = [x for x in rows if x["aux_segment"] and x["status"] != "running"]
 assert [x["aux_hit"] for x in done] == [False, True, False, True, False], done
+assert done[1]["resumed_segments"] == 2 and done[1]["stored_segments"] == 0
+assert done[2]["resumed_segments"] == 1 and done[2]["stored_segments"] == 1
 assert done[3]["status"] == "partial" and not any(x["publishable"] for x in rows)
 ASSERT
+echo 'lemma branch_only: "True" by (rule pm_shared)' > branch
+./pm probe --raw --target c0002 --purpose helper --prefix prefix < branch
+if echo 'thm branch_only' | ./pm probe --raw --target c0002 --purpose query --prefix prefix; then exit 1; fi
 ./pm probe-server --long &
 slow=$!
 for i in $(seq 1 160); do
@@ -83,6 +90,18 @@ echo 'lemma pm_lib: "True" by simp' >helper
 echo 'by (rule pm_lib)' >use-lib
 ./pm check c0002 use-lib --dep c0001 --library lib.json --resident
 ./pm check c0002 use-lib --dep c0001 --library lib.json --auto | tee result
+# A stale resident consumer must not survive a bad replacement. A successful
+# sibling can be selected idempotently without replacing anything.
+echo '{"c0001":{"proof":"by simp","aux":"lemma pm_shared: \"True\" by simp","imports":[]},"c0002":{"proof":"by (rule missing_demo_fact)","aux":"","imports":[]}}' > mixed
+mixed_job=$(./pm submit mixed --partial --resident)
+./pm worker --once --floor-gib 0
+./pm poll "$mixed_job" > mixed.json
+python3 - <<'ASSERT'
+import json
+job, = json.load(open("mixed.json"))
+assert job["state"]=="partial" and job["verified"]==["c0001"] and job["unverified"]==["c0002"], job
+assert list(json.load(open("state/refine/selected.json")))==["c0001"]
+ASSERT
 touch "$(head -1 service.log)/stop"
 wait "$resident"
 ./pm accept "$(awk 'NR==1 {print $1}' result)"
@@ -101,7 +120,7 @@ assert not summary["issues"] and not summary["unfinished"] and not summary["open
 assert summary["selection_commits"]==2 and 1<=summary["peak_slots"]<=4
 assert summary["compatible_best"]==summary["historical_best"]==2
 assert len(summary["plan_hashes"])==1 and not summary["unidentified"]
-assert summary["counts"]["resident_started"]==2
+assert summary["counts"]["resident_started"]==3
 assert summary["counts"]["build_published"]==1
 assert any(x.get("aux_hit") for x in events)
 AUDIT

@@ -20,6 +20,27 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def confirmed_targets(inputs, selected, targets):
+    """Check each root against its own original dependency closure."""
+    confirmed = set()
+    for root in targets:
+        pending, seen = [root], set()
+        while pending:
+            key = pending.pop()
+            if key in seen:
+                continue
+            item = inputs.get(key)
+            if item is None or selected.get(key) != item:
+                break
+            seen.add(key)
+            pending.extend(item['imports'])
+            for library in item.get('libraries', []):
+                pending.extend(library['imports'])
+        else:
+            confirmed.add(root)
+    return confirmed
+
+
 def verify(root, source, run):
     state = root/'work/state/refine'
     selected = read(state/'selected.json')
@@ -31,22 +52,33 @@ def verify(root, source, run):
     bench = read(root/'task/benchmark.json')
     proofs = set()
     for e in events:
-        if e['event_type'] != 'native_finished' or e['status'] != 'passed' or e['operation'] not in ('check','check-batch'):
+        if e['event_type'] != 'native_finished' or e['status'] not in ('passed', 'partial') or e['operation'] not in ('check','check-batch'):
+            continue
+        if e.get('scope') != 'refine':
             continue
         folder = state/'runs'/e['native_run_id']
         m = read(folder/'manifest.json')
         r = read(folder/'result.json')
-        if not all(selected.get(k)==v for k,v in m['inputs'].items()):
+        targets = e['target_ids']
+        if e['status'] == 'partial':
+            from .work.native import verified_subset
+            targets = verified_subset(folder, r, m['inputs'])
+            check(targets == e['verified'] == r['verified'] and r['targets'] == e['target_ids']
+                  and r['subset_sha256'] == e['subset_sha256'],
+                  'Partial verification mismatch')
+        confirmed = confirmed_targets(m['inputs'], selected, targets)
+        if not confirmed:
             continue
-        check(r['status']=='passed' and r['run']==folder.name and
+        check(r['status']==e['status'] and r['run']==folder.name and
               r['benchmark_id']==bench['benchmark_id'] and
+              r['operation']==e['operation'] and r['target_ids']==e['target_ids'] and
               r.get('request_returncode',r.get('returncode'))==0 and
               set(e['target_ids']) <= m['inputs'].keys(), 'Invalid receipt')
         libs = {'Library_'+hashed(lib)+'.thy' for item in m['inputs'].values() for lib in item.get('libraries', [])}
         check(set(m['files']) == {'ROOT', *(f'Goal_{k}.thy' for k in m['inputs']), *libs}
               and all(not (folder/'repo'/k).is_symlink() and sha(folder/'repo'/k)==v
                       for k,v in m['files'].items()), 'Changed theory')
-        proofs.update(e['target_ids'])
+        proofs.update(confirmed)
     check(proofs==selected.keys(), 'Unconfirmed selected targets')
     check(all(set(v['imports']) <= proofs for v in selected.values()), 'Missing import')
     return len(proofs)

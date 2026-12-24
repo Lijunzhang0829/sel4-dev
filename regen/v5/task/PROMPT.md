@@ -43,6 +43,11 @@ auxiliary lemmas as independent reusable declarations. Avoid name collisions.
 ./pm submit FILE queues a JSON batch mapping each ID to an object with proof and
 aux strings and imports (list of selected or same-batch IDs). ./pm poll JOB...
 --wait 5 waits for any terminal result. Check diagnostics, edit and resubmit.
+For independent batch targets use ./pm submit FILE --partial (also with --auto).
+If poll returns partial, verified IDs were selected. Diagnose and resubmit only
+unverified IDs, including any blocked consumers. Use the default atomic mode
+when every proposal must pass together. For raw queries borrowing a context,
+add --target ID and --purpose query, helper or diagnostic to ./pm probe.
 Use ./pm report to inspect cost and imports. Use ./pm status to verify current selections. A historical accepted job may be
 invalidated by a replacement. Direct commands ./pm check ID FILE --aux FILE
 --dep ID and ./pm check-batch FILE print a run ID. ./pm accept RUN selects passing
@@ -55,7 +60,8 @@ Keep accepting new proofs during builds. A successful subset stays deliverable.
 Never stop peer work to freeze submissions for a partial build. Check worker
 liveness at each batch completion. Resume idle peers with open tasks or reassign
 their goals. Only end a worker when its queue is empty or the budget expires.
-Probe has a 10s soft timeout. If slow retries impede other workers, start
+Probe has a 10s soft timeout. If a reusable prefix times out before the body,
+retry with --warm-prefix (40s total, 10s body), then resume normal probes. If slow retries impede other workers, start
 ./pm probe-server --long as a separate service when capacity permits. Stop it with
 touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
 consumers sharing imports into batches. For repeated expensive dependencies
