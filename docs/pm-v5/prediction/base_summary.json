@@ -1,0 +1,619 @@
+{
+  "stage": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "index": {
+    "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e",
+    "size": 67063808,
+    "sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d"
+  },
+  "facts": 72581,
+  "coverage": {
+    "all": {
+      "reference_no_new": 2202,
+      "thm": 75,
+      "other": 214,
+      "reference": 636,
+      "overlap": 77,
+      "no_next": 16,
+      "thm_no_new": 40
+    },
+    "high_probe": {
+      "reference": 301,
+      "other": 99,
+      "reference_no_new": 1147,
+      "no_next": 1,
+      "thm": 30,
+      "overlap": 49,
+      "thm_no_new": 16
+    }
+  },
+  "thm": {
+    "all": {
+      "pairs": 75,
+      "targets": 43,
+      "with_goal": 67,
+      "new_bindings": 227,
+      "at_2": {
+        "target": {
+          "hit_pairs": 5,
+          "found": 5,
+          "recall": 0.02203,
+          "macro_hit": 0.07364
+        },
+        "command": {
+          "hit_pairs": 3,
+          "found": 3,
+          "recall": 0.01322,
+          "macro_hit": 0.03876
+        },
+        "diagnosis": {
+          "hit_pairs": 3,
+          "found": 3,
+          "recall": 0.01322,
+          "macro_hit": 0.03876
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 3
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 1
+        }
+      },
+      "at_4": {
+        "target": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "command": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "diagnosis": {
+          "hit_pairs": 6,
+          "found": 8,
+          "recall": 0.03524,
+          "macro_hit": 0.0969
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_6": {
+        "target": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "command": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "diagnosis": {
+          "hit_pairs": 6,
+          "found": 9,
+          "recall": 0.03965,
+          "macro_hit": 0.0969
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_8": {
+        "target": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "command": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "diagnosis": {
+          "hit_pairs": 6,
+          "found": 9,
+          "recall": 0.03965,
+          "macro_hit": 0.0969
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_12": {
+        "target": {
+          "hit_pairs": 6,
+          "found": 7,
+          "recall": 0.03084,
+          "macro_hit": 0.0969
+        },
+        "command": {
+          "hit_pairs": 5,
+          "found": 6,
+          "recall": 0.02643,
+          "macro_hit": 0.07364
+        },
+        "diagnosis": {
+          "hit_pairs": 6,
+          "found": 10,
+          "recall": 0.04405,
+          "macro_hit": 0.0969
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 1
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      }
+    },
+    "high_probe": {
+      "pairs": 30,
+      "targets": 16,
+      "with_goal": 26,
+      "new_bindings": 79,
+      "at_2": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "command": {
+          "hit_pairs": 0,
+          "found": 0,
+          "recall": 0.0,
+          "macro_hit": 0
+        },
+        "diagnosis": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.0625
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 1
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_4": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "command": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "diagnosis": {
+          "hit_pairs": 2,
+          "found": 3,
+          "recall": 0.03797,
+          "macro_hit": 0.09375
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_6": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "command": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "diagnosis": {
+          "hit_pairs": 2,
+          "found": 3,
+          "recall": 0.03797,
+          "macro_hit": 0.09375
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_8": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "command": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "diagnosis": {
+          "hit_pairs": 2,
+          "found": 3,
+          "recall": 0.03797,
+          "macro_hit": 0.09375
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "at_12": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "command": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.01266,
+          "macro_hit": 0.03125
+        },
+        "diagnosis": {
+          "hit_pairs": 2,
+          "found": 4,
+          "recall": 0.05063,
+          "macro_hit": 0.09375
+        },
+        "diagnosis_vs_target": {
+          "gained": 1,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 1,
+          "lost": 0
+        }
+      }
+    }
+  },
+  "reference": {
+    "all": {
+      "pairs": 636,
+      "targets": 140,
+      "with_goal": 536,
+      "new_bindings": 1705,
+      "at_2": {
+        "target": {
+          "hit_pairs": 8,
+          "found": 8,
+          "recall": 0.00469,
+          "macro_hit": 0.03571
+        },
+        "command": {
+          "hit_pairs": 8,
+          "found": 8,
+          "recall": 0.00469,
+          "macro_hit": 0.03571
+        },
+        "diagnosis": {
+          "hit_pairs": 20,
+          "found": 20,
+          "recall": 0.01173,
+          "macro_hit": 0.0532
+        },
+        "diagnosis_vs_target": {
+          "gained": 14,
+          "lost": 2
+        },
+        "diagnosis_vs_command": {
+          "gained": 14,
+          "lost": 2
+        }
+      },
+      "at_4": {
+        "target": {
+          "hit_pairs": 9,
+          "found": 12,
+          "recall": 0.00704,
+          "macro_hit": 0.03611
+        },
+        "command": {
+          "hit_pairs": 10,
+          "found": 14,
+          "recall": 0.00821,
+          "macro_hit": 0.03637
+        },
+        "diagnosis": {
+          "hit_pairs": 29,
+          "found": 32,
+          "recall": 0.01877,
+          "macro_hit": 0.06733
+        },
+        "diagnosis_vs_target": {
+          "gained": 22,
+          "lost": 2
+        },
+        "diagnosis_vs_command": {
+          "gained": 21,
+          "lost": 2
+        }
+      },
+      "at_6": {
+        "target": {
+          "hit_pairs": 14,
+          "found": 17,
+          "recall": 0.00997,
+          "macro_hit": 0.05099
+        },
+        "command": {
+          "hit_pairs": 14,
+          "found": 18,
+          "recall": 0.01056,
+          "macro_hit": 0.04768
+        },
+        "diagnosis": {
+          "hit_pairs": 39,
+          "found": 43,
+          "recall": 0.02522,
+          "macro_hit": 0.08351
+        },
+        "diagnosis_vs_target": {
+          "gained": 29,
+          "lost": 4
+        },
+        "diagnosis_vs_command": {
+          "gained": 28,
+          "lost": 3
+        }
+      },
+      "at_8": {
+        "target": {
+          "hit_pairs": 15,
+          "found": 18,
+          "recall": 0.01056,
+          "macro_hit": 0.05456
+        },
+        "command": {
+          "hit_pairs": 16,
+          "found": 20,
+          "recall": 0.01173,
+          "macro_hit": 0.05482
+        },
+        "diagnosis": {
+          "hit_pairs": 46,
+          "found": 53,
+          "recall": 0.03109,
+          "macro_hit": 0.09074
+        },
+        "diagnosis_vs_target": {
+          "gained": 35,
+          "lost": 4
+        },
+        "diagnosis_vs_command": {
+          "gained": 34,
+          "lost": 4
+        }
+      },
+      "at_12": {
+        "target": {
+          "hit_pairs": 21,
+          "found": 26,
+          "recall": 0.01525,
+          "macro_hit": 0.07585
+        },
+        "command": {
+          "hit_pairs": 23,
+          "found": 28,
+          "recall": 0.01642,
+          "macro_hit": 0.07665
+        },
+        "diagnosis": {
+          "hit_pairs": 66,
+          "found": 78,
+          "recall": 0.04575,
+          "macro_hit": 0.11716
+        },
+        "diagnosis_vs_target": {
+          "gained": 52,
+          "lost": 7
+        },
+        "diagnosis_vs_command": {
+          "gained": 51,
+          "lost": 8
+        }
+      }
+    },
+    "high_probe": {
+      "pairs": 301,
+      "targets": 25,
+      "with_goal": 254,
+      "new_bindings": 802,
+      "at_2": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.00125,
+          "macro_hit": 0.02
+        },
+        "command": {
+          "hit_pairs": 1,
+          "found": 1,
+          "recall": 0.00125,
+          "macro_hit": 0.02
+        },
+        "diagnosis": {
+          "hit_pairs": 7,
+          "found": 7,
+          "recall": 0.00873,
+          "macro_hit": 0.03017
+        },
+        "diagnosis_vs_target": {
+          "gained": 6,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 6,
+          "lost": 0
+        }
+      },
+      "at_4": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 2,
+          "recall": 0.00249,
+          "macro_hit": 0.02
+        },
+        "command": {
+          "hit_pairs": 2,
+          "found": 4,
+          "recall": 0.00499,
+          "macro_hit": 0.02143
+        },
+        "diagnosis": {
+          "hit_pairs": 11,
+          "found": 13,
+          "recall": 0.01621,
+          "macro_hit": 0.0382
+        },
+        "diagnosis_vs_target": {
+          "gained": 10,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 9,
+          "lost": 0
+        }
+      },
+      "at_6": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 2,
+          "recall": 0.00249,
+          "macro_hit": 0.02
+        },
+        "command": {
+          "hit_pairs": 2,
+          "found": 4,
+          "recall": 0.00499,
+          "macro_hit": 0.02143
+        },
+        "diagnosis": {
+          "hit_pairs": 14,
+          "found": 16,
+          "recall": 0.01995,
+          "macro_hit": 0.04306
+        },
+        "diagnosis_vs_target": {
+          "gained": 13,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 12,
+          "lost": 0
+        }
+      },
+      "at_8": {
+        "target": {
+          "hit_pairs": 1,
+          "found": 2,
+          "recall": 0.00249,
+          "macro_hit": 0.02
+        },
+        "command": {
+          "hit_pairs": 2,
+          "found": 4,
+          "recall": 0.00499,
+          "macro_hit": 0.02143
+        },
+        "diagnosis": {
+          "hit_pairs": 19,
+          "found": 21,
+          "recall": 0.02618,
+          "macro_hit": 0.0569
+        },
+        "diagnosis_vs_target": {
+          "gained": 18,
+          "lost": 0
+        },
+        "diagnosis_vs_command": {
+          "gained": 17,
+          "lost": 0
+        }
+      },
+      "at_12": {
+        "target": {
+          "hit_pairs": 2,
+          "found": 4,
+          "recall": 0.00499,
+          "macro_hit": 0.02118
+        },
+        "command": {
+          "hit_pairs": 4,
+          "found": 7,
+          "recall": 0.00873,
+          "macro_hit": 0.02568
+        },
+        "diagnosis": {
+          "hit_pairs": 27,
+          "found": 32,
+          "recall": 0.0399,
+          "macro_hit": 0.07472
+        },
+        "diagnosis_vs_target": {
+          "gained": 26,
+          "lost": 1
+        },
+        "diagnosis_vs_command": {
+          "gained": 25,
+          "lost": 2
+        }
+      }
+    }
+  }
+}

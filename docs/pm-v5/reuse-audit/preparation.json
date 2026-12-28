@@ -1,0 +1,57 @@
+{
+  "arm_manifest": "901682a1ea3505942e6dd383f2f55e890196a95c2a45257088bd2736ea412d64",
+  "baseline": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "baseline_manifest": "d0b71908094fe0f46f7503b0f1f23e8f933a24b4c57d564fc965f62e79dd312d",
+  "cohorts_sha256": "c80b5499edbec49631fddadfb7360dc855c25c02c152b4dadd7e21303b795764",
+  "config_reference": {
+    "ablations": {
+      "PM_ELASTIC_PROBE": "0",
+      "PM_ORDER_BY_CONTEXT": "0",
+      "PM_PROVIDER_UPDATES": "0",
+      "PM_REUSE_ADVICE": "0"
+    },
+    "agent_threads": 6,
+    "budget_seconds": 28800,
+    "checker_policy": "choice",
+    "heap_policy": {
+      "max_count": 3,
+      "max_gib": 8.0,
+      "min_reuse": 3
+    },
+    "heap_strategy": "baseline",
+    "model": "gpt-6.3-astra",
+    "native_slots": 4,
+    "parallel_proofs": 0,
+    "probe_policy": "B",
+    "quota_drain_seconds": 120,
+    "reasoning_effort": "medium",
+    "recovery_heap": "1",
+    "resources": {
+      "cpu_cores": 16,
+      "memory_bytes": 36507222016,
+      "native_slots": 4,
+      "request": "auto"
+    },
+    "scheduler": "baseline",
+    "step_cache": "1",
+    "threads": 2
+  },
+  "filesystem_isolation": false,
+  "host_scripts": {
+    "analysis/audit_spawn.py": "5fbb6af3ee66f20fadca51bfba7baa31c987ba42e569fe5c397524ca1737efbb",
+    "analysis/campaign_profile.py": "b1f4909221935d3415497a4686463d8675c25a06fef08d052da7222ab65492df",
+    "analysis/collaboration.py": "0aae411852fd31568e4b4e17c5f4b7610422cd52ab77e2d61442e91561017a64",
+    "analysis/knowledge.py": "303a9fa09abc3f185e284f8f25af5ea9262c5faf8ff680d1eb625309cf303aef",
+    "launch.py": "6568647880974317caa89f084ced75948f015d284320f3fd3f5097316a234d28"
+  },
+  "image_reference": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "manifest_changes": [
+    "task/CONTINUE.txt",
+    "task/PROMPT.md"
+  ],
+  "manifest_unchanged": 27,
+  "participants": "same native runtime and shared UID",
+  "phase": "prepared",
+  "protocol": "no cross-role proof files; board drafts, proof library and messaging retained",
+  "stage": "proofmason-refine-no-shared-files-a6-auto-8h-001"
+}

@@ -62,6 +62,7 @@ class TestAccounting(unittest.TestCase):
         second.poll()
         live=second.live_usage()
         self.assertEqual(live["known_usage"]["total_tokens"],27)
+        self.assertEqual(live["latest_input"]["t"]["input_tokens"],9)
         self.assertFalse(live["usage_complete"])
         self.assertTrue(live["prior_issues"])
         a=breakdown(self.log.events(),session_diff={},projection_ok=True)

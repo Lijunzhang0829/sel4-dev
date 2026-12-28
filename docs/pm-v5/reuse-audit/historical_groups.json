@@ -1,0 +1,520 @@
+{
+  "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "groups": {
+    "both": [
+      "c0061",
+      "c0068",
+      "c0080",
+      "c0083",
+      "c0113",
+      "c0120",
+      "c0121",
+      "c0149",
+      "c0193",
+      "c0197"
+    ],
+    "deadline_tail": [
+      "c0026",
+      "c0034",
+      "c0036",
+      "c0037",
+      "c0046",
+      "c0061",
+      "c0068",
+      "c0080",
+      "c0083",
+      "c0113",
+      "c0120",
+      "c0121",
+      "c0126",
+      "c0128",
+      "c0149",
+      "c0183",
+      "c0193",
+      "c0197",
+      "c0231",
+      "c0244"
+    ],
+    "high_probe": [
+      "c0007",
+      "c0014",
+      "c0047",
+      "c0061",
+      "c0068",
+      "c0079",
+      "c0080",
+      "c0083",
+      "c0085",
+      "c0100",
+      "c0113",
+      "c0120",
+      "c0121",
+      "c0132",
+      "c0135",
+      "c0138",
+      "c0149",
+      "c0159",
+      "c0167",
+      "c0177",
+      "c0180",
+      "c0193",
+      "c0197",
+      "c0246",
+      "c0247",
+      "c0253",
+      "c0261",
+      "c0265",
+      "c0283"
+    ],
+    "tail_probed": [
+      "c0026",
+      "c0034",
+      "c0036",
+      "c0037",
+      "c0046",
+      "c0061",
+      "c0068",
+      "c0083",
+      "c0113",
+      "c0120",
+      "c0121",
+      "c0128",
+      "c0149",
+      "c0197",
+      "c0231",
+      "c0244"
+    ],
+    "tail_submitted": [
+      "c0034",
+      "c0037",
+      "c0083",
+      "c0113",
+      "c0121",
+      "c0149",
+      "c0197",
+      "c0231"
+    ]
+  },
+  "history": [
+    {
+      "campaign": "proofmason-refine-v5-w3-c4-8h-20261224-001",
+      "cutoff_sha256": "aea9197c4d9998c05e5e0ea192b6427928d9e104d9173ece2b75721dcf6f5490",
+      "integrity": "review",
+      "probes": 4774,
+      "selected": 267,
+      "timeline_sha256": "52df7dee013f83f7eb0ac98c52e49f82f707d502a970a7c36c3506edbe00809b",
+      "unfinished": {
+        "job_finished": 1,
+        "native_finished": 1,
+        "probe_finished": 1
+      }
+    },
+    {
+      "campaign": "proofmason-refine-adaptive-a6-auto-8h-20261225-warm-002",
+      "cutoff_sha256": "5e7baaf610b82a3032a04a8ee600429f7b7b8cc5be2f35bac28be031130362f4",
+      "integrity": "review",
+      "probes": 6016,
+      "selected": 287,
+      "timeline_sha256": "cd647e0fa31c9ceb696418e528b72cb15327b63c455ae6e24b1034c0fc9a63a9",
+      "unfinished": {
+        "gate_released": 2,
+        "native_finished": 1,
+        "probe_finished": 3
+      }
+    }
+  ],
+  "probe_threshold": 85,
+  "ranking": [
+    {
+      "id": "c0068",
+      "name": "handleInvocation_corres",
+      "probes": [
+        368,
+        465
+      ],
+      "rank": 1,
+      "total": 833
+    },
+    {
+      "id": "c0121",
+      "name": "inv_untyped_corres'",
+      "probes": [
+        307,
+        249
+      ],
+      "rank": 2,
+      "total": 556
+    },
+    {
+      "id": "c0080",
+      "name": "kernel_corres'",
+      "probes": [
+        0,
+        424
+      ],
+      "rank": 3,
+      "total": 424
+    },
+    {
+      "id": "c0061",
+      "name": "cteDelete_corres",
+      "probes": [
+        49,
+        315
+      ],
+      "rank": 4,
+      "total": 364
+    },
+    {
+      "id": "c0047",
+      "name": "cteInsert_corres",
+      "probes": [
+        264,
+        32
+      ],
+      "rank": 5,
+      "total": 296
+    },
+    {
+      "id": "c0138",
+      "name": "restart_corres",
+      "probes": [
+        130,
+        96
+      ],
+      "rank": 6,
+      "total": 226
+    },
+    {
+      "id": "c0149",
+      "name": "handleReply_handleRecv_corres",
+      "probes": [
+        90,
+        136
+      ],
+      "rank": 6,
+      "total": 226
+    },
+    {
+      "id": "c0083",
+      "name": "performASIDControlInvocation_corres",
+      "probes": [
+        120,
+        99
+      ],
+      "rank": 8,
+      "total": 219
+    },
+    {
+      "id": "c0197",
+      "name": "arch_decodeInvocation_corres",
+      "probes": [
+        53,
+        140
+      ],
+      "rank": 9,
+      "total": 193
+    },
+    {
+      "id": "c0193",
+      "name": "invokeCNode_corres",
+      "probes": [
+        0,
+        191
+      ],
+      "rank": 10,
+      "total": 191
+    },
+    {
+      "id": "c0253",
+      "name": "deleteObjects_corres",
+      "probes": [
+        103,
+        83
+      ],
+      "rank": 11,
+      "total": 186
+    },
+    {
+      "id": "c0167",
+      "name": "doReplyTransfer_corres",
+      "probes": [
+        43,
+        137
+      ],
+      "rank": 12,
+      "total": 180
+    },
+    {
+      "id": "c0283",
+      "name": "handleRecv_isBlocking_corres'",
+      "probes": [
+        85,
+        80
+      ],
+      "rank": 13,
+      "total": 165
+    },
+    {
+      "id": "c0079",
+      "name": "performPageInvocation_corres",
+      "probes": [
+        86,
+        78
+      ],
+      "rank": 14,
+      "total": 164
+    },
+    {
+      "id": "c0120",
+      "name": "transferCaps_corres",
+      "probes": [
+        56,
+        94
+      ],
+      "rank": 15,
+      "total": 150
+    },
+    {
+      "id": "c0177",
+      "name": "sendIPC_corres",
+      "probes": [
+        78,
+        53
+      ],
+      "rank": 16,
+      "total": 131
+    },
+    {
+      "id": "c0100",
+      "name": "emptySlot_corres",
+      "probes": [
+        36,
+        89
+      ],
+      "rank": 17,
+      "total": 125
+    },
+    {
+      "id": "c0247",
+      "name": "isFinalCapability_corres",
+      "probes": [
+        66,
+        57
+      ],
+      "rank": 18,
+      "total": 123
+    },
+    {
+      "id": "c0014",
+      "name": "invokeIRQHandler_corres",
+      "probes": [
+        74,
+        40
+      ],
+      "rank": 19,
+      "total": 114
+    },
+    {
+      "id": "c0180",
+      "name": "schedule_corres",
+      "probes": [
+        51,
+        63
+      ],
+      "rank": 19,
+      "total": 114
+    },
+    {
+      "id": "c0007",
+      "name": "tcbSchedEnqueue_corres",
+      "probes": [
+        52,
+        50
+      ],
+      "rank": 21,
+      "total": 102
+    },
+    {
+      "id": "c0261",
+      "name": "sendFaultIPC_corres",
+      "probes": [
+        59,
+        42
+      ],
+      "rank": 22,
+      "total": 101
+    },
+    {
+      "id": "c0113",
+      "name": "transferCapsToSlots_corres",
+      "probes": [
+        45,
+        55
+      ],
+      "rank": 23,
+      "total": 100
+    },
+    {
+      "id": "c0265",
+      "name": "resetUntypedCap_corres",
+      "probes": [
+        50,
+        48
+      ],
+      "rank": 24,
+      "total": 98
+    },
+    {
+      "id": "c0246",
+      "name": "do_user_op_corres",
+      "probes": [
+        60,
+        37
+      ],
+      "rank": 25,
+      "total": 97
+    },
+    {
+      "id": "c0135",
+      "name": "cancelBadgedSends_corres",
+      "probes": [
+        41,
+        48
+      ],
+      "rank": 26,
+      "total": 89
+    },
+    {
+      "id": "c0132",
+      "name": "rab_corres'",
+      "probes": [
+        41,
+        46
+      ],
+      "rank": 27,
+      "total": 87
+    },
+    {
+      "id": "c0085",
+      "name": "cteInsert_simple_corres",
+      "probes": [
+        1,
+        85
+      ],
+      "rank": 28,
+      "total": 86
+    },
+    {
+      "id": "c0159",
+      "name": "invokeTCB_ReadRegisters_corres",
+      "probes": [
+        53,
+        32
+      ],
+      "rank": 29,
+      "total": 85
+    },
+    {
+      "id": "c0026",
+      "name": "entry_corres",
+      "probes": [
+        16,
+        64
+      ],
+      "rank": 31,
+      "total": 80
+    },
+    {
+      "id": "c0034",
+      "name": "finaliseCap_corres",
+      "probes": [
+        25,
+        50
+      ],
+      "rank": 36,
+      "total": 75
+    },
+    {
+      "id": "c0036",
+      "name": "handleEvent_corres",
+      "probes": [
+        25,
+        48
+      ],
+      "rank": 38,
+      "total": 73
+    },
+    {
+      "id": "c0244",
+      "name": "invokeTCB_corres",
+      "probes": [
+        17,
+        13
+      ],
+      "rank": 86,
+      "total": 30
+    },
+    {
+      "id": "c0046",
+      "name": "performInvocation_corres",
+      "probes": [
+        6,
+        14
+      ],
+      "rank": 117,
+      "total": 20
+    },
+    {
+      "id": "c0231",
+      "name": "arch_performInvocation_corres",
+      "probes": [
+        2,
+        10
+      ],
+      "rank": 162,
+      "total": 12
+    },
+    {
+      "id": "c0037",
+      "name": "decodeInvocation_corres",
+      "probes": [
+        4,
+        6
+      ],
+      "rank": 175,
+      "total": 10
+    },
+    {
+      "id": "c0128",
+      "name": "kernel_corres",
+      "probes": [
+        1,
+        9
+      ],
+      "rank": 175,
+      "total": 10
+    },
+    {
+      "id": "c0126",
+      "name": "handleSend_corres",
+      "probes": [
+        0,
+        2
+      ],
+      "rank": 246,
+      "total": 2
+    },
+    {
+      "id": "c0183",
+      "name": "handleCall_corres",
+      "probes": [
+        0,
+        0
+      ],
+      "rank": 272,
+      "total": 0
+    }
+  ],
+  "rule": "Top decile by pooled historical logical-target probe finishes, excluding service_lost, ties included"
+}

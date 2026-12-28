@@ -1,0 +1,5217 @@
+{
+  "arrival_windows": {
+    "import_record": 23,
+    "lead_s": {
+      "at_least_300s": 11,
+      "at_least_30s": 20,
+      "at_least_600s": 9,
+      "at_least_60s": 16,
+      "max": 4356.63,
+      "median": 90.478,
+      "min": 11.464,
+      "n": 26
+    },
+    "next_probe": 9,
+    "windows": 26
+  },
+  "arrivals_by_release_phase": {
+    "216to258": {
+      "before_first_submit": 35,
+      "bound_or_import": 33,
+      "combinations": 35,
+      "direct": 21,
+      "first_body_started": 35,
+      "hit": 0,
+      "import_after": 33,
+      "import_current": 33,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 84.222,
+        "median": 5.43,
+        "min": 0.472,
+        "n": 33
+      },
+      "import_prior": 0,
+      "initial_probes": 19,
+      "lead_s": {
+        "at_least_300s": 16,
+        "at_least_30s": 26,
+        "at_least_600s": 16,
+        "at_least_60s": 22,
+        "max": 4356.63,
+        "median": 75.122,
+        "min": 23.65,
+        "n": 35
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 2,
+        "at_least_600s": 2,
+        "at_least_60s": 2,
+        "max": 1058.328,
+        "median": 1058.328,
+        "min": 1058.328,
+        "n": 2
+      },
+      "next_calls": 2,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 15,
+        "at_least_30s": 15,
+        "at_least_600s": 15,
+        "at_least_60s": 15,
+        "max": 1308.43,
+        "median": 841.048,
+        "min": 841.048,
+        "n": 15
+      },
+      "next_loaded": 2,
+      "next_local": 2,
+      "next_or_import": 33,
+      "next_probes": 15,
+      "next_targets": 2,
+      "no_next_60s": 7,
+      "probes_before_import": 15,
+      "publications": 6,
+      "query": 0,
+      "read": 5,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 35
+      },
+      "subscription_batches": 12,
+      "targets": 10,
+      "trigger_to_import_s": {
+        "at_least_300s": 16,
+        "at_least_30s": 24,
+        "at_least_600s": 16,
+        "at_least_60s": 19,
+        "max": 4272.408,
+        "median": 74.586,
+        "min": 20.554,
+        "n": 33
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 13,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 135.712,
+        "median": 45.448,
+        "min": 8.045,
+        "n": 15
+      }
+    },
+    "259plus": {
+      "before_first_submit": 30,
+      "bound_or_import": 12,
+      "combinations": 30,
+      "direct": 11,
+      "first_body_started": 30,
+      "hit": 0,
+      "import_after": 12,
+      "import_current": 12,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 84.523,
+        "median": 12.724,
+        "min": 0.177,
+        "n": 12
+      },
+      "import_prior": 0,
+      "initial_probes": 16,
+      "lead_s": {
+        "at_least_300s": 26,
+        "at_least_30s": 27,
+        "at_least_600s": 25,
+        "at_least_60s": 26,
+        "max": 4162.59,
+        "median": 722.901,
+        "min": 19.363,
+        "n": 30
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 1,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 411.213,
+        "median": 411.213,
+        "min": 411.213,
+        "n": 1
+      },
+      "next_calls": 1,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 17,
+        "at_least_30s": 17,
+        "at_least_600s": 16,
+        "at_least_60s": 17,
+        "max": 1483.826,
+        "median": 1483.826,
+        "min": 411.213,
+        "n": 17
+      },
+      "next_loaded": 0,
+      "next_local": 1,
+      "next_or_import": 24,
+      "next_probes": 17,
+      "next_targets": 2,
+      "no_next_60s": 9,
+      "probes_before_import": 17,
+      "publications": 7,
+      "query": 0,
+      "read": 17,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 30
+      },
+      "subscription_batches": 8,
+      "targets": 4,
+      "trigger_to_import_s": {
+        "at_least_300s": 8,
+        "at_least_30s": 9,
+        "at_least_600s": 7,
+        "at_least_60s": 8,
+        "max": 4078.168,
+        "median": 655.21,
+        "min": 18.997,
+        "n": 12
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 12,
+        "at_least_30s": 16,
+        "at_least_600s": 0,
+        "at_least_60s": 12,
+        "max": 375.855,
+        "median": 375.855,
+        "min": 22.291,
+        "n": 17
+      }
+    },
+    "before216": {
+      "before_first_submit": 6,
+      "bound_or_import": 4,
+      "combinations": 8,
+      "direct": 8,
+      "first_body_started": 8,
+      "hit": 3,
+      "import_after": 4,
+      "import_current": 4,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 1.106,
+        "median": 0.274,
+        "min": 0.136,
+        "n": 4
+      },
+      "import_prior": 0,
+      "initial_probes": 6,
+      "lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 6,
+        "at_least_600s": 0,
+        "at_least_60s": 5,
+        "max": 418.972,
+        "median": 160.41,
+        "min": 11.464,
+        "n": 8
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 3,
+        "max": 260.852,
+        "median": 260.852,
+        "min": 88.726,
+        "n": 3
+      },
+      "next_calls": 3,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 3,
+        "max": 405.86,
+        "median": 405.86,
+        "min": 88.726,
+        "n": 3
+      },
+      "next_loaded": 0,
+      "next_local": 3,
+      "next_or_import": 6,
+      "next_probes": 3,
+      "next_targets": 2,
+      "no_next_60s": 2,
+      "probes_before_import": 3,
+      "publications": 5,
+      "query": 3,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 8
+      },
+      "subscription_batches": 6,
+      "targets": 6,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 104.729,
+        "median": 23.085,
+        "min": 11.129,
+        "n": 4
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 17.109,
+        "median": 13.111,
+        "min": 13.111,
+        "n": 3
+      }
+    }
+  },
+  "arrivals_by_target": {
+    "c0007": {
+      "before_first_submit": 2,
+      "bound_or_import": 0,
+      "combinations": 2,
+      "direct": 2,
+      "first_body_started": 2,
+      "hit": 0,
+      "import_after": 0,
+      "import_current": 0,
+      "import_lead_s": {
+        "n": 0
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 418.972,
+        "median": 418.972,
+        "min": 418.972,
+        "n": 2
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 260.852,
+        "median": 260.852,
+        "min": 260.852,
+        "n": 2
+      },
+      "next_calls": 2,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 405.86,
+        "median": 405.86,
+        "min": 405.86,
+        "n": 2
+      },
+      "next_loaded": 0,
+      "next_local": 2,
+      "next_or_import": 2,
+      "next_probes": 2,
+      "next_targets": 1,
+      "no_next_60s": 0,
+      "probes_before_import": 2,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 2
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "n": 0
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 13.111,
+        "median": 13.111,
+        "min": 13.111,
+        "n": 2
+      }
+    },
+    "c0014": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 0,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.472,
+        "median": 0.472,
+        "min": 0.472,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 55.496,
+        "median": 55.496,
+        "min": 55.496,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 55.024,
+        "median": 55.024,
+        "min": 55.024,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0031": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 1,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.335,
+        "median": 0.335,
+        "min": 0.335,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 11.464,
+        "median": 11.464,
+        "min": 11.464,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 1,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 11.129,
+        "median": 11.129,
+        "min": 11.129,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0059": {
+      "before_first_submit": 4,
+      "bound_or_import": 4,
+      "combinations": 4,
+      "direct": 0,
+      "first_body_started": 4,
+      "hit": 0,
+      "import_after": 4,
+      "import_current": 4,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 3.879,
+        "median": 3.733,
+        "min": 0.536,
+        "n": 4
+      },
+      "import_prior": 0,
+      "initial_probes": 3,
+      "lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 4,
+        "at_least_600s": 2,
+        "at_least_60s": 4,
+        "max": 1316.476,
+        "median": 695.799,
+        "min": 75.122,
+        "n": 4
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 2,
+        "at_least_600s": 2,
+        "at_least_60s": 2,
+        "max": 1058.328,
+        "median": 1058.328,
+        "min": 1058.328,
+        "n": 2
+      },
+      "next_calls": 2,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 2,
+        "at_least_600s": 2,
+        "at_least_60s": 2,
+        "max": 1308.43,
+        "median": 1308.43,
+        "min": 1308.43,
+        "n": 2
+      },
+      "next_loaded": 0,
+      "next_local": 2,
+      "next_or_import": 4,
+      "next_probes": 2,
+      "next_targets": 1,
+      "no_next_60s": 2,
+      "probes_before_import": 2,
+      "publications": 2,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 4
+      },
+      "subscription_batches": 2,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 4,
+        "at_least_600s": 2,
+        "at_least_60s": 4,
+        "max": 1312.694,
+        "median": 693.591,
+        "min": 71.438,
+        "n": 4
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 8.045,
+        "median": 8.045,
+        "min": 8.045,
+        "n": 2
+      }
+    },
+    "c0080": {
+      "before_first_submit": 20,
+      "bound_or_import": 2,
+      "combinations": 20,
+      "direct": 3,
+      "first_body_started": 20,
+      "hit": 0,
+      "import_after": 2,
+      "import_current": 2,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.573,
+        "median": 0.468,
+        "min": 0.364,
+        "n": 2
+      },
+      "import_prior": 0,
+      "initial_probes": 9,
+      "lead_s": {
+        "at_least_300s": 19,
+        "at_least_30s": 20,
+        "at_least_600s": 19,
+        "at_least_60s": 19,
+        "max": 1859.681,
+        "median": 1859.681,
+        "min": 34.482,
+        "n": 20
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 12,
+        "at_least_30s": 12,
+        "at_least_600s": 12,
+        "at_least_60s": 12,
+        "max": 1483.826,
+        "median": 1483.826,
+        "min": 1483.826,
+        "n": 12
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 14,
+      "next_probes": 12,
+      "next_targets": 1,
+      "no_next_60s": 7,
+      "probes_before_import": 12,
+      "publications": 3,
+      "query": 0,
+      "read": 17,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 20
+      },
+      "subscription_batches": 3,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 1,
+        "at_least_30s": 2,
+        "at_least_600s": 1,
+        "at_least_60s": 1,
+        "max": 635.414,
+        "median": 334.765,
+        "min": 34.117,
+        "n": 2
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 12,
+        "at_least_30s": 12,
+        "at_least_600s": 0,
+        "at_least_60s": 12,
+        "max": 375.855,
+        "median": 375.855,
+        "min": 375.855,
+        "n": 12
+      }
+    },
+    "c0086": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 1,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.213,
+        "median": 0.213,
+        "min": 0.213,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 35.055,
+        "median": 35.055,
+        "min": 35.055,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 1,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 34.842,
+        "median": 34.842,
+        "min": 34.842,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0118": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 1,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.136,
+        "median": 0.136,
+        "min": 0.136,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 11.464,
+        "median": 11.464,
+        "min": 11.464,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 1,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 11.328,
+        "median": 11.328,
+        "min": 11.328,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0120": {
+      "before_first_submit": 3,
+      "bound_or_import": 3,
+      "combinations": 3,
+      "direct": 3,
+      "first_body_started": 3,
+      "hit": 0,
+      "import_after": 3,
+      "import_current": 3,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 0.367,
+        "median": 0.272,
+        "min": 0.177,
+        "n": 3
+      },
+      "import_prior": 0,
+      "initial_probes": 3,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 19.363,
+        "median": 19.363,
+        "min": 19.363,
+        "n": 3
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 3,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 3
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 19.187,
+        "median": 19.091,
+        "min": 18.997,
+        "n": 3
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0135": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 0,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 1.106,
+        "median": 1.106,
+        "min": 1.106,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 105.835,
+        "median": 105.835,
+        "min": 105.835,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 88.726,
+        "median": 88.726,
+        "min": 88.726,
+        "n": 1
+      },
+      "next_calls": 1,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 88.726,
+        "median": 88.726,
+        "min": 88.726,
+        "n": 1
+      },
+      "next_loaded": 0,
+      "next_local": 1,
+      "next_or_import": 1,
+      "next_probes": 1,
+      "next_targets": 1,
+      "no_next_60s": 0,
+      "probes_before_import": 1,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 104.729,
+        "median": 104.729,
+        "min": 104.729,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 17.109,
+        "median": 17.109,
+        "min": 17.109,
+        "n": 1
+      }
+    },
+    "c0139": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 0,
+      "first_body_started": 1,
+      "hit": 0,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 1.627,
+        "median": 1.627,
+        "min": 1.627,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 23.65,
+        "median": 23.65,
+        "min": 23.65,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 1,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 22.023,
+        "median": 22.023,
+        "min": 22.023,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0159": {
+      "before_first_submit": 3,
+      "bound_or_import": 3,
+      "combinations": 3,
+      "direct": 3,
+      "first_body_started": 3,
+      "hit": 0,
+      "import_after": 3,
+      "import_current": 3,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 23.47,
+        "median": 23.378,
+        "min": 23.189,
+        "n": 3
+      },
+      "import_prior": 0,
+      "initial_probes": 3,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 3,
+        "max": 66.089,
+        "median": 66.089,
+        "min": 66.089,
+        "n": 3
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 3,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 3,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 3
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 42.9,
+        "median": 42.711,
+        "min": 42.619,
+        "n": 3
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0177": {
+      "before_first_submit": 4,
+      "bound_or_import": 4,
+      "combinations": 4,
+      "direct": 4,
+      "first_body_started": 4,
+      "hit": 0,
+      "import_after": 4,
+      "import_current": 4,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 3.777,
+        "median": 3.635,
+        "min": 3.493,
+        "n": 4
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 24.332,
+        "median": 24.332,
+        "min": 24.332,
+        "n": 4
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 4,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 4
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 20.839,
+        "median": 20.697,
+        "min": 20.554,
+        "n": 4
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0218": {
+      "before_first_submit": 4,
+      "bound_or_import": 4,
+      "combinations": 4,
+      "direct": 0,
+      "first_body_started": 4,
+      "hit": 0,
+      "import_after": 4,
+      "import_current": 4,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 1.331,
+        "median": 0.859,
+        "min": 0.712,
+        "n": 4
+      },
+      "import_prior": 0,
+      "initial_probes": 2,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 23.65,
+        "median": 23.65,
+        "min": 23.65,
+        "n": 4
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 4,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 4,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 4
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 22.938,
+        "median": 22.791,
+        "min": 22.319,
+        "n": 4
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0225": {
+      "before_first_submit": 1,
+      "bound_or_import": 1,
+      "combinations": 1,
+      "direct": 1,
+      "first_body_started": 1,
+      "hit": 0,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 5.43,
+        "median": 5.43,
+        "min": 5.43,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 75.122,
+        "median": 75.122,
+        "min": 75.122,
+        "n": 1
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 1,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 1
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 69.692,
+        "median": 69.692,
+        "min": 69.692,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0233": {
+      "before_first_submit": 0,
+      "bound_or_import": 0,
+      "combinations": 2,
+      "direct": 2,
+      "first_body_started": 2,
+      "hit": 0,
+      "import_after": 0,
+      "import_current": 0,
+      "import_lead_s": {
+        "n": 0
+      },
+      "import_prior": 0,
+      "initial_probes": 1,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 2,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 214.984,
+        "median": 214.984,
+        "min": 214.984,
+        "n": 2
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 0,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 2,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 2
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "n": 0
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0244": {
+      "before_first_submit": 3,
+      "bound_or_import": 3,
+      "combinations": 3,
+      "direct": 0,
+      "first_body_started": 3,
+      "hit": 0,
+      "import_after": 3,
+      "import_current": 3,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 3,
+        "max": 84.523,
+        "median": 84.422,
+        "min": 84.222,
+        "n": 3
+      },
+      "import_prior": 0,
+      "initial_probes": 2,
+      "lead_s": {
+        "at_least_300s": 3,
+        "at_least_30s": 3,
+        "at_least_600s": 3,
+        "at_least_60s": 3,
+        "max": 4356.63,
+        "median": 4162.59,
+        "min": 4162.59,
+        "n": 3
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 3,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 3,
+      "probes_before_import": 0,
+      "publications": 2,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 3
+      },
+      "subscription_batches": 2,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 3,
+        "at_least_30s": 3,
+        "at_least_600s": 3,
+        "at_least_60s": 3,
+        "max": 4272.408,
+        "median": 4078.168,
+        "min": 4078.067,
+        "n": 3
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0261": {
+      "before_first_submit": 3,
+      "bound_or_import": 1,
+      "combinations": 3,
+      "direct": 1,
+      "first_body_started": 3,
+      "hit": 0,
+      "import_after": 1,
+      "import_current": 1,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 1.027,
+        "median": 1.027,
+        "min": 1.027,
+        "n": 1
+      },
+      "import_prior": 0,
+      "initial_probes": 2,
+      "lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 3,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 53.702,
+        "median": 53.702,
+        "min": 53.702,
+        "n": 3
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "n": 0
+      },
+      "next_calls": 0,
+      "next_finished": 0,
+      "next_lead_s": {
+        "n": 0
+      },
+      "next_loaded": 0,
+      "next_local": 0,
+      "next_or_import": 1,
+      "next_probes": 0,
+      "next_targets": 0,
+      "no_next_60s": 0,
+      "probes_before_import": 0,
+      "publications": 1,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 3
+      },
+      "subscription_batches": 1,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 52.676,
+        "median": 52.676,
+        "min": 52.676,
+        "n": 1
+      },
+      "trigger_to_next_s": {
+        "n": 0
+      }
+    },
+    "c0283": {
+      "before_first_submit": 18,
+      "bound_or_import": 18,
+      "combinations": 18,
+      "direct": 16,
+      "first_body_started": 18,
+      "hit": 0,
+      "import_after": 18,
+      "import_current": 18,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 14.508,
+        "median": 7.473,
+        "min": 5.387,
+        "n": 18
+      },
+      "import_prior": 0,
+      "initial_probes": 7,
+      "lead_s": {
+        "at_least_300s": 18,
+        "at_least_30s": 18,
+        "at_least_600s": 17,
+        "at_least_60s": 18,
+        "max": 1338.294,
+        "median": 886.496,
+        "min": 455.361,
+        "n": 18
+      },
+      "next_bound": 0,
+      "next_bound_lead_s": {
+        "n": 0
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 1,
+        "at_least_30s": 1,
+        "at_least_600s": 0,
+        "at_least_60s": 1,
+        "max": 411.213,
+        "median": 411.213,
+        "min": 411.213,
+        "n": 1
+      },
+      "next_calls": 1,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 18,
+        "at_least_30s": 18,
+        "at_least_600s": 17,
+        "at_least_60s": 18,
+        "max": 1202.583,
+        "median": 841.048,
+        "min": 411.213,
+        "n": 18
+      },
+      "next_loaded": 2,
+      "next_local": 1,
+      "next_or_import": 18,
+      "next_probes": 18,
+      "next_targets": 1,
+      "no_next_60s": 0,
+      "probes_before_import": 18,
+      "publications": 5,
+      "query": 0,
+      "read": 0,
+      "same_attempt": 0,
+      "same_commit": 0,
+      "stages": {
+        "arrived": 18
+      },
+      "subscription_batches": 5,
+      "targets": 1,
+      "trigger_to_import_s": {
+        "at_least_300s": 18,
+        "at_least_30s": 18,
+        "at_least_600s": 17,
+        "at_least_60s": 18,
+        "max": 1332.907,
+        "median": 879.024,
+        "min": 443.206,
+        "n": 18
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 17,
+        "at_least_600s": 0,
+        "at_least_60s": 2,
+        "max": 135.712,
+        "median": 45.448,
+        "min": 22.291,
+        "n": 18
+      }
+    }
+  },
+  "first_phase": {
+    "216to258": {
+      "before_first_submit": 262,
+      "bound_or_import": 229,
+      "combinations": 295,
+      "direct": 122,
+      "first_body_started": 293,
+      "hit": 3,
+      "import_after": 229,
+      "import_current": 229,
+      "import_lead_s": {
+        "at_least_300s": 2,
+        "at_least_30s": 24,
+        "at_least_600s": 2,
+        "at_least_60s": 24,
+        "max": 1278.059,
+        "median": 5.173,
+        "min": 0.096,
+        "n": 229
+      },
+      "import_prior": 3,
+      "initial_probes": 121,
+      "lead_s": {
+        "at_least_300s": 209,
+        "at_least_30s": 253,
+        "at_least_600s": 168,
+        "at_least_60s": 249,
+        "max": 6916.257,
+        "median": 877.867,
+        "min": 23.65,
+        "n": 262
+      },
+      "next_bound": 4,
+      "next_bound_lead_s": {
+        "at_least_300s": 4,
+        "at_least_30s": 4,
+        "at_least_600s": 3,
+        "at_least_60s": 4,
+        "max": 692.506,
+        "median": 692.506,
+        "min": 593.581,
+        "n": 4
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 157,
+        "at_least_30s": 190,
+        "at_least_600s": 119,
+        "at_least_60s": 190,
+        "max": 6901.453,
+        "median": 839.959,
+        "min": 72.705,
+        "n": 190
+      },
+      "next_calls": 190,
+      "next_finished": 4,
+      "next_lead_s": {
+        "at_least_300s": 202,
+        "at_least_30s": 234,
+        "at_least_600s": 160,
+        "at_least_60s": 234,
+        "max": 6901.453,
+        "median": 841.048,
+        "min": 72.705,
+        "n": 234
+      },
+      "next_loaded": 60,
+      "next_local": 189,
+      "next_or_import": 258,
+      "next_probes": 234,
+      "next_targets": 25,
+      "no_next_60s": 15,
+      "probes_before_import": 231,
+      "publications": 58,
+      "query": 84,
+      "read": 11,
+      "same_attempt": 2,
+      "same_commit": 24,
+      "stages": {
+        "arrived": 40,
+        "late": 33,
+        "ready": 222
+      },
+      "subscription_batches": 135,
+      "targets": 29,
+      "trigger_to_import_s": {
+        "at_least_300s": 184,
+        "at_least_30s": 220,
+        "at_least_600s": 154,
+        "at_least_60s": 215,
+        "max": 5638.292,
+        "median": 879.377,
+        "min": 20.554,
+        "n": 229
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 55,
+        "at_least_600s": 0,
+        "at_least_60s": 8,
+        "max": 137.516,
+        "median": 17.306,
+        "min": 2.069,
+        "n": 234
+      }
+    },
+    "259plus": {
+      "before_first_submit": 130,
+      "bound_or_import": 97,
+      "combinations": 133,
+      "direct": 40,
+      "first_body_started": 133,
+      "hit": 0,
+      "import_after": 97,
+      "import_current": 95,
+      "import_lead_s": {
+        "at_least_300s": 3,
+        "at_least_30s": 34,
+        "at_least_600s": 3,
+        "at_least_60s": 34,
+        "max": 3922.167,
+        "median": 15.691,
+        "min": 0.177,
+        "n": 97
+      },
+      "import_prior": 0,
+      "initial_probes": 53,
+      "lead_s": {
+        "at_least_300s": 111,
+        "at_least_30s": 127,
+        "at_least_600s": 100,
+        "at_least_60s": 126,
+        "max": 4944.772,
+        "median": 1087.306,
+        "min": 19.363,
+        "n": 130
+      },
+      "next_bound": 10,
+      "next_bound_lead_s": {
+        "at_least_300s": 10,
+        "at_least_30s": 10,
+        "at_least_600s": 10,
+        "at_least_60s": 10,
+        "max": 1068.147,
+        "median": 1068.147,
+        "min": 1068.147,
+        "n": 10
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 82,
+        "at_least_30s": 96,
+        "at_least_600s": 78,
+        "at_least_60s": 87,
+        "max": 4934.572,
+        "median": 1119.897,
+        "min": 41.457,
+        "n": 96
+      },
+      "next_calls": 96,
+      "next_finished": 0,
+      "next_lead_s": {
+        "at_least_300s": 104,
+        "at_least_30s": 119,
+        "at_least_600s": 93,
+        "at_least_60s": 110,
+        "max": 4934.572,
+        "median": 1119.897,
+        "min": 41.457,
+        "n": 119
+      },
+      "next_loaded": 10,
+      "next_local": 95,
+      "next_or_import": 124,
+      "next_probes": 119,
+      "next_targets": 7,
+      "no_next_60s": 7,
+      "probes_before_import": 119,
+      "publications": 36,
+      "query": 52,
+      "read": 18,
+      "same_attempt": 6,
+      "same_commit": 3,
+      "stages": {
+        "arrived": 25,
+        "late": 3,
+        "ready": 105
+      },
+      "subscription_batches": 58,
+      "targets": 8,
+      "trigger_to_import_s": {
+        "at_least_300s": 78,
+        "at_least_30s": 94,
+        "at_least_600s": 66,
+        "at_least_60s": 93,
+        "max": 3699.212,
+        "median": 784.148,
+        "min": 18.997,
+        "n": 97
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 12,
+        "at_least_30s": 29,
+        "at_least_600s": 0,
+        "at_least_60s": 12,
+        "max": 375.855,
+        "median": 18.842,
+        "min": 1.705,
+        "n": 119
+      }
+    },
+    "before216": {
+      "before_first_submit": 73,
+      "bound_or_import": 41,
+      "combinations": 146,
+      "direct": 121,
+      "first_body_started": 139,
+      "hit": 6,
+      "import_after": 37,
+      "import_current": 37,
+      "import_lead_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 0,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 5.481,
+        "median": 1.022,
+        "min": 0.102,
+        "n": 37
+      },
+      "import_prior": 1,
+      "initial_probes": 83,
+      "lead_s": {
+        "at_least_300s": 27,
+        "at_least_30s": 70,
+        "at_least_600s": 13,
+        "at_least_60s": 61,
+        "max": 2294.146,
+        "median": 232.825,
+        "min": 11.464,
+        "n": 75
+      },
+      "next_bound": 7,
+      "next_bound_lead_s": {
+        "at_least_300s": 6,
+        "at_least_30s": 7,
+        "at_least_600s": 1,
+        "at_least_60s": 6,
+        "max": 689.499,
+        "median": 417.4,
+        "min": 32.298,
+        "n": 7
+      },
+      "next_call_lead_s": {
+        "at_least_300s": 24,
+        "at_least_30s": 58,
+        "at_least_600s": 12,
+        "at_least_60s": 50,
+        "max": 2275.372,
+        "median": 246.259,
+        "min": 20.342,
+        "n": 63
+      },
+      "next_calls": 63,
+      "next_finished": 6,
+      "next_lead_s": {
+        "at_least_300s": 26,
+        "at_least_30s": 58,
+        "at_least_600s": 12,
+        "at_least_60s": 50,
+        "max": 2275.372,
+        "median": 246.259,
+        "min": 20.342,
+        "n": 63
+      },
+      "next_loaded": 16,
+      "next_local": 63,
+      "next_or_import": 69,
+      "next_probes": 63,
+      "next_targets": 26,
+      "no_next_60s": 6,
+      "probes_before_import": 62,
+      "publications": 35,
+      "query": 10,
+      "read": 3,
+      "same_attempt": 0,
+      "same_commit": 70,
+      "stages": {
+        "arrived": 8,
+        "late": 71,
+        "ready": 67
+      },
+      "subscription_batches": 84,
+      "targets": 64,
+      "trigger_to_import_s": {
+        "at_least_300s": 11,
+        "at_least_30s": 35,
+        "at_least_600s": 8,
+        "at_least_60s": 30,
+        "max": 2288.756,
+        "median": 225.289,
+        "min": 11.129,
+        "n": 37
+      },
+      "trigger_to_next_s": {
+        "at_least_300s": 0,
+        "at_least_30s": 6,
+        "at_least_600s": 0,
+        "at_least_60s": 0,
+        "max": 45.138,
+        "median": 16.215,
+        "min": 4.221,
+        "n": 63
+      }
+    }
+  },
+  "groups": {
+    "all": {
+      "all": {
+        "all": {
+          "before_first_submit": 465,
+          "bound_or_import": 367,
+          "combinations": 574,
+          "direct": 283,
+          "first_body_started": 565,
+          "hit": 9,
+          "import_after": 363,
+          "import_current": 361,
+          "import_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 58,
+            "at_least_600s": 5,
+            "at_least_60s": 58,
+            "max": 3922.167,
+            "median": 5.492,
+            "min": 0.096,
+            "n": 363
+          },
+          "import_prior": 4,
+          "initial_probes": 257,
+          "lead_s": {
+            "at_least_300s": 347,
+            "at_least_30s": 450,
+            "at_least_600s": 281,
+            "at_least_60s": 436,
+            "max": 6916.257,
+            "median": 794.643,
+            "min": 11.464,
+            "n": 467
+          },
+          "next_bound": 21,
+          "next_bound_lead_s": {
+            "at_least_300s": 20,
+            "at_least_30s": 21,
+            "at_least_600s": 14,
+            "at_least_60s": 20,
+            "max": 1068.147,
+            "median": 692.506,
+            "min": 32.298,
+            "n": 21
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 263,
+            "at_least_30s": 344,
+            "at_least_600s": 209,
+            "at_least_60s": 327,
+            "max": 6901.453,
+            "median": 833.417,
+            "min": 20.342,
+            "n": 349
+          },
+          "next_calls": 349,
+          "next_finished": 10,
+          "next_lead_s": {
+            "at_least_300s": 332,
+            "at_least_30s": 411,
+            "at_least_600s": 265,
+            "at_least_60s": 394,
+            "max": 6901.453,
+            "median": 841.048,
+            "min": 20.342,
+            "n": 416
+          },
+          "next_loaded": 86,
+          "next_local": 347,
+          "next_or_import": 451,
+          "next_probes": 416,
+          "next_targets": 55,
+          "no_next_60s": 28,
+          "probes_before_import": 412,
+          "publications": 87,
+          "query": 146,
+          "read": 32,
+          "same_attempt": 8,
+          "same_commit": 97,
+          "stages": {
+            "arrived": 73,
+            "late": 107,
+            "ready": 394
+          },
+          "subscription_batches": 272,
+          "targets": 98,
+          "trigger_to_import_s": {
+            "at_least_300s": 273,
+            "at_least_30s": 349,
+            "at_least_600s": 228,
+            "at_least_60s": 338,
+            "max": 5638.292,
+            "median": 788.933,
+            "min": 11.129,
+            "n": 363
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 90,
+            "at_least_600s": 0,
+            "at_least_60s": 20,
+            "max": 375.855,
+            "median": 17.181,
+            "min": 1.705,
+            "n": 416
+          }
+        },
+        "arrived": {
+          "before_first_submit": 71,
+          "bound_or_import": 49,
+          "combinations": 73,
+          "direct": 40,
+          "first_body_started": 73,
+          "hit": 3,
+          "import_after": 49,
+          "import_current": 49,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 3,
+            "at_least_600s": 0,
+            "at_least_60s": 3,
+            "max": 84.523,
+            "median": 5.387,
+            "min": 0.136,
+            "n": 49
+          },
+          "import_prior": 0,
+          "initial_probes": 41,
+          "lead_s": {
+            "at_least_300s": 44,
+            "at_least_30s": 59,
+            "at_least_600s": 41,
+            "at_least_60s": 53,
+            "max": 4356.63,
+            "median": 635.987,
+            "min": 11.464,
+            "n": 73
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 6,
+            "at_least_600s": 2,
+            "at_least_60s": 6,
+            "max": 1058.328,
+            "median": 336.033,
+            "min": 88.726,
+            "n": 6
+          },
+          "next_calls": 6,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 34,
+            "at_least_30s": 35,
+            "at_least_600s": 31,
+            "at_least_60s": 35,
+            "max": 1483.826,
+            "median": 841.048,
+            "min": 88.726,
+            "n": 35
+          },
+          "next_loaded": 2,
+          "next_local": 6,
+          "next_or_import": 63,
+          "next_probes": 35,
+          "next_targets": 5,
+          "no_next_60s": 18,
+          "probes_before_import": 35,
+          "publications": 18,
+          "query": 3,
+          "read": 22,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 73
+          },
+          "subscription_batches": 26,
+          "targets": 18,
+          "trigger_to_import_s": {
+            "at_least_300s": 24,
+            "at_least_30s": 35,
+            "at_least_600s": 23,
+            "at_least_60s": 28,
+            "max": 4272.408,
+            "median": 104.729,
+            "min": 11.129,
+            "n": 49
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 29,
+            "at_least_600s": 0,
+            "at_least_60s": 14,
+            "max": 375.855,
+            "median": 45.448,
+            "min": 8.045,
+            "n": 35
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 107,
+          "direct": 102,
+          "first_body_started": 99,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 70,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 34,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 97,
+          "stages": {
+            "late": 107
+          },
+          "subscription_batches": 49,
+          "targets": 49,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 394,
+          "bound_or_import": 318,
+          "combinations": 394,
+          "direct": 141,
+          "first_body_started": 393,
+          "hit": 6,
+          "import_after": 314,
+          "import_current": 312,
+          "import_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 55,
+            "at_least_600s": 5,
+            "at_least_60s": 55,
+            "max": 3922.167,
+            "median": 5.588,
+            "min": 0.096,
+            "n": 314
+          },
+          "import_prior": 4,
+          "initial_probes": 177,
+          "lead_s": {
+            "at_least_300s": 303,
+            "at_least_30s": 391,
+            "at_least_600s": 240,
+            "at_least_60s": 383,
+            "max": 6916.257,
+            "median": 858.609,
+            "min": 12.374,
+            "n": 394
+          },
+          "next_bound": 21,
+          "next_bound_lead_s": {
+            "at_least_300s": 20,
+            "at_least_30s": 21,
+            "at_least_600s": 14,
+            "at_least_60s": 20,
+            "max": 1068.147,
+            "median": 692.506,
+            "min": 32.298,
+            "n": 21
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 260,
+            "at_least_30s": 338,
+            "at_least_600s": 207,
+            "at_least_60s": 321,
+            "max": 6901.453,
+            "median": 833.417,
+            "min": 20.342,
+            "n": 343
+          },
+          "next_calls": 343,
+          "next_finished": 10,
+          "next_lead_s": {
+            "at_least_300s": 298,
+            "at_least_30s": 376,
+            "at_least_600s": 234,
+            "at_least_60s": 359,
+            "max": 6901.453,
+            "median": 835.751,
+            "min": 20.342,
+            "n": 381
+          },
+          "next_loaded": 84,
+          "next_local": 341,
+          "next_or_import": 388,
+          "next_probes": 381,
+          "next_targets": 54,
+          "no_next_60s": 10,
+          "probes_before_import": 377,
+          "publications": 71,
+          "query": 143,
+          "read": 10,
+          "same_attempt": 8,
+          "same_commit": 0,
+          "stages": {
+            "ready": 394
+          },
+          "subscription_batches": 201,
+          "targets": 60,
+          "trigger_to_import_s": {
+            "at_least_300s": 249,
+            "at_least_30s": 314,
+            "at_least_600s": 205,
+            "at_least_60s": 310,
+            "max": 5638.292,
+            "median": 856.668,
+            "min": 36.355,
+            "n": 314
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 61,
+            "at_least_600s": 0,
+            "at_least_60s": 6,
+            "max": 137.516,
+            "median": 16.528,
+            "min": 1.705,
+            "n": 381
+          }
+        }
+      },
+      "assumption": {
+        "all": {
+          "before_first_submit": 305,
+          "bound_or_import": 268,
+          "combinations": 332,
+          "direct": 129,
+          "first_body_started": 332,
+          "hit": 2,
+          "import_after": 268,
+          "import_current": 268,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 49,
+            "at_least_600s": 3,
+            "at_least_60s": 49,
+            "max": 1278.059,
+            "median": 6.746,
+            "min": 0.177,
+            "n": 268
+          },
+          "import_prior": 4,
+          "initial_probes": 134,
+          "lead_s": {
+            "at_least_300s": 244,
+            "at_least_30s": 295,
+            "at_least_600s": 205,
+            "at_least_60s": 292,
+            "max": 6916.257,
+            "median": 886.496,
+            "min": 19.363,
+            "n": 305
+          },
+          "next_bound": 10,
+          "next_bound_lead_s": {
+            "at_least_300s": 9,
+            "at_least_30s": 10,
+            "at_least_600s": 8,
+            "at_least_60s": 9,
+            "max": 1068.147,
+            "median": 880.326,
+            "min": 32.298,
+            "n": 10
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 193,
+            "at_least_30s": 233,
+            "at_least_600s": 158,
+            "at_least_60s": 227,
+            "max": 6901.453,
+            "median": 863.171,
+            "min": 41.457,
+            "n": 233
+          },
+          "next_calls": 233,
+          "next_finished": 5,
+          "next_lead_s": {
+            "at_least_300s": 235,
+            "at_least_30s": 276,
+            "at_least_600s": 196,
+            "at_least_60s": 270,
+            "max": 6901.453,
+            "median": 844.13,
+            "min": 41.457,
+            "n": 276
+          },
+          "next_loaded": 66,
+          "next_local": 231,
+          "next_or_import": 303,
+          "next_probes": 276,
+          "next_targets": 34,
+          "no_next_60s": 16,
+          "probes_before_import": 272,
+          "publications": 68,
+          "query": 104,
+          "read": 6,
+          "same_attempt": 7,
+          "same_commit": 21,
+          "stages": {
+            "arrived": 42,
+            "late": 27,
+            "ready": 263
+          },
+          "subscription_batches": 172,
+          "targets": 39,
+          "trigger_to_import_s": {
+            "at_least_300s": 208,
+            "at_least_30s": 258,
+            "at_least_600s": 181,
+            "at_least_60s": 252,
+            "max": 5638.292,
+            "median": 856.75,
+            "min": 18.997,
+            "n": 268
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 59,
+            "at_least_600s": 0,
+            "at_least_60s": 6,
+            "max": 135.712,
+            "median": 17.244,
+            "min": 1.705,
+            "n": 276
+          }
+        },
+        "arrived": {
+          "before_first_submit": 42,
+          "bound_or_import": 41,
+          "combinations": 42,
+          "direct": 30,
+          "first_body_started": 42,
+          "hit": 0,
+          "import_after": 41,
+          "import_current": 41,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 3,
+            "at_least_600s": 0,
+            "at_least_60s": 3,
+            "max": 84.523,
+            "median": 6.618,
+            "min": 0.177,
+            "n": 41
+          },
+          "import_prior": 0,
+          "initial_probes": 25,
+          "lead_s": {
+            "at_least_300s": 23,
+            "at_least_30s": 32,
+            "at_least_600s": 22,
+            "at_least_60s": 29,
+            "max": 4356.63,
+            "median": 635.987,
+            "min": 19.363,
+            "n": 42
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 1,
+            "at_least_600s": 0,
+            "at_least_60s": 1,
+            "max": 411.213,
+            "median": 411.213,
+            "min": 411.213,
+            "n": 1
+          },
+          "next_calls": 1,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 18,
+            "at_least_30s": 18,
+            "at_least_600s": 17,
+            "at_least_60s": 18,
+            "max": 1202.583,
+            "median": 841.048,
+            "min": 411.213,
+            "n": 18
+          },
+          "next_loaded": 2,
+          "next_local": 1,
+          "next_or_import": 41,
+          "next_probes": 18,
+          "next_targets": 1,
+          "no_next_60s": 11,
+          "probes_before_import": 18,
+          "publications": 13,
+          "query": 0,
+          "read": 5,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 42
+          },
+          "subscription_batches": 18,
+          "targets": 12,
+          "trigger_to_import_s": {
+            "at_least_300s": 22,
+            "at_least_30s": 31,
+            "at_least_600s": 21,
+            "at_least_60s": 25,
+            "max": 4272.408,
+            "median": 635.414,
+            "min": 18.997,
+            "n": 41
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 17,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 135.712,
+            "median": 45.448,
+            "min": 22.291,
+            "n": 18
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 27,
+          "direct": 27,
+          "first_body_started": 27,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 20,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 10,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 21,
+          "stages": {
+            "late": 27
+          },
+          "subscription_batches": 11,
+          "targets": 11,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 263,
+          "bound_or_import": 227,
+          "combinations": 263,
+          "direct": 72,
+          "first_body_started": 263,
+          "hit": 2,
+          "import_after": 227,
+          "import_current": 227,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 46,
+            "at_least_600s": 3,
+            "at_least_60s": 46,
+            "max": 1278.059,
+            "median": 6.874,
+            "min": 0.185,
+            "n": 227
+          },
+          "import_prior": 4,
+          "initial_probes": 110,
+          "lead_s": {
+            "at_least_300s": 221,
+            "at_least_30s": 263,
+            "at_least_600s": 183,
+            "at_least_60s": 263,
+            "max": 6916.257,
+            "median": 925.652,
+            "min": 65.066,
+            "n": 263
+          },
+          "next_bound": 10,
+          "next_bound_lead_s": {
+            "at_least_300s": 9,
+            "at_least_30s": 10,
+            "at_least_600s": 8,
+            "at_least_60s": 9,
+            "max": 1068.147,
+            "median": 880.326,
+            "min": 32.298,
+            "n": 10
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 192,
+            "at_least_30s": 232,
+            "at_least_600s": 158,
+            "at_least_60s": 226,
+            "max": 6901.453,
+            "median": 871.706,
+            "min": 41.457,
+            "n": 232
+          },
+          "next_calls": 232,
+          "next_finished": 5,
+          "next_lead_s": {
+            "at_least_300s": 217,
+            "at_least_30s": 258,
+            "at_least_600s": 179,
+            "at_least_60s": 252,
+            "max": 6901.453,
+            "median": 901.942,
+            "min": 41.457,
+            "n": 258
+          },
+          "next_loaded": 64,
+          "next_local": 230,
+          "next_or_import": 262,
+          "next_probes": 258,
+          "next_targets": 34,
+          "no_next_60s": 5,
+          "probes_before_import": 254,
+          "publications": 59,
+          "query": 104,
+          "read": 1,
+          "same_attempt": 7,
+          "same_commit": 0,
+          "stages": {
+            "ready": 263
+          },
+          "subscription_batches": 144,
+          "targets": 35,
+          "trigger_to_import_s": {
+            "at_least_300s": 186,
+            "at_least_30s": 227,
+            "at_least_600s": 160,
+            "at_least_60s": 227,
+            "max": 5638.292,
+            "median": 899.436,
+            "min": 63.71,
+            "n": 227
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 42,
+            "at_least_600s": 0,
+            "at_least_60s": 4,
+            "max": 101.942,
+            "median": 16.55,
+            "min": 1.705,
+            "n": 258
+          }
+        }
+      },
+      "declaration": {
+        "all": {
+          "before_first_submit": 160,
+          "bound_or_import": 99,
+          "combinations": 242,
+          "direct": 154,
+          "first_body_started": 233,
+          "hit": 7,
+          "import_after": 95,
+          "import_current": 93,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 9,
+            "at_least_600s": 2,
+            "at_least_60s": 9,
+            "max": 3922.167,
+            "median": 3.673,
+            "min": 0.096,
+            "n": 95
+          },
+          "import_prior": 0,
+          "initial_probes": 145,
+          "lead_s": {
+            "at_least_300s": 103,
+            "at_least_30s": 155,
+            "at_least_600s": 76,
+            "at_least_60s": 144,
+            "max": 4944.772,
+            "median": 560.392,
+            "min": 11.464,
+            "n": 162
+          },
+          "next_bound": 11,
+          "next_bound_lead_s": {
+            "at_least_300s": 11,
+            "at_least_30s": 11,
+            "at_least_600s": 6,
+            "at_least_60s": 11,
+            "max": 1068.147,
+            "median": 689.499,
+            "min": 417.4,
+            "n": 11
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 70,
+            "at_least_30s": 111,
+            "at_least_600s": 51,
+            "at_least_60s": 100,
+            "max": 4934.572,
+            "median": 520.97,
+            "min": 20.342,
+            "n": 116
+          },
+          "next_calls": 116,
+          "next_finished": 5,
+          "next_lead_s": {
+            "at_least_300s": 97,
+            "at_least_30s": 135,
+            "at_least_600s": 69,
+            "at_least_60s": 124,
+            "max": 4934.572,
+            "median": 577.072,
+            "min": 20.342,
+            "n": 140
+          },
+          "next_loaded": 20,
+          "next_local": 116,
+          "next_or_import": 148,
+          "next_probes": 140,
+          "next_targets": 42,
+          "no_next_60s": 12,
+          "probes_before_import": 140,
+          "publications": 54,
+          "query": 42,
+          "read": 26,
+          "same_attempt": 1,
+          "same_commit": 76,
+          "stages": {
+            "arrived": 31,
+            "late": 80,
+            "ready": 131
+          },
+          "subscription_batches": 127,
+          "targets": 84,
+          "trigger_to_import_s": {
+            "at_least_300s": 65,
+            "at_least_30s": 91,
+            "at_least_600s": 47,
+            "at_least_60s": 86,
+            "max": 3891.322,
+            "median": 580.59,
+            "min": 11.129,
+            "n": 95
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 31,
+            "at_least_600s": 0,
+            "at_least_60s": 14,
+            "max": 375.855,
+            "median": 17.037,
+            "min": 2.069,
+            "n": 140
+          }
+        },
+        "arrived": {
+          "before_first_submit": 29,
+          "bound_or_import": 8,
+          "combinations": 31,
+          "direct": 10,
+          "first_body_started": 31,
+          "hit": 3,
+          "import_after": 8,
+          "import_current": 8,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 3.879,
+            "median": 0.81,
+            "min": 0.136,
+            "n": 8
+          },
+          "import_prior": 0,
+          "initial_probes": 17,
+          "lead_s": {
+            "at_least_300s": 21,
+            "at_least_30s": 27,
+            "at_least_600s": 19,
+            "at_least_60s": 24,
+            "max": 1859.681,
+            "median": 635.987,
+            "min": 11.464,
+            "n": 31
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 5,
+            "at_least_600s": 2,
+            "at_least_60s": 5,
+            "max": 1058.328,
+            "median": 260.852,
+            "min": 88.726,
+            "n": 5
+          },
+          "next_calls": 5,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 16,
+            "at_least_30s": 17,
+            "at_least_600s": 14,
+            "at_least_60s": 17,
+            "max": 1483.826,
+            "median": 1483.826,
+            "min": 88.726,
+            "n": 17
+          },
+          "next_loaded": 0,
+          "next_local": 5,
+          "next_or_import": 22,
+          "next_probes": 17,
+          "next_targets": 4,
+          "no_next_60s": 7,
+          "probes_before_import": 17,
+          "publications": 10,
+          "query": 3,
+          "read": 17,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 31
+          },
+          "subscription_batches": 11,
+          "targets": 10,
+          "trigger_to_import_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 4,
+            "at_least_600s": 2,
+            "at_least_60s": 3,
+            "max": 1312.694,
+            "median": 28.89,
+            "min": 11.129,
+            "n": 8
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 375.855,
+            "min": 8.045,
+            "n": 17
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 80,
+          "direct": 75,
+          "first_body_started": 72,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 52,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 28,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 76,
+          "stages": {
+            "late": 80
+          },
+          "subscription_batches": 42,
+          "targets": 42,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 131,
+          "bound_or_import": 91,
+          "combinations": 131,
+          "direct": 69,
+          "first_body_started": 130,
+          "hit": 4,
+          "import_after": 87,
+          "import_current": 85,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 9,
+            "at_least_600s": 2,
+            "at_least_60s": 9,
+            "max": 3922.167,
+            "median": 3.723,
+            "min": 0.096,
+            "n": 87
+          },
+          "import_prior": 0,
+          "initial_probes": 84,
+          "lead_s": {
+            "at_least_300s": 82,
+            "at_least_30s": 128,
+            "at_least_600s": 57,
+            "at_least_60s": 120,
+            "max": 4944.772,
+            "median": 539.765,
+            "min": 12.374,
+            "n": 131
+          },
+          "next_bound": 11,
+          "next_bound_lead_s": {
+            "at_least_300s": 11,
+            "at_least_30s": 11,
+            "at_least_600s": 6,
+            "at_least_60s": 11,
+            "max": 1068.147,
+            "median": 689.499,
+            "min": 417.4,
+            "n": 11
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 68,
+            "at_least_30s": 106,
+            "at_least_600s": 49,
+            "at_least_60s": 95,
+            "max": 4934.572,
+            "median": 528.177,
+            "min": 20.342,
+            "n": 111
+          },
+          "next_calls": 111,
+          "next_finished": 5,
+          "next_lead_s": {
+            "at_least_300s": 81,
+            "at_least_30s": 118,
+            "at_least_600s": 55,
+            "at_least_60s": 107,
+            "max": 4934.572,
+            "median": 528.177,
+            "min": 20.342,
+            "n": 123
+          },
+          "next_loaded": 20,
+          "next_local": 111,
+          "next_or_import": 126,
+          "next_probes": 123,
+          "next_targets": 40,
+          "no_next_60s": 5,
+          "probes_before_import": 123,
+          "publications": 38,
+          "query": 39,
+          "read": 9,
+          "same_attempt": 1,
+          "same_commit": 0,
+          "stages": {
+            "ready": 131
+          },
+          "subscription_batches": 75,
+          "targets": 45,
+          "trigger_to_import_s": {
+            "at_least_300s": 63,
+            "at_least_30s": 87,
+            "at_least_600s": 45,
+            "at_least_60s": 83,
+            "max": 3891.322,
+            "median": 616.557,
+            "min": 36.355,
+            "n": 87
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 19,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 137.516,
+            "median": 16.215,
+            "min": 2.069,
+            "n": 123
+          }
+        }
+      }
+    },
+    "core": {
+      "all": {
+        "all": {
+          "before_first_submit": 147,
+          "bound_or_import": 110,
+          "combinations": 149,
+          "direct": 46,
+          "first_body_started": 148,
+          "hit": 0,
+          "import_after": 110,
+          "import_current": 108,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 34,
+            "at_least_600s": 3,
+            "at_least_60s": 34,
+            "max": 3922.167,
+            "median": 7.873,
+            "min": 0.177,
+            "n": 110
+          },
+          "import_prior": 1,
+          "initial_probes": 57,
+          "lead_s": {
+            "at_least_300s": 131,
+            "at_least_30s": 144,
+            "at_least_600s": 109,
+            "at_least_60s": 143,
+            "max": 4944.772,
+            "median": 1131.568,
+            "min": 19.363,
+            "n": 147
+          },
+          "next_bound": 10,
+          "next_bound_lead_s": {
+            "at_least_300s": 10,
+            "at_least_30s": 10,
+            "at_least_600s": 10,
+            "at_least_60s": 10,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 10
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 106,
+            "at_least_30s": 118,
+            "at_least_600s": 90,
+            "at_least_60s": 109,
+            "max": 4934.572,
+            "median": 1119.897,
+            "min": 41.457,
+            "n": 118
+          },
+          "next_calls": 118,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 124,
+            "at_least_30s": 136,
+            "at_least_600s": 102,
+            "at_least_60s": 127,
+            "max": 4934.572,
+            "median": 1227.874,
+            "min": 41.457,
+            "n": 136
+          },
+          "next_loaded": 10,
+          "next_local": 117,
+          "next_or_import": 141,
+          "next_probes": 136,
+          "next_targets": 8,
+          "no_next_60s": 7,
+          "probes_before_import": 135,
+          "publications": 38,
+          "query": 76,
+          "read": 17,
+          "same_attempt": 4,
+          "same_commit": 2,
+          "stages": {
+            "arrived": 23,
+            "late": 2,
+            "ready": 124
+          },
+          "subscription_batches": 63,
+          "targets": 8,
+          "trigger_to_import_s": {
+            "at_least_300s": 94,
+            "at_least_30s": 107,
+            "at_least_600s": 75,
+            "at_least_60s": 106,
+            "max": 4933.047,
+            "median": 789.048,
+            "min": 18.997,
+            "n": 110
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 31,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 17.441,
+            "min": 5.618,
+            "n": 136
+          }
+        },
+        "arrived": {
+          "before_first_submit": 23,
+          "bound_or_import": 5,
+          "combinations": 23,
+          "direct": 6,
+          "first_body_started": 23,
+          "hit": 0,
+          "import_after": 5,
+          "import_current": 5,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 0.573,
+            "median": 0.364,
+            "min": 0.177,
+            "n": 5
+          },
+          "import_prior": 0,
+          "initial_probes": 12,
+          "lead_s": {
+            "at_least_300s": 19,
+            "at_least_30s": 20,
+            "at_least_600s": 19,
+            "at_least_60s": 19,
+            "max": 1859.681,
+            "median": 1859.681,
+            "min": 19.363,
+            "n": 23
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 12,
+            "at_least_60s": 12,
+            "max": 1483.826,
+            "median": 1483.826,
+            "min": 1483.826,
+            "n": 12
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 17,
+          "next_probes": 12,
+          "next_targets": 1,
+          "no_next_60s": 7,
+          "probes_before_import": 12,
+          "publications": 3,
+          "query": 0,
+          "read": 17,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 23
+          },
+          "subscription_batches": 4,
+          "targets": 2,
+          "trigger_to_import_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 2,
+            "at_least_600s": 1,
+            "at_least_60s": 1,
+            "max": 635.414,
+            "median": 19.187,
+            "min": 18.997,
+            "n": 5
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 375.855,
+            "min": 375.855,
+            "n": 12
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 2,
+          "direct": 2,
+          "first_body_started": 1,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 2,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 2,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 2,
+          "stages": {
+            "late": 2
+          },
+          "subscription_batches": 2,
+          "targets": 2,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 124,
+          "bound_or_import": 105,
+          "combinations": 124,
+          "direct": 38,
+          "first_body_started": 124,
+          "hit": 0,
+          "import_after": 105,
+          "import_current": 103,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 34,
+            "at_least_600s": 3,
+            "at_least_60s": 34,
+            "max": 3922.167,
+            "median": 8.139,
+            "min": 0.573,
+            "n": 105
+          },
+          "import_prior": 1,
+          "initial_probes": 47,
+          "lead_s": {
+            "at_least_300s": 112,
+            "at_least_30s": 124,
+            "at_least_600s": 90,
+            "at_least_60s": 124,
+            "max": 4944.772,
+            "median": 1109.437,
+            "min": 65.066,
+            "n": 124
+          },
+          "next_bound": 10,
+          "next_bound_lead_s": {
+            "at_least_300s": 10,
+            "at_least_30s": 10,
+            "at_least_600s": 10,
+            "at_least_60s": 10,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 10
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 106,
+            "at_least_30s": 118,
+            "at_least_600s": 90,
+            "at_least_60s": 109,
+            "max": 4934.572,
+            "median": 1119.897,
+            "min": 41.457,
+            "n": 118
+          },
+          "next_calls": 118,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 112,
+            "at_least_30s": 124,
+            "at_least_600s": 90,
+            "at_least_60s": 115,
+            "max": 4934.572,
+            "median": 1094.022,
+            "min": 41.457,
+            "n": 124
+          },
+          "next_loaded": 10,
+          "next_local": 117,
+          "next_or_import": 124,
+          "next_probes": 124,
+          "next_targets": 8,
+          "no_next_60s": 0,
+          "probes_before_import": 123,
+          "publications": 36,
+          "query": 76,
+          "read": 0,
+          "same_attempt": 4,
+          "same_commit": 0,
+          "stages": {
+            "ready": 124
+          },
+          "subscription_batches": 58,
+          "targets": 8,
+          "trigger_to_import_s": {
+            "at_least_300s": 93,
+            "at_least_30s": 105,
+            "at_least_600s": 74,
+            "at_least_60s": 105,
+            "max": 4933.047,
+            "median": 905.722,
+            "min": 63.431,
+            "n": 105
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 19,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 56.588,
+            "median": 16.203,
+            "min": 5.618,
+            "n": 124
+          }
+        }
+      },
+      "assumption": {
+        "all": {
+          "before_first_submit": 103,
+          "bound_or_import": 86,
+          "combinations": 104,
+          "direct": 34,
+          "first_body_started": 104,
+          "hit": 0,
+          "import_after": 86,
+          "import_current": 86,
+          "import_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 29,
+            "at_least_600s": 1,
+            "at_least_60s": 29,
+            "max": 943.321,
+            "median": 7.765,
+            "min": 0.177,
+            "n": 86
+          },
+          "import_prior": 1,
+          "initial_probes": 39,
+          "lead_s": {
+            "at_least_300s": 91,
+            "at_least_30s": 100,
+            "at_least_600s": 74,
+            "at_least_60s": 99,
+            "max": 4939.821,
+            "median": 1039.241,
+            "min": 19.363,
+            "n": 103
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 85,
+            "at_least_30s": 92,
+            "at_least_600s": 72,
+            "at_least_60s": 86,
+            "max": 4876.846,
+            "median": 1094.022,
+            "min": 41.457,
+            "n": 92
+          },
+          "next_calls": 92,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 89,
+            "at_least_30s": 97,
+            "at_least_600s": 72,
+            "at_least_60s": 91,
+            "max": 4883.233,
+            "median": 1068.147,
+            "min": 41.457,
+            "n": 97
+          },
+          "next_loaded": 5,
+          "next_local": 91,
+          "next_or_import": 102,
+          "next_probes": 97,
+          "next_targets": 8,
+          "no_next_60s": 2,
+          "probes_before_import": 96,
+          "publications": 33,
+          "query": 67,
+          "read": 2,
+          "same_attempt": 4,
+          "same_commit": 1,
+          "stages": {
+            "arrived": 6,
+            "late": 1,
+            "ready": 97
+          },
+          "subscription_batches": 54,
+          "targets": 8,
+          "trigger_to_import_s": {
+            "at_least_300s": 73,
+            "at_least_30s": 83,
+            "at_least_600s": 59,
+            "at_least_60s": 82,
+            "max": 4933.047,
+            "median": 740.753,
+            "min": 18.997,
+            "n": 86
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 16,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 56.588,
+            "median": 16.965,
+            "min": 5.69,
+            "n": 97
+          }
+        },
+        "arrived": {
+          "before_first_submit": 6,
+          "bound_or_import": 5,
+          "combinations": 6,
+          "direct": 4,
+          "first_body_started": 6,
+          "hit": 0,
+          "import_after": 5,
+          "import_current": 5,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 0.573,
+            "median": 0.364,
+            "min": 0.177,
+            "n": 5
+          },
+          "import_prior": 0,
+          "initial_probes": 5,
+          "lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 3,
+            "at_least_600s": 2,
+            "at_least_60s": 2,
+            "max": 635.987,
+            "median": 26.922,
+            "min": 19.363,
+            "n": 6
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 5,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 2,
+          "probes_before_import": 0,
+          "publications": 3,
+          "query": 0,
+          "read": 2,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 6
+          },
+          "subscription_batches": 3,
+          "targets": 2,
+          "trigger_to_import_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 2,
+            "at_least_600s": 1,
+            "at_least_60s": 1,
+            "max": 635.414,
+            "median": 19.187,
+            "min": 18.997,
+            "n": 5
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 1,
+          "direct": 1,
+          "first_body_started": 1,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 1,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 1,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 1,
+          "stages": {
+            "late": 1
+          },
+          "subscription_batches": 1,
+          "targets": 1,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 97,
+          "bound_or_import": 81,
+          "combinations": 97,
+          "direct": 29,
+          "first_body_started": 97,
+          "hit": 0,
+          "import_after": 81,
+          "import_current": 81,
+          "import_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 29,
+            "at_least_600s": 1,
+            "at_least_60s": 29,
+            "max": 943.321,
+            "median": 8.033,
+            "min": 0.573,
+            "n": 81
+          },
+          "import_prior": 1,
+          "initial_probes": 37,
+          "lead_s": {
+            "at_least_300s": 89,
+            "at_least_30s": 97,
+            "at_least_600s": 72,
+            "at_least_60s": 97,
+            "max": 4939.821,
+            "median": 1087.306,
+            "min": 65.066,
+            "n": 97
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 85,
+            "at_least_30s": 92,
+            "at_least_600s": 72,
+            "at_least_60s": 86,
+            "max": 4876.846,
+            "median": 1094.022,
+            "min": 41.457,
+            "n": 92
+          },
+          "next_calls": 92,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 89,
+            "at_least_30s": 97,
+            "at_least_600s": 72,
+            "at_least_60s": 91,
+            "max": 4883.233,
+            "median": 1068.147,
+            "min": 41.457,
+            "n": 97
+          },
+          "next_loaded": 5,
+          "next_local": 91,
+          "next_or_import": 97,
+          "next_probes": 97,
+          "next_targets": 8,
+          "no_next_60s": 0,
+          "probes_before_import": 96,
+          "publications": 31,
+          "query": 67,
+          "read": 0,
+          "same_attempt": 4,
+          "same_commit": 0,
+          "stages": {
+            "ready": 97
+          },
+          "subscription_batches": 50,
+          "targets": 8,
+          "trigger_to_import_s": {
+            "at_least_300s": 72,
+            "at_least_30s": 81,
+            "at_least_600s": 58,
+            "at_least_60s": 81,
+            "max": 4933.047,
+            "median": 788.933,
+            "min": 63.71,
+            "n": 81
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 16,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 56.588,
+            "median": 16.965,
+            "min": 5.69,
+            "n": 97
+          }
+        }
+      },
+      "declaration": {
+        "all": {
+          "before_first_submit": 44,
+          "bound_or_import": 24,
+          "combinations": 45,
+          "direct": 12,
+          "first_body_started": 44,
+          "hit": 0,
+          "import_after": 24,
+          "import_current": 22,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 5,
+            "at_least_600s": 2,
+            "at_least_60s": 5,
+            "max": 3922.167,
+            "median": 12.129,
+            "min": 1.256,
+            "n": 24
+          },
+          "import_prior": 0,
+          "initial_probes": 25,
+          "lead_s": {
+            "at_least_300s": 40,
+            "at_least_30s": 44,
+            "at_least_600s": 35,
+            "at_least_60s": 44,
+            "max": 4944.772,
+            "median": 1355.811,
+            "min": 65.066,
+            "n": 44
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 21,
+            "at_least_30s": 26,
+            "at_least_600s": 18,
+            "at_least_60s": 23,
+            "max": 4934.572,
+            "median": 1348.165,
+            "min": 41.457,
+            "n": 26
+          },
+          "next_calls": 26,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 35,
+            "at_least_30s": 39,
+            "at_least_600s": 30,
+            "at_least_60s": 36,
+            "max": 4934.572,
+            "median": 1483.826,
+            "min": 41.457,
+            "n": 39
+          },
+          "next_loaded": 5,
+          "next_local": 26,
+          "next_or_import": 39,
+          "next_probes": 39,
+          "next_targets": 7,
+          "no_next_60s": 5,
+          "probes_before_import": 39,
+          "publications": 13,
+          "query": 9,
+          "read": 15,
+          "same_attempt": 0,
+          "same_commit": 1,
+          "stages": {
+            "arrived": 17,
+            "late": 1,
+            "ready": 27
+          },
+          "subscription_batches": 16,
+          "targets": 8,
+          "trigger_to_import_s": {
+            "at_least_300s": 21,
+            "at_least_30s": 24,
+            "at_least_600s": 16,
+            "at_least_60s": 24,
+            "max": 3652.875,
+            "median": 1011.75,
+            "min": 63.431,
+            "n": 24
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 15,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 19.191,
+            "min": 5.618,
+            "n": 39
+          }
+        },
+        "arrived": {
+          "before_first_submit": 17,
+          "bound_or_import": 0,
+          "combinations": 17,
+          "direct": 2,
+          "first_body_started": 17,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 8,
+          "lead_s": {
+            "at_least_300s": 17,
+            "at_least_30s": 17,
+            "at_least_600s": 17,
+            "at_least_60s": 17,
+            "max": 1859.681,
+            "median": 1859.681,
+            "min": 635.987,
+            "n": 17
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 12,
+            "at_least_60s": 12,
+            "max": 1483.826,
+            "median": 1483.826,
+            "min": 1483.826,
+            "n": 12
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 12,
+          "next_probes": 12,
+          "next_targets": 1,
+          "no_next_60s": 5,
+          "probes_before_import": 12,
+          "publications": 2,
+          "query": 0,
+          "read": 15,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 17
+          },
+          "subscription_batches": 2,
+          "targets": 1,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 375.855,
+            "min": 375.855,
+            "n": 12
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 1,
+          "direct": 1,
+          "first_body_started": 0,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 1,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 1,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 1,
+          "stages": {
+            "late": 1
+          },
+          "subscription_batches": 1,
+          "targets": 1,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 27,
+          "bound_or_import": 24,
+          "combinations": 27,
+          "direct": 9,
+          "first_body_started": 27,
+          "hit": 0,
+          "import_after": 24,
+          "import_current": 22,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 5,
+            "at_least_600s": 2,
+            "at_least_60s": 5,
+            "max": 3922.167,
+            "median": 12.129,
+            "min": 1.256,
+            "n": 24
+          },
+          "import_prior": 0,
+          "initial_probes": 16,
+          "lead_s": {
+            "at_least_300s": 23,
+            "at_least_30s": 27,
+            "at_least_600s": 18,
+            "at_least_60s": 27,
+            "max": 4944.772,
+            "median": 1355.811,
+            "min": 65.066,
+            "n": 27
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 21,
+            "at_least_30s": 26,
+            "at_least_600s": 18,
+            "at_least_60s": 23,
+            "max": 4934.572,
+            "median": 1348.165,
+            "min": 41.457,
+            "n": 26
+          },
+          "next_calls": 26,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 23,
+            "at_least_30s": 27,
+            "at_least_600s": 18,
+            "at_least_60s": 24,
+            "max": 4934.572,
+            "median": 1348.165,
+            "min": 41.457,
+            "n": 27
+          },
+          "next_loaded": 5,
+          "next_local": 26,
+          "next_or_import": 27,
+          "next_probes": 27,
+          "next_targets": 7,
+          "no_next_60s": 0,
+          "probes_before_import": 27,
+          "publications": 12,
+          "query": 9,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "ready": 27
+          },
+          "subscription_batches": 13,
+          "targets": 7,
+          "trigger_to_import_s": {
+            "at_least_300s": 21,
+            "at_least_30s": 24,
+            "at_least_600s": 16,
+            "at_least_60s": 24,
+            "max": 3652.875,
+            "median": 1011.75,
+            "min": 63.431,
+            "n": 24
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 3,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 50.327,
+            "median": 10.199,
+            "min": 5.618,
+            "n": 27
+          }
+        }
+      }
+    },
+    "high": {
+      "all": {
+        "all": {
+          "before_first_submit": 344,
+          "bound_or_import": 271,
+          "combinations": 362,
+          "direct": 133,
+          "first_body_started": 360,
+          "hit": 2,
+          "import_after": 271,
+          "import_current": 269,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 52,
+            "at_least_600s": 3,
+            "at_least_60s": 52,
+            "max": 3922.167,
+            "median": 8.697,
+            "min": 0.117,
+            "n": 271
+          },
+          "import_prior": 3,
+          "initial_probes": 135,
+          "lead_s": {
+            "at_least_300s": 295,
+            "at_least_30s": 337,
+            "at_least_600s": 238,
+            "at_least_60s": 332,
+            "max": 4944.772,
+            "median": 886.496,
+            "min": 19.363,
+            "n": 344
+          },
+          "next_bound": 14,
+          "next_bound_lead_s": {
+            "at_least_300s": 14,
+            "at_least_30s": 14,
+            "at_least_600s": 13,
+            "at_least_60s": 14,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 593.581,
+            "n": 14
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 219,
+            "at_least_30s": 251,
+            "at_least_600s": 174,
+            "at_least_60s": 238,
+            "max": 4934.572,
+            "median": 976.85,
+            "min": 41.457,
+            "n": 251
+          },
+          "next_calls": 251,
+          "next_finished": 4,
+          "next_lead_s": {
+            "at_least_300s": 285,
+            "at_least_30s": 317,
+            "at_least_600s": 228,
+            "at_least_60s": 304,
+            "max": 4934.572,
+            "median": 952.868,
+            "min": 41.457,
+            "n": 317
+          },
+          "next_loaded": 66,
+          "next_local": 249,
+          "next_or_import": 334,
+          "next_probes": 317,
+          "next_targets": 23,
+          "no_next_60s": 15,
+          "probes_before_import": 314,
+          "publications": 64,
+          "query": 120,
+          "read": 19,
+          "same_attempt": 6,
+          "same_commit": 18,
+          "stages": {
+            "arrived": 55,
+            "late": 18,
+            "ready": 289
+          },
+          "subscription_batches": 153,
+          "targets": 24,
+          "trigger_to_import_s": {
+            "at_least_300s": 228,
+            "at_least_30s": 264,
+            "at_least_600s": 187,
+            "at_least_60s": 258,
+            "max": 4933.047,
+            "median": 867.185,
+            "min": 18.997,
+            "n": 271
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 80,
+            "at_least_600s": 0,
+            "at_least_60s": 16,
+            "max": 375.855,
+            "median": 19.159,
+            "min": 1.705,
+            "n": 317
+          }
+        },
+        "arrived": {
+          "before_first_submit": 55,
+          "bound_or_import": 33,
+          "combinations": 55,
+          "direct": 34,
+          "first_body_started": 55,
+          "hit": 0,
+          "import_after": 33,
+          "import_current": 33,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 23.47,
+            "median": 6.718,
+            "min": 0.177,
+            "n": 33
+          },
+          "import_prior": 0,
+          "initial_probes": 28,
+          "lead_s": {
+            "at_least_300s": 39,
+            "at_least_30s": 48,
+            "at_least_600s": 36,
+            "at_least_60s": 43,
+            "max": 1859.681,
+            "median": 722.901,
+            "min": 19.363,
+            "n": 55
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 4,
+            "at_least_600s": 0,
+            "at_least_60s": 4,
+            "max": 411.213,
+            "median": 260.852,
+            "min": 88.726,
+            "n": 4
+          },
+          "next_calls": 4,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 32,
+            "at_least_30s": 33,
+            "at_least_600s": 29,
+            "at_least_60s": 33,
+            "max": 1483.826,
+            "median": 841.048,
+            "min": 88.726,
+            "n": 33
+          },
+          "next_loaded": 2,
+          "next_local": 4,
+          "next_or_import": 47,
+          "next_probes": 33,
+          "next_targets": 4,
+          "no_next_60s": 10,
+          "probes_before_import": 33,
+          "publications": 12,
+          "query": 0,
+          "read": 17,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 55
+          },
+          "subscription_batches": 15,
+          "targets": 9,
+          "trigger_to_import_s": {
+            "at_least_300s": 19,
+            "at_least_30s": 26,
+            "at_least_600s": 18,
+            "at_least_60s": 20,
+            "max": 1332.907,
+            "median": 675.006,
+            "min": 18.997,
+            "n": 33
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 29,
+            "at_least_600s": 0,
+            "at_least_60s": 14,
+            "max": 375.855,
+            "median": 56.892,
+            "min": 13.111,
+            "n": 33
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 18,
+          "direct": 18,
+          "first_body_started": 16,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 13,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 5,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 18,
+          "stages": {
+            "late": 18
+          },
+          "subscription_batches": 5,
+          "targets": 5,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 289,
+          "bound_or_import": 238,
+          "combinations": 289,
+          "direct": 81,
+          "first_body_started": 289,
+          "hit": 2,
+          "import_after": 238,
+          "import_current": 236,
+          "import_lead_s": {
+            "at_least_300s": 3,
+            "at_least_30s": 52,
+            "at_least_600s": 3,
+            "at_least_60s": 52,
+            "max": 3922.167,
+            "median": 10.419,
+            "min": 0.117,
+            "n": 238
+          },
+          "import_prior": 3,
+          "initial_probes": 110,
+          "lead_s": {
+            "at_least_300s": 256,
+            "at_least_30s": 289,
+            "at_least_600s": 202,
+            "at_least_60s": 289,
+            "max": 4944.772,
+            "median": 969.083,
+            "min": 65.066,
+            "n": 289
+          },
+          "next_bound": 14,
+          "next_bound_lead_s": {
+            "at_least_300s": 14,
+            "at_least_30s": 14,
+            "at_least_600s": 13,
+            "at_least_60s": 14,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 593.581,
+            "n": 14
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 218,
+            "at_least_30s": 247,
+            "at_least_600s": 174,
+            "at_least_60s": 234,
+            "max": 4934.572,
+            "median": 981.762,
+            "min": 41.457,
+            "n": 247
+          },
+          "next_calls": 247,
+          "next_finished": 4,
+          "next_lead_s": {
+            "at_least_300s": 253,
+            "at_least_30s": 284,
+            "at_least_600s": 199,
+            "at_least_60s": 271,
+            "max": 4934.572,
+            "median": 981.762,
+            "min": 41.457,
+            "n": 284
+          },
+          "next_loaded": 64,
+          "next_local": 245,
+          "next_or_import": 287,
+          "next_probes": 284,
+          "next_targets": 22,
+          "no_next_60s": 5,
+          "probes_before_import": 281,
+          "publications": 59,
+          "query": 120,
+          "read": 2,
+          "same_attempt": 6,
+          "same_commit": 0,
+          "stages": {
+            "ready": 289
+          },
+          "subscription_batches": 136,
+          "targets": 22,
+          "trigger_to_import_s": {
+            "at_least_300s": 209,
+            "at_least_30s": 238,
+            "at_least_600s": 169,
+            "at_least_60s": 238,
+            "max": 4933.047,
+            "median": 905.675,
+            "min": 63.431,
+            "n": 238
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 51,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 137.516,
+            "median": 17.306,
+            "min": 1.705,
+            "n": 284
+          }
+        }
+      },
+      "assumption": {
+        "all": {
+          "before_first_submit": 248,
+          "bound_or_import": 216,
+          "combinations": 257,
+          "direct": 90,
+          "first_body_started": 257,
+          "hit": 2,
+          "import_after": 216,
+          "import_current": 216,
+          "import_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 43,
+            "at_least_600s": 1,
+            "at_least_60s": 43,
+            "max": 943.321,
+            "median": 8.647,
+            "min": 0.177,
+            "n": 216
+          },
+          "import_prior": 3,
+          "initial_probes": 92,
+          "lead_s": {
+            "at_least_300s": 215,
+            "at_least_30s": 241,
+            "at_least_600s": 176,
+            "at_least_60s": 238,
+            "max": 4939.821,
+            "median": 886.496,
+            "min": 19.363,
+            "n": 248
+          },
+          "next_bound": 9,
+          "next_bound_lead_s": {
+            "at_least_300s": 9,
+            "at_least_30s": 9,
+            "at_least_600s": 8,
+            "at_least_60s": 9,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 593.581,
+            "n": 9
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 170,
+            "at_least_30s": 187,
+            "at_least_600s": 135,
+            "at_least_60s": 181,
+            "max": 4876.846,
+            "median": 981.762,
+            "min": 41.457,
+            "n": 187
+          },
+          "next_calls": 187,
+          "next_finished": 4,
+          "next_lead_s": {
+            "at_least_300s": 210,
+            "at_least_30s": 229,
+            "at_least_600s": 171,
+            "at_least_60s": 223,
+            "max": 4883.233,
+            "median": 870.187,
+            "min": 41.457,
+            "n": 229
+          },
+          "next_loaded": 52,
+          "next_local": 185,
+          "next_or_import": 246,
+          "next_probes": 229,
+          "next_targets": 19,
+          "no_next_60s": 9,
+          "probes_before_import": 226,
+          "publications": 53,
+          "query": 96,
+          "read": 3,
+          "same_attempt": 6,
+          "same_commit": 9,
+          "stages": {
+            "arrived": 33,
+            "late": 9,
+            "ready": 215
+          },
+          "subscription_batches": 126,
+          "targets": 19,
+          "trigger_to_import_s": {
+            "at_least_300s": 181,
+            "at_least_30s": 209,
+            "at_least_600s": 154,
+            "at_least_60s": 203,
+            "max": 4933.047,
+            "median": 868.039,
+            "min": 18.997,
+            "n": 216
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 51,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 135.712,
+            "median": 17.894,
+            "min": 1.705,
+            "n": 229
+          }
+        },
+        "arrived": {
+          "before_first_submit": 33,
+          "bound_or_import": 32,
+          "combinations": 33,
+          "direct": 29,
+          "first_body_started": 33,
+          "hit": 0,
+          "import_after": 32,
+          "import_current": 32,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 23.47,
+            "median": 6.87,
+            "min": 0.177,
+            "n": 32
+          },
+          "import_prior": 0,
+          "initial_probes": 18,
+          "lead_s": {
+            "at_least_300s": 20,
+            "at_least_30s": 26,
+            "at_least_600s": 19,
+            "at_least_60s": 23,
+            "max": 1338.294,
+            "median": 688.3,
+            "min": 19.363,
+            "n": 33
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 1,
+            "at_least_600s": 0,
+            "at_least_60s": 1,
+            "max": 411.213,
+            "median": 411.213,
+            "min": 411.213,
+            "n": 1
+          },
+          "next_calls": 1,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 18,
+            "at_least_30s": 18,
+            "at_least_600s": 17,
+            "at_least_60s": 18,
+            "max": 1202.583,
+            "median": 841.048,
+            "min": 411.213,
+            "n": 18
+          },
+          "next_loaded": 2,
+          "next_local": 1,
+          "next_or_import": 32,
+          "next_probes": 18,
+          "next_targets": 1,
+          "no_next_60s": 5,
+          "probes_before_import": 18,
+          "publications": 10,
+          "query": 0,
+          "read": 2,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 33
+          },
+          "subscription_batches": 12,
+          "targets": 7,
+          "trigger_to_import_s": {
+            "at_least_300s": 19,
+            "at_least_30s": 25,
+            "at_least_600s": 18,
+            "at_least_60s": 19,
+            "max": 1332.907,
+            "median": 691.699,
+            "min": 18.997,
+            "n": 32
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 17,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 135.712,
+            "median": 45.448,
+            "min": 22.291,
+            "n": 18
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 9,
+          "direct": 9,
+          "first_body_started": 9,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 7,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 3,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 9,
+          "stages": {
+            "late": 9
+          },
+          "subscription_batches": 3,
+          "targets": 3,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 215,
+          "bound_or_import": 184,
+          "combinations": 215,
+          "direct": 52,
+          "first_body_started": 215,
+          "hit": 2,
+          "import_after": 184,
+          "import_current": 184,
+          "import_lead_s": {
+            "at_least_300s": 1,
+            "at_least_30s": 43,
+            "at_least_600s": 1,
+            "at_least_60s": 43,
+            "max": 943.321,
+            "median": 10.324,
+            "min": 0.205,
+            "n": 184
+          },
+          "import_prior": 3,
+          "initial_probes": 80,
+          "lead_s": {
+            "at_least_300s": 195,
+            "at_least_30s": 215,
+            "at_least_600s": 157,
+            "at_least_60s": 215,
+            "max": 4939.821,
+            "median": 996.683,
+            "min": 65.066,
+            "n": 215
+          },
+          "next_bound": 9,
+          "next_bound_lead_s": {
+            "at_least_300s": 9,
+            "at_least_30s": 9,
+            "at_least_600s": 8,
+            "at_least_60s": 9,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 593.581,
+            "n": 9
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 169,
+            "at_least_30s": 186,
+            "at_least_600s": 135,
+            "at_least_60s": 180,
+            "max": 4876.846,
+            "median": 981.762,
+            "min": 41.457,
+            "n": 186
+          },
+          "next_calls": 186,
+          "next_finished": 4,
+          "next_lead_s": {
+            "at_least_300s": 192,
+            "at_least_30s": 211,
+            "at_least_600s": 154,
+            "at_least_60s": 205,
+            "max": 4883.233,
+            "median": 981.762,
+            "min": 41.457,
+            "n": 211
+          },
+          "next_loaded": 50,
+          "next_local": 184,
+          "next_or_import": 214,
+          "next_probes": 211,
+          "next_targets": 19,
+          "no_next_60s": 4,
+          "probes_before_import": 208,
+          "publications": 48,
+          "query": 96,
+          "read": 1,
+          "same_attempt": 6,
+          "same_commit": 0,
+          "stages": {
+            "ready": 215
+          },
+          "subscription_batches": 112,
+          "targets": 19,
+          "trigger_to_import_s": {
+            "at_least_300s": 162,
+            "at_least_30s": 184,
+            "at_least_600s": 136,
+            "at_least_60s": 184,
+            "max": 4933.047,
+            "median": 910.334,
+            "min": 63.71,
+            "n": 184
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 34,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 56.588,
+            "median": 17.181,
+            "min": 1.705,
+            "n": 211
+          }
+        }
+      },
+      "declaration": {
+        "all": {
+          "before_first_submit": 96,
+          "bound_or_import": 55,
+          "combinations": 105,
+          "direct": 43,
+          "first_body_started": 103,
+          "hit": 0,
+          "import_after": 55,
+          "import_current": 53,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 9,
+            "at_least_600s": 2,
+            "at_least_60s": 9,
+            "max": 3922.167,
+            "median": 12.906,
+            "min": 0.117,
+            "n": 55
+          },
+          "import_prior": 0,
+          "initial_probes": 59,
+          "lead_s": {
+            "at_least_300s": 80,
+            "at_least_30s": 96,
+            "at_least_600s": 62,
+            "at_least_60s": 94,
+            "max": 4944.772,
+            "median": 969.083,
+            "min": 53.702,
+            "n": 96
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 49,
+            "at_least_30s": 64,
+            "at_least_600s": 39,
+            "at_least_60s": 57,
+            "max": 4934.572,
+            "median": 952.868,
+            "min": 41.457,
+            "n": 64
+          },
+          "next_calls": 64,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 75,
+            "at_least_30s": 88,
+            "at_least_600s": 57,
+            "at_least_60s": 81,
+            "max": 4934.572,
+            "median": 1119.897,
+            "min": 41.457,
+            "n": 88
+          },
+          "next_loaded": 14,
+          "next_local": 64,
+          "next_or_import": 88,
+          "next_probes": 88,
+          "next_targets": 18,
+          "no_next_60s": 6,
+          "probes_before_import": 88,
+          "publications": 30,
+          "query": 24,
+          "read": 16,
+          "same_attempt": 0,
+          "same_commit": 9,
+          "stages": {
+            "arrived": 22,
+            "late": 9,
+            "ready": 74
+          },
+          "subscription_batches": 44,
+          "targets": 21,
+          "trigger_to_import_s": {
+            "at_least_300s": 47,
+            "at_least_30s": 55,
+            "at_least_600s": 33,
+            "at_least_60s": 55,
+            "max": 3891.322,
+            "median": 867.185,
+            "min": 63.431,
+            "n": 55
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 29,
+            "at_least_600s": 0,
+            "at_least_60s": 14,
+            "max": 375.855,
+            "median": 21.48,
+            "min": 5.618,
+            "n": 88
+          }
+        },
+        "arrived": {
+          "before_first_submit": 22,
+          "bound_or_import": 1,
+          "combinations": 22,
+          "direct": 5,
+          "first_body_started": 22,
+          "hit": 0,
+          "import_after": 1,
+          "import_current": 1,
+          "import_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 0,
+            "at_least_600s": 0,
+            "at_least_60s": 0,
+            "max": 1.106,
+            "median": 1.106,
+            "min": 1.106,
+            "n": 1
+          },
+          "import_prior": 0,
+          "initial_probes": 11,
+          "lead_s": {
+            "at_least_300s": 19,
+            "at_least_30s": 22,
+            "at_least_600s": 17,
+            "at_least_60s": 20,
+            "max": 1859.681,
+            "median": 1859.681,
+            "min": 53.702,
+            "n": 22
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 3,
+            "at_least_600s": 0,
+            "at_least_60s": 3,
+            "max": 260.852,
+            "median": 260.852,
+            "min": 88.726,
+            "n": 3
+          },
+          "next_calls": 3,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 14,
+            "at_least_30s": 15,
+            "at_least_600s": 12,
+            "at_least_60s": 15,
+            "max": 1483.826,
+            "median": 1483.826,
+            "min": 88.726,
+            "n": 15
+          },
+          "next_loaded": 0,
+          "next_local": 3,
+          "next_or_import": 15,
+          "next_probes": 15,
+          "next_targets": 3,
+          "no_next_60s": 5,
+          "probes_before_import": 15,
+          "publications": 5,
+          "query": 0,
+          "read": 15,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "arrived": 22
+          },
+          "subscription_batches": 5,
+          "targets": 4,
+          "trigger_to_import_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 1,
+            "at_least_600s": 0,
+            "at_least_60s": 1,
+            "max": 104.729,
+            "median": 104.729,
+            "min": 104.729,
+            "n": 1
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 12,
+            "at_least_30s": 12,
+            "at_least_600s": 0,
+            "at_least_60s": 12,
+            "max": 375.855,
+            "median": 375.855,
+            "min": 13.111,
+            "n": 15
+          }
+        },
+        "late": {
+          "before_first_submit": 0,
+          "bound_or_import": 0,
+          "combinations": 9,
+          "direct": 9,
+          "first_body_started": 7,
+          "hit": 0,
+          "import_after": 0,
+          "import_current": 0,
+          "import_lead_s": {
+            "n": 0
+          },
+          "import_prior": 0,
+          "initial_probes": 6,
+          "lead_s": {
+            "n": 0
+          },
+          "next_bound": 0,
+          "next_bound_lead_s": {
+            "n": 0
+          },
+          "next_call_lead_s": {
+            "n": 0
+          },
+          "next_calls": 0,
+          "next_finished": 0,
+          "next_lead_s": {
+            "n": 0
+          },
+          "next_loaded": 0,
+          "next_local": 0,
+          "next_or_import": 0,
+          "next_probes": 0,
+          "next_targets": 0,
+          "no_next_60s": 0,
+          "probes_before_import": 0,
+          "publications": 3,
+          "query": 0,
+          "read": 0,
+          "same_attempt": 0,
+          "same_commit": 9,
+          "stages": {
+            "late": 9
+          },
+          "subscription_batches": 3,
+          "targets": 3,
+          "trigger_to_import_s": {
+            "n": 0
+          },
+          "trigger_to_next_s": {
+            "n": 0
+          }
+        },
+        "ready": {
+          "before_first_submit": 74,
+          "bound_or_import": 54,
+          "combinations": 74,
+          "direct": 29,
+          "first_body_started": 74,
+          "hit": 0,
+          "import_after": 54,
+          "import_current": 52,
+          "import_lead_s": {
+            "at_least_300s": 2,
+            "at_least_30s": 9,
+            "at_least_600s": 2,
+            "at_least_60s": 9,
+            "max": 3922.167,
+            "median": 14.291,
+            "min": 0.117,
+            "n": 54
+          },
+          "import_prior": 0,
+          "initial_probes": 43,
+          "lead_s": {
+            "at_least_300s": 61,
+            "at_least_30s": 74,
+            "at_least_600s": 45,
+            "at_least_60s": 74,
+            "max": 4944.772,
+            "median": 944.574,
+            "min": 65.066,
+            "n": 74
+          },
+          "next_bound": 5,
+          "next_bound_lead_s": {
+            "at_least_300s": 5,
+            "at_least_30s": 5,
+            "at_least_600s": 5,
+            "at_least_60s": 5,
+            "max": 1068.147,
+            "median": 1068.147,
+            "min": 1068.147,
+            "n": 5
+          },
+          "next_call_lead_s": {
+            "at_least_300s": 49,
+            "at_least_30s": 61,
+            "at_least_600s": 39,
+            "at_least_60s": 54,
+            "max": 4934.572,
+            "median": 976.85,
+            "min": 41.457,
+            "n": 61
+          },
+          "next_calls": 61,
+          "next_finished": 0,
+          "next_lead_s": {
+            "at_least_300s": 61,
+            "at_least_30s": 73,
+            "at_least_600s": 45,
+            "at_least_60s": 66,
+            "max": 4934.572,
+            "median": 952.868,
+            "min": 41.457,
+            "n": 73
+          },
+          "next_loaded": 14,
+          "next_local": 61,
+          "next_or_import": 73,
+          "next_probes": 73,
+          "next_targets": 17,
+          "no_next_60s": 1,
+          "probes_before_import": 73,
+          "publications": 27,
+          "query": 24,
+          "read": 1,
+          "same_attempt": 0,
+          "same_commit": 0,
+          "stages": {
+            "ready": 74
+          },
+          "subscription_batches": 37,
+          "targets": 17,
+          "trigger_to_import_s": {
+            "at_least_300s": 47,
+            "at_least_30s": 54,
+            "at_least_600s": 33,
+            "at_least_60s": 54,
+            "max": 3891.322,
+            "median": 875.729,
+            "min": 63.431,
+            "n": 54
+          },
+          "trigger_to_next_s": {
+            "at_least_300s": 0,
+            "at_least_30s": 17,
+            "at_least_600s": 0,
+            "at_least_60s": 2,
+            "max": 137.516,
+            "median": 19.191,
+            "min": 5.618,
+            "n": 73
+          }
+        }
+      }
+    }
+  },
+  "meta": {
+    "accepted": 287,
+    "alerts": {
+      "first_use": 786,
+      "publication": 270
+    },
+    "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+    "campaign": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+    "events": 47357,
+    "labels_sha256": "ac4fcc3bea4f5199bcfcb399eaa9ea729899fdcd3edca8f58e9df878d5740666",
+    "probes": 4270,
+    "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+    "tracked_names": 3774
+  },
+  "traffic": {
+    "first_use": {
+      "batches": 286,
+      "before": 786,
+      "emitted": 786,
+      "matched": 394,
+      "owner_before": 613,
+      "streams": 84
+    },
+    "publication": {
+      "batches": 43,
+      "before": 204,
+      "emitted": 270,
+      "matched": 73,
+      "owner_before": 131,
+      "streams": 32
+    }
+  }
+}

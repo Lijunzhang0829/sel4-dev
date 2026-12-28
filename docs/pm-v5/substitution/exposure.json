@@ -1,0 +1,99 @@
+{
+  "outputs": 24274,
+  "all": {
+    "probe": {
+      "refs": 764,
+      "same_target_find": 15,
+      "any_find": 78,
+      "display": 520,
+      "includes_proof": 384,
+      "show_call": 181,
+      "compacted": 65,
+      "display_no_find": 454,
+      "either": 532
+    },
+    "submission": {
+      "refs": 561,
+      "same_target_find": 10,
+      "any_find": 36,
+      "display": 285,
+      "includes_proof": 227,
+      "show_call": 91,
+      "compacted": 104,
+      "display_no_find": 257,
+      "either": 293
+    }
+  },
+  "high": {
+    "probe": {
+      "refs": 410,
+      "same_target_find": 5,
+      "any_find": 36,
+      "display": 322,
+      "includes_proof": 234,
+      "show_call": 77,
+      "compacted": 44,
+      "display_no_find": 290,
+      "either": 326
+    },
+    "submission": {
+      "refs": 381,
+      "same_target_find": 8,
+      "any_find": 22,
+      "display": 167,
+      "includes_proof": 125,
+      "show_call": 44,
+      "compacted": 87,
+      "display_no_find": 149,
+      "either": 171
+    }
+  },
+  "core": {
+    "probe": {
+      "refs": 157,
+      "same_target_find": 0,
+      "any_find": 16,
+      "display": 131,
+      "includes_proof": 94,
+      "show_call": 34,
+      "compacted": 26,
+      "display_no_find": 117,
+      "either": 133
+    },
+    "submission": {
+      "refs": 296,
+      "same_target_find": 5,
+      "any_find": 13,
+      "display": 119,
+      "includes_proof": 90,
+      "show_call": 34,
+      "compacted": 75,
+      "display_no_find": 109,
+      "either": 122
+    }
+  },
+  "gamma_getcap_high": {
+    "probe": {
+      "refs": 12,
+      "same_target_find": 0,
+      "any_find": 5,
+      "display": 12,
+      "includes_proof": 5,
+      "show_call": 12,
+      "compacted": 6,
+      "display_no_find": 7,
+      "either": 12
+    },
+    "submission": {
+      "refs": 6,
+      "same_target_find": 0,
+      "any_find": 1,
+      "display": 6,
+      "includes_proof": 5,
+      "show_call": 6,
+      "compacted": 2,
+      "display_no_find": 5,
+      "either": 6
+    }
+  }
+}

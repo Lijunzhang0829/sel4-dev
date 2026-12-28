@@ -2,9 +2,9 @@
 # Offline process double. No model calls, auth, or simulated proof credit.
 set -euo pipefail
 cd "$(dirname "$0")"
-docker run -i --rm --network none --memory 1g --cpus 1 -e PM_MAX_AGENTS="${PM_MAX_AGENTS-3}" -e PM_NATIVE_SLOTS="${PM_NATIVE_SLOTS-4}" -v "$PWD:/src:ro" \
+docker run -i --rm --network none --memory 1g -e PM_SMOKE_QUOTA="${PM_SMOKE_QUOTA-}" -e PM_SCHEDULER="${PM_SCHEDULER-baseline}" --cpus 1 -e PM_MAX_AGENTS="${PM_MAX_AGENTS-3}" -e PM_NATIVE_SLOTS="${PM_NATIVE_SLOTS-auto}" -v "$PWD:/src:ro" \
   sel4-public:tuned bash -se <<'SCRIPT'
-cp -r /src/work /work
+mkdir -p /work/state/probe; cp /src/work/{*.py,*.ML,pm,probe,probe-server} /work/
 cp -r /src/task /task
 mkdir -p /internal /runtime /agent-home/.codex /log
 cp -r /src/tooling /internal/tooling
@@ -23,6 +23,15 @@ read -r header
 echo '{"type":"thread.started","thread_id":"test-thread"}'
 if [[ ! -e /work/first ]]; then
     ./pm plan main >&2
+    if [[ -n "$PM_SMOKE_QUOTA" ]]; then
+        (flock -x 9
+         touch /work/busy
+         sleep 9
+         touch /work/drained) 9>state/refine/build.lock &
+        while [[ ! -e /work/busy ]]; do sleep .05; done
+        echo '{"type":"turn.failed","error":{"code":"usage_limit_reached"}}'
+        exit 1
+    fi
     touch /work/first
     exit 1
 fi
@@ -33,11 +42,28 @@ echo resumed >/work/resumed
 exit 1
 SH
 chmod +x /runtime/codex
+requested=$PM_NATIVE_SLOTS
 export HARNESS_UID=19871 HARNESS_GID=19871 CAMPAIGN_SECONDS=90 CAMPAIGN_ID=pm-v5-smoke
 # Substitute only the toolchain version query. No proof command uses this script.
 printf '#!/bin/sh\nexec /task/bin/native-gate "$PM_NATIVE_SLOTS" /bin/echo smoke\n' >/task/bin/isabelle
 bash /task/launch.sh
+if [[ -n "$PM_SMOKE_QUOTA" ]]; then
+    PYTHONPATH=/internal/tooling python3 - <<'CHECK'
+import json
+from pathlib import Path
+from vero.isabelle.campaign_log import verify_archive
+r=json.load(open('/log/result.json'))
+assert r['status']=='quota_exhausted' and r['invocations']==1, r
+d=json.load(open('/log/quota-drain.json'))
+assert d['charged'] and d['elapsed_s']>0.5 and not d['pending'] and Path('/work/drained').exists(),d
+assert not verify_archive(Path('/log')),verify_archive(Path('/log'))
+print('quota drain passed',d)
+CHECK
+    exit 0
+fi
 test -e /work/resumed
+export PM_NATIVE_SLOTS=$(cat /run/native-gate/capacity)
+if [[ "$requested" == auto ]]; then test "$PM_NATIVE_SLOTS" = 1; fi
 python3 - <<'PY'
 import json
 r=json.load(open('/log/result.json'))
@@ -49,6 +75,7 @@ assert r['log_integrity']=='review' and r['usage']['unreported_usage_possible']
 assert json.load(open('/log/integrity.json'))['projection_ok']
 assert json.load(open('/log/reconciliation.json'))['invocations_scanned']==4
 assert 'accounting.jsonl' in json.load(open('/log/archive.json'))
+assert '/work/manager.py' in json.load(open('/log/environment-manifest.json'))['files']
 assert '/work/heaps.py' in json.load(open('/log/environment-manifest.json'))['files']
 assert json.load(open('/log/usage-live.json'))['provisional']
 usage=json.load(open('/log/usage-audit.json'))

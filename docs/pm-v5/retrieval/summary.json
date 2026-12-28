@@ -1,0 +1,193 @@
+{
+  "retrieval": {
+    "calls": 599,
+    "nonempty": 568,
+    "targeted": 186,
+    "targets": 69,
+    "hits": 2612,
+    "states": {
+      "planned": 879,
+      "draft": 126,
+      "selected": 1607
+    },
+    "kind": {
+      "spec": 1424,
+      "aux": 954,
+      "lib": 234
+    },
+    "max_rank": 10
+  },
+  "imports": {
+    "edges": 761,
+    "distinct_providers": 227,
+    "consumers": 248,
+    "searched_edges": 364,
+    "hits": {
+      "1": 22,
+      "3": 46,
+      "6": 64,
+      "50": 64
+    },
+    "verified": 41,
+    "available": 711,
+    "queried_while_available": 310,
+    "selected_hit_while_available": 41
+  },
+  "libraries": {
+    "edges": 32,
+    "distinct_providers": 25,
+    "consumers": 22,
+    "searched_edges": 21,
+    "hits": {
+      "1": 0,
+      "3": 1,
+      "6": 1,
+      "50": 1
+    },
+    "verified": 1,
+    "available": 4,
+    "queried_while_available": 1,
+    "selected_hit_while_available": 1
+  },
+  "lib_users": [
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "decision": {
+    "import": {
+      "n": 600,
+      "with_name": 450,
+      "distinct": 568,
+      "final_import": 529,
+      "prior_hit": 57,
+      "reasons": {
+        "simple": 5,
+        "available": 512,
+        "pending": 82,
+        "context": 1
+      }
+    },
+    "template": {
+      "n": 97,
+      "with_name": 78,
+      "distinct": 96,
+      "final_import": 42,
+      "prior_hit": 13,
+      "reasons": {
+        "available": 33,
+        "context": 44,
+        "simple": 3,
+        "mismatch": 8,
+        "pending": 9
+      }
+    },
+    "local": {
+      "n": 0,
+      "with_name": 0,
+      "distinct": 0,
+      "final_import": 0,
+      "prior_hit": 0,
+      "reasons": {}
+    },
+    "draft": {
+      "n": 22,
+      "with_name": 18,
+      "distinct": 21,
+      "final_import": 17,
+      "prior_hit": 5,
+      "reasons": {
+        "available": 3,
+        "pending": 19
+      }
+    },
+    "reject": {
+      "n": 3,
+      "with_name": 1,
+      "distinct": 3,
+      "final_import": 0,
+      "prior_hit": 0,
+      "reasons": {
+        "mismatch": 3
+      }
+    }
+  },
+  "board": {
+    "board_share": 81,
+    "draft_read": 5,
+    "board_need": 143,
+    "board_note": 655
+  },
+  "messages": {
+    "main": {
+      "relations": 27,
+      "monad": 36,
+      "lattice": 50,
+      "calculus": 26,
+      "lookup": 25
+    },
+    "lattice": {
+      "calculus": 27,
+      "monad": 31,
+      "relations": 21,
+      "main": 71,
+      "lookup": 17
+    },
+    "relations": {
+      "monad": 45,
+      "main": 53,
+      "lattice": 30,
+      "calculus": 23,
+      "lookup": 10
+    },
+    "monad": {
+      "main": 63,
+      "relations": 46,
+      "calculus": 9,
+      "lattice": 23,
+      "lookup": 3
+    },
+    "calculus": {
+      "main": 51,
+      "lattice": 25,
+      "monad": 8,
+      "relations": 15,
+      "lookup": 11
+    },
+    "lookup": {
+      "calculus": 23,
+      "main": 55,
+      "lattice": 16,
+      "relations": 9,
+      "monad": 8
+    }
+  },
+  "traffic": {
+    "total": 857,
+    "from_main": 164,
+    "to_main": 293,
+    "peer": 400
+  }
+}

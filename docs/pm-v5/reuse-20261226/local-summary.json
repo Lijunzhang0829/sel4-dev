@@ -1,0 +1,184 @@
+{
+  "local": {
+    "size": {
+      "rows": 1682,
+      "targets": 255
+    },
+    "where": {
+      "unnamed": 98,
+      "text_only": 46,
+      "library_lemma": 258,
+      "aux_lemma": 1094,
+      "not_found": 3,
+      "library_definition": 18,
+      "aux_definition": 83,
+      "aux_spec": 5,
+      "aux_abbreviation": 71,
+      "aux_lemmas": 6
+    },
+    "source": {
+      "missing": 1682
+    },
+    "providerless": 1682,
+    "top": [
+      [
+        "c0121",
+        204
+      ],
+      [
+        "c0061",
+        92
+      ],
+      [
+        "c0167",
+        85
+      ],
+      [
+        "c0268",
+        76
+      ],
+      [
+        "c0120",
+        74
+      ]
+    ],
+    "dup": {
+      "same_statement": {
+        "pairs": 23,
+        "helpers": 18,
+        "targets": 8
+      },
+      "same_proof": {
+        "pairs": 17,
+        "helpers": 14,
+        "targets": 5
+      },
+      "same_proof_in_scope": {
+        "pairs": 7,
+        "helpers": 7,
+        "targets": 3
+      }
+    }
+  },
+  "template": {
+    "size": {
+      "rows": 790,
+      "targets": 76
+    },
+    "where": {
+      "not_found": 315,
+      "text_only": 6,
+      "library_lemma": 30,
+      "aux_lemma": 403,
+      "aux_spec": 1,
+      "aux_definition": 22,
+      "aux_abbreviation": 6,
+      "aux_lemmas": 4,
+      "library_definition": 1,
+      "unnamed": 2
+    },
+    "source": {
+      "spec": 86,
+      "lemma": 225,
+      "missing": 474,
+      "definition": 5
+    },
+    "providerless": 464,
+    "top": [
+      [
+        "c0061",
+        242
+      ],
+      [
+        "c0080",
+        215
+      ],
+      [
+        "c0167",
+        56
+      ],
+      [
+        "c0180",
+        20
+      ],
+      [
+        "c0121",
+        20
+      ]
+    ],
+    "dup": {
+      "same_statement": {
+        "pairs": 37,
+        "helpers": 12,
+        "targets": 2
+      },
+      "same_proof": {
+        "pairs": 4,
+        "helpers": 4,
+        "targets": 2
+      },
+      "same_proof_in_scope": {
+        "pairs": 3,
+        "helpers": 3,
+        "targets": 2
+      }
+    }
+  },
+  "similarity": {
+    "0.5": {
+      "rows": 116,
+      "targets": 33,
+      "same_proof": 11,
+      "different_pairs": 115
+    },
+    "0.7": {
+      "rows": 88,
+      "targets": 27,
+      "same_proof": 11,
+      "different_pairs": 87
+    },
+    "0.9": {
+      "rows": 28,
+      "targets": 17,
+      "same_proof": 11,
+      "different_pairs": 28
+    }
+  },
+  "all_declared": {
+    "spec": 287,
+    "lemma": 2897,
+    "definition": 283,
+    "abbreviation": 95,
+    "lemmas": 27
+  },
+  "template_provider": {
+    "contract": 292,
+    "library": 34,
+    "-": 464
+  },
+  "c0080": {
+    "aux_abbreviation": 5,
+    "aux_lemma": 203,
+    "aux_lemmas": 3,
+    "aux_definition": 2
+  },
+  "c0061": {
+    "aux_lemma": 192,
+    "aux_definition": 19,
+    "aux_abbreviation": 1,
+    "aux_lemmas": 1,
+    "library_lemma": 22,
+    "library_definition": 1
+  },
+  "c0061_file_loop": {
+    "source_names": 236,
+    "logged": 236,
+    "intersection": 236
+  },
+  "c0080_file_loop": {
+    "source_names": 213,
+    "logged": 213,
+    "intersection": 213
+  },
+  "template_preexisting": 305
+}

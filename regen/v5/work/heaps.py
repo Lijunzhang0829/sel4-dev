@@ -55,6 +55,17 @@ def stats(work):
     return json.loads(path.read_bytes()) if path.exists() else {}
 
 
+def local_object(image, digest=None):
+    # Work and log are separate mounts with the same layout on the host.
+    if not image.is_symlink() or len(image.parents)<8:
+        return False
+    target = image.resolve()
+    store = image.parents[7]/'log/heap-objects'
+    return (target.parent==store and re.fullmatch('[a-f0-9]{64}',target.name)
+            and (digest is None or digest==target.name) and target.is_file()
+            and not target.stat().st_mode & 0o222)
+
+
 def retain(image, limits, publish):
     """Called under the builder lock. Pin all victims before unlinking any."""
     count, budget = limits
@@ -69,7 +80,7 @@ def retain(image, limits, publish):
         if other.is_symlink() or (other/'heap').is_symlink():
             continue
         for old in (other/'heap').glob('*/PM_Warm'):
-            if old.parent.is_symlink() or old.is_symlink() or not old.is_file():
+            if old.parent.is_symlink() or (old.is_symlink() and not local_object(old)) or not old.is_file():
                 continue
             stat = old.stat()
             size += stat.st_size
@@ -92,6 +103,11 @@ def retain(image, limits, publish):
         if total > count or size > budget:
             raise ValueError('Heap quota exhausted by active residents')
         # All victims remain pinned until the replacement is durable.
+        # Only seal a newly built, private inode. A continuation never
+        # chmods or writes the archived object.
+        if image.is_symlink() or image.stat().st_nlink!=1:
+            raise ValueError('Expected private heap output')
+        image.chmod(0o444)
         with image.open('rb') as stream:
             os.fsync(stream.fileno())
         for directory in (image.parent, image.parent.parent):

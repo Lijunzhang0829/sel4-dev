@@ -11,7 +11,7 @@ import uuid
 
 sys.path.insert(0, "/work")
 from pmtrace import emit
-from health import admit, reservation
+from health import admit, reservation, release_excess_probe
 
 slots = int(sys.argv[1])
 capacity = Path('/run/native-gate/capacity')
@@ -25,6 +25,10 @@ emit("gate_queued", **fields)
 folder = Path('/run/native-gate')
 requested = reservation(service, int(os.getenv("PM_HEAP_MB", "10500")))
 warned = False
+wait_limit = 180
+if service == "cold" and os.getenv("PM_JOB"):
+    # Rotate the queue instead of holding the only job worker indefinitely.
+    wait_limit = 30
 while True:
     with (folder/"admit.lock").open("a") as queue:
         fcntl.flock(queue, fcntl.LOCK_EX)
@@ -48,14 +52,23 @@ while True:
                 slot = None
             if slot:
                 break
-    if time.monotonic()-start >= 180:
-        emit("gate_released", **fields, returncode=75, held_s=0, denied=True)
+        if service in ("cold","resident") and requested >= 18:
+            lane = release_excess_probe(Path("/work/state"), slots, stats.get("limit_bytes", 1<<60), requested)
+            if lane:
+                emit("probe_release_requested", **fields, lane=lane)
+    if time.monotonic()-start >= wait_limit:
+        emit("gate_released", **fields, returncode=75, held_s=0, denied=True,
+             wait_s=time.monotonic()-start, wait_reason="memory" if not allowed else "slot")
         sys.exit(75)
     time.sleep(.25)
 with lock:
     acquired = time.monotonic()
     fields["slot"] = slot
     emit("gate_acquired", wait_s=acquired-start, **fields)
+    if service == "cold" and os.getenv("PM_ADMISSION_MARKER"):
+        marker = Path(os.environ["PM_ADMISSION_MARKER"])
+        marker.with_suffix(".tmp").write_text(str(acquired))
+        marker.with_suffix(".tmp").replace(marker)
     code = None
     try:
         with subprocess.Popen(sys.argv[2:], pass_fds=(lock.fileno(),)) as proc:
@@ -66,4 +79,6 @@ with lock:
             code = proc.wait()
     finally:
         emit("gate_released", held_s=time.monotonic()-acquired, returncode=code, **fields)
-    sys.exit(128-code if code < 0 else code)
+from schedule import notify
+notify(Path('/work/state/refine'),'gate')
+sys.exit(128-code if code < 0 else code)

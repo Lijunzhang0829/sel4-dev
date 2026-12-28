@@ -1,0 +1,114 @@
+{
+  "by_engine": {
+    "commands": {
+      "full": {
+        "delayed": 188,
+        "extra_wait_total_s": 88.92021,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 189.871,
+          "p95_ms": 2112.237,
+          "total_s": 41.7929
+        },
+        "max_delay_s": 4.2821,
+        "n": 7078,
+        "over_100ms": 144
+      },
+      "top3": {
+        "delayed": 120,
+        "extra_wait_total_s": 15.2745,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 31.261,
+          "p95_ms": 460.514,
+          "total_s": 8.4096
+        },
+        "max_delay_s": 1.53884,
+        "n": 7078,
+        "over_100ms": 24
+      },
+      "top3_ideal_100ms_limit": {
+        "delayed": 115,
+        "extra_wait_total_s": 4.69774,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 31.261,
+          "p95_ms": 100.0,
+          "total_s": 4.4964
+        },
+        "max_delay_s": 0.16356,
+        "n": 7078,
+        "over_100ms": 1
+      },
+      "top3_if_prior": {
+        "delayed": 15,
+        "extra_wait_total_s": 0.67902,
+        "extra_work": {
+          "n": 10,
+          "p50_ms": 59.877,
+          "p95_ms": 340.216,
+          "total_s": 0.9871
+        },
+        "max_delay_s": 0.10269,
+        "n": 7078,
+        "over_100ms": 1
+      }
+    },
+    "methods": {
+      "full": {
+        "delayed": 68,
+        "extra_wait_total_s": 2.26968,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 15.785,
+          "p95_ms": 84.757,
+          "total_s": 2.6056
+        },
+        "max_delay_s": 0.336,
+        "n": 7078,
+        "over_100ms": 3
+      },
+      "top3": {
+        "delayed": 35,
+        "extra_wait_total_s": 0.85677,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 5.607,
+          "p95_ms": 63.624,
+          "total_s": 1.2782
+        },
+        "max_delay_s": 0.17752,
+        "n": 7078,
+        "over_100ms": 3
+      },
+      "top3_ideal_100ms_limit": {
+        "delayed": 35,
+        "extra_wait_total_s": 0.60733,
+        "extra_work": {
+          "n": 97,
+          "p50_ms": 5.607,
+          "p95_ms": 63.624,
+          "total_s": 1.1763
+        },
+        "max_delay_s": 0.09438,
+        "n": 7078,
+        "over_100ms": 0
+      },
+      "top3_if_prior": {
+        "delayed": 7,
+        "extra_wait_total_s": 0.02459,
+        "extra_work": {
+          "n": 10,
+          "p50_ms": 11.548,
+          "p95_ms": 104.258,
+          "total_s": 0.2458
+        },
+        "max_delay_s": 0.00752,
+        "n": 7078,
+        "over_100ms": 0
+      }
+    }
+  },
+  "matched_visible": 97,
+  "partials": 118
+}

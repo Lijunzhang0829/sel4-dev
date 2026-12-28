@@ -36,7 +36,7 @@ def owners(home, targets):
     return {k:mapping.get(k) for k in targets}
 
 
-def emit(kind, **fields):
+def emit(kind, /, **fields):
     path = ROOT / "state/timeline.jsonl"
     path.parent.mkdir(exist_ok=True)
     row = {**identity(), **fields, "event_type": kind, "schema_version": 2,

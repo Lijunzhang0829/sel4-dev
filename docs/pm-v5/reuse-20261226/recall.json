@@ -1,0 +1,678 @@
+{
+  "by_submitter": {
+    "alpha": {
+      "already_hit": 8,
+      "gained": 16,
+      "len": 124,
+      "lost": 0,
+      "mixed_gain": 12,
+      "mixed_loss": 0,
+      "query_first_hit": 24,
+      "targets": 15
+    },
+    "beta": {
+      "already_hit": 2,
+      "gained": 3,
+      "len": 124,
+      "lost": 0,
+      "mixed_gain": 1,
+      "mixed_loss": 0,
+      "query_first_hit": 5,
+      "targets": 9
+    },
+    "cspace": {
+      "already_hit": 4,
+      "gained": 15,
+      "len": 101,
+      "lost": 2,
+      "mixed_gain": 12,
+      "mixed_loss": 2,
+      "query_first_hit": 17,
+      "targets": 15
+    },
+    "delta": {
+      "already_hit": 6,
+      "gained": 11,
+      "len": 193,
+      "lost": 1,
+      "mixed_gain": 12,
+      "mixed_loss": 1,
+      "query_first_hit": 16,
+      "targets": 10
+    },
+    "gamma": {
+      "already_hit": 7,
+      "gained": 11,
+      "len": 226,
+      "lost": 1,
+      "mixed_gain": 8,
+      "mixed_loss": 1,
+      "query_first_hit": 17,
+      "targets": 15
+    },
+    "main": {
+      "already_hit": 1,
+      "gained": 6,
+      "len": 47,
+      "lost": 0,
+      "mixed_gain": 5,
+      "mixed_loss": 0,
+      "query_first_hit": 7,
+      "targets": 8
+    }
+  },
+  "calls_no_library_hits": 231,
+  "calls_no_new_terms": 27,
+  "calls_with_repeat_provider": 143,
+  "first6_slots": 2130,
+  "handoff": {
+    "by_group": {
+      "0": 34,
+      "1": 89,
+      "2": 58,
+      "3": 25,
+      "4": 401
+    },
+    "hints": 5320,
+    "multi": 484,
+    "total": 607
+  },
+  "length": {
+    "6": 285,
+    "8": 1,
+    "15": 1,
+    "20": 1,
+    "30": 1,
+    "50": 66
+  },
+  "library_pairs_read_before_submit": 174,
+  "library_reads": 142,
+  "matching": 355,
+  "paired": {
+    "already_hit": 28,
+    "gained": 62,
+    "len": 815,
+    "lost": 4,
+    "mixed_gain": 50,
+    "mixed_loss": 4,
+    "query_first_hit": 86,
+    "targets": 72
+  },
+  "realized": {
+    "all": {
+      "actual": {
+        "examples": 28,
+        "names": 20,
+        "targets": 18
+      },
+      "all": {
+        "examples": 39,
+        "names": 30,
+        "targets": 22
+      },
+      "available": {
+        "examples": 1405,
+        "names": 641,
+        "targets": 152
+      },
+      "helpers": {
+        "examples": 57,
+        "names": 42,
+        "targets": 33
+      },
+      "library_read": {
+        "examples": 93,
+        "names": 66,
+        "targets": 31
+      },
+      "mixed_query": {
+        "examples": 74,
+        "names": 51,
+        "targets": 35
+      },
+      "provider_hit": {
+        "examples": 222,
+        "names": 177,
+        "targets": 45
+      },
+      "queried": {
+        "examples": 815,
+        "names": 426,
+        "targets": 72
+      },
+      "query_first": {
+        "examples": 86,
+        "names": 58,
+        "targets": 43
+      },
+      "selected": {
+        "examples": 43,
+        "names": 31,
+        "targets": 26
+      },
+      "split": {
+        "examples": 72,
+        "names": 47,
+        "targets": 40
+      },
+      "statement": {
+        "examples": 55,
+        "names": 42,
+        "targets": 32
+      },
+      "total": {
+        "examples": 1550,
+        "names": 683,
+        "targets": 184
+      }
+    },
+    "contract": {
+      "actual": {
+        "examples": 15,
+        "names": 11,
+        "targets": 10
+      },
+      "all": {
+        "examples": 22,
+        "names": 18,
+        "targets": 14
+      },
+      "available": {
+        "examples": 971,
+        "names": 475,
+        "targets": 129
+      },
+      "helpers": {
+        "examples": 33,
+        "names": 25,
+        "targets": 21
+      },
+      "library_read": {
+        "examples": 0,
+        "names": 0,
+        "targets": 0
+      },
+      "mixed_query": {
+        "examples": 42,
+        "names": 28,
+        "targets": 21
+      },
+      "provider_hit": {
+        "examples": 164,
+        "names": 135,
+        "targets": 36
+      },
+      "queried": {
+        "examples": 575,
+        "names": 322,
+        "targets": 62
+      },
+      "query_first": {
+        "examples": 54,
+        "names": 36,
+        "targets": 29
+      },
+      "selected": {
+        "examples": 21,
+        "names": 15,
+        "targets": 15
+      },
+      "split": {
+        "examples": 42,
+        "names": 28,
+        "targets": 26
+      },
+      "statement": {
+        "examples": 34,
+        "names": 26,
+        "targets": 23
+      },
+      "total": {
+        "examples": 1012,
+        "names": 490,
+        "targets": 145
+      }
+    },
+    "library": {
+      "actual": {
+        "examples": 13,
+        "names": 9,
+        "targets": 12
+      },
+      "all": {
+        "examples": 17,
+        "names": 12,
+        "targets": 14
+      },
+      "available": {
+        "examples": 434,
+        "names": 166,
+        "targets": 103
+      },
+      "helpers": {
+        "examples": 24,
+        "names": 17,
+        "targets": 17
+      },
+      "library_read": {
+        "examples": 93,
+        "names": 66,
+        "targets": 31
+      },
+      "mixed_query": {
+        "examples": 32,
+        "names": 23,
+        "targets": 22
+      },
+      "provider_hit": {
+        "examples": 58,
+        "names": 42,
+        "targets": 20
+      },
+      "queried": {
+        "examples": 240,
+        "names": 104,
+        "targets": 52
+      },
+      "query_first": {
+        "examples": 32,
+        "names": 22,
+        "targets": 21
+      },
+      "selected": {
+        "examples": 22,
+        "names": 16,
+        "targets": 16
+      },
+      "split": {
+        "examples": 30,
+        "names": 19,
+        "targets": 22
+      },
+      "statement": {
+        "examples": 21,
+        "names": 16,
+        "targets": 15
+      },
+      "total": {
+        "examples": 538,
+        "names": 193,
+        "targets": 127
+      }
+    },
+    "shared": {
+      "actual": {
+        "examples": 25,
+        "names": 17,
+        "targets": 18
+      },
+      "all": {
+        "examples": 33,
+        "names": 24,
+        "targets": 22
+      },
+      "available": {
+        "examples": 1029,
+        "names": 265,
+        "targets": 149
+      },
+      "helpers": {
+        "examples": 49,
+        "names": 34,
+        "targets": 31
+      },
+      "library_read": {
+        "examples": 78,
+        "names": 51,
+        "targets": 30
+      },
+      "mixed_query": {
+        "examples": 67,
+        "names": 44,
+        "targets": 33
+      },
+      "provider_hit": {
+        "examples": 151,
+        "names": 106,
+        "targets": 40
+      },
+      "queried": {
+        "examples": 619,
+        "names": 230,
+        "targets": 71
+      },
+      "query_first": {
+        "examples": 75,
+        "names": 47,
+        "targets": 40
+      },
+      "selected": {
+        "examples": 39,
+        "names": 27,
+        "targets": 25
+      },
+      "split": {
+        "examples": 64,
+        "names": 39,
+        "targets": 37
+      },
+      "statement": {
+        "examples": 47,
+        "names": 34,
+        "targets": 30
+      },
+      "total": {
+        "examples": 1139,
+        "names": 272,
+        "targets": 177
+      }
+    },
+    "single": {
+      "actual": {
+        "examples": 3,
+        "names": 3,
+        "targets": 2
+      },
+      "all": {
+        "examples": 6,
+        "names": 6,
+        "targets": 4
+      },
+      "available": {
+        "examples": 376,
+        "names": 376,
+        "targets": 54
+      },
+      "helpers": {
+        "examples": 8,
+        "names": 8,
+        "targets": 5
+      },
+      "library_read": {
+        "examples": 15,
+        "names": 15,
+        "targets": 7
+      },
+      "mixed_query": {
+        "examples": 7,
+        "names": 7,
+        "targets": 5
+      },
+      "provider_hit": {
+        "examples": 71,
+        "names": 71,
+        "targets": 19
+      },
+      "queried": {
+        "examples": 196,
+        "names": 196,
+        "targets": 29
+      },
+      "query_first": {
+        "examples": 11,
+        "names": 11,
+        "targets": 7
+      },
+      "selected": {
+        "examples": 4,
+        "names": 4,
+        "targets": 3
+      },
+      "split": {
+        "examples": 8,
+        "names": 8,
+        "targets": 6
+      },
+      "statement": {
+        "examples": 8,
+        "names": 8,
+        "targets": 5
+      },
+      "total": {
+        "examples": 411,
+        "names": 411,
+        "targets": 65
+      }
+    }
+  },
+  "requests": 355,
+  "seven": {
+    "actual": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "all": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "available": {
+      "examples": 7,
+      "names": 7,
+      "targets": 3
+    },
+    "helpers": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "library_read": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "mixed_query": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "provider_hit": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "queried": {
+      "examples": 7,
+      "names": 7,
+      "targets": 3
+    },
+    "query_first": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "selected": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "split": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "statement": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "total": {
+      "examples": 7,
+      "names": 7,
+      "targets": 3
+    },
+    "what_if_top6": {
+      "goal_helpers_only_rank": 2,
+      "goal_with_target_rank": 2,
+      "goal_without_target_rank": 4,
+      "known_name_rank": 2,
+      "spec_rank": 0
+    }
+  },
+  "slots": {
+    "aux_draft": 4,
+    "aux_selected": 1140,
+    "first6_aux_draft": 2,
+    "first6_aux_selected": 298,
+    "first6_library_selected": 192,
+    "first6_no_query_word": 1453,
+    "first6_spec_draft": 5,
+    "first6_spec_planned": 1122,
+    "first6_spec_selected": 511,
+    "library_selected": 509,
+    "no_query_word": 3501,
+    "spec_draft": 7,
+    "spec_planned": 1998,
+    "spec_selected": 1425
+  },
+  "specs": {
+    "actual": {
+      "examples": 28,
+      "names": 27,
+      "targets": 24
+    },
+    "all": {
+      "examples": 57,
+      "names": 54,
+      "targets": 34
+    },
+    "available": {
+      "examples": 330,
+      "names": 179,
+      "targets": 142
+    },
+    "helpers": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "library_read": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "mixed_query": {
+      "examples": 57,
+      "names": 50,
+      "targets": 38
+    },
+    "provider_hit": {
+      "examples": 62,
+      "names": 55,
+      "targets": 36
+    },
+    "queried": {
+      "examples": 170,
+      "names": 109,
+      "targets": 62
+    },
+    "query_first": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "selected": {
+      "examples": 42,
+      "names": 40,
+      "targets": 32
+    },
+    "split": {
+      "examples": 16,
+      "names": 16,
+      "targets": 16
+    },
+    "statement": {
+      "examples": 0,
+      "names": 0,
+      "targets": 0
+    },
+    "total": {
+      "examples": 363,
+      "names": 196,
+      "targets": 163
+    }
+  },
+  "targets": 104,
+  "template": {
+    "actual": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "all": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "available": {
+      "examples": 57,
+      "names": 52,
+      "targets": 22
+    },
+    "helpers": {
+      "examples": 2,
+      "names": 2,
+      "targets": 1
+    },
+    "library_read": {
+      "examples": 2,
+      "names": 2,
+      "targets": 1
+    },
+    "mixed_query": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "oracle_alone": {
+      "examples": 44,
+      "targets": 16
+    },
+    "oracle_priority": {
+      "examples": 44,
+      "targets": 16
+    },
+    "oracle_with_target": {
+      "examples": 26,
+      "targets": 12
+    },
+    "provider_hit": {
+      "examples": 16,
+      "names": 16,
+      "targets": 4
+    },
+    "queried": {
+      "examples": 47,
+      "names": 45,
+      "targets": 16
+    },
+    "query_first": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "selected": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "split": {
+      "examples": 1,
+      "names": 1,
+      "targets": 1
+    },
+    "statement": {
+      "examples": 2,
+      "names": 2,
+      "targets": 1
+    },
+    "total": {
+      "examples": 57,
+      "names": 52,
+      "targets": 22
+    }
+  },
+  "total_slots": 5083,
+  "unique_queries": 252
+}

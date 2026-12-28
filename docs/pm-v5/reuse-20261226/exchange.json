@@ -1,0 +1,72 @@
+{
+  "sends": 261,
+  "receives": 255,
+  "paired_events": 255,
+  "unique": 251,
+  "same_target": 192,
+  "cross_only": 59,
+  "files": {
+    "offers": 133,
+    "reads": 188,
+    "cross_prior": 169,
+    "same_target": 132,
+    "bound_current": 13,
+    "same": {
+      "bound_targets": 2,
+      "matched": 54,
+      "unique": 30,
+      "targets": 5,
+      "kinds": {
+        "aux": 26,
+        "lib_descriptor": 2,
+        "library_aux": 2
+      },
+      "earlier_only": 14
+    },
+    "permissive": {
+      "bound_targets": 2,
+      "matched": 67,
+      "unique": 38,
+      "targets": 9,
+      "kinds": {
+        "library_aux": 6,
+        "aux": 27,
+        "lib_descriptor": 5
+      },
+      "earlier_only": 16
+    }
+  },
+  "current": 4234,
+  "msg_edges": 37,
+  "evidence": {
+    "strict": 0,
+    "same_attempt": 0,
+    "same_target": 6,
+    "matched": 16,
+    "sent_provider": 6,
+    "named": 13,
+    "same_thread": 26,
+    "read_ref": 8,
+    "send_ref": 26,
+    "missing_ref": 3
+  },
+  "unmatched": {
+    "file": 8,
+    "other_target": 10,
+    "missing": 3
+  },
+  "linked": 32,
+  "native": {
+    "sent": 506,
+    "received": 506,
+    "same_route_counts": true,
+    "peer": 237
+  },
+  "overlap": {
+    "older_only_targets": 15,
+    "different_target_evidence": {
+      "provider": 14,
+      "other": 9
+    }
+  }
+}

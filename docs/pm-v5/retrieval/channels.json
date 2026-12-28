@@ -1,0 +1,248 @@
+{
+  "libraries": 25,
+  "shared": [
+    [
+      "c0014",
+      "c0034"
+    ],
+    [
+      "c0049",
+      "c0131"
+    ],
+    [
+      "c0085",
+      "c0100"
+    ],
+    [
+      "c0092",
+      "c0225"
+    ],
+    [
+      "c0094",
+      "c0138",
+      "c0166"
+    ],
+    [
+      "c0120",
+      "c0149"
+    ]
+  ],
+  "cross_owner": [
+    [
+      "c0014",
+      "c0034"
+    ],
+    [
+      "c0049",
+      "c0131"
+    ],
+    [
+      "c0085",
+      "c0100"
+    ],
+    [
+      "c0092",
+      "c0225"
+    ],
+    [
+      "c0094",
+      "c0138",
+      "c0166"
+    ],
+    [
+      "c0120",
+      "c0149"
+    ]
+  ],
+  "draft_reader": {
+    "lattice": 5
+  },
+  "send_calls": 857,
+  "checks": [
+    "IRQ descriptor and named reference in both goals",
+    "c0038 references provider theorem",
+    "main/xc/lib equals c0177 library body"
+  ],
+  "selected_events_Toronto_20261225": [
+    [
+      "13:39:11",
+      "need",
+      "calculus",
+      "seq 202"
+    ],
+    [
+      "13:41:10",
+      "need",
+      "lattice",
+      "seq 218"
+    ],
+    [
+      "13:41:26",
+      "send_message",
+      "lattice",
+      "relations"
+    ],
+    [
+      "13:41:32",
+      "send_message",
+      "relations",
+      "lattice"
+    ],
+    [
+      "13:42:32",
+      "note",
+      "relations",
+      "seq 227"
+    ],
+    [
+      "13:45:07",
+      "send_message",
+      "main",
+      "calculus"
+    ],
+    [
+      "13:45:30",
+      "share",
+      "calculus",
+      "seq 242"
+    ],
+    [
+      "13:45:35",
+      "send_message",
+      "calculus",
+      "main"
+    ],
+    [
+      "13:45:47",
+      "note",
+      "calculus",
+      "seq 243"
+    ],
+    [
+      "13:46:14",
+      "helper_decision",
+      "c0049",
+      "draft"
+    ],
+    [
+      "13:46:29",
+      "send_message",
+      "calculus",
+      "main"
+    ],
+    [
+      "13:46:52",
+      "helper_decision",
+      "c0038",
+      "import"
+    ],
+    [
+      "13:47:04",
+      "send_message",
+      "calculus",
+      "main"
+    ],
+    [
+      "13:47:25",
+      "job_submitted",
+      "c0049",
+      ""
+    ],
+    [
+      "13:47:31",
+      "note",
+      "main",
+      "seq 257"
+    ],
+    [
+      "13:48:55",
+      "selection_committed",
+      "c0049",
+      ""
+    ],
+    [
+      "13:49:00",
+      "send_message",
+      "main",
+      "calculus"
+    ],
+    [
+      "13:49:01",
+      "retrieved",
+      "c0131",
+      ""
+    ],
+    [
+      "13:49:06",
+      "note",
+      "main",
+      "seq 261"
+    ],
+    [
+      "13:49:09",
+      "job_submitted",
+      "c0131",
+      ""
+    ],
+    [
+      "13:49:09",
+      "note",
+      "calculus",
+      "seq 264"
+    ],
+    [
+      "13:49:25",
+      "selection_committed",
+      "c0131",
+      ""
+    ],
+    [
+      "13:49:43",
+      "note",
+      "main",
+      "seq 266"
+    ],
+    [
+      "13:50:02",
+      "note",
+      "calculus",
+      "seq 268"
+    ],
+    [
+      "14:04:38",
+      "job_submitted",
+      "c0247",
+      ""
+    ],
+    [
+      "14:05:35",
+      "selection_committed",
+      "c0247",
+      ""
+    ],
+    [
+      "14:05:51",
+      "job_submitted",
+      "c0038",
+      ""
+    ],
+    [
+      "14:06:47",
+      "job_submitted",
+      "c0038",
+      ""
+    ],
+    [
+      "14:07:21",
+      "selection_committed",
+      "c0038",
+      ""
+    ],
+    [
+      "16:47:41",
+      "note",
+      "main",
+      "seq 728"
+    ]
+  ]
+}

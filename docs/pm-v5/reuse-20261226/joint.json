@@ -1,0 +1,72 @@
+{
+  "active": 90,
+  "active_overlap": 1,
+  "active_union": 105,
+  "active_union_targets": 64,
+  "c0061": {
+    "earlier_only_file_names": 0,
+    "logged": 236,
+    "whole_file_names": 227
+  },
+  "c0080": {
+    "earlier_only_file_names": 201,
+    "logged": 213,
+    "whole_file_names": 201
+  },
+  "library_attempt_known": 171,
+  "message": 16,
+  "overlap": 7,
+  "priority": {
+    "dependency": {
+      "direct": 2,
+      "transitive": 5
+    },
+    "library_read": {
+      "0": 7
+    },
+    "named_find": {
+      "0": 7
+    },
+    "same_thread": {
+      "0": 3,
+      "1": 4
+    },
+    "template_reason": {
+      "context": 4,
+      "none": 1,
+      "unknown": 2
+    }
+  },
+  "template_out_of_scope": {
+    "context": 6
+  },
+  "templates": {
+    "declared_version": {
+      "match": 88
+    },
+    "in_closure": {
+      "False": 6,
+      "True": 82
+    },
+    "library_read": {
+      "0": 86,
+      "1": 2
+    },
+    "named_find": {
+      "0": 84,
+      "1": 4
+    },
+    "prior_accept": {
+      "1": 88
+    },
+    "reason": {
+      "available": 4,
+      "context": 37,
+      "unknown": 47
+    }
+  },
+  "templates_across_role": 58,
+  "templates_find_or_read": 6,
+  "union": 180,
+  "union_targets": 99
+}

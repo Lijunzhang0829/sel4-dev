@@ -1,0 +1,448 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "benchmark": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "statements": 2897,
+  "parsed": 2551,
+  "probes": 3563,
+  "auto_prefix_checked": 898,
+  "groups": {
+    "all": {
+      "combinations": 1550,
+      "targets": 184,
+      "sites": 2549,
+      "available": 1405,
+      "equal_header": 97,
+      "strict_declared": 0,
+      "same_statement": 80,
+      "same_visible": 52,
+      "earlier_visible": 34,
+      "later_visible": 29,
+      "strict_visible": 0,
+      "prior_name": 25,
+      "prior_read": 142,
+      "prior_provider": 186,
+      "prior_import": 280,
+      "before_submit_name": 39,
+      "local_name_seen": 328,
+      "parsed": 1275,
+      "earlier_context_assumption": 332,
+      "prior_calls": 723,
+      "before_submit_calls": 815,
+      "locations": {
+        "aux": 1254,
+        "proof": 266,
+        "aux|proof": 30
+      },
+      "scope": {
+        "not_in_closure": 343,
+        "in_closure": 367,
+        "local_body": 167,
+        "other_prefix": 75,
+        "no_probe_site": 598
+      },
+      "declaration_statement": {
+        "same": 241,
+        "different": 1
+      },
+      "observed": {
+        "combinations": 952,
+        "targets": 138,
+        "sites": 1523,
+        "available": 844,
+        "equal_header": 54,
+        "strict_declared": 0,
+        "same_statement": 41,
+        "same_visible": 25,
+        "earlier_visible": 17,
+        "later_visible": 13,
+        "strict_visible": 0,
+        "prior_name": 15,
+        "prior_read": 80,
+        "prior_provider": 94,
+        "prior_import": 6,
+        "before_submit_name": 29,
+        "local_name_seen": 263,
+        "parsed": 786,
+        "earlier_context_assumption": 332,
+        "prior_calls": 395,
+        "before_submit_calls": 487,
+        "locations": {
+          "aux": 712,
+          "proof": 219,
+          "aux|proof": 21
+        },
+        "scope": {
+          "not_in_closure": 343,
+          "in_closure": 367,
+          "local_body": 167,
+          "other_prefix": 75
+        },
+        "declaration_statement": {
+          "same": 241,
+          "different": 1
+        }
+      },
+      "ready_before_probe": {
+        "combinations": 764,
+        "targets": 107,
+        "sites": 1264,
+        "available": 764,
+        "equal_header": 48,
+        "strict_declared": 0,
+        "same_statement": 37,
+        "same_visible": 21,
+        "earlier_visible": 13,
+        "later_visible": 13,
+        "strict_visible": 0,
+        "prior_name": 15,
+        "prior_read": 80,
+        "prior_provider": 94,
+        "prior_import": 6,
+        "before_submit_name": 26,
+        "local_name_seen": 137,
+        "parsed": 625,
+        "earlier_context_assumption": 263,
+        "prior_calls": 395,
+        "before_submit_calls": 484,
+        "locations": {
+          "aux": 596,
+          "proof": 147,
+          "aux|proof": 21
+        },
+        "scope": {
+          "not_in_closure": 266,
+          "in_closure": 367,
+          "local_body": 101,
+          "other_prefix": 30
+        },
+        "declaration_statement": {
+          "same": 131
+        }
+      },
+      "not_ready_before_probe": {
+        "combinations": 188,
+        "targets": 68,
+        "sites": 259,
+        "available": 80,
+        "equal_header": 6,
+        "strict_declared": 0,
+        "same_statement": 4,
+        "same_visible": 4,
+        "earlier_visible": 4,
+        "later_visible": 0,
+        "strict_visible": 0,
+        "prior_name": 0,
+        "prior_read": 0,
+        "prior_provider": 0,
+        "prior_import": 0,
+        "before_submit_name": 3,
+        "local_name_seen": 126,
+        "parsed": 161,
+        "earlier_context_assumption": 69,
+        "prior_calls": 0,
+        "before_submit_calls": 3,
+        "locations": {
+          "proof": 72,
+          "aux": 116
+        },
+        "scope": {
+          "other_prefix": 45,
+          "local_body": 66,
+          "not_in_closure": 77
+        },
+        "declaration_statement": {
+          "same": 110,
+          "different": 1
+        }
+      }
+    },
+    "high": {
+      "combinations": 883,
+      "targets": 28,
+      "sites": 1632,
+      "available": 846,
+      "equal_header": 58,
+      "strict_declared": 0,
+      "same_statement": 53,
+      "same_visible": 40,
+      "earlier_visible": 27,
+      "later_visible": 24,
+      "strict_visible": 0,
+      "prior_name": 13,
+      "prior_read": 90,
+      "prior_provider": 132,
+      "prior_import": 155,
+      "before_submit_name": 17,
+      "local_name_seen": 132,
+      "parsed": 744,
+      "earlier_context_assumption": 257,
+      "prior_calls": 513,
+      "before_submit_calls": 573,
+      "locations": {
+        "aux": 831,
+        "aux|proof": 11,
+        "proof": 41
+      },
+      "scope": {
+        "other_prefix": 11,
+        "in_closure": 119,
+        "no_probe_site": 400,
+        "not_in_closure": 259,
+        "local_body": 94
+      },
+      "declaration_statement": {
+        "same": 105
+      },
+      "observed": {
+        "combinations": 483,
+        "targets": 24,
+        "sites": 870,
+        "available": 465,
+        "equal_header": 26,
+        "strict_declared": 0,
+        "same_statement": 23,
+        "same_visible": 17,
+        "earlier_visible": 13,
+        "later_visible": 9,
+        "strict_visible": 0,
+        "prior_name": 5,
+        "prior_read": 56,
+        "prior_provider": 55,
+        "prior_import": 3,
+        "before_submit_name": 9,
+        "local_name_seen": 114,
+        "parsed": 412,
+        "earlier_context_assumption": 257,
+        "prior_calls": 259,
+        "before_submit_calls": 319,
+        "locations": {
+          "aux": 452,
+          "aux|proof": 6,
+          "proof": 25
+        },
+        "scope": {
+          "other_prefix": 11,
+          "in_closure": 119,
+          "not_in_closure": 259,
+          "local_body": 94
+        },
+        "declaration_statement": {
+          "same": 105
+        }
+      },
+      "ready_before_probe": {
+        "combinations": 410,
+        "targets": 24,
+        "sites": 759,
+        "available": 410,
+        "equal_header": 21,
+        "strict_declared": 0,
+        "same_statement": 19,
+        "same_visible": 13,
+        "earlier_visible": 9,
+        "later_visible": 9,
+        "strict_visible": 0,
+        "prior_name": 5,
+        "prior_read": 56,
+        "prior_provider": 55,
+        "prior_import": 3,
+        "before_submit_name": 9,
+        "local_name_seen": 78,
+        "parsed": 350,
+        "earlier_context_assumption": 215,
+        "prior_calls": 259,
+        "before_submit_calls": 319,
+        "locations": {
+          "aux": 383,
+          "aux|proof": 6,
+          "proof": 21
+        },
+        "scope": {
+          "in_closure": 119,
+          "not_in_closure": 217,
+          "local_body": 66,
+          "other_prefix": 8
+        },
+        "declaration_statement": {
+          "same": 74
+        }
+      },
+      "not_ready_before_probe": {
+        "combinations": 73,
+        "targets": 13,
+        "sites": 111,
+        "available": 55,
+        "equal_header": 5,
+        "strict_declared": 0,
+        "same_statement": 4,
+        "same_visible": 4,
+        "earlier_visible": 4,
+        "later_visible": 0,
+        "strict_visible": 0,
+        "prior_name": 0,
+        "prior_read": 0,
+        "prior_provider": 0,
+        "prior_import": 0,
+        "before_submit_name": 0,
+        "local_name_seen": 36,
+        "parsed": 62,
+        "earlier_context_assumption": 42,
+        "prior_calls": 0,
+        "before_submit_calls": 0,
+        "locations": {
+          "aux": 69,
+          "proof": 4
+        },
+        "scope": {
+          "other_prefix": 3,
+          "not_in_closure": 42,
+          "local_body": 28
+        },
+        "declaration_statement": {
+          "same": 31
+        }
+      }
+    },
+    "core": {
+      "combinations": 483,
+      "targets": 10,
+      "sites": 997,
+      "available": 476,
+      "equal_header": 34,
+      "strict_declared": 0,
+      "same_statement": 34,
+      "same_visible": 29,
+      "earlier_visible": 19,
+      "later_visible": 18,
+      "strict_visible": 0,
+      "prior_name": 5,
+      "prior_read": 50,
+      "prior_provider": 77,
+      "prior_import": 95,
+      "before_submit_name": 7,
+      "local_name_seen": 55,
+      "parsed": 401,
+      "earlier_context_assumption": 104,
+      "prior_calls": 291,
+      "before_submit_calls": 332,
+      "locations": {
+        "aux": 474,
+        "aux|proof": 2,
+        "proof": 7
+      },
+      "scope": {
+        "local_body": 45,
+        "no_probe_site": 301,
+        "not_in_closure": 106,
+        "in_closure": 31
+      },
+      "declaration_statement": {
+        "same": 45
+      },
+      "observed": {
+        "combinations": 182,
+        "targets": 8,
+        "sites": 393,
+        "available": 180,
+        "equal_header": 7,
+        "strict_declared": 0,
+        "same_statement": 7,
+        "same_visible": 7,
+        "earlier_visible": 5,
+        "later_visible": 4,
+        "strict_visible": 0,
+        "prior_name": 0,
+        "prior_read": 26,
+        "prior_provider": 16,
+        "prior_import": 1,
+        "before_submit_name": 2,
+        "local_name_seen": 50,
+        "parsed": 153,
+        "earlier_context_assumption": 104,
+        "prior_calls": 97,
+        "before_submit_calls": 138,
+        "locations": {
+          "aux": 176,
+          "proof": 6
+        },
+        "scope": {
+          "local_body": 45,
+          "not_in_closure": 106,
+          "in_closure": 31
+        },
+        "declaration_statement": {
+          "same": 45
+        }
+      },
+      "ready_before_probe": {
+        "combinations": 157,
+        "targets": 8,
+        "sites": 339,
+        "available": 157,
+        "equal_header": 5,
+        "strict_declared": 0,
+        "same_statement": 5,
+        "same_visible": 5,
+        "earlier_visible": 3,
+        "later_visible": 4,
+        "strict_visible": 0,
+        "prior_name": 0,
+        "prior_read": 26,
+        "prior_provider": 16,
+        "prior_import": 1,
+        "before_submit_name": 2,
+        "local_name_seen": 31,
+        "parsed": 136,
+        "earlier_context_assumption": 97,
+        "prior_calls": 97,
+        "before_submit_calls": 138,
+        "locations": {
+          "aux": 152,
+          "proof": 5
+        },
+        "scope": {
+          "local_body": 27,
+          "not_in_closure": 99,
+          "in_closure": 31
+        },
+        "declaration_statement": {
+          "same": 27
+        }
+      },
+      "not_ready_before_probe": {
+        "combinations": 25,
+        "targets": 4,
+        "sites": 54,
+        "available": 23,
+        "equal_header": 2,
+        "strict_declared": 0,
+        "same_statement": 2,
+        "same_visible": 2,
+        "earlier_visible": 2,
+        "later_visible": 0,
+        "strict_visible": 0,
+        "prior_name": 0,
+        "prior_read": 0,
+        "prior_provider": 0,
+        "prior_import": 0,
+        "before_submit_name": 0,
+        "local_name_seen": 19,
+        "parsed": 17,
+        "earlier_context_assumption": 7,
+        "prior_calls": 0,
+        "before_submit_calls": 0,
+        "locations": {
+          "aux": 24,
+          "proof": 1
+        },
+        "scope": {
+          "local_body": 18,
+          "not_in_closure": 7
+        },
+        "declaration_statement": {
+          "same": 18
+        }
+      }
+    }
+  }
+}

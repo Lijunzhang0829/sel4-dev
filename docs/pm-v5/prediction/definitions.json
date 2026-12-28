@@ -1,0 +1,182 @@
+[
+  {
+    "group": "all",
+    "k": 1,
+    "policy": "target",
+    "cases": 2838,
+    "positive": 636,
+    "exposed": 2744,
+    "slots": 2744,
+    "hit_pairs": 12,
+    "hit_targets": 11,
+    "status": {
+      "error": 9,
+      "finished": 3
+    }
+  },
+  {
+    "group": "all",
+    "k": 1,
+    "policy": "goal",
+    "cases": 2838,
+    "positive": 636,
+    "exposed": 1785,
+    "slots": 1785,
+    "hit_pairs": 72,
+    "hit_targets": 42,
+    "status": {
+      "error": 54,
+      "finished": 17,
+      "partial": 1
+    }
+  },
+  {
+    "group": "all",
+    "k": 4,
+    "policy": "target",
+    "cases": 2838,
+    "positive": 636,
+    "exposed": 2744,
+    "slots": 8848,
+    "hit_pairs": 28,
+    "hit_targets": 25,
+    "status": {
+      "error": 20,
+      "service_lost": 1,
+      "finished": 7
+    }
+  },
+  {
+    "group": "all",
+    "k": 4,
+    "policy": "goal",
+    "cases": 2838,
+    "positive": 636,
+    "exposed": 1785,
+    "slots": 5542,
+    "hit_pairs": 125,
+    "hit_targets": 61,
+    "status": {
+      "error": 88,
+      "finished": 34,
+      "service_lost": 1,
+      "partial": 2
+    }
+  },
+  {
+    "group": "high",
+    "k": 1,
+    "policy": "target",
+    "cases": 1448,
+    "positive": 301,
+    "exposed": 1431,
+    "slots": 1431,
+    "hit_pairs": 1,
+    "hit_targets": 1,
+    "status": {
+      "error": 1
+    }
+  },
+  {
+    "group": "high",
+    "k": 1,
+    "policy": "goal",
+    "cases": 1448,
+    "positive": 301,
+    "exposed": 865,
+    "slots": 865,
+    "hit_pairs": 34,
+    "hit_targets": 15,
+    "status": {
+      "error": 27,
+      "finished": 7
+    }
+  },
+  {
+    "group": "high",
+    "k": 4,
+    "policy": "target",
+    "cases": 1448,
+    "positive": 301,
+    "exposed": 1431,
+    "slots": 4582,
+    "hit_pairs": 2,
+    "hit_targets": 2,
+    "status": {
+      "error": 2
+    }
+  },
+  {
+    "group": "high",
+    "k": 4,
+    "policy": "goal",
+    "cases": 1448,
+    "positive": 301,
+    "exposed": 865,
+    "slots": 2592,
+    "hit_pairs": 53,
+    "hit_targets": 16,
+    "status": {
+      "error": 37,
+      "finished": 16
+    }
+  },
+  {
+    "group": "core",
+    "k": 1,
+    "policy": "target",
+    "cases": 868,
+    "positive": 182,
+    "exposed": 868,
+    "slots": 868,
+    "hit_pairs": 1,
+    "hit_targets": 1,
+    "status": {
+      "error": 1
+    }
+  },
+  {
+    "group": "core",
+    "k": 1,
+    "policy": "goal",
+    "cases": 868,
+    "positive": 182,
+    "exposed": 535,
+    "slots": 535,
+    "hit_pairs": 22,
+    "hit_targets": 7,
+    "status": {
+      "error": 18,
+      "finished": 4
+    }
+  },
+  {
+    "group": "core",
+    "k": 4,
+    "policy": "target",
+    "cases": 868,
+    "positive": 182,
+    "exposed": 868,
+    "slots": 2848,
+    "hit_pairs": 1,
+    "hit_targets": 1,
+    "status": {
+      "error": 1
+    }
+  },
+  {
+    "group": "core",
+    "k": 4,
+    "policy": "goal",
+    "cases": 868,
+    "positive": 182,
+    "exposed": 535,
+    "slots": 1613,
+    "hit_pairs": 32,
+    "hit_targets": 8,
+    "status": {
+      "error": 22,
+      "finished": 10
+    }
+  }
+]

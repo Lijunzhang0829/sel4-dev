@@ -1,0 +1,175 @@
+{
+  "all": {
+    "complete_attempt_targets": 95,
+    "earlier_import": 179,
+    "edges": 703,
+    "exposure_any_before_submit": 244,
+    "find_any_before_submit": 108,
+    "handoff_any_before_submit": 158,
+    "matched_channels": {
+      "library_read": 18,
+      "library_read+retrieved": 6,
+      "library_read+retrieved+worker_handoff": 1,
+      "library_read+worker_handoff": 1,
+      "retrieved": 40,
+      "retrieved+worker_handoff": 24,
+      "worker_handoff": 93
+    },
+    "named_aux_find_match": 21,
+    "named_aux_in_target": 344,
+    "read_any_before_submit": 27,
+    "scopes": {
+      "different_attempt": 94,
+      "no_attempt": 12,
+      "other_name": 19,
+      "other_target": 109,
+      "same_attempt": 77,
+      "unclaimed": 214,
+      "unseen": 178
+    },
+    "targets": 249,
+    "trace_flags": {
+      "handoff_only": 93,
+      "hit_and_name": 70,
+      "hit_aux_and_name": 19,
+      "multi_target_handoff_only": 74,
+      "unnamed_handoff_only": 93
+    },
+    "traced": 183,
+    "traced_targets": 100
+  },
+  "by_channel": {
+    "different_attempt": {
+      "channels": {
+        "library_read": 19,
+        "retrieved": 44,
+        "worker_handoff": 44
+      },
+      "explicit_name": 45,
+      "name_in_final": 87
+    },
+    "no_attempt": {
+      "channels": {
+        "worker_handoff": 12
+      },
+      "explicit_name": 0,
+      "name_in_final": 11
+    },
+    "same_attempt": {
+      "channels": {
+        "library_read": 7,
+        "retrieved": 14,
+        "worker_handoff": 60
+      },
+      "explicit_name": 14,
+      "name_in_final": 74
+    }
+  },
+  "by_kind": {
+    "contract": {
+      "complete_attempt_targets": 83,
+      "earlier_import": 120,
+      "edges": 458,
+      "exposure_any_before_submit": 179,
+      "find_any_before_submit": 93,
+      "handoff_any_before_submit": 121,
+      "matched_channels": {
+        "retrieved": 40,
+        "retrieved+worker_handoff": 24,
+        "worker_handoff": 93
+      },
+      "named_aux_find_match": 13,
+      "named_aux_in_target": 194,
+      "read_any_before_submit": 0,
+      "scopes": {
+        "different_attempt": 75,
+        "no_attempt": 12,
+        "other_name": 19,
+        "other_target": 106,
+        "same_attempt": 70,
+        "unseen": 176
+      },
+      "targets": 154,
+      "trace_flags": {
+        "handoff_only": 93,
+        "hit_and_name": 63,
+        "hit_aux_and_name": 12,
+        "multi_target_handoff_only": 74,
+        "unnamed_handoff_only": 93
+      },
+      "traced": 157,
+      "traced_targets": 88
+    },
+    "published": {
+      "complete_attempt_targets": 21,
+      "earlier_import": 13,
+      "edges": 31,
+      "exposure_any_before_submit": 26,
+      "find_any_before_submit": 8,
+      "handoff_any_before_submit": 4,
+      "matched_channels": {
+        "library_read": 18,
+        "library_read+retrieved": 6,
+        "library_read+retrieved+worker_handoff": 1,
+        "library_read+worker_handoff": 1
+      },
+      "named_aux_find_match": 7,
+      "named_aux_in_target": 31,
+      "read_any_before_submit": 26,
+      "scopes": {
+        "different_attempt": 19,
+        "other_target": 3,
+        "same_attempt": 7,
+        "unseen": 2
+      },
+      "targets": 25,
+      "trace_flags": {
+        "handoff_only": 0,
+        "hit_and_name": 7,
+        "hit_aux_and_name": 7,
+        "multi_target_handoff_only": 0,
+        "unnamed_handoff_only": 0
+      },
+      "traced": 26,
+      "traced_targets": 21
+    }
+  },
+  "claimed": {
+    "complete_attempt_targets": 95,
+    "earlier_import": 133,
+    "edges": 489,
+    "exposure_any_before_submit": 205,
+    "find_any_before_submit": 101,
+    "handoff_any_before_submit": 125,
+    "matched_channels": {
+      "library_read": 18,
+      "library_read+retrieved": 6,
+      "library_read+retrieved+worker_handoff": 1,
+      "library_read+worker_handoff": 1,
+      "retrieved": 40,
+      "retrieved+worker_handoff": 24,
+      "worker_handoff": 93
+    },
+    "named_aux_find_match": 20,
+    "named_aux_in_target": 225,
+    "read_any_before_submit": 26,
+    "scopes": {
+      "different_attempt": 94,
+      "no_attempt": 12,
+      "other_name": 19,
+      "other_target": 109,
+      "same_attempt": 77,
+      "unseen": 178
+    },
+    "targets": 161,
+    "trace_flags": {
+      "handoff_only": 93,
+      "hit_and_name": 70,
+      "hit_aux_and_name": 19,
+      "multi_target_handoff_only": 74,
+      "unnamed_handoff_only": 93
+    },
+    "traced": 183,
+    "traced_targets": 100
+  }
+}

@@ -1,0 +1,208 @@
+target,provider,name,other,alternative,relation,unique,newer,both_cited,availability_before_first,high,core,other_depends_on_source,sample
+c0002,c0251,main_seq,c0181,main_seq2,mutual,1,1,0,1,0,0,0,apply (rule main_seq[OF beta_find_inv])
+c0006,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,c0132,cs_slot_inv,mutual,1,0,0,1,0,0,0,by (wpsimp wp: delta_lookupSlot_inv delta_getSlotCap_inv)
+c0036,Library_a69ca6ea19a3062ff2ee44002f374e9f3ec34621a7270b46660d3f65015242b2,main_mop,c0190,gamma_machine,mutual,1,1,0,,0,0,0,apply (rule corres_split_eqr[OF main_mop[OF no_fail_getActiveIRQ] _ alpha_irq_awp alpha_irq_wp])
+c0051,c0259,beta_getcte_inv,c0113,bt_buf_get,mutual,1,1,0,0,0,0,0,beta_inv_wp[OF beta_getcte_inv] beta_inv_wp[OF beta_load_ct])
+c0051,c0259,beta_lookup_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_lookupSlot_inv,mutual,1,0,0,1,0,0,0,apply (wpsimp wp: beta_slot_inv beta_invE_wp[OF beta_lookup_inv] beta_invE_wp[OF beta_lookup_target_inv]
+c0051,c0259,beta_slot_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,mutual,1,0,0,1,0,0,0,apply (wpsimp wp: beta_slot_inv beta_invE_wp[OF beta_lookup_inv] beta_invE_wp[OF beta_lookup_target_inv]
+c0051,c0259,beta_slot_inv,c0132,cs_slot_inv,mutual,1,0,0,1,0,0,0,apply (wpsimp wp: beta_slot_inv beta_invE_wp[OF beta_lookup_inv] beta_invE_wp[OF beta_lookup_target_inv]
+c0061,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,,1,1,0,"gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)] gamma_bind[where f=""stateAssert ksReadyQueues_asrt []"", OF gamma_sassert[OF a]] return_def)"
+c0061,c0003,gamma_bind,c0084,main_run,mutual,1,0,0,,1,1,0,"gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)] gamma_bind[where f=""stateAssert ksReadyQueues_asrt []"", OF gamma_sassert[OF a]] return_def)"
+c0061,c0003,gamma_bind,c0085,beta_brun,specialization,1,1,0,,1,1,0,"gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)] gamma_bind[where f=""stateAssert ksReadyQueues_asrt []"", OF gamma_sassert[OF a]] return_def)"
+c0061,c0003,gamma_bind,c0249,alpha_asid_exec,mutual,1,1,1,,1,1,0,"gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)] gamma_bind[where f=""stateAssert ksReadyQueues_asrt []"", OF gamma_sassert[OF a]] return_def)"
+c0061,c0007,alpha_sched_assert,c0130,alpha_choose_assert,mutual,1,1,0,,1,1,1,note a = alpha_sched_assert[OF sr]
+c0061,c0160,alpha_find_assert,c0181,main_ass_wp,mutual,1,0,0,,1,1,0,by (wpsimp wp: main_load_wp alpha_find_assert)
+c0061,c0185,beta_slot_eq,c0088,main_slot,mutual,1,1,0,,1,1,0,apply (simp add: unmap_page_table_def unmapPageTable_def beta_slot_eq fun_app_def)
+c0061,c0249,alpha_asid_exec,c0003,gamma_bind,mutual,1,0,1,,1,1,0,"alpha_asid_exec[where f=""get_asid_pool p"",OF g(1)]"
+c0061,c0249,alpha_asid_exec,c0007,alpha_sequential,specialization,1,0,0,,1,1,0,"alpha_asid_exec[where f=""get_asid_pool p"",OF g(1)]"
+c0061,c0249,alpha_asid_exec,c0084,main_run,mutual,1,0,0,,1,1,0,"alpha_asid_exec[where f=""get_asid_pool p"",OF g(1)]"
+c0061,c0249,alpha_asid_exec,c0085,beta_brun,specialization,1,0,0,,1,1,0,"alpha_asid_exec[where f=""get_asid_pool p"",OF g(1)]"
+c0061,c0249,alpha_table,c0112,beta_tab_eq,mutual,1,0,0,,1,1,0,"note eq = alpha_table[OF sr, where a=asid]"
+c0061,c0268,gf_get_ep,c0138,csc_epget,mutual,1,0,0,,1,1,0,"by (wpsimp simp: cancelAllIPC_def wp: gf_assert bz_loop bz_resched bz_set_ep hoare_strengthen_post[OF gf_get_ep, where P=""main_sched""])"
+c0061,c0268,gf_get_ntfn,c0138,csc_ntget,mutual,1,0,0,,1,1,0,"by (wpsimp simp: cancelAllSignals_def wp: gf_assert bz_loop bz_resched bz_set_ntfn hoare_strengthen_post[OF gf_get_ntfn, where P=""main_sched""])"
+c0061,c0275,delta_read_ntfn_inv,c0138,csc_ntget,specialization,1,1,0,,1,1,0,apply (rule delta_read_ntfn_inv)
+c0061,c0275,delta_read_ntfn_inv,c0268,gf_get_ntfn,specialization,1,1,1,,1,1,1,apply (rule delta_read_ntfn_inv)
+c0068,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_lookupSlot_inv,c0259,beta_lookup_inv,mutual,1,1,0,,1,1,1,apply (rule alpha_ro_bind[OF alpha_ro_wp[OF delta_lookupSlot_inv]])
+c0068,c0006,gamma_load_wp,c0057,delta_lwu_inv,mutual,1,0,0,,1,1,0,subgoal by (cases b; cases mi; simp add: getExtraCPtrs_def CPtr_def; wp mapM_wp_inv gamma_load_wp)
+c0068,c0006,gamma_load_wp,c0147,csi_load,mutual,1,1,0,,1,1,0,subgoal by (cases b; cases mi; simp add: getExtraCPtrs_def CPtr_def; wp mapM_wp_inv gamma_load_wp)
+c0068,c0021,bc_unique,c0092,gamma_cap_function,mutual,1,1,0,,1,1,0,"by (rule bc_unique[OF bc_master[OF a, unfolded gcn_master[OF w]] bc_master[OF b]])"
+c0068,c0078,beta_map_get,c0009,gamma_regs,mutual,1,0,0,,1,1,0,"show ?thesis using h by (simp add: alpha_asUser_read[where f=""mapM getRegister TCB_H.msgRegisters"", OF k beta_map_get] return_def)"
+c0068,c0132,cs_slot_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,mutual,1,1,0,,1,1,1,"by (cases ""d=0""; simp only: if_True if_False if_not_P if_P; (rule alpha_ro_ret | rule alpha_ro_bind[OF alpha_ro_wp[OF cs_lsfco_inv]] | rule alpha_ro_lift[OF cs_slot_inv] | simp)+)"
+c0068,c0132,cs_slot_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,mutual,1,1,0,,1,1,0,"by (cases ""d=0""; simp only: if_True if_False if_not_P if_P; (rule alpha_ro_ret | rule alpha_ro_bind[OF alpha_ro_wp[OF cs_lsfco_inv]] | rule alpha_ro_lift[OF cs_slot_inv] | simp)+)"
+c0068,c0132,cs_slot_inv,c0160,alpha_getSlot_inv,mutual,1,1,0,,1,1,0,"by (cases ""d=0""; simp only: if_True if_False if_not_P if_P; (rule alpha_ro_ret | rule alpha_ro_bind[OF alpha_ro_wp[OF cs_lsfco_inv]] | rule alpha_ro_lift[OF cs_slot_inv] | simp)+)"
+c0068,c0132,cs_slot_inv,c0259,beta_slot_inv,mutual,1,1,0,,1,1,1,"by (cases ""d=0""; simp only: if_True if_False if_not_P if_P; (rule alpha_ro_ret | rule alpha_ro_bind[OF alpha_ro_wp[OF cs_lsfco_inv]] | rule alpha_ro_lift[OF cs_slot_inv] | simp)+)"
+c0068,c0138,csc_lookup,Library_af11e493cc6be73dae6978cfe1cf95e410944be0bd237bcd62b82fa502cdf02b,gamma_before,specialization,1,0,0,,1,1,0,"by (drule csc_lookup, simp)"
+c0068,c0138,csc_lookup,c0061,cst_lookup,specialization,1,1,0,,1,1,1,"by (drule csc_lookup, simp)"
+c0068,c0138,csc_ntget,c0268,gf_get_ntfn,mutual,1,1,0,,1,1,0,by (wp csa_prio csa_tg_all csc_ntget | wpc | simp add: alpha_tc_extra_def)+
+c0068,c0142,cs_getCTE_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_cte,mutual,1,1,0,,1,1,1,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,main_rev_cte,mutual,0,1,0,,1,1,1,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0061,bvq_cte,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0061,cst_get,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0079,delta_pg_getCTE_inv,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0113,bt_buf_get,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0138,alpha_get_cte_wp,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0197,delta_getCTE_inv,mutual,1,1,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_getCTE_inv,c0259,beta_getcte_inv,mutual,1,0,0,,1,1,0,"by (wp cs_getCTE_inv | wpc | (rule hoare_strengthen_post[OF cs_getCTE_inv, where P=P], simp)"
+c0068,c0142,cs_locate_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_locateSlotCap_inv,mutual,1,0,0,,1,1,0,by (induct xs; simp add: mapM_Nil mapM_Cons; (wp cs_locate_inv | assumption | simp | blast)+)
+c0068,c0142,cs_locate_inv,c0259,beta_locate_inv,mutual,1,0,0,,1,1,0,by (induct xs; simp add: mapM_Nil mapM_Cons; (wp cs_locate_inv | assumption | simp | blast)+)
+c0068,c0142,cs_lsfco_inv,c0049,delta_lsfco_inv,mutual,1,0,0,,1,1,0,apply (rule alpha_ro_bind[OF alpha_ro_wp[OF cs_lsfco_inv]])
+c0068,c0177,gs_ep_at,c0135,gamma_ep_at,mutual,1,0,0,,1,1,0,using i apply (auto intro: gs_ep_at[OF sr])
+c0069,c0160,alpha_find_assert,c0181,main_ass_wp,mutual,1,0,0,,0,0,0,"apply (unfold invalidateASIDEntry_def invalidateASID_def invalidateHWASIDEntry_def, wp main_load_wp alpha_find_assert)"
+c0069,c0249,alpha_asid_exec,c0084,main_run,mutual,1,0,0,,0,0,0,"alpha_asid_exec[where f=""get_asid_pool ptr"",OF r(1)]"
+c0069,c0249,alpha_table,c0112,beta_tab_eq,mutual,1,0,0,,0,0,0,"note eq = alpha_table[OF sr, where a=base]"
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_bind,c0181,main_seq2,mutual,1,0,0,0,1,1,0,by (intro bax_bind bax_if bax_get bkw_cap bvq_cte bax_ret)
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_bind,c0251,main_seq,mutual,1,0,0,0,1,1,0,by (intro bax_bind bax_if bax_get bkw_cap bvq_cte bax_ret)
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,mutual,1,0,0,,1,1,0,apply (intro bax_bind bax_get bax_slot bkw_del)
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,c0132,cs_slot_inv,mutual,1,0,1,,1,1,0,apply (intro bax_bind bax_get bax_slot bkw_del)
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,c0160,alpha_getSlot_inv,mutual,1,0,0,,1,1,0,apply (intro bax_bind bax_get bax_slot bkw_del)
+c0080,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,c0259,beta_slot_inv,mutual,1,0,0,,1,1,0,apply (intro bax_bind bax_get bax_slot bkw_del)
+c0080,Library_a69ca6ea19a3062ff2ee44002f374e9f3ec34621a7270b46660d3f65015242b2,main_mop,c0190,gamma_machine,mutual,1,1,0,,1,1,0,apply (rule corres_guard_imp[OF corres_rel_imp[OF main_mop[OF alpha_irq_nf(4)]]]; simp)
+c0080,c0003,gamma_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,1,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,1,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0033,br_bind,specialization,1,1,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0084,main_run,mutual,1,0,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0085,beta_brun,specialization,1,1,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0121,d121_bind,specialization,1,1,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0168,alpha_irq_bind,mutual,1,1,1,,1,1,1,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0195,alpha_caller_bind,mutual,1,1,0,,1,1,1,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0240,alpha_exec_tc,mutual,1,1,1,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0003,gamma_bind,c0249,alpha_asid_exec,mutual,1,1,0,,1,1,0,"note g = gamma_bind[where f=""get_notification ep"", OF delta_get_ntfn[OF k(1)]]"
+c0080,c0006,gamma_load_wp,c0057,delta_lwu_inv,mutual,1,0,0,,1,1,0,by (wpsimp simp: getMRs_def wp: ai_cd_as mapM_wp_inv gamma_load_wp)
+c0080,c0006,gamma_load_wp,c0147,csi_load,mutual,1,1,0,,1,1,0,by (wpsimp simp: getMRs_def wp: ai_cd_as mapM_wp_inv gamma_load_wp)
+c0080,c0007,alpha_sched_assert,c0130,alpha_choose_assert,mutual,1,1,0,1,1,1,1,show ?thesis using n m main_back_rel[OF _ _ alpha_sched_assert[OF sr]]
+c0080,c0007,alpha_sequential,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,mutual,1,1,0,,1,1,1,"fun_app_def exec_gets cs alpha_sequential[where m=""get_thread_state ?ct"",OF u(1)]"
+c0080,c0007,alpha_sequential,c0033,br_bind,mutual,1,1,0,,1,1,0,"fun_app_def exec_gets cs alpha_sequential[where m=""get_thread_state ?ct"",OF u(1)]"
+c0080,c0007,alpha_sequential,c0085,beta_brun,mutual,1,1,0,,1,1,0,"fun_app_def exec_gets cs alpha_sequential[where m=""get_thread_state ?ct"",OF u(1)]"
+c0080,c0007,alpha_sequential,c0121,d121_bind,mutual,1,1,0,,1,1,1,"fun_app_def exec_gets cs alpha_sequential[where m=""get_thread_state ?ct"",OF u(1)]"
+c0080,c0061,bv_getted,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvr_getted,mutual,1,1,0,,1,1,1,"by (wpsimp simp: cancelAllIPC_def wp: bvq_assert bkw_loop bkw_resched bkw_write(1) hoare_strengthen_post[OF bv_getted(2), where P=""main_I""])"
+c0080,c0061,bv_tread,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,gi_tget,mutual,1,0,0,1,1,1,0,"apply (rule bax_bind, rule bv_tread)"
+c0080,c0061,bv_tread,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvr_tread,mutual,1,1,0,0,1,1,1,"apply (rule bax_bind, rule bv_tread)"
+c0080,c0061,bv_tread,c0068,csa_tg,mutual,1,1,1,0,1,1,1,"apply (rule bax_bind, rule bv_tread)"
+c0080,c0061,bv_tread,c0268,gf_tget,mutual,1,0,0,1,1,1,0,"apply (rule bax_bind, rule bv_tread)"
+c0080,c0061,bvq_assert,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_assert,mutual,1,1,0,,1,1,1,"by (wpsimp simp: cancelAllIPC_def wp: bvq_assert bkw_loop bkw_resched bkw_write(1) hoare_strengthen_post[OF bv_getted(2), where P=""main_I""])"
+c0080,c0061,bvq_assert,c0268,gf_assert,mutual,1,0,0,,1,1,0,"by (wpsimp simp: cancelAllIPC_def wp: bvq_assert bkw_loop bkw_resched bkw_write(1) hoare_strengthen_post[OF bv_getted(2), where P=""main_I""])"
+c0080,c0061,bvq_cte,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_cte,mutual,1,1,0,0,1,1,1,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,main_rev_cte,mutual,0,1,0,0,1,1,1,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0061,cst_get,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0079,delta_pg_getCTE_inv,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0113,bt_buf_get,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0138,alpha_get_cte_wp,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0142,cs_getCTE_inv,mutual,1,0,1,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0197,delta_getCTE_inv,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_cte,c0259,beta_getcte_inv,mutual,1,0,0,1,1,1,0,by (wpsimp simp: updateCap_def updateMDB_def Let_def wp: bvq_cte bkw_cte)+
+c0080,c0061,bvq_final_read,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_final_read,mutual,1,1,0,,1,1,1,by (wpsimp wp: bvq_cte bvq_final_read bkw_empty hoare_strengthen_post[OF bkw_final])
+c0080,c0061,bvq_final_read,c0068,csa_final,mutual,1,1,0,,1,1,1,by (wpsimp wp: bvq_cte bvq_final_read bkw_empty hoare_strengthen_post[OF bkw_final])
+c0080,c0061,bvq_runnable,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_runnable,mutual,1,1,0,,1,1,1,by (wpsimp simp: setThreadState_def getCurThread_def getSchedulerAction_def wp: bkw_resched bvq_runnable bkw_twrite)
+c0080,c0061,bvq_runnable,c0268,gf_runnable,mutual,1,0,0,,1,1,0,by (wpsimp simp: setThreadState_def getCurThread_def getSchedulerAction_def wp: bkw_resched bvq_runnable bkw_twrite)
+c0080,c0068,alpha_no_base,c0061,az_no_base,mutual,1,0,0,0,1,1,0,"have n: ""no_0_obj' w"" by (rule alpha_zeroD[OF sr invs_psp_aligned[OF i]], simp add: alpha_zero_def obj_at_def alpha_no_base[OF i])"
+c0080,c0068,alpha_no_base,c0167,gj_no_base,mutual,1,0,0,0,1,1,0,"have n: ""no_0_obj' w"" by (rule alpha_zeroD[OF sr invs_psp_aligned[OF i]], simp add: alpha_zero_def obj_at_def alpha_no_base[OF i])"
+c0080,c0068,alpha_no_children,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_ensure,mutual,1,0,0,,1,1,0,apply (all \<open>(solves \<open>intro alpha_read_rules alpha_read_wp[OF alpha_no_children]\<close>)?\<close>)
+c0080,c0068,alpha_no_children,c0076,cs_enc_inv,mutual,1,0,0,,1,1,0,apply (all \<open>(solves \<open>intro alpha_read_rules alpha_read_wp[OF alpha_no_children]\<close>)?\<close>)
+c0080,c0068,csa_ipc,c0271,cs_bcheck,mutual,1,0,0,,1,1,0,by (wp ai_read_E_wp[OF ai_derive] csa_ipc | wpc | simp)+
+c0080,c0068,csa_tg,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,gi_tget,mutual,1,0,0,,1,1,0,apply (rule alpha_read_bind[OF alpha_read_wp[OF csa_tg]])
+c0080,c0068,csa_tg,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvr_tread,mutual,1,0,0,,1,1,0,apply (rule alpha_read_bind[OF alpha_read_wp[OF csa_tg]])
+c0080,c0068,csa_tg,c0061,bv_tread,mutual,1,0,1,,1,1,0,apply (rule alpha_read_bind[OF alpha_read_wp[OF csa_tg]])
+c0080,c0068,csa_tg,c0268,gf_tget,mutual,1,0,0,,1,1,0,apply (rule alpha_read_bind[OF alpha_read_wp[OF csa_tg]])
+c0080,c0132,cs_slot_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bax_slot,mutual,1,1,1,,1,1,1,apply (intro ai_rules alpha_read_wp[OF main_ud_map] alpha_read_wp[OF main_ud_slots] alpha_read_wp[OF main_ud_reset] alpha_read_wp[OF cs_slot_inv])
+c0080,c0132,cs_slot_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,mutual,1,1,0,,1,1,0,apply (intro ai_rules alpha_read_wp[OF main_ud_map] alpha_read_wp[OF main_ud_slots] alpha_read_wp[OF main_ud_reset] alpha_read_wp[OF cs_slot_inv])
+c0080,c0132,cs_slot_inv,c0160,alpha_getSlot_inv,mutual,1,1,0,,1,1,0,apply (intro ai_rules alpha_read_wp[OF main_ud_map] alpha_read_wp[OF main_ud_slots] alpha_read_wp[OF main_ud_reset] alpha_read_wp[OF cs_slot_inv])
+c0080,c0132,cs_slot_inv,c0259,beta_slot_inv,mutual,1,1,0,,1,1,1,apply (intro ai_rules alpha_read_wp[OF main_ud_map] alpha_read_wp[OF main_ud_slots] alpha_read_wp[OF main_ud_reset] alpha_read_wp[OF cs_slot_inv])
+c0080,c0142,cs_getCTE_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,bvrq_cte,mutual,1,1,0,,1,1,1,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,Library_7a0cf4c3c99dabca0742303d31bbf898dd79dd0cfe1bade772dbabeee4384b5b,main_rev_cte,mutual,0,1,0,,1,1,1,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0061,bvq_cte,mutual,1,1,1,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0061,cst_get,mutual,1,1,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0079,delta_pg_getCTE_inv,mutual,1,1,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0113,bt_buf_get,mutual,1,1,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0138,alpha_get_cte_wp,mutual,1,1,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0197,delta_getCTE_inv,mutual,1,1,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_getCTE_inv,c0259,beta_getcte_inv,mutual,1,0,0,,1,1,0,by (wpsimp simp: getSlotCap_def wp: cs_getCTE_inv)
+c0080,c0142,cs_lsfco_inv,c0049,delta_lsfco_inv,mutual,1,0,0,,1,1,0,apply (intro bk_catch bk_bindE bk_lift bk_ret bk_rethrow bk_cap cs_getCTE_inv cs_lsfco_inv)
+c0080,c0142,cs_resolve_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_rab_inv,mutual,1,0,0,,1,1,0,apply (intro bk_bindE bk_lift bk_ret bk_slot_t bk_slot cs_resolve_inv)
+c0080,c0168,alpha_irq_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,1,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0003,gamma_bind,mutual,1,0,1,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0007,alpha_sequential,specialization,1,0,1,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0033,br_bind,specialization,1,0,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0084,main_run,mutual,1,0,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0085,beta_brun,specialization,1,0,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0121,d121_bind,specialization,1,1,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0195,alpha_caller_bind,mutual,1,1,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0240,alpha_exec_tc,mutual,1,0,1,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_bind,c0249,alpha_asid_exec,mutual,1,0,0,,1,1,0,"by (simp add: getSlotCap_def alpha_irq_bind[where f=""getCTE (cte_map ?p)"", OF rd])"
+c0080,c0168,alpha_irq_slot,c0014,delta_irq_slot,mutual,1,1,0,,1,1,0,"note h = alpha_irq_bind[where f=""getIRQSlot i"", OF alpha_irq_slot[OF sr]]"
+c0080,c0240,alpha_exec_tc,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,1,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0003,gamma_bind,mutual,1,0,1,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0007,alpha_sequential,specialization,1,0,1,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0033,br_bind,specialization,1,1,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0084,main_run,mutual,1,0,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0085,beta_brun,specialization,1,0,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0121,d121_bind,specialization,1,1,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0168,alpha_irq_bind,mutual,1,1,1,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0195,alpha_caller_bind,mutual,1,1,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0080,c0240,alpha_exec_tc,c0249,alpha_asid_exec,mutual,1,1,0,,1,1,0,"alpha_exec_tc[where f=""get_thread_state ?t"",OF ga] alpha_exec_tc[where f=""getThreadState ?t"",OF gc])"
+c0083,c0211,main_kcut,Library_ceadec00c63c6a694d4b3b8611c7afe17e2f2f5bc06f6dbdeed9273ea61733b9,main_dcut,mutual,1,1,0,1,1,1,0,"obtain y ko R where k: ""kheap s y = Some ko"" ""(x,R)\<in>obj_relation_cuts ko y"" by (rule main_kcut[OF ps Some]; blast)"
+c0092,c0006,gamma_load_wp,c0057,delta_lwu_inv,mutual,1,0,0,1,0,0,0,by (induct_tac xs; simp only: mapM_Nil mapM_Cons o_apply liftM_def; wpsimp wp: gamma_load_wp)
+c0092,c0006,gamma_load_wp,c0147,csi_load,mutual,1,1,0,1,0,0,0,by (induct_tac xs; simp only: mapM_Nil mapM_Cons o_apply liftM_def; wpsimp wp: gamma_load_wp)
+c0094,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,1,0,0,0,"by (simp add: cancel_ipc_def cancelIPC_def Let_def gamma_bind[where f=""get_thread_state t"", OF f]"
+c0099,c0251,main_seq,c0181,main_seq2,mutual,1,1,0,1,0,0,0,apply (rule main_seq[OF alpha_getSlot_inv])
+c0120,c0021,bc_unique,c0092,gamma_cap_function,mutual,1,1,0,1,1,1,0,"have eq: ""capMasterCap a'=capMasterCap c'"" by (rule bc_unique[OF bc_master[OF aa] bc_master[OF cc,unfolded mac]])"
+c0121,Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d,beta_set_cte,Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464,main_new_cte,mutual,1,0,0,1,1,1,0,"have T: ""setCTE p b s=return () ?t"" by (rule beta_set_cte[OF cte ac])"
+c0121,c0211,main_kcut,Library_ceadec00c63c6a694d4b3b8611c7afe17e2f2f5bc06f6dbdeed9273ea61733b9,main_dcut,mutual,1,1,0,,1,1,0,by (rule main_kcut[OF ps k])
+c0135,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,1,1,0,0,"gamma_bind[where f=""get_endpoint epptr"", OF k(3)] gamma_bind[where f=""getEndpoint epptr"", OF k(4)] gamma_bind[where f=""stateAssert ksReadyQueues_asrt []"", OF gamma_sassert[OF a]] return_def)"
+c0138,Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464,main_set_cte,Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d,beta_set_raw,mutual,1,1,0,,1,0,0,apply (rule main_set_cte[OF v a])
+c0140,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,1,0,0,0,"epQueue_def epQueue_update_def gamma_bind[where f=""get_endpoint epPtr"", OF k(3)] gamma_bind[where f=""getEndpoint epPtr"", OF k(4)] z SendEP assert_def)"
+c0149,c0195,alpha_caller_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0149,c0195,alpha_caller_bind,c0003,gamma_bind,mutual,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0149,c0195,alpha_caller_bind,c0007,alpha_sequential,specialization,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0149,c0195,alpha_caller_bind,c0033,br_bind,specialization,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0149,c0195,alpha_caller_bind,c0084,main_run,mutual,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0149,c0195,alpha_caller_bind,c0085,beta_brun,specialization,1,0,0,1,1,1,0,"by (simp add: getSlotCap_def alpha_caller_bind[where f=""getCTE (cte_map ?p)"", OF re])"
+c0160,c0251,main_seq,c0181,main_seq2,mutual,1,1,0,1,0,0,0,apply (rule main_seq[OF beta_find_inv])
+c0167,c0003,gamma_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,1,0,1,1,0,0,"by (simp add: do_reply_transfer_def gamma_bind[where f=""get_thread_state r"", OF readA(1)]"
+c0167,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,1,1,0,0,"by (simp add: do_reply_transfer_def gamma_bind[where f=""get_thread_state r"", OF readA(1)]"
+c0167,c0003,gamma_bind,c0033,br_bind,specialization,1,1,0,1,1,0,0,"by (simp add: do_reply_transfer_def gamma_bind[where f=""get_thread_state r"", OF readA(1)]"
+c0167,c0003,gamma_bind,c0084,main_run,mutual,1,0,0,1,1,0,0,"by (simp add: do_reply_transfer_def gamma_bind[where f=""get_thread_state r"", OF readA(1)]"
+c0167,c0003,gamma_bind,c0085,beta_brun,specialization,1,1,1,1,1,0,0,"by (simp add: do_reply_transfer_def gamma_bind[where f=""get_thread_state r"", OF readA(1)]"
+c0167,c0006,gamma_load_wp,c0057,delta_lwu_inv,mutual,1,0,0,1,1,0,0,by (wpsimp simp: getMRs_def wp: mapM_wp_inv gamma_load_wp gi_as_ok)
+c0167,c0006,gamma_load_wp,c0147,csi_load,mutual,1,1,0,1,1,0,0,by (wpsimp simp: getMRs_def wp: mapM_wp_inv gamma_load_wp gi_as_ok)
+c0167,c0085,beta_brun,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,mutual,1,1,0,,1,0,1,"apply (simp only: cteDeleteOne_def beta_brun[where f=""getCTE p"", OF rd])"
+c0167,c0085,beta_brun,c0007,alpha_sequential,mutual,1,0,0,,1,0,0,"apply (simp only: cteDeleteOne_def beta_brun[where f=""getCTE p"", OF rd])"
+c0167,c0085,beta_brun,c0033,br_bind,mutual,1,1,0,,1,0,1,"apply (simp only: cteDeleteOne_def beta_brun[where f=""getCTE p"", OF rd])"
+c0177,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0177,c0003,gamma_bind,c0033,br_bind,specialization,1,1,0,,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0177,c0003,gamma_bind,c0084,main_run,mutual,1,0,0,,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0177,c0003,gamma_bind,c0085,beta_brun,specialization,1,1,0,,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0180,c0007,alpha_sched_assert,c0130,alpha_choose_assert,mutual,1,1,1,1,1,0,1,"note C = alpha_enqueue_run[OF alpha_sched_assert[OF sr] k(2,4,5) alpha_runnable[OF k(2,4,5,3) rw]]"
+c0180,c0130,alpha_choose_assert,c0007,alpha_sched_assert,mutual,1,0,1,1,1,0,0,note cr = alpha_choose_cr[OF alpha_choose_assert[OF sr] r dm]
+c0249,c0160,alpha_find_assert,c0181,main_ass_wp,mutual,1,0,0,1,0,0,0,apply (wpsimp wp: main_load_wp alpha_find_assert)
+c0261,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,c0132,cs_slot_inv,mutual,1,0,0,1,1,0,0,apply (wp delta_lookupSlot_inv delta_getSlotCap_inv | wpc | simp add: lift_def throwError_def)+
+c0261,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,c0259,beta_slot_inv,mutual,1,1,0,1,1,0,1,apply (wp delta_lookupSlot_inv delta_getSlotCap_inv | wpc | simp add: lift_def throwError_def)+
+c0261,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_lookupSlot_inv,c0259,beta_lookup_inv,mutual,1,1,0,1,1,0,1,apply (wp delta_lookupSlot_inv delta_getSlotCap_inv | wpc | simp add: lift_def throwError_def)+
+c0268,c0085,beta_brun,c0007,alpha_sequential,mutual,1,0,0,1,0,0,0,"by (simp add: gf_delete unless_def when_def beta_brun[where f=""getCTE p"", OF beta_ctes_read[OF e ac]]"
+c0274,c0033,br_bind,c0007,alpha_sequential,mutual,1,0,0,1,0,0,0,"by (cases ""sender_is_call d""; cases ""sender_can_grant d""; cases ""sender_can_grant_reply d""; simp add: br_bind[where f=""get_thread_state t"", OF a] br_bind[where f=""getThreadState t"", OF b[unfolded z']]"
+c0274,c0033,br_bind,c0085,beta_brun,mutual,1,0,0,1,0,0,0,"by (cases ""sender_is_call d""; cases ""sender_can_grant d""; cases ""sender_can_grant_reply d""; simp add: br_bind[where f=""get_thread_state t"", OF a] br_bind[where f=""getThreadState t"", OF b[unfolded z']]"
+c0283,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,gi_tget,c0268,gf_tget,mutual,1,0,1,1,1,0,0,"apply (wpsimp wp: gi_as_ok gi_mi gi_mrs gamma_fault_wp hoare_strengthen_post[OF gi_tget[where P=""bx_gi_start t r""]])"
+c0283,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,c0132,cs_slot_inv,mutual,1,0,0,1,1,0,0,by (wpsimp wp: delta_lookupSlot_inv delta_getSlotCap_inv)
+c0283,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,c0259,beta_slot_inv,mutual,1,1,1,1,1,0,1,by (wpsimp wp: delta_lookupSlot_inv delta_getSlotCap_inv)
+c0283,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_lookupSlot_inv,c0259,beta_lookup_inv,mutual,1,1,1,1,1,0,1,apply (wp delta_lookupSlot_inv)
+c0283,c0003,gamma_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,specialization,1,1,0,1,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0283,c0003,gamma_bind,c0007,alpha_sequential,specialization,1,0,0,1,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0283,c0003,gamma_bind,c0033,br_bind,specialization,1,1,1,1,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0283,c0003,gamma_bind,c0084,main_run,mutual,1,0,0,1,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0283,c0003,gamma_bind,c0085,beta_brun,specialization,1,1,0,1,1,0,0,"apply (simp only: gamma_bind[where f=""get_endpoint ep"", OF k(3)] gamma_bind[where f=""getEndpoint ep"", OF k(4)])"
+c0283,c0006,gamma_load_map,c0078,beta_readbuf,mutual,1,1,0,1,1,0,0,apply (rule corres_split_eqr[OF gamma_load_map])
+c0283,c0006,gamma_load_wp,c0057,delta_lwu_inv,mutual,1,0,0,1,1,0,0,"apply (rule mapM_wp_inv, rule gamma_load_wp)"
+c0283,c0006,gamma_load_wp,c0147,csi_load,mutual,1,1,1,1,1,0,0,"apply (rule mapM_wp_inv, rule gamma_load_wp)"
+c0283,c0033,br_bind,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,bi_bind,mutual,1,1,0,1,1,0,1,"by (cases ""sender_is_call d""; cases ""sender_can_grant d""; cases ""sender_can_grant_reply d""; simp add: br_bind[where f=""get_thread_state t"", OF a] br_bind[where f=""getThreadState t"", OF b[unfolded z']]"
+c0283,c0033,br_bind,c0007,alpha_sequential,mutual,1,0,0,1,1,0,0,"by (cases ""sender_is_call d""; cases ""sender_can_grant d""; cases ""sender_can_grant_reply d""; simp add: br_bind[where f=""get_thread_state t"", OF a] br_bind[where f=""getThreadState t"", OF b[unfolded z']]"
+c0283,c0033,br_bind,c0085,beta_brun,mutual,1,0,0,1,1,0,0,"by (cases ""sender_is_call d""; cases ""sender_can_grant d""; cases ""sender_can_grant_reply d""; simp add: br_bind[where f=""get_thread_state t"", OF a] br_bind[where f=""getThreadState t"", OF b[unfolded z']]"
+c0283,c0075,bn_get,c0138,csc_ntget,mutual,1,0,0,0,1,0,0,apply (rule bn_get)
+c0283,c0075,bn_get,c0268,gf_get_ntfn,mutual,1,0,0,0,1,0,0,apply (rule bn_get)
+c0283,c0147,csi_load,c0006,gamma_load_wp,mutual,1,0,1,1,1,0,0,by (induct xs; simp only: mapM_Nil mapM_Cons; wpsimp wp: bw_store_c csi_load)
+c0283,c0147,csi_load,c0057,delta_lwu_inv,mutual,1,0,0,1,1,0,0,by (induct xs; simp only: mapM_Nil mapM_Cons; wpsimp wp: bw_store_c csi_load)
+c0283,c0259,beta_lookup_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_lookupSlot_inv,mutual,1,0,1,1,1,0,0,apply (wpsimp wp: beta_lookup_inv beta_slot_inv)
+c0283,c0259,beta_null,c0043,gamma_null,mutual,1,1,0,1,1,0,0,"apply (frule beta_null[where c'=""cteCap _""])"
+c0283,c0259,beta_slot_inv,Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb,delta_getSlotCap_inv,mutual,1,0,1,1,1,0,0,apply (wpsimp wp: beta_lookup_inv beta_slot_inv)
+c0283,c0259,beta_slot_inv,c0132,cs_slot_inv,mutual,1,0,0,1,1,0,0,apply (wpsimp wp: beta_lookup_inv beta_slot_inv)
+c0283,c0268,gf_tget,Library_75f188ca421cf1aa762c11d6102952c47d8d13a04c6f8c3fdfbf34e9dd3a4623,gi_tget,mutual,1,1,1,1,1,0,0,apply (rule gf_tget)
+c0283,c0274,bv_get,c0138,csc_epget,mutual,1,0,0,0,1,0,0,apply (rule bv_get)
+c0283,c0274,bv_get,c0268,gf_get_ep,mutual,1,0,0,0,1,0,0,apply (rule bv_get)

@@ -1,0 +1,32 @@
+{
+  "benchmark": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "checked_theories": 326,
+  "checkpoint": "b774507d270d471b949d097b1b8ddbb7",
+  "checks": 13,
+  "directories": [
+    "reuse-local-validation-003",
+    "reuse-local-validation-004",
+    "reuse-local-validation-005"
+  ],
+  "harness": "d0b71908094fe0f46f7503b0f1f23e8f933a24b4c57d564fc965f62e79dd312d",
+  "heap": {
+    "heap_bytes": 175318990,
+    "heap_sha256": "7f321595b4bb378dd53ff5c9c425728747acc8448e93390c853d3daf61905c2a",
+    "parent_identity": "3e7ba64792c76bd78722e2ed2bbc97be30995f59ffe5a096cba8ad59cf3b0fc6",
+    "run": "b774507d270d471b949d097b1b8ddbb7",
+    "source_sha256": "66ea095d3c0c892d49197bafcfe118e68abb75410848a0c09186013426f214a9"
+  },
+  "image": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "local_uses": 11,
+  "passed": 13,
+  "probe_median_ms": {
+    "local": 75.4,
+    "preload": 80.6,
+    "use": 47.3
+  },
+  "probes": "reuse-local-probes-003",
+  "removed_bytes": 2038,
+  "removed_lines": 39,
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "selection": "6d40ed9413ef1464ee49a06e9912033bc1edeec921aacfe7ac6915bbbaf1008b"
+}

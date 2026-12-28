@@ -1,0 +1,38 @@
+{
+  "all": {
+    "targets": 287,
+    "successful_probes": 889,
+    "aligned_callers": 1341,
+    "draft_helpers": 1028,
+    "draft_targets": 70,
+    "switched_helpers": 2,
+    "switched_targets": [
+      "c0177",
+      "c0283"
+    ],
+    "switched_uses": 3
+  },
+  "high_probe": {
+    "targets": 29,
+    "successful_probes": 442,
+    "aligned_callers": 891,
+    "draft_helpers": 713,
+    "draft_targets": 24,
+    "switched_helpers": 2,
+    "switched_targets": [
+      "c0177",
+      "c0283"
+    ],
+    "switched_uses": 3
+  },
+  "both": {
+    "targets": 10,
+    "successful_probes": 221,
+    "aligned_callers": 443,
+    "draft_helpers": 344,
+    "draft_targets": 9,
+    "switched_helpers": 0,
+    "switched_targets": [],
+    "switched_uses": 0
+  }
+}

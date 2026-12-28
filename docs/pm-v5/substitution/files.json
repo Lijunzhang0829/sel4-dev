@@ -1,0 +1,216 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "evidence_sha256": "ccf093a4a6963c4a09b44b46b5fc84021af7079e0c3a118d10d25b1ba0ed4e23",
+  "receipts": {
+    "offers": 133,
+    "reads": 188,
+    "same_target_prior_other_role": 68,
+    "hash_recovered": 66,
+    "matched_reads": 54,
+    "matched_files": 30,
+    "matched_targets": 5,
+    "aux": 26,
+    "lib_descriptor": 2,
+    "library_aux": 2,
+    "files_with_missing_sites": 16
+  },
+  "non_submitter_probe_requests": {
+    "queued": 377,
+    "matching_requests": 197
+  },
+  "groups": {
+    "all": {
+      "combinations": 598,
+      "targets": 81,
+      "sites": 1026,
+      "file_sites": 410,
+      "file": 202,
+      "same_attempt_file": 106,
+      "other_probe": 156,
+      "other_finished": 155,
+      "same_line": 155,
+      "same_line_finished": 154,
+      "both": 139,
+      "union": 219,
+      "neither": 379,
+      "file_or_same_line_finished": 218,
+      "sender_finished_before_offer": 138,
+      "file_only": 63,
+      "other_probe_only": 17,
+      "file_targets": [
+        "c0061",
+        "c0068",
+        "c0080",
+        "c0138"
+      ],
+      "probe_targets": [
+        "c0061",
+        "c0068",
+        "c0080",
+        "c0138"
+      ]
+    },
+    "high": {
+      "combinations": 400,
+      "targets": 16,
+      "sites": 762,
+      "file_sites": 410,
+      "file": 202,
+      "same_attempt_file": 106,
+      "other_probe": 156,
+      "other_finished": 155,
+      "same_line": 155,
+      "same_line_finished": 154,
+      "both": 139,
+      "union": 219,
+      "neither": 181,
+      "file_or_same_line_finished": 218,
+      "sender_finished_before_offer": 138,
+      "file_only": 63,
+      "other_probe_only": 17,
+      "file_targets": [
+        "c0061",
+        "c0068",
+        "c0080",
+        "c0138"
+      ],
+      "probe_targets": [
+        "c0061",
+        "c0068",
+        "c0080",
+        "c0138"
+      ]
+    },
+    "core": {
+      "combinations": 301,
+      "targets": 7,
+      "sites": 604,
+      "file_sites": 392,
+      "file": 188,
+      "same_attempt_file": 106,
+      "other_probe": 142,
+      "other_finished": 141,
+      "same_line": 141,
+      "same_line_finished": 140,
+      "both": 125,
+      "union": 205,
+      "neither": 96,
+      "file_or_same_line_finished": 204,
+      "sender_finished_before_offer": 124,
+      "file_only": 63,
+      "other_probe_only": 17,
+      "file_targets": [
+        "c0061",
+        "c0068",
+        "c0080"
+      ],
+      "probe_targets": [
+        "c0061",
+        "c0068",
+        "c0080"
+      ]
+    }
+  },
+  "targets": {
+    "c0061": {
+      "combinations": 98,
+      "targets": 1,
+      "sites": 202,
+      "file_sites": 182,
+      "file": 90,
+      "same_attempt_file": 90,
+      "other_probe": 74,
+      "other_finished": 74,
+      "same_line": 73,
+      "same_line_finished": 73,
+      "both": 66,
+      "union": 98,
+      "neither": 0,
+      "file_or_same_line_finished": 98,
+      "sender_finished_before_offer": 65,
+      "file_only": 24,
+      "other_probe_only": 8,
+      "file_targets": [
+        "c0061"
+      ],
+      "probe_targets": [
+        "c0061"
+      ]
+    },
+    "c0068": {
+      "combinations": 43,
+      "targets": 1,
+      "sites": 107,
+      "file_sites": 33,
+      "file": 16,
+      "same_attempt_file": 16,
+      "other_probe": 17,
+      "other_finished": 16,
+      "same_line": 17,
+      "same_line_finished": 16,
+      "both": 16,
+      "union": 17,
+      "neither": 26,
+      "file_or_same_line_finished": 16,
+      "sender_finished_before_offer": 16,
+      "file_only": 0,
+      "other_probe_only": 1,
+      "file_targets": [
+        "c0068"
+      ],
+      "probe_targets": [
+        "c0068"
+      ]
+    },
+    "c0080": {
+      "combinations": 101,
+      "targets": 1,
+      "sites": 217,
+      "file_sites": 177,
+      "file": 82,
+      "same_attempt_file": 0,
+      "other_probe": 51,
+      "other_finished": 51,
+      "same_line": 51,
+      "same_line_finished": 51,
+      "both": 43,
+      "union": 90,
+      "neither": 11,
+      "file_or_same_line_finished": 90,
+      "sender_finished_before_offer": 43,
+      "file_only": 39,
+      "other_probe_only": 8,
+      "file_targets": [
+        "c0080"
+      ],
+      "probe_targets": [
+        "c0080"
+      ]
+    },
+    "c0138": {
+      "combinations": 24,
+      "targets": 1,
+      "sites": 38,
+      "file_sites": 18,
+      "file": 14,
+      "same_attempt_file": 0,
+      "other_probe": 14,
+      "other_finished": 14,
+      "same_line": 14,
+      "same_line_finished": 14,
+      "both": 14,
+      "union": 14,
+      "neither": 10,
+      "file_or_same_line_finished": 14,
+      "sender_finished_before_offer": 14,
+      "file_only": 0,
+      "other_probe_only": 0,
+      "file_targets": [
+        "c0138"
+      ],
+      "probe_targets": [
+        "c0138"
+      ]
+    }
+  }
+}

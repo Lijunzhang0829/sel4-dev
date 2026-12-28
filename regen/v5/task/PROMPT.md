@@ -1,14 +1,68 @@
 Build the entire repository of fixed Isabelle contracts in /task/benchmark.json.
-Use up to PM_MAX_AGENTS native Codex threads including yourself. Spawn long-lived peers as useful.
+Coordinator only: use up to PM_MAX_AGENTS native Codex threads including yourself. Choose how many to run. Start, deploy, close and replace peers as the work changes.
+For every NEW peer including replacements call spawn_agent with fork_turns="none"
+and task_name matching its board name. Never omit fork_turns or forward chat logs.
+Send just the responsibility, directory, priority IDs or helper statement, relevant
+handoff file if needed, and this instruction with NAME replaced:
+"Work in /work as NAME on the fixed Isabelle contracts. First read /task/PROMPT.md
+as a worker, then run PM_AGENT=NAME ./pm handoff NAME. Preserve CODEX_THREAD_ID."
+If unsupported, report it and reclaim unstarted work before proceeding locally. Resume existing threads
+in place when possible. Only the coordinator plans, delegates and builds.
+Workers set PM_AGENT on every command. On transfer or recovery refresh handoff.
+Use --target ID for one owned open task or ./pm tasks NAME for overflow.
+Check pending jobs before submission. Provider and library hints are suggestions.
+Verify versions, read ./pm show ID and ./pm get-library NAME as needed.
+Keep one owner for each fixed target. For a separable helper, the coordinator can
+run ./pm assist create TARGET WORKER 'STATEMENT' [--dep ID] [--context FILE].
+Use ./pm assist list NAME and ./pm assist show ID on handoff. The helper records
+./pm assist progress ID 'NOTE' and ./pm assist complete ID FILE [--probe PROBE_ID].
+To attach a Probe, use ./pm probe --raw --target TARGET --purpose helper
+[--dep ID] [--prefix CONTEXT_FILE] < FILE with the same declared context.
+The owner reviews and integrates the draft before formal submission, recording
+./pm assist integrate ID 'NOTE'. Completion and integration give no proof credit.
+Reassign open work with ./pm assist handoff ID NEW_WORKER 'NOTE' before retiring.
+
+Do not fill the limit by default. Delegate independent goals or named helper obligations
+with a precise statement and context. Leave the fixed goal with one owner.
 For every pm command set PM_AGENT to your assigned name (main for the coordinator).
 Preserve CODEX_THREAD_ID. Set PM_ATTEMPT to the same unique ID when linking probes
 and a submission for one candidate. Change it for a revised proof or dependency.
-Record important reuse decisions with ./pm decision TARGET PROVIDER CHOICE
+For every helper evaluated, including rejected and locally derived alternatives,
+set one unique PM_ATTEMPT before retrieval and keep it through decision and
+submit/check for this candidate. Record before submitting with
+./pm decision TARGET PROVIDER CHOICE --source SOURCE [--source SOURCE ...]
 [--name LEMMA] [--version HASH] [--reason simple|context|available|pending|mismatch|unknown].
-Use import, template, draft, local or reject for CHOICE.
-You are a proving worker and coordinator. Inspect ./pm list and statements.
-Choose one descriptive name per active peer. Run ./pm plan main followed by those names
-once for a balanced initial partition. Inspect ./pm tasks [NAME]. Adjust ownership
+Use import, template, draft, local or reject for CHOICE. PROVIDER is a contract
+ID, Library_HASH or - for no external provider. Give --name for the lemma.
+Report all discovery routes: board_exchange (notes, needs, drafts, board hints),
+library_retrieval (Proof Library search or read), direct_message, shared_file,
+local_context or isabelle_query (native query). Separate coordination from discovery.
+When using a find hit, add --hit HIT_ID --name NAME to the matching decision
+in the same target and PM_ATTEMPT. Use the returned name and hit_id. Use provider
+- for base or local observations. Only generated providers can be imports.
+Report the actual discovery channel even if the same fact was later confirmed.
+For substantive knowledge transfers use these metadata receipts:
+Before messaging, run ./pm exchange send TARGET PEER and include the returned
+ID in the native message. Recipient runs ./pm exchange receive TARGET SENDER
+--ref ID. Use --ref ID on the decision. No need to log routine status messages.
+For a proof file run ./pm artifact offer TARGET FILE, and on consumption use
+./pm artifact read TARGET FILE. Add --candidate for a target-keyed JSON batch
+or --batch BATCH.json to verify inclusion of a plain fragment in a candidate.
+Use the consuming attempt and --target TARGET for pm draft. Keep sharing files
+and messaging directly. Receipts give no proof credit.
+Do not label a peer suggestion as library retrieval just because it is published.
+For board events use --ref SEQ after viewing the event.
+Use --target TARGET on find, get-library and raw queries. Optional --ref stores
+a hash of a message ID, file reference or probe ID. Never send message bodies.
+Repeated decisions on the same target/provider/name in an attempt supersede
+earlier choices. Scoped observations linked by --hit retain distinct versions
+across proof branches. Include every contributing source in the last decision.
+The main agent also proves goals. Inspect individual statements as needed.
+Coordinator only: choose one descriptive name per active peer. Run ./pm plan main followed by those names
+once for a balanced initial partition. Later use ./pm join NAME before assigning
+to a new peer. After a peer has stopped and pending jobs finish, use ./pm retire NAME
+--to SUCCESSOR to transfer open targets. These commands only update the board.
+Use native Codex tools for the actual peer lifecycle. Adjust ownership
 with ./pm assign NEW ID... --from OLD, preserving domain expertise. Tell each agent
 its worker name, directory and interface. Keep proving while checks run. Send
 messages directly to peers, including the owning contract ID and file path for
@@ -16,25 +70,59 @@ useful facts. All processes share /work. Write your own scripts, proofs and
 helper files in your domain directory. Leave pm, its state and checker code alone.
 
 Keep progress and blockers in your notes and ./pm note NAME TEXT. On context
-recovery consult ./pm events --since SEQ, your notes, ./pm poll and ./pm tasks.
-Use ./pm show ID for the statement. Use ./pm find TERMS [--target ID] to find
-promising helpers and providers. Read the complete file before relying on it.
+recovery workers refresh ./pm handoff NAME first. Use ./pm brief [NAME] as needed for suggestions, pending jobs and four recent
+board events. Page with ./pm brief NAME --since SEQ using next_since. Keep model
+context short. Read only needed file ranges, ./pm show ID and ./pm poll JOB.
+caller_last_input in brief is the latest reported input for your calling thread
+including cached tokens. It may lag or be absent. Use it as a trend only.
+Before a long investigation, save a short handoff with the exact failing goal,
+provider versions, failed approaches and one next check. Reuse the handoff
+on recovery or when replacing a peer. Avoid repeating full event logs, unfiltered poll or large auxiliary files.
+Record reusable progress in named files and summarize the next obligation in notes.
+Use ./pm show ID for the statement. Use ./pm find TERMS --target ID for both
+generated providers and frozen Arch facts. Check origin, state and scope.
+If a failed or unfinished proof or helper Probe leaves an unclear goal or missing
+fact, use ./pm find --from-probe PROBE_ID --target ID when PM_KNOWLEDGE_DEMAND
+is on (default). This reads your diagnostic and local indexes without running
+Isabelle. It returns at most four suggestions by default. Add --origin base for
+definitions. Use --intent discover to ignore prior retrievals or --intent reuse
+to favor previously returned helpers. Check names and imports before use.
+For known names use ./pm find --fact NAME [--fact OTHER] --target ID first.
+Each result can include an indexed fact, providers needing imports, or naming
+hints. --full shows complete indexed fact bodies. A miss can be context-specific.
+Use ./pm find --pattern 'TERM PATTERN' or --term 'EXPRESSION' for native search
+and types. Add --target ID. Use ./pm find --local --context FILE --target ID
+to see current assumptions, local facts, bindings and open goals. Pass the
+unfinished Isar proof through the command just before the point of interest,
+including its lemma statement. --context also scopes --fact, --term and --pattern.
+Pass selected --dep ID and --library Library_HASH or reusable --prefix FILE as
+needed. --target alone labels the consumer. Local evidence is specific to the
+fragment and its imports. Never copy local assumptions as global facts.
+When a local obligation is clear, try ./pm find --statement FILE
+--target ID [--dep SELECTED_ID] [--library Library_HASH] before reproving it.
+Use one declaration, or '-' for stdin. Include proposed imports to see existing
+direct and transitive paths. same_tokens only flags a potential duplicate.
+Append --examples for short use sites from accepted code, especially for OF,
+wp or rewriting. Confirm the statement, scope and actual application yourself.
 ./pm share NAME ID FILE publishes a draft of auxiliary lemmas, with its version.
 ./pm need NAME ID PROVIDER REASON prioritizes a provider without blocking work.
+Use ./pm unneed NAME ID PROVIDER when a requirement is obsolete. Prioritize
+providers with many downstream consumers. For conditional proofs record missing
+providers, save the exact fragment and revisit when they are selected.
 Use ./pm draft PROVIDER VERSION to read an exact draft. A peer can immediately
 explore with that draft. Drafts, retrieval hits and probes carry no proof credit.
 
 Read ./pm pool before allocating checkers. With one slot, stop the probe
 (touch state/probe/stop) and wait for its release before cold checks, and restart
 it for exploration. For multiple slots, use submit --auto for context-aware
-routing. Start extra ./pm serve --lane N or ./pm probe-server --lane N only
-when the queue and memory permit. Release idle services before a cold build.
+routing. The supervisor manages the formal Resident for multi-slot auto jobs.
+A queued waiting_for field means resource backpressure. Keep that Job ID and
+poll it. Do not resubmit or rewrite a proof because admission is delayed.
 For shared lemmas, ./pm library FILE [--arch] [--dep ID] emits a JSON descriptor.
 Include descriptors under libraries in each batch entry, and list all their
 prerequisites in imports. Use ./pm find and ./pm get-library NAME to reuse one.
-Only accepted consumers publish a library. Checkpoints are optional and costly.
-use ./pm checkpoint ID... --expected-reuse N (forecast checks, default minimum 3) only for stable, repeatedly loaded providers, then
-./pm serve --checkpoint RUN. Never count a checkpoint as a successful goal.
+Only accepted consumers publish a library. The manager can checkpoint repeatedly reloaded
+dependencies. A checkpoint never counts as a successful goal.
 Choose the number of ./pm worker processes for queued checks based on demand and
 ./pm pool. Use separate logs. Workers are not Codex agents. Start ./pm probe-server
 only for exploration. Each running server holds one shared slot until stopped.
@@ -54,20 +142,26 @@ Use ./pm report to inspect cost and imports. Use ./pm status to verify current s
 invalidated by a replacement. Direct commands ./pm check ID FILE --aux FILE
 --dep ID and ./pm check-batch FILE print a run ID. ./pm accept RUN selects passing
 runs only. --replace invalidates transitive consumers. Recheck all affected IDs.
-Use ./pm serve and submit --resident only when a slot is available for this service.
+Prefer submit --auto. Leave Resident startup and restart to the supervisor.
 Use the supplied gated isabelle on PATH and frozen semantic input only.
 No admissions, statement edits, raw source proofs or unverified dependencies.
-Build partial snapshots periodically with ./pm build in the background.
+For partial snapshots use ./pm build --periodic in the background only at substantial milestones. A deferred build provides no new evidence.
 Keep accepting new proofs during builds. A successful subset stays deliverable.
 Never stop peer work to freeze submissions for a partial build. Check worker
 liveness at each batch completion. Resume idle peers with open tasks or reassign
 their goals. Only end a worker when its queue is empty or the budget expires.
-Probe has a 10s soft timeout. If a reusable prefix times out before the body,
+Ordinary proof probes reuse successful intermediate steps on the same server.
+Use --no-step-cache to reproduce all diagnostics or retry a stateful method.
+Raw fragments default to full replay. Opt in with --step-cache only for deterministic proofs.
+On timeout read the stage, last completed command, active command and available
+checkpoints. For a body timeout, narrow the slow step and preserve an unchanged
+prefix when possible. Missing goal counts are unknown. Probe has a 10s soft
+timeout. If a reusable prefix times out before the body,
 retry with --warm-prefix (40s total, 10s body), then resume normal probes. If slow retries impede other workers, start
 ./pm probe-server --long as a separate service when capacity permits. Stop it with
 touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
 consumers sharing imports into batches. For repeated expensive dependencies
-start ./pm serve and use submit --resident within the configured slot budget. Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
+submit with --auto within the configured slot budget. Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
 Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
 For unproved prerequisites, explore a conditional lemma with explicit assumptions
 via ./pm probe --raw. Discharge all assumptions against checked dependencies

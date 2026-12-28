@@ -12,6 +12,7 @@ class Watchdog:
         self.active = {}
         self.warned = set()
         self.interrupted = set()
+        self.delegated = set()
         self.since = clock()
         self.started = False
         self.swap = self.read('memory.swap.max')
@@ -30,7 +31,7 @@ class Watchdog:
     def alerts(self):
         return dict(silent=sorted(self.warned), interrupted=sorted(self.interrupted))
 
-    def poll(self, safe_to_restart=lambda: True):
+    def poll(self, safe_to_restart=lambda: True, roles=None):
         now = self.clock()
         if self.swap and self.read('memory.swap.max') != self.swap:
             self.emit('swap_limit_changed')
@@ -99,6 +100,7 @@ class Watchdog:
                 self.warned.add(tid)
             if now-last >= 300:
                 overdue.append(tid)
+        self.delegated.intersection_update(overdue)
         # CLI exposes one root invocation. Never signal a guessed TCP connection.
         if not overdue or any(tools for _,tools in self.active.values()):
             return
@@ -108,5 +110,16 @@ class Watchdog:
             self.emit('invocation_stall', threads=overdue)
             return 'stalled'
         if any(now-self.active[tid][0] >= 600 for tid in overdue):
+            # Only defer to a positively identified, responsive coordinator.
+            # Keep reporting the peer in alerts. The coordinator owns its state.
+            roles = roles or {}
+            if (all(roles.get(tid) == 'subagent' for tid in overdue)
+                    and any(roles.get(tid) == 'repository_agent' and now-last < 90
+                            for tid, (last, _) in self.active.items())):
+                peers = sorted(set(overdue) - self.delegated)
+                if peers:
+                    self.emit('peer_recovery_requested', threads=peers)
+                    self.delegated.update(peers)
+                return
             self.emit('isolated_stall', threads=overdue)
             return 'stalled'

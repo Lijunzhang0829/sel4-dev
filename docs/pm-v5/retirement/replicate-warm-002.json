@@ -1,0 +1,752 @@
+{
+  "run": "proofmason-refine-adaptive-a6-auto-8h-20261225-warm-002",
+  "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "counts": {
+    "targeted": 186,
+    "targeted_recovered": 178,
+    "targeted_prefix_matched": 178,
+    "untargeted": 413,
+    "untargeted_recovered": 402,
+    "untargeted_prefix_matched": 402,
+    "draft_events": 81,
+    "commits_verified": 185,
+    "contracts": 287,
+    "libraries": 25,
+    "valid_queries": 137,
+    "queried_targets": 64,
+    "hard_queried_targets": 19,
+    "hard_targets": 29,
+    "references": 1797,
+    "references_with_query": 757,
+    "hard_references_with_query": 578
+  },
+  "arms": {
+    "K0": {
+      "helpers": 33,
+      "targets": 17,
+      "hard_helpers": 18,
+      "hard_targets": 6,
+      "lost": 0,
+      "gained": 0,
+      "hard_lost": 0,
+      "hard_gained": 0,
+      "lost_references": [],
+      "gained_references": [],
+      "all_recovered": {
+        "eligible": 616342,
+        "active": 616342,
+        "dormant": 0,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 158400,
+        "suppressed_matches": 0,
+        "queries_changed": 0,
+        "inactive": 0,
+        "queries": 580,
+        "inactive_pct": 0.0,
+        "suppressed_matching_pct": 0.0
+      },
+      "untargeted": {
+        "eligible": 433146,
+        "active": 433146,
+        "dormant": 0,
+        "reactivated": 0,
+        "pressure": 0,
+        "matching": 39333,
+        "suppressed_matches": 0,
+        "queries_changed": 0,
+        "inactive": 0,
+        "queries": 402,
+        "inactive_pct": 0.0,
+        "suppressed_matching_pct": 0.0
+      },
+      "targeted": {
+        "eligible": 183196,
+        "active": 183196,
+        "dormant": 0,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 119067,
+        "suppressed_matches": 0,
+        "queries_changed": 0,
+        "inactive": 0,
+        "queries": 178,
+        "inactive_pct": 0.0,
+        "suppressed_matching_pct": 0.0
+      },
+      "valid": {
+        "eligible": 110647,
+        "active": 110647,
+        "dormant": 0,
+        "reactivated": 0,
+        "pressure": 29,
+        "matching": 75448,
+        "suppressed_matches": 0,
+        "queries_changed": 0,
+        "inactive": 0,
+        "queries": 137,
+        "inactive_pct": 0.0,
+        "suppressed_matching_pct": 0.0
+      }
+    },
+    "K1": {
+      "helpers": 19,
+      "targets": 12,
+      "hard_helpers": 12,
+      "hard_targets": 6,
+      "lost": 15,
+      "gained": 1,
+      "hard_lost": 7,
+      "hard_gained": 1,
+      "lost_references": [
+        [
+          "c0003",
+          "c0070",
+          "lattice_ep_dest"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep'"
+        ],
+        [
+          "c0011",
+          "c0191",
+          "calc_ntfn_read"
+        ],
+        [
+          "c0026",
+          "c0065",
+          "rel_user_sr"
+        ],
+        [
+          "c0068",
+          "c0008",
+          "calc_lookup_cap"
+        ],
+        [
+          "c0068",
+          "c0043",
+          "monad_ctes_get_inv"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_exist"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_get"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_badges"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_emp"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_tree"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_update"
+        ],
+        [
+          "c0120",
+          "c0214",
+          "rel_same_object"
+        ],
+        [
+          "c0160",
+          "c0233",
+          "main_dmo_corres"
+        ]
+      ],
+      "gained_references": [
+        [
+          "c0120",
+          "c0166",
+          "monad_pr_tail"
+        ]
+      ],
+      "all_recovered": {
+        "eligible": 616342,
+        "active": 316148,
+        "dormant": 300194,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 158400,
+        "suppressed_matches": 72461,
+        "queries_changed": 219,
+        "inactive": 300194,
+        "queries": 580,
+        "inactive_pct": 48.71,
+        "suppressed_matching_pct": 45.75
+      },
+      "untargeted": {
+        "eligible": 433146,
+        "active": 219254,
+        "dormant": 213892,
+        "reactivated": 0,
+        "pressure": 0,
+        "matching": 39333,
+        "suppressed_matches": 18176,
+        "queries_changed": 133,
+        "inactive": 213892,
+        "queries": 402,
+        "inactive_pct": 49.38,
+        "suppressed_matching_pct": 46.21
+      },
+      "targeted": {
+        "eligible": 183196,
+        "active": 96894,
+        "dormant": 86302,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 119067,
+        "suppressed_matches": 54285,
+        "queries_changed": 86,
+        "inactive": 86302,
+        "queries": 178,
+        "inactive_pct": 47.11,
+        "suppressed_matching_pct": 45.59
+      },
+      "valid": {
+        "eligible": 110647,
+        "active": 60080,
+        "dormant": 50567,
+        "reactivated": 0,
+        "pressure": 29,
+        "matching": 75448,
+        "suppressed_matches": 34148,
+        "queries_changed": 72,
+        "inactive": 50567,
+        "queries": 137,
+        "inactive_pct": 45.7,
+        "suppressed_matching_pct": 45.26
+      }
+    },
+    "K2": {
+      "helpers": 4,
+      "targets": 4,
+      "hard_helpers": 1,
+      "hard_targets": 1,
+      "lost": 30,
+      "gained": 1,
+      "hard_lost": 18,
+      "hard_gained": 1,
+      "lost_references": [
+        [
+          "c0003",
+          "c0070",
+          "lattice_ep_dest"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep'"
+        ],
+        [
+          "c0011",
+          "c0191",
+          "calc_ntfn_read"
+        ],
+        [
+          "c0026",
+          "c0065",
+          "rel_user_sr"
+        ],
+        [
+          "c0033",
+          "c0133",
+          "monad_st_c"
+        ],
+        [
+          "c0053",
+          "c0007",
+          "lattice_setup"
+        ],
+        [
+          "c0068",
+          "c0008",
+          "calc_lookup_cap"
+        ],
+        [
+          "c0068",
+          "c0013",
+          "lattice_ipc_lookup"
+        ],
+        [
+          "c0068",
+          "c0043",
+          "monad_ctes_get_inv"
+        ],
+        [
+          "c0068",
+          "c0268",
+          "monad_ctes_valid"
+        ],
+        [
+          "c0079",
+          "c0063",
+          "monad_pte"
+        ],
+        [
+          "c0080",
+          "c0233",
+          "main_dmo_corres"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_exist"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_get"
+        ],
+        [
+          "c0120",
+          "Library_ad3d4b4393e3c69436151ee0d6c172c2af52f3831a6fdaf809a9e94d813cd6a0",
+          "main_sw_deq_wp"
+        ],
+        [
+          "c0120",
+          "c0021",
+          "rel_check_derived"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_badges"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_emp"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_props"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_tree"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_update"
+        ],
+        [
+          "c0120",
+          "c0214",
+          "rel_same_object"
+        ],
+        [
+          "c0142",
+          "c0086",
+          "lookup_op_eval"
+        ],
+        [
+          "c0160",
+          "c0233",
+          "main_dmo_corres"
+        ],
+        [
+          "c0177",
+          "c0133",
+          "monad_st_c"
+        ],
+        [
+          "c0177",
+          "c0138",
+          "lattice_rs_st_wp"
+        ],
+        [
+          "c0193",
+          "c0100",
+          "monad_mdb_acyc"
+        ],
+        [
+          "c0193",
+          "c0198",
+          "main_cte_map_inj"
+        ],
+        [
+          "c0222",
+          "c0116",
+          "rel_ipc_word"
+        ]
+      ],
+      "gained_references": [
+        [
+          "c0120",
+          "c0166",
+          "monad_pr_tail"
+        ]
+      ],
+      "all_recovered": {
+        "eligible": 616342,
+        "active": 131927,
+        "dormant": 484415,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 158400,
+        "suppressed_matches": 115540,
+        "queries_changed": 312,
+        "inactive": 484415,
+        "queries": 580,
+        "inactive_pct": 78.6,
+        "suppressed_matching_pct": 72.94
+      },
+      "untargeted": {
+        "eligible": 433146,
+        "active": 82954,
+        "dormant": 350192,
+        "reactivated": 0,
+        "pressure": 0,
+        "matching": 39333,
+        "suppressed_matches": 29480,
+        "queries_changed": 197,
+        "inactive": 350192,
+        "queries": 402,
+        "inactive_pct": 80.85,
+        "suppressed_matching_pct": 74.95
+      },
+      "targeted": {
+        "eligible": 183196,
+        "active": 48973,
+        "dormant": 134223,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 119067,
+        "suppressed_matches": 86060,
+        "queries_changed": 115,
+        "inactive": 134223,
+        "queries": 178,
+        "inactive_pct": 73.27,
+        "suppressed_matching_pct": 72.28
+      },
+      "valid": {
+        "eligible": 110647,
+        "active": 29545,
+        "dormant": 81102,
+        "reactivated": 0,
+        "pressure": 29,
+        "matching": 75448,
+        "suppressed_matches": 55103,
+        "queries_changed": 94,
+        "inactive": 81102,
+        "queries": 137,
+        "inactive_pct": 73.3,
+        "suppressed_matching_pct": 73.03
+      }
+    },
+    "K3": {
+      "helpers": 21,
+      "targets": 10,
+      "hard_helpers": 18,
+      "hard_targets": 7,
+      "lost": 19,
+      "gained": 7,
+      "hard_lost": 7,
+      "hard_gained": 7,
+      "lost_references": [
+        [
+          "c0003",
+          "c0070",
+          "lattice_ep_dest"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep"
+        ],
+        [
+          "c0003",
+          "c0206",
+          "lattice_set_ep'"
+        ],
+        [
+          "c0011",
+          "c0191",
+          "calc_ntfn_read"
+        ],
+        [
+          "c0026",
+          "c0065",
+          "rel_user_sr"
+        ],
+        [
+          "c0033",
+          "c0133",
+          "monad_st_c"
+        ],
+        [
+          "c0053",
+          "c0007",
+          "lattice_setup"
+        ],
+        [
+          "c0068",
+          "c0008",
+          "calc_lookup_cap"
+        ],
+        [
+          "c0068",
+          "c0268",
+          "monad_ctes_valid"
+        ],
+        [
+          "c0079",
+          "c0063",
+          "monad_pte"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_exist"
+        ],
+        [
+          "c0102",
+          "c0164",
+          "rel_ctes_get"
+        ],
+        [
+          "c0120",
+          "Library_ad3d4b4393e3c69436151ee0d6c172c2af52f3831a6fdaf809a9e94d813cd6a0",
+          "main_sw_deq_wp"
+        ],
+        [
+          "c0120",
+          "c0214",
+          "rel_same_object"
+        ],
+        [
+          "c0142",
+          "c0086",
+          "lookup_op_eval"
+        ],
+        [
+          "c0160",
+          "c0233",
+          "main_dmo_corres"
+        ],
+        [
+          "c0177",
+          "c0133",
+          "monad_st_c"
+        ],
+        [
+          "c0193",
+          "c0198",
+          "main_cte_map_inj"
+        ],
+        [
+          "c0222",
+          "c0116",
+          "rel_ipc_word"
+        ]
+      ],
+      "gained_references": [
+        [
+          "c0068",
+          "c0110",
+          "main_sw_tcb_get_inv"
+        ],
+        [
+          "c0068",
+          "c0164",
+          "rel_ctes_get"
+        ],
+        [
+          "c0079",
+          "c0256",
+          "lattice_store_pte"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_der_pt"
+        ],
+        [
+          "c0120",
+          "c0047",
+          "rel_region_abs"
+        ],
+        [
+          "c0120",
+          "c0166",
+          "monad_pr_tail"
+        ],
+        [
+          "c0197",
+          "c0276",
+          "monad_cap"
+        ]
+      ],
+      "all_recovered": {
+        "eligible": 616342,
+        "active": 229451,
+        "dormant": 386891,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 158400,
+        "suppressed_matches": 91064,
+        "queries_changed": 274,
+        "inactive": 386891,
+        "queries": 580,
+        "inactive_pct": 62.77,
+        "suppressed_matching_pct": 57.49
+      },
+      "untargeted": {
+        "eligible": 433146,
+        "active": 152585,
+        "dormant": 280561,
+        "reactivated": 0,
+        "pressure": 0,
+        "matching": 39333,
+        "suppressed_matches": 23519,
+        "queries_changed": 165,
+        "inactive": 280561,
+        "queries": 402,
+        "inactive_pct": 64.77,
+        "suppressed_matching_pct": 59.79
+      },
+      "targeted": {
+        "eligible": 183196,
+        "active": 76866,
+        "dormant": 106330,
+        "reactivated": 0,
+        "pressure": 54,
+        "matching": 119067,
+        "suppressed_matches": 67545,
+        "queries_changed": 109,
+        "inactive": 106330,
+        "queries": 178,
+        "inactive_pct": 58.04,
+        "suppressed_matching_pct": 56.73
+      },
+      "valid": {
+        "eligible": 110647,
+        "active": 46639,
+        "dormant": 64008,
+        "reactivated": 0,
+        "pressure": 29,
+        "matching": 75448,
+        "suppressed_matches": 43118,
+        "queries_changed": 89,
+        "inactive": 64008,
+        "queries": 137,
+        "inactive_pct": 57.85,
+        "suppressed_matching_pct": 57.15
+      }
+    },
+    "K4": {
+      "helpers": 32,
+      "targets": 17,
+      "hard_helpers": 18,
+      "hard_targets": 6,
+      "lost": 1,
+      "gained": 0,
+      "hard_lost": 0,
+      "hard_gained": 0,
+      "lost_references": [
+        [
+          "c0222",
+          "c0116",
+          "rel_ipc_word"
+        ]
+      ],
+      "gained_references": [],
+      "all_recovered": {
+        "eligible": 616342,
+        "active": 229451,
+        "dormant": 386891,
+        "reactivated": 59057,
+        "pressure": 54,
+        "matching": 158400,
+        "suppressed_matches": 32007,
+        "queries_changed": 21,
+        "inactive": 327834,
+        "queries": 580,
+        "inactive_pct": 53.19,
+        "suppressed_matching_pct": 20.21
+      },
+      "untargeted": {
+        "eligible": 433146,
+        "active": 152585,
+        "dormant": 280561,
+        "reactivated": 23519,
+        "pressure": 0,
+        "matching": 39333,
+        "suppressed_matches": 0,
+        "queries_changed": 0,
+        "inactive": 257042,
+        "queries": 402,
+        "inactive_pct": 59.34,
+        "suppressed_matching_pct": 0.0
+      },
+      "targeted": {
+        "eligible": 183196,
+        "active": 76866,
+        "dormant": 106330,
+        "reactivated": 35538,
+        "pressure": 54,
+        "matching": 119067,
+        "suppressed_matches": 32007,
+        "queries_changed": 21,
+        "inactive": 70792,
+        "queries": 178,
+        "inactive_pct": 38.64,
+        "suppressed_matching_pct": 26.88
+      },
+      "valid": {
+        "eligible": 110647,
+        "active": 46639,
+        "dormant": 64008,
+        "reactivated": 19064,
+        "pressure": 29,
+        "matching": 75448,
+        "suppressed_matches": 24054,
+        "queries_changed": 21,
+        "inactive": 44944,
+        "queries": 137,
+        "inactive_pct": 40.62,
+        "suppressed_matching_pct": 31.88
+      }
+    }
+  },
+  "scope": [
+    "Recovered calls require their own nearest preceding thread-local literal and matching logged prefix.",
+    "K0..K4 use query-first generated top six. All other historical actions are fixed.",
+    "References require an unambiguous external name in final aux or proof, no local shadow, and a direct or transitive import.",
+    "Only requests after publication and before final submission from the submitting thread with that target count for reference recall.",
+    "The high-probe group was derived partly from warm-002. It is a descriptive subgroup.",
+    "Dormancy counts declaration-query pairs. No cost, semantic dependence or proof success effect is established.",
+    "Without a target, all positive matches contain explicit query terms, so K4 preserves every result.",
+    "The archived ledger includes a restart and unfinished events. No missing events are imputed."
+  ]
+}

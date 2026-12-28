@@ -1,0 +1,140 @@
+{
+  "discarded_service_lost": 1,
+  "sql_seconds": 0.065844,
+  "all": {
+    "queries": {
+      "count": 2268,
+      "targets": 229,
+      "service_seconds": 991.007,
+      "wait_seconds": 4894.335
+    },
+    "categories": {
+      "name_search": 115,
+      "other": 1093,
+      "thm": 1057,
+      "context": 3
+    },
+    "arch_diagnostics": {
+      "undefined": 423,
+      "unresolved": 423,
+      "abbreviations": 162,
+      "alternatives": 71,
+      "overlap": 0
+    },
+    "name_syntax_only": {
+      "count": 1172,
+      "targets": 210,
+      "service_seconds": 149.895,
+      "wait_seconds": 2346.714
+    },
+    "literal_thm": {
+      "count": 1057,
+      "targets": 199,
+      "service_seconds": 65.332,
+      "wait_seconds": 2121.164
+    },
+    "finished": {
+      "count": 801,
+      "targets": 186,
+      "service_seconds": 52.835,
+      "wait_seconds": 1758.885
+    },
+    "all_requested": 4482,
+    "all_resolved": 4162,
+    "positive_names": 3319,
+    "positive_resolved": 3319,
+    "positive_all_found": 801,
+    "positive_all_printed_text_matches": 801,
+    "errors": {
+      "count": 256,
+      "targets": 93,
+      "service_seconds": 12.497,
+      "wait_seconds": 362.279
+    },
+    "error_first_missing_matches": 256,
+    "first_missing_stem_kind": {
+      "unknown": 117,
+      "constant": 52,
+      "abbreviation": 87
+    },
+    "first_missing_with_alternative": 50,
+    "errors_with_preceding_output": 41,
+    "preceding_output_matches": 41,
+    "errors_with_resolved_later_names": 159,
+    "resolved_later_names": 346,
+    "accepted_targets": 287,
+    "with_base_name_witness": 179,
+    "with_local_name_witness": 154,
+    "with_both": 125
+  },
+  "high_probe": {
+    "queries": {
+      "count": 1141,
+      "targets": 29,
+      "service_seconds": 452.737,
+      "wait_seconds": 1991.207
+    },
+    "categories": {
+      "other": 526,
+      "thm": 572,
+      "name_search": 43
+    },
+    "arch_diagnostics": {
+      "undefined": 213,
+      "unresolved": 213,
+      "abbreviations": 72,
+      "alternatives": 34,
+      "overlap": 0
+    },
+    "name_syntax_only": {
+      "count": 615,
+      "targets": 28,
+      "service_seconds": 62.186,
+      "wait_seconds": 995.736
+    },
+    "literal_thm": {
+      "count": 572,
+      "targets": 28,
+      "service_seconds": 37.427,
+      "wait_seconds": 940.197
+    },
+    "finished": {
+      "count": 428,
+      "targets": 27,
+      "service_seconds": 30.678,
+      "wait_seconds": 724.838
+    },
+    "all_requested": 2413,
+    "all_resolved": 2233,
+    "positive_names": 1772,
+    "positive_resolved": 1772,
+    "positive_all_found": 428,
+    "positive_all_printed_text_matches": 428,
+    "errors": {
+      "count": 144,
+      "targets": 22,
+      "service_seconds": 6.748,
+      "wait_seconds": 215.359
+    },
+    "error_first_missing_matches": 144,
+    "first_missing_stem_kind": {
+      "abbreviation": 46,
+      "constant": 26,
+      "unknown": 72
+    },
+    "first_missing_with_alternative": 24,
+    "errors_with_preceding_output": 17,
+    "preceding_output_matches": 17,
+    "errors_with_resolved_later_names": 86,
+    "resolved_later_names": 175,
+    "accepted_targets": 29,
+    "with_base_name_witness": 26,
+    "with_local_name_witness": 29,
+    "with_both": 26
+  },
+  "stage": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "index_sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d",
+  "schema": "foundation-schema-v1",
+  "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e"
+}

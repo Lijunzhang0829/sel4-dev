@@ -1,0 +1,490 @@
+{
+  "image": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "stage_sha256": "78021716e858a11e80f0efac64c8f17de9d6c0ab9b9a74450d856342d45ef197",
+  "contracts": [
+    {
+      "id": "c0001",
+      "name": "trial_1",
+      "context": [
+        "context begin interpretation Arch ."
+      ],
+      "statement": "lemma trial_1: \"True\""
+    },
+    {
+      "id": "c0002",
+      "name": "trial_2",
+      "context": [
+        "context begin interpretation Arch ."
+      ],
+      "statement": "lemma trial_2: \"False = False\""
+    },
+    {
+      "id": "c0003",
+      "name": "trial_3",
+      "context": [
+        "context begin interpretation Arch ."
+      ],
+      "statement": "lemma trial_3: \"(n::nat) + 1 = Suc n\""
+    }
+  ],
+  "runs": [
+    {
+      "policy": "K0",
+      "seed": {
+        "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e",
+        "size": 67063808,
+        "sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d",
+        "source": "seed",
+        "seconds": 0.654
+      },
+      "checks": [
+        {
+          "target": "c0001",
+          "status": "passed",
+          "source_sha256": "9decbcc5d71267191a996c6640d05e6d775c12b8519efa0d972ef90cd567521d",
+          "loaded": [
+            "c0001"
+          ]
+        },
+        {
+          "target": "c0002",
+          "status": "passed",
+          "source_sha256": "caa7b6352ab75b794525862f2f029c54c2341f929429783216b6764078006de4",
+          "loaded": [
+            "c0002"
+          ]
+        },
+        {
+          "target": "c0003",
+          "status": "passed",
+          "source_sha256": "361ecca745050edd7751931dba17bada5342418622a090e0fc873c5b450d9e77",
+          "loaded": [
+            "c0001",
+            "c0003"
+          ]
+        }
+      ],
+      "before": {
+        "names": [
+          "pmretirementbridge",
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": null
+      },
+      "after": {
+        "names": [
+          "pmretirementbridge",
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": null
+      },
+      "target_only": {
+        "names": [
+          "trial_1",
+          "trial_2",
+          "pmretirementbridge"
+        ],
+        "retirement": null
+      },
+      "target_only_after_probe": {
+        "names": [
+          "trial_1",
+          "trial_2",
+          "pmretirementbridge"
+        ],
+        "retirement": null
+      },
+      "exact": "requires_import",
+      "base": "indexed",
+      "probe": {
+        "scoped_fact": "?n + 1 = Suc ?n",
+        "local": [
+          "derived",
+          "this"
+        ],
+        "without_dep": "error",
+        "with_dep": "finished"
+      },
+      "audit": {
+        "issues": {},
+        "plan_hashes": [
+          "0000aaffce732a638c4f4a8082993e7cf429b8458d04ce42883457a8949a5ed4"
+        ],
+        "historical_best": 3,
+        "compatible_best": 3,
+        "peak_slots": 1,
+        "selection_commits": 3,
+        "unfinished": {},
+        "open_slots": [],
+        "counts": {
+          "board_plan": 1,
+          "native_started": 4,
+          "context_ready": 4,
+          "gate_queued": 5,
+          "gate_acquired": 5,
+          "gate_released": 5,
+          "native_finished": 4,
+          "reload_sample": 3,
+          "selection_prepared": 3,
+          "selection_committed": 3,
+          "retrieved": 8,
+          "probe_queued": 4,
+          "probe_acquired": 4,
+          "probe_started": 4,
+          "probe_finished": 4,
+          "build_requested": 1,
+          "build_admitted": 1,
+          "build_published": 1,
+          "build_closed": 1
+        },
+        "unidentified": {}
+      }
+    },
+    {
+      "policy": "K2",
+      "seed": {
+        "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e",
+        "size": 67063808,
+        "sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d",
+        "source": "seed",
+        "seconds": 0.648
+      },
+      "checks": [
+        {
+          "target": "c0001",
+          "status": "passed",
+          "source_sha256": "9decbcc5d71267191a996c6640d05e6d775c12b8519efa0d972ef90cd567521d",
+          "loaded": [
+            "c0001"
+          ]
+        },
+        {
+          "target": "c0002",
+          "status": "passed",
+          "source_sha256": "caa7b6352ab75b794525862f2f029c54c2341f929429783216b6764078006de4",
+          "loaded": [
+            "c0002"
+          ]
+        },
+        {
+          "target": "c0003",
+          "status": "passed",
+          "source_sha256": "361ecca745050edd7751931dba17bada5342418622a090e0fc873c5b450d9e77",
+          "loaded": [
+            "c0001",
+            "c0003"
+          ]
+        }
+      ],
+      "before": {
+        "names": [
+          "pmretirementbridge",
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K2",
+          "accepted": 1,
+          "stage": 0,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 1,
+          "dormant": 0,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 0,
+          "fallback": null,
+          "journal_bytes": 7396
+        }
+      },
+      "after": {
+        "names": [
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K2",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 0,
+          "dormant": 1,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 1,
+          "fallback": null,
+          "journal_bytes": 16829
+        }
+      },
+      "target_only": {
+        "names": [
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K2",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 0,
+          "dormant": 1,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 1,
+          "fallback": null,
+          "journal_bytes": 15431
+        }
+      },
+      "target_only_after_probe": {
+        "names": [
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K2",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 0,
+          "dormant": 1,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 1,
+          "fallback": null,
+          "journal_bytes": 44593
+        }
+      },
+      "exact": "requires_import",
+      "base": "indexed",
+      "probe": {
+        "scoped_fact": "?n + 1 = Suc ?n",
+        "local": [
+          "derived",
+          "this"
+        ],
+        "without_dep": "error",
+        "with_dep": "finished"
+      },
+      "audit": {
+        "issues": {},
+        "plan_hashes": [
+          "0000aaffce732a638c4f4a8082993e7cf429b8458d04ce42883457a8949a5ed4"
+        ],
+        "historical_best": 3,
+        "compatible_best": 3,
+        "peak_slots": 1,
+        "selection_commits": 3,
+        "unfinished": {},
+        "open_slots": [],
+        "counts": {
+          "board_plan": 1,
+          "native_started": 4,
+          "context_ready": 4,
+          "gate_queued": 5,
+          "gate_acquired": 5,
+          "gate_released": 5,
+          "native_finished": 4,
+          "reload_sample": 3,
+          "selection_prepared": 3,
+          "selection_committed": 3,
+          "retrieved": 8,
+          "probe_queued": 4,
+          "probe_acquired": 4,
+          "probe_started": 4,
+          "probe_finished": 4,
+          "build_requested": 1,
+          "build_admitted": 1,
+          "build_published": 1,
+          "build_closed": 1
+        },
+        "unidentified": {}
+      }
+    },
+    {
+      "policy": "K4",
+      "seed": {
+        "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e",
+        "size": 67063808,
+        "sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d",
+        "source": "seed",
+        "seconds": 0.654
+      },
+      "checks": [
+        {
+          "target": "c0001",
+          "status": "passed",
+          "source_sha256": "9decbcc5d71267191a996c6640d05e6d775c12b8519efa0d972ef90cd567521d",
+          "loaded": [
+            "c0001"
+          ]
+        },
+        {
+          "target": "c0002",
+          "status": "passed",
+          "source_sha256": "caa7b6352ab75b794525862f2f029c54c2341f929429783216b6764078006de4",
+          "loaded": [
+            "c0002"
+          ]
+        },
+        {
+          "target": "c0003",
+          "status": "passed",
+          "source_sha256": "361ecca745050edd7751931dba17bada5342418622a090e0fc873c5b450d9e77",
+          "loaded": [
+            "c0001",
+            "c0003"
+          ]
+        }
+      ],
+      "before": {
+        "names": [
+          "pmretirementbridge",
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K4",
+          "accepted": 1,
+          "stage": 0,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 1,
+          "dormant": 0,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 0,
+          "fallback": null,
+          "journal_bytes": 7396
+        }
+      },
+      "after": {
+        "names": [
+          "pmretirementbridge",
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K4",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 0,
+          "dormant": 1,
+          "reactivated": 1,
+          "matching": 1,
+          "suppressed_matches": 0,
+          "fallback": null,
+          "journal_bytes": 16829
+        }
+      },
+      "target_only": {
+        "names": [
+          "trial_1",
+          "trial_2"
+        ],
+        "retirement": {
+          "policy": "K4",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 0,
+          "dormant": 1,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 1,
+          "fallback": null,
+          "journal_bytes": 15431
+        }
+      },
+      "target_only_after_probe": {
+        "names": [
+          "trial_1",
+          "trial_2",
+          "pmretirementbridge"
+        ],
+        "retirement": {
+          "policy": "K4",
+          "accepted": 2,
+          "stage": 1,
+          "width": 1,
+          "threshold": 8,
+          "pressure": false,
+          "eligible": 1,
+          "active": 1,
+          "dormant": 0,
+          "reactivated": 0,
+          "matching": 1,
+          "suppressed_matches": 0,
+          "fallback": null,
+          "journal_bytes": 44868
+        }
+      },
+      "exact": "requires_import",
+      "base": "indexed",
+      "probe": {
+        "scoped_fact": "?n + 1 = Suc ?n",
+        "local": [
+          "derived",
+          "this"
+        ],
+        "without_dep": "error",
+        "with_dep": "finished"
+      },
+      "audit": {
+        "issues": {},
+        "plan_hashes": [
+          "0000aaffce732a638c4f4a8082993e7cf429b8458d04ce42883457a8949a5ed4"
+        ],
+        "historical_best": 3,
+        "compatible_best": 3,
+        "peak_slots": 1,
+        "selection_commits": 3,
+        "unfinished": {},
+        "open_slots": [],
+        "counts": {
+          "board_plan": 1,
+          "native_started": 4,
+          "context_ready": 4,
+          "gate_queued": 5,
+          "gate_acquired": 5,
+          "gate_released": 5,
+          "native_finished": 4,
+          "reload_sample": 3,
+          "selection_prepared": 3,
+          "selection_committed": 3,
+          "retrieved": 8,
+          "probe_queued": 4,
+          "probe_acquired": 4,
+          "probe_started": 4,
+          "probe_finished": 4,
+          "build_requested": 1,
+          "build_admitted": 1,
+          "build_published": 1,
+          "build_closed": 1
+        },
+        "unidentified": {}
+      }
+    }
+  ]
+}

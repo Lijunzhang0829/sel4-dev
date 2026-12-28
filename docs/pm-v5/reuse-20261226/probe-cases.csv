@@ -1,0 +1,8 @@
+target,name,source,negative,warm_local_ms,warm_use_ms,first_prefix_and_use_ms,successful_pairs
+c0121,d121_bind,beta_brun,undefined,81.7,46.9,80.6,3
+c0121,d121_prev_less,delta_prev_less,undefined,110.1,47.8,114.5,3
+c0180,delta_bitmapQ,alpha_bitmap,undefined,109.1,80.8,109.2,3
+c0167,gj_class,alpha_class,undefined,77.4,45.7,114.3,3
+c0167,gj_unique,gd_unique,undefined,46.9,46.5,48.2,3
+c0167,gj_path,gd_path,undefined,47.4,44.2,77.0,3
+c0167,gj_ancestor,gd_ancestor,undefined,49.2,48.9,47.7,3

@@ -2,6 +2,8 @@
 import contextlib
 import fcntl
 import json
+import os
+import uuid
 from pathlib import Path
 import subprocess
 import time
@@ -78,19 +80,65 @@ def prediction(state, requested, roots, now):
     return dict(misses=missing, wait_s=remaining, load_s=work, score=remaining+work)
 
 
+def demand_path(home, job):
+    return home/'resident-demands'/(tr.fingerprint(job)+'.json')
+
+
+def can_start_cold(count, gate=Path('/run/native-gate')):
+    slots = health.capacity()
+    heap = 10500 if count >= 80 else 5600 if count >= 30 else 3000
+    return (gate.exists() and any(not health.locked(gate/f'slot-{i}.lock')
+                                  for i in range(1, slots+1))
+            and health.admit(gate, slots, health.reservation("cold", heap))[0])
+
+
+def request_service(home, requested, roots, now):
+    # Caller holds routing.lock. Preserve the age across claims and restarts.
+    job = os.environ["PM_JOB"]
+    path = demand_path(home, job)
+    path.parent.mkdir(exist_ok=True)
+    first = load(path).get('first', now)
+    if now-first >= 90 and can_start_cold(len(requested)):
+        path.unlink(missing_ok=True)
+        tr.emit('resident_fallback', target_ids=roots, waited_s=now-first)
+        return
+    providers = {k:v for k,v in requested.items() if k not in roots}
+    tmp = path.with_suffix('.'+uuid.uuid4().hex)
+    tmp.write_text(json.dumps(dict(job=job, providers=providers, roots=roots, first=first)))
+    tmp.replace(path)
+    raise health.CapacityWait("resident_startup")
+
+
 @contextlib.contextmanager
 def route(home, requested, roots, timeout, auto=False):
+    if __package__:
+        from . import schedule
+    else:
+        import schedule
     start = time.monotonic()
     tr.emit("resident_queued", target_ids=roots, auto=auto)
+    managed = bool(auto and os.getenv("PM_JOB") and health.locked(home/"manager.lock"))
     queue = home/'routing.lock'
     while True:
-        if timeout and time.monotonic()-start > timeout:
+        if managed and time.monotonic()-start > 30:
+            raise health.CapacityWait("resident_queue")
+        if not managed and timeout and time.monotonic()-start > timeout:
             raise subprocess.TimeoutExpired("resident queue", timeout)
         chosen = None
         with queue.open("a") as guard:
             fcntl.flock(guard, fcntl.LOCK_EX)
+            # Let small requests use a free probe-sized slot during a build.
+            intent = schedule.admitted(home)
+            building = bool(intent and (intent['release'] or not list(residents(home))))
+            if building and (not auto or len(requested)>=30):
+                raise health.CapacityWait("build")
+            # Without a resident the cold route below is unconditional. During
+            # a build a free physical slot need not have 7 GiB of headroom.
+            # Recheck on each claim. The gate still serializes actual admission.
+            if building and not can_start_cold(len(requested)):
+                raise health.CapacityWait("build_capacity")
             options = []
-            for ep,service,folder in residents(home):
+            for ep,service,folder in ([] if building else residents(home)):
                 pinned = service.get("pinned", {})
                 if any(k in pinned and (k in roots or pinned[k]!=v) for k,v in requested.items()):
                     continue
@@ -99,19 +147,16 @@ def route(home, requested, roots, timeout, auto=False):
                 if health.locked(folder/'client.lock'):
                     estimate['score'] = estimate['load_s']+max(1,estimate['wait_s'])
                 options.append((estimate['score'],ep,service,folder,estimate))
+            if managed and not building and not options:
+                request_service(home, requested, roots, time.time())
+            elif managed:
+                demand_path(home, os.environ['PM_JOB']).unlink(missing_ok=True)
             if not options and not auto:
                 raise health.ServiceLost("Resident unavailable")
             cold = 12 + 10 * (len(requested)-len(roots))
             best = min(options,default=None)
-            if auto and best:
-                gate = Path('/run/native-gate')
-                slots = health.capacity()
-                heap = 10500 if len(requested)>=80 else 5600 if len(requested)>=30 else 3000
-                possible = (gate.exists() and any(not health.locked(gate/f'slot-{i}.lock')
-                            for i in range(1,slots+1)) and
-                            health.admit(gate,slots,health.reservation("cold",heap))[0])
-                if possible and cold < best[0]:
-                    best = None
+            if auto and best and cold < best[0] and can_start_cold(len(requested)):
+                best = None
             if best is None:
                 tr.emit('checker_route', route='cold', expected_s=cold, target_ids=roots)
                 break
@@ -130,11 +175,18 @@ def route(home, requested, roots, timeout, auto=False):
         yield None
         return
     ep,service,folder,lock = chosen
-    with lock:
-        state = load(folder/'cost.json')
-        tr.emit("checker_route", route='resident', checker_id=folder.name,
-                target_ids=roots, queue_s=time.monotonic()-start, **estimate)
-        yield ep,service,folder,state,start
+    try:
+        with lock:
+            state = load(folder/'cost.json')
+            tr.emit("checker_route", route='resident', checker_id=folder.name,
+                    target_ids=roots, queue_s=time.monotonic()-start, **estimate)
+            yield ep,service,folder,state,start
+    finally:
+        schedule.notify(home,'resident')
+
+
+def probe_policy():
+    return os.getenv('PM_PROBE_POLICY','D' if os.getenv('PM_SCHEDULER')=='adaptive' else 'B')
 
 
 def probe_lane(root, ctx, prefix, slow):
@@ -151,7 +203,73 @@ def probe_lane(root, ctx, prefix, slow):
         keys = seen.get('keys',[]) if seen.get('generation') == gen else []
         matched = max((i for i,key in enumerate(hashes,1) if key in keys), default=0)
         choices.append((health.locked(path/'lock'), -matched, path))
+    policy = probe_policy()
+    if choices and policy=='C':
+        return min(choices,key=lambda x:(x[1],x[0],x[2]))[2]
+    if choices and policy=='D':
+        return min((p for _,_,p in choices),key=lambda p:probe_cost(p,ctx,prefix)['finish'])
     return min(choices)[2] if choices else primary
+
+
+def probe_cost(path, ctx, prefix, reserved=False):
+    gen = generation(path)
+    hints = load(path/'prefixes.json')
+    keys = hints.get('keys',[]) if hints.get('generation')==gen else []
+    hit = next((i for i in range(len(prefix),0,-1)
+                if tr.fingerprint([ctx,prefix[:i]]) in keys),0)
+    costs = load(path/'forecast.json')
+    if costs.get('generation')!=gen:
+        costs = {}
+    body = costs.get('body',1.)
+    missing = (len(prefix)-hit)*costs.get('segment',1.)
+    wait = max(.1,costs.get('until',time.monotonic()+4)-time.monotonic()) if not reserved and health.locked(path/'lock') else 0
+    return dict(hit=hit,wait=wait,missing=missing,body=body,finish=wait+missing+body)
+
+
+def prefer_alternate(policy, first, second):
+    if policy=='C':
+        return (second['hit']>first['hit'] or
+                (second['hit']==first['hit'] and first['wait']>0))
+    if policy=='D':
+        return second['finish']<first['finish']
+    return policy=='B' and first['wait']>0
+
+
+def probe_dispatch(root, ctx, prefix, slow, warm):
+    """Borrow an already warm long lane without queueing behind a long request."""
+    requested = os.getenv('PM_RECOVERY_LANE')
+    if requested and os.getenv('PM_AGENT')=='reconstruction' and (warm or slow):
+        valid = {'probe','probe-long',*(f'probe-{i}' for i in range(2,health.capacity()+1))}
+        if requested not in valid or slow!=(requested=='probe-long'):
+            raise ValueError('Invalid recovery lane')
+        return root/requested,None
+    policy = probe_policy()
+    if policy=='A' and not slow:
+        return root/'probe',None
+    primary = probe_lane(root, ctx, prefix, slow)
+    if slow or warm or (policy=='B' and not health.locked(primary/'lock')):
+        return primary, None
+    extra = root/'probe-long'
+    gen = generation(extra)
+    if not gen or not health.live_probe(extra, gen):
+        return primary, None
+    lock = (extra/'lock').open('a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # The generation file precedes gate admission. Require evidence that
+        # this incarnation has actually processed a request.
+        if (health.live_probe(extra, gen) and not (extra/'request').exists()
+                and load(extra/'ready.json').get('generation') == gen):
+            first = probe_cost(primary,ctx,prefix)
+            second = probe_cost(extra,ctx,prefix,reserved=True)
+            borrow = prefer_alternate(policy,first,second)
+            tr.emit('probe_decision',policy=policy,primary=first,alternate=second,borrow=borrow)
+            if borrow:
+                return extra, lock
+    except BlockingIOError:
+        pass
+    lock.close()
+    return primary, None
 
 
 def generation(path):

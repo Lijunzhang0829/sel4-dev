@@ -1,0 +1,176 @@
+{
+  "extended": {
+    "feedback_100": {
+      "actions": 24,
+      "body_us": 423762,
+      "closed": 10,
+      "decisions": {
+        "deadline": 3,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 8
+    },
+    "feedback_1000": {
+      "actions": 24,
+      "body_us": 3150340,
+      "closed": 10,
+      "decisions": {
+        "deadline": 3,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 10
+    },
+    "local_100": {
+      "actions": 43,
+      "body_us": 364923,
+      "closed": 1,
+      "decisions": {
+        "deadline": 1,
+        "open": 13,
+        "simp": 1
+      },
+      "first_action_closed": 1,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 1
+    },
+    "local_1000": {
+      "actions": 43,
+      "body_us": 353401,
+      "closed": 1,
+      "decisions": {
+        "open": 14,
+        "simp": 1
+      },
+      "first_action_closed": 1,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 1
+    },
+    "retry_12000": {
+      "actions": 4,
+      "body_us": 15460740,
+      "closed": 3,
+      "decisions": {
+        "field_nq": 1,
+        "template": 2
+      },
+      "first_action_closed": 2,
+      "n": 3,
+      "prefix_us": 13805885,
+      "within_budget_including_prefix": 3
+    },
+    "split_100": {
+      "actions": 27,
+      "body_us": 333427,
+      "closed": 10,
+      "decisions": {
+        "deadline": 1,
+        "deferred": 2,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 8
+    },
+    "split_1000": {
+      "actions": 27,
+      "body_us": 2128758,
+      "closed": 10,
+      "decisions": {
+        "deadline": 1,
+        "deferred": 2,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 14937446,
+      "within_budget_including_prefix": 10
+    }
+  },
+  "pilot": {
+    "feedback_100": {
+      "actions": 24,
+      "body_us": 422365,
+      "closed": 10,
+      "decisions": {
+        "deadline": 3,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 15838646,
+      "within_budget_including_prefix": 8
+    },
+    "feedback_1000": {
+      "actions": 24,
+      "body_us": 3120751,
+      "closed": 10,
+      "decisions": {
+        "deadline": 3,
+        "fact": 6,
+        "open": 2,
+        "rule": 2,
+        "simp": 1,
+        "template": 1
+      },
+      "first_action_closed": 8,
+      "n": 15,
+      "prefix_us": 15838646,
+      "within_budget_including_prefix": 10
+    },
+    "local_100": {
+      "actions": 43,
+      "body_us": 357360,
+      "closed": 1,
+      "decisions": {
+        "open": 14,
+        "simp": 1
+      },
+      "first_action_closed": 1,
+      "n": 15,
+      "prefix_us": 15838646,
+      "within_budget_including_prefix": 1
+    },
+    "local_1000": {
+      "actions": 43,
+      "body_us": 389540,
+      "closed": 1,
+      "decisions": {
+        "open": 14,
+        "simp": 1
+      },
+      "first_action_closed": 1,
+      "n": 15,
+      "prefix_us": 15838646,
+      "within_budget_including_prefix": 1
+    }
+  }
+}

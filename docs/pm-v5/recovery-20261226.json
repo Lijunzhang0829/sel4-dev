@@ -1,0 +1,81 @@
+{
+  "source": "proofmason-refine-adaptive-a6-auto-8h-20261225-warm-002",
+  "old_seconds": 2647.177,
+  "old_receipt": {
+    "targets": 270,
+    "libraries": 12,
+    "resident": "09f18f3ba92843a4939af9e4ea725da9",
+    "replay": "b3f3a4e398384df38fcbcb46ec75d0d7",
+    "probes": {
+      "probe-long": {
+        "count": 40,
+        "generation": "61dc9ff2-a20f-4b6c-a8a5-ab1b6278d556",
+        "keys_sha256": "60d46cd3b58616c1fe37fc64d361f1f7fee2caebd1573fef4df9a6c05366793a"
+      },
+      "probe": {
+        "count": 128,
+        "generation": "6e433e7a-ffd4-4b16-aed6-4032ef8e0b52",
+        "keys_sha256": "5fed25c6b0de7ab07772bf4861093e76cc56437f345eb5098a3da9d48f31bff2"
+      }
+    }
+  },
+  "old_probe_window_s": 703.000342134,
+  "probe_only": {
+    "lanes": {
+      "probe": {
+        "count": 128,
+        "generation": "973b0e49-f126-4935-9460-8559cfe4acfc",
+        "keys_sha256": "5fed25c6b0de7ab07772bf4861093e76cc56437f345eb5098a3da9d48f31bff2",
+        "priming_requests": 122,
+        "passes": 1,
+        "seconds": 545.517
+      },
+      "probe-long": {
+        "count": 40,
+        "generation": "2b8bcf7e-a405-43d6-8b9d-c5cd892235c7",
+        "keys_sha256": "60d46cd3b58616c1fe37fc64d361f1f7fee2caebd1573fef4df9a6c05366793a",
+        "priming_requests": 1,
+        "passes": 1,
+        "seconds": 147.036
+      }
+    },
+    "wall_seconds": 575.8712870101444
+  },
+  "synthetic_recovery": [
+    {
+      "targets": 2,
+      "libraries": 1,
+      "resident": "3598e3a16eb44f07984e19115b4bde64",
+      "replay": "f431b5ec9f914ed8a5f6d335584c4db2",
+      "probes": {},
+      "heap": "d4fc7c1db64441c0b490f6e634545d57",
+      "pinned": 1,
+      "rechecked": 1,
+      "selection_hash": "9a1d5dce89452b60b71c5cac5b90818ff2adb04417b9b0750868746b077ff10d",
+      "startup_s": 11.237,
+      "resident_ready_s": 33.829
+    },
+    {
+      "targets": 2,
+      "libraries": 1,
+      "resident": "43f8ca6ebf084da0adfce0a6d5372db3",
+      "replay": "0a6877a117014b72b6c09aa636203722",
+      "probes": {},
+      "heap": null,
+      "pinned": 0,
+      "rechecked": 2,
+      "selection_hash": "9a1d5dce89452b60b71c5cac5b90818ff2adb04417b9b0750868746b077ff10d",
+      "startup_s": 13.29,
+      "resident_ready_s": 216.199
+    }
+  ],
+  "prior_segment": {
+    "operation": "build",
+    "deferred": false,
+    "coverage": 287,
+    "retained": false,
+    "seconds": 3397.360914458055,
+    "selected": 287,
+    "memory_peak": 16794451968
+  }
+}

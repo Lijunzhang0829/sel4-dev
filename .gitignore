@@ -96,3 +96,6 @@ __pycache__/
 
 # LaTeX paper build products.
 /paper/build/
+
+# Machine-local ProofMason checker state and per-run events.
+/regen/v5/work/state/

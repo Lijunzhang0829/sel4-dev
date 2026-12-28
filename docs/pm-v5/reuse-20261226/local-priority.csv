@@ -1,0 +1,8 @@
+target,name,source,source_name,tokens,dependency,template_reason,seconds_to_first_local,same_thread,named_find,library_read,local_occurrences,original_occurrences,first_local_event,published_event
+c0121,d121_bind,c0085,beta_brun,8,transitive,none,12525.5,0,0,0,2,0,1d166b70b5ed494d9cced5c0324e5183,744da6c0f33f4fc0a1810bf9c83b0e62
+c0121,d121_prev_less,c0083,delta_prev_less,76,direct,unknown,5032.43,1,0,0,2,0,df964d59207a4bd9bdb220077b75fd72,190483246fc64e929952a4a48008774e
+c0180,delta_bitmapQ,c0105,alpha_bitmap,59,transitive,unknown,5241.61,0,0,0,3,0,cbde163386fa491e9e4928cd505a7b7f,20d873683d8e46239cf1746d55f4fda2
+c0167,gj_class,c0138,alpha_class,22,direct,context,1341.29,0,0,0,3,0,97f26c65498c4cf5bf64be5a3c931af5,1cd76a18e014408f9edb944ba211693e
+c0167,gj_unique,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_unique,7,transitive,context,4897.83,1,0,0,3,0,889914a7395b49e2aa5dfe3ef0ef998d,7ac258dc138040e98518e74a8b12bed5
+c0167,gj_path,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_path,16,transitive,context,4898.02,1,0,0,2,0,0f44616fee404eac9a3d7caa7eedc156,7ac258dc138040e98518e74a8b12bed5
+c0167,gj_ancestor,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_ancestor,9,transitive,context,4898.11,1,0,0,3,0,4e40ce4c1e504c0d87a452a500e420ae,7ac258dc138040e98518e74a8b12bed5

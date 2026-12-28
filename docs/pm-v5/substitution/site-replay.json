@@ -1,0 +1,13 @@
+{
+  "image": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "cases": 10,
+  "sites": 20,
+  "statuses": {
+    "theory/theory/theory": 10
+  },
+  "covers": "theory",
+  "reverse": "error",
+  "details": [
+    "PM_REASON reverse Failed to apply initial proof method (line 2 of \"input\"):"
+  ]
+}

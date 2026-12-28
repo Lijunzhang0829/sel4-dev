@@ -1,0 +1,2 @@
+probe,target,group,high,core,name,match,seen,status,O_code,O_seconds,O_detail,D_code,D_seconds,D_detail,S_code,S_seconds,S_detail,V_code,V_seconds,V_detail
+583ade66229545e5941600763fc809ca,c0120,delayed,1,1,cst_insert|gz_invI,same_body,,paired,theory,32.921,,error,0.029,"Extra variables on rhs: ""gz_inv"" | At command ""definition"" (line 17 of ""input"")",theory,5.250,,theory,32.159,

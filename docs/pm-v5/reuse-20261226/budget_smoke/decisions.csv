@@ -1,0 +1,154 @@
+run,arm,decision,elapsed_us,id,limit_ms,prefix_us,tag,target,name,source,visible,steps,calls,closed,proof_sha256
+reuse-budget-smoke-001,feedback,fact,3883,d121_bind,100,171813,exact,c0121,d121_bind,beta_brun,True,fact closed 3845,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-001,local,open,47142,d121_bind,100,171813,exact,c0121,d121_bind,beta_brun,True,simp failed 6339 / auto failed 18948 / blast failed 21524,3,0,
+reuse-budget-smoke-001,local,open,51828,d121_bind,1000,171813,exact,c0121,d121_bind,beta_brun,True,simp failed 4505 / auto failed 28329 / blast failed 18835,3,0,
+reuse-budget-smoke-001,feedback,fact,4250,d121_bind,1000,171813,exact,c0121,d121_bind,beta_brun,True,fact closed 4197,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-001,feedback,rule,10312,d121_prev_less,1000,73585,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 5007 / rule closed 5207,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-001,local,open,16466,d121_prev_less,1000,73585,exact,c0121,d121_prev_less,delta_prev_less,True,simp failed 5565 / auto failed 5972 / blast failed 4790,3,0,
+reuse-budget-smoke-001,local,open,18573,d121_prev_less,100,73585,exact,c0121,d121_prev_less,delta_prev_less,True,simp failed 5791 / auto failed 6044 / blast failed 6597,3,0,
+reuse-budget-smoke-001,feedback,rule,9985,d121_prev_less,100,73585,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 4843 / rule closed 5043,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-001,feedback,fact,5436,delta_bitmapQ,100,49488,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 5380,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-001,local,open,24127,delta_bitmapQ,100,49488,exact,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 5297 / auto failed 13097 / blast failed 5630,3,0,
+reuse-budget-smoke-001,local,open,29737,delta_bitmapQ,1000,49488,exact,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 8097 / auto failed 15026 / blast failed 6416,3,0,
+reuse-budget-smoke-001,feedback,fact,5188,delta_bitmapQ,1000,49488,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 5143,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-001,feedback,fact,3568,gj_class,1000,50387,exact,c0167,gj_class,alpha_class,True,fact closed 3532,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-001,local,open,27091,gj_class,1000,50387,exact,c0167,gj_class,alpha_class,True,simp failed 3834 / auto failed 9033 / blast failed 14062,3,0,
+reuse-budget-smoke-001,local,open,30551,gj_class,100,50387,exact,c0167,gj_class,alpha_class,True,simp failed 4400 / auto failed 10885 / blast failed 15073,3,0,
+reuse-budget-smoke-001,feedback,fact,3861,gj_class,100,50387,exact,c0167,gj_class,alpha_class,True,fact closed 3805,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-001,feedback,fact,3706,gj_unique,100,5899,exact,c0167,gj_unique,gd_unique,True,fact closed 3668,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-001,local,open,12297,gj_unique,100,5899,exact,c0167,gj_unique,gd_unique,True,simp failed 3513 / auto failed 4626 / blast failed 4024,3,0,
+reuse-budget-smoke-001,local,open,13302,gj_unique,1000,5899,exact,c0167,gj_unique,gd_unique,True,simp failed 4216 / auto failed 5141 / blast failed 3809,3,0,
+reuse-budget-smoke-001,feedback,fact,3586,gj_unique,1000,5899,exact,c0167,gj_unique,gd_unique,True,fact closed 3535,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-001,feedback,fact,3309,gj_path,1000,10502,exact,c0167,gj_path,gd_path,True,fact closed 3226,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-001,local,open,19550,gj_path,1000,10502,exact,c0167,gj_path,gd_path,True,simp failed 5028 / auto failed 8605 / blast failed 5787,3,0,
+reuse-budget-smoke-001,local,open,13901,gj_path,100,10502,exact,c0167,gj_path,gd_path,True,simp failed 3259 / auto failed 5903 / blast failed 4612,3,0,
+reuse-budget-smoke-001,feedback,fact,3247,gj_path,100,10502,exact,c0167,gj_path,gd_path,True,fact closed 3198,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-001,feedback,fact,1985,gj_ancestor,100,5102,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 1940,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-001,local,open,7176,gj_ancestor,100,5102,exact,c0167,gj_ancestor,gd_ancestor,True,simp failed 2204 / auto failed 3296 / blast failed 1556,3,0,
+reuse-budget-smoke-001,local,open,6891,gj_ancestor,1000,5102,exact,c0167,gj_ancestor,gd_ancestor,True,simp failed 1971 / auto failed 3196 / blast failed 1614,3,0,
+reuse-budget-smoke-001,feedback,fact,2268,gj_ancestor,1000,5102,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 1986,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-001,feedback,template,42274,pool,1000,32557,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 5545 / template closed 36607,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-001,local,open,104298,pool,1000,32557,template,c0249,alpha_clear_pool,alpha_pool_update,True,simp failed 11510 / auto failed 43883 / blast failed 48674,3,0,
+reuse-budget-smoke-001,local,open,92265,pool,100,32557,template,c0249,alpha_clear_pool,alpha_pool_update,True,simp failed 11706 / auto failed 40310 / blast failed 40068,3,0,
+reuse-budget-smoke-001,feedback,template,41636,pool,100,32557,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 6537 / template closed 34993,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-001,feedback,deadline,101525,alpha_eq_pt,100,5813919,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 2777 / template timeout 98676,2,0,
+reuse-budget-smoke-001,local,open,10788,alpha_eq_pt,100,5813919,template,c0055,alpha_eq_pt,main_eq_pd,True,simp failed 3268 / auto failed 4938 / blast failed 2353,3,0,
+reuse-budget-smoke-001,local,open,8732,alpha_eq_pt,1000,5813919,template,c0055,alpha_eq_pt,main_eq_pd,True,simp failed 2705 / auto failed 3726 / blast failed 2183,3,0,
+reuse-budget-smoke-001,feedback,deadline,1000398,alpha_eq_pt,1000,5813919,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 4054 / template timeout 996231,2,0,
+reuse-budget-smoke-001,feedback,deadline,1000301,delta_eq_pg,1000,5451689,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 4324 / template timeout 995881,2,0,
+reuse-budget-smoke-001,local,open,14206,delta_eq_pg,1000,5451689,template,c0079,delta_eq_pg,main_eq_pd,True,simp failed 5073 / auto failed 5243 / blast failed 3751,3,0,
+reuse-budget-smoke-001,local,open,14738,delta_eq_pg,100,5451689,template,c0079,delta_eq_pg,main_eq_pd,True,simp failed 6046 / auto failed 5003 / blast failed 3582,3,0,
+reuse-budget-smoke-001,feedback,deadline,100706,delta_eq_pg,100,5451689,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 3175 / template timeout 97425,2,0,
+reuse-budget-smoke-001,feedback,rule,4257,machine,100,375602,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 4208,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-001,local,open,13723,machine,100,375602,general,c0190,gamma_machine,delta_do_machine_corres,True,simp failed 3879 / auto failed 6541 / blast failed 3176,3,0,
+reuse-budget-smoke-001,local,open,13197,machine,1000,375602,general,c0190,gamma_machine,delta_do_machine_corres,True,simp failed 3717 / auto failed 5234 / blast failed 4071,3,0,
+reuse-budget-smoke-001,feedback,rule,4314,machine,1000,375602,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 4280,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-001,feedback,deadline,1002317,priority,1000,3323546,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 24483 / field timeout 977709,2,0,
+reuse-budget-smoke-001,local,open,42593,priority,1000,3323546,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,simp failed 18701 / auto failed 14017 / blast failed 9705,3,0,
+reuse-budget-smoke-001,local,open,26986,priority,100,3323546,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,simp failed 8605 / auto failed 10837 / blast failed 7392,3,0,
+reuse-budget-smoke-001,feedback,deadline,100394,priority,100,3323546,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 9382 / field timeout 90884,2,0,
+reuse-budget-smoke-001,feedback,open,21210,collision,100,474555,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 7502 / template failed 8317 / simp failed 5223,3,0,
+reuse-budget-smoke-001,local,open,26874,collision,100,474555,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 6604 / auto failed 14128 / blast failed 5984,3,0,
+reuse-budget-smoke-001,local,open,23093,collision,1000,474555,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 4636 / auto failed 12587 / blast failed 5724,3,0,
+reuse-budget-smoke-001,feedback,open,19891,collision,1000,474555,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 8745 / template failed 5904 / simp failed 5087,3,0,
+reuse-budget-smoke-001,feedback,simp,3424,no_candidate,1000,1,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3379,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-001,local,simp,2847,no_candidate,1000,1,local_fallback,c0036,alpha_mach_ps,,False,simp closed 2815,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-001,local,simp,3418,no_candidate,100,1,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3368,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-001,feedback,simp,4777,no_candidate,100,1,local_fallback,c0036,alpha_mach_ps,,False,simp closed 4721,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-001,feedback,open,15757,absent,100,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 4839 / auto failed 5554 / blast failed 5227,3,0,
+reuse-budget-smoke-001,local,open,14801,absent,100,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 4870 / auto failed 5465 / blast failed 4328,3,0,
+reuse-budget-smoke-001,local,open,15709,absent,1000,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 5046 / auto failed 6100 / blast failed 4447,3,0,
+reuse-budget-smoke-001,feedback,open,15351,absent,1000,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 4956 / auto failed 5414 / blast failed 4855,3,0,
+reuse-budget-smoke-002,feedback,fact,3631,d121_bind,100,170203,exact,c0121,d121_bind,beta_brun,True,fact closed 3591,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-002,local,open,42697,d121_bind,100,170203,exact,c0121,d121_bind,beta_brun,True,simp failed 3712 / auto failed 20622 / blast failed 18114,3,0,
+reuse-budget-smoke-002,split,fact,4664,d121_bind,100,170203,exact,c0121,d121_bind,beta_brun,True,fact closed 4627,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-002,split,fact,3247,d121_bind,1000,170203,exact,c0121,d121_bind,beta_brun,True,fact closed 3212,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-002,local,open,42372,d121_bind,1000,170203,exact,c0121,d121_bind,beta_brun,True,simp failed 3768 / auto failed 18184 / blast failed 20283,3,0,
+reuse-budget-smoke-002,feedback,fact,5065,d121_bind,1000,170203,exact,c0121,d121_bind,beta_brun,True,fact closed 5028,1,1,95e98bf87e1d1a3e83ab21c9287f3735f9173489efae1713eb517b973f1640af
+reuse-budget-smoke-002,feedback,rule,10887,d121_prev_less,1000,72653,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 5352 / rule closed 5425,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-002,local,open,17069,d121_prev_less,1000,72653,exact,c0121,d121_prev_less,delta_prev_less,True,simp failed 6328 / auto failed 6159 / blast failed 4470,3,0,
+reuse-budget-smoke-002,split,rule,13420,d121_prev_less,1000,72653,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 6105 / rule closed 7106,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-002,split,rule,11451,d121_prev_less,100,72653,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 5826 / rule closed 5522,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-002,local,open,17205,d121_prev_less,100,72653,exact,c0121,d121_prev_less,delta_prev_less,True,simp failed 4770 / auto failed 7562 / blast failed 4744,3,0,
+reuse-budget-smoke-002,feedback,rule,11484,d121_prev_less,100,72653,exact,c0121,d121_prev_less,delta_prev_less,True,fact failed 4498 / rule closed 6887,2,1,3946eaf8e971af637f81964fe2f1e5553e904abf696839f03e51bc402ac8b451
+reuse-budget-smoke-002,feedback,fact,4031,delta_bitmapQ,100,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 3981,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-002,local,open,25949,delta_bitmapQ,100,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 6710 / auto failed 11898 / blast failed 7191,3,0,
+reuse-budget-smoke-002,split,fact,4087,delta_bitmapQ,100,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 4041,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-002,split,fact,3667,delta_bitmapQ,1000,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 3622,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-002,local,open,30070,delta_bitmapQ,1000,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 7237 / auto failed 14275 / blast failed 8404,3,0,
+reuse-budget-smoke-002,feedback,fact,5823,delta_bitmapQ,1000,45553,exact,c0180,delta_bitmapQ,alpha_bitmap,True,fact closed 5787,1,1,676885c62ee341a268615e5491b6ff06ae829ddc497856848ca7403431de79d6
+reuse-budget-smoke-002,feedback,fact,5313,gj_class,1000,46445,exact,c0167,gj_class,alpha_class,True,fact closed 5276,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-002,local,open,25197,gj_class,1000,46445,exact,c0167,gj_class,alpha_class,True,simp failed 3840 / auto failed 8810 / blast failed 12411,3,0,
+reuse-budget-smoke-002,split,fact,4250,gj_class,1000,46445,exact,c0167,gj_class,alpha_class,True,fact closed 4200,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-002,split,fact,2507,gj_class,100,46445,exact,c0167,gj_class,alpha_class,True,fact closed 2461,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-002,local,open,30983,gj_class,100,46445,exact,c0167,gj_class,alpha_class,True,simp failed 3740 / auto failed 10792 / blast failed 16288,3,0,
+reuse-budget-smoke-002,feedback,fact,3132,gj_class,100,46445,exact,c0167,gj_class,alpha_class,True,fact closed 3085,1,1,71e57a85b55c3af610b742fafc85a9c5ba679823650df8e95b07dc98ac6611c1
+reuse-budget-smoke-002,feedback,fact,2760,gj_unique,100,4591,exact,c0167,gj_unique,gd_unique,True,fact closed 2728,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-002,local,open,12890,gj_unique,100,4591,exact,c0167,gj_unique,gd_unique,True,simp failed 3939 / auto failed 4819 / blast failed 3988,3,0,
+reuse-budget-smoke-002,split,fact,3292,gj_unique,100,4591,exact,c0167,gj_unique,gd_unique,True,fact closed 3176,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-002,split,fact,2985,gj_unique,1000,4591,exact,c0167,gj_unique,gd_unique,True,fact closed 2953,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-002,local,open,14338,gj_unique,1000,4591,exact,c0167,gj_unique,gd_unique,True,simp failed 3369 / auto failed 5326 / blast failed 5429,3,0,
+reuse-budget-smoke-002,feedback,fact,3121,gj_unique,1000,4591,exact,c0167,gj_unique,gd_unique,True,fact closed 3087,1,1,c7f224631946a0729ec78f630e631f51f8198e429392306f687d2b14bd533cff
+reuse-budget-smoke-002,feedback,fact,3322,gj_path,1000,9349,exact,c0167,gj_path,gd_path,True,fact closed 3275,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-002,local,open,19688,gj_path,1000,9349,exact,c0167,gj_path,gd_path,True,simp failed 5713 / auto failed 9111 / blast failed 4706,3,0,
+reuse-budget-smoke-002,split,fact,5337,gj_path,1000,9349,exact,c0167,gj_path,gd_path,True,fact closed 5285,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-002,split,fact,2298,gj_path,100,9349,exact,c0167,gj_path,gd_path,True,fact closed 2249,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-002,local,open,14934,gj_path,100,9349,exact,c0167,gj_path,gd_path,True,simp failed 4269 / auto failed 6072 / blast failed 4474,3,0,
+reuse-budget-smoke-002,feedback,fact,3693,gj_path,100,9349,exact,c0167,gj_path,gd_path,True,fact closed 3600,1,1,6cd451a1133c223bc88666b6eb94cacf7cf17d44e6ac36e0b8efe7506c73a2ca
+reuse-budget-smoke-002,feedback,fact,1856,gj_ancestor,100,4141,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 1811,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-002,local,open,7093,gj_ancestor,100,4141,exact,c0167,gj_ancestor,gd_ancestor,True,simp failed 2224 / auto failed 3118 / blast failed 1627,3,0,
+reuse-budget-smoke-002,split,fact,2269,gj_ancestor,100,4141,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 2236,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-002,split,fact,2359,gj_ancestor,1000,4141,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 2327,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-002,local,open,7484,gj_ancestor,1000,4141,exact,c0167,gj_ancestor,gd_ancestor,True,simp failed 2665 / auto failed 3089 / blast failed 1632,3,0,
+reuse-budget-smoke-002,feedback,fact,2197,gj_ancestor,1000,4141,exact,c0167,gj_ancestor,gd_ancestor,True,fact closed 2162,1,1,673859c9a112362172f71721342a5a7061cec44646aa97c6cde794df23728f09
+reuse-budget-smoke-002,feedback,template,39247,pool,1000,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 6327 / template closed 32809,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-002,local,open,91806,pool,1000,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,simp failed 11467 / auto failed 39482 / blast failed 40531,3,0,
+reuse-budget-smoke-002,split,template,38823,pool,1000,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 5611 / template closed 33097,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-002,split,template,44093,pool,100,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 5596 / template closed 38392,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-002,local,deadline,100679,pool,100,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,simp failed 13690 / auto failed 61011 / blast timeout 25716,3,0,
+reuse-budget-smoke-002,feedback,template,48551,pool,100,28318,template,c0249,alpha_clear_pool,alpha_pool_update,True,rule failed 11066 / template closed 37332,2,1,ec61bd71809c990337918cd9e286a28506d2a266cbba39fd49079a7959d15619
+reuse-budget-smoke-002,feedback,deadline,100512,alpha_eq_pt,100,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 2654 / template timeout 97746,2,0,
+reuse-budget-smoke-002,local,open,11803,alpha_eq_pt,100,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,simp failed 5296 / auto failed 4184 / blast failed 2208,3,0,
+reuse-budget-smoke-002,split,deferred,58315,alpha_eq_pt,100,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 2279 / template timeout 50268 / simp failed 5633,3,0,
+reuse-budget-smoke-002,split,deferred,506778,alpha_eq_pt,1000,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 2474 / template timeout 500866 / simp failed 3302,3,0,
+reuse-budget-smoke-002,local,open,10329,alpha_eq_pt,1000,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,simp failed 3724 / auto failed 4058 / blast failed 2406,3,0,
+reuse-budget-smoke-002,feedback,deadline,1000487,alpha_eq_pt,1000,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,rule failed 2193 / template timeout 998171,2,0,
+reuse-budget-smoke-002,retry,template,5397311,alpha_eq_pt,12000,5298808,template,c0055,alpha_eq_pt,main_eq_pd,True,template closed 5397256,1,1,25f3a16e9d1c97f6ca532cf002bb429a09b5ad26fb9c3e7d234d59793d7a205e
+reuse-budget-smoke-002,feedback,deadline,1025737,delta_eq_pg,1000,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 4133 / template timeout 1021485,2,0,
+reuse-budget-smoke-002,local,open,16549,delta_eq_pg,1000,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,simp failed 6198 / auto failed 6529 / blast failed 3679,3,0,
+reuse-budget-smoke-002,split,deferred,509268,delta_eq_pg,1000,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 3561 / template timeout 500360 / simp failed 5171,3,0,
+reuse-budget-smoke-002,split,deferred,59032,delta_eq_pg,100,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 3334 / template timeout 50365 / simp failed 5146,3,0,
+reuse-budget-smoke-002,local,open,13418,delta_eq_pg,100,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,simp failed 3739 / auto failed 4674 / blast failed 4869,3,0,
+reuse-budget-smoke-002,feedback,deadline,101712,delta_eq_pg,100,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,rule failed 3344 / template timeout 98225,2,0,
+reuse-budget-smoke-002,retry,template,5095172,delta_eq_pg,12000,5378405,template,c0079,delta_eq_pg,main_eq_pd,True,template closed 5095125,1,1,9769ab5c02bbfbbd2c4d900185a8c85049be072e17b72c50a39ddaf7f0c45414
+reuse-budget-smoke-002,feedback,rule,5705,machine,100,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 5655,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-002,local,open,13857,machine,100,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,simp failed 3875 / auto failed 5313 / blast failed 4543,3,0,
+reuse-budget-smoke-002,split,rule,4445,machine,100,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 4412,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-002,split,rule,3837,machine,1000,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 3789,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-002,local,open,14092,machine,1000,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,simp failed 3995 / auto failed 6813 / blast failed 3166,3,0,
+reuse-budget-smoke-002,feedback,rule,3870,machine,1000,338420,general,c0190,gamma_machine,delta_do_machine_corres,True,rule closed 3824,1,1,7e14a86563775996d04d1536ef02424b075003858cd44bd1043d8a7a3db014d2
+reuse-budget-smoke-002,feedback,deadline,1000753,priority,1000,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 10332 / field timeout 990270,2,0,
+reuse-budget-smoke-002,local,open,28693,priority,1000,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,simp failed 8965 / auto failed 11475 / blast failed 8113,3,0,
+reuse-budget-smoke-002,split,deadline,1001749,priority,1000,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 9510 / field timeout 519433 / field_nq timeout 472622,3,0,
+reuse-budget-smoke-002,split,deadline,100633,priority,100,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 9451 / field timeout 50272 / field_nq timeout 40675,3,0,
+reuse-budget-smoke-002,local,open,30137,priority,100,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,simp failed 9929 / auto failed 12408 / blast failed 7634,3,0,
+reuse-budget-smoke-002,feedback,deadline,100477,priority,100,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,rule failed 8172 / field timeout 92205,2,0,
+reuse-budget-smoke-002,retry,field_nq,4968257,priority,12000,3128672,field_edit,c0166,gamma_priority_frame,gamma_slice_frame,True,field failed 2504350 / field_nq closed 2463781,2,1,68d54d2f57aa8d786de3035e2e52e45517644b2bb0128f6ffa77fb0d3fcd98ff
+reuse-budget-smoke-002,feedback,open,17488,collision,100,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 7437 / template failed 5499 / simp failed 4421,3,0,
+reuse-budget-smoke-002,local,open,24322,collision,100,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 6113 / auto failed 12327 / blast failed 5732,3,0,
+reuse-budget-smoke-002,split,open,17716,collision,100,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 6197 / template failed 6549 / simp failed 4837,3,0,
+reuse-budget-smoke-002,split,open,18653,collision,1000,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 7231 / template failed 6354 / simp failed 4922,3,0,
+reuse-budget-smoke-002,local,open,23620,collision,1000,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,simp failed 5327 / auto failed 10957 / blast failed 7176,3,0,
+reuse-budget-smoke-002,feedback,open,16952,collision,1000,411885,wrong_source,c0180,delta_bitmapQ,alpha_bitmap,True,rule failed 6268 / template failed 5954 / simp failed 4504,3,0,
+reuse-budget-smoke-002,feedback,simp,3172,no_candidate,1000,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3140,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,local,simp,2940,no_candidate,1000,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 2908,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,split,simp,3474,no_candidate,1000,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3427,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,split,simp,3053,no_candidate,100,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3022,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,local,simp,3147,no_candidate,100,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3115,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,feedback,simp,3202,no_candidate,100,2,local_fallback,c0036,alpha_mach_ps,,False,simp closed 3169,1,1,e359f30b04ff01fcb8a1159631f1cecf0e33e1abba95653fae11ee441bc6a9e9
+reuse-budget-smoke-002,feedback,open,15528,absent,100,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 5963 / auto failed 5365 / blast failed 4071,3,0,
+reuse-budget-smoke-002,local,open,15809,absent,100,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 5557 / auto failed 5677 / blast failed 4467,3,0,
+reuse-budget-smoke-002,split,open,15572,absent,100,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 6784 / auto failed 5288 / blast failed 3425,3,0,
+reuse-budget-smoke-002,split,open,10911,absent,1000,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 3274 / auto failed 4554 / blast failed 3029,3,0,
+reuse-budget-smoke-002,local,open,9154,absent,1000,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 2950 / auto failed 3405 / blast failed 2753,3,0,
+reuse-budget-smoke-002,feedback,open,24394,absent,1000,1,unavailable,c0121,d121_prev_less,delta_prev_less,False,simp failed 10073 / auto failed 9572 / blast failed 4563,3,0,

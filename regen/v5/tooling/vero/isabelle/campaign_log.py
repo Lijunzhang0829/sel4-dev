@@ -75,7 +75,11 @@ def sample(log, identity):
 
 
 def environment(folder, common):
-    tools = ['pm','heaps.py','routing.py','health.py','pmtrace.py','native.py','board.py','probe','probe-server','probe.ML','batch.ML','resident.ML']
+    tools = ['pm','manager.py','schedule.py','heaps.py','routing.py','health.py','pmtrace.py','native.py',
+             'board.py','assistance.py','statements.py','usage_examples.py','foundation.py','export_facts.ML',
+             'prepare_facts.py','proof_library.py','live_facts.py','retirement.py',
+             'knowledge_events.py','knowledge_demand.py','knowledge_graph.py',
+             'probe','probe-server','probe.ML','batch.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]
     files += list(Path('/internal/tooling').rglob('*.py'))
@@ -350,12 +354,88 @@ def pair_differences(left, right):
     return sorted(set(diff))
 
 
+def recovery_index(state):
+    # Only metadata crosses the supervisor archive boundary. The image itself
+    # is checked against its archived digest by native.checkpoint on loading.
+    index = {}
+    objects = {}
+    for path in (state/'runs').glob('*/heap/*/PM_Warm'):
+        folder = path.parents[2]
+        if (not path.is_file() or not folder.resolve().is_relative_to(state.resolve())
+                or not (folder/'result.json').is_file()):
+            continue
+        if path.is_symlink():
+            if len(state.parents)<3 or path.resolve().parent!=state.parents[2]/'log/heap-objects':
+                continue
+        elif not path.resolve().is_relative_to(state.resolve()):
+            continue
+        names = ['result.json','manifest.json']
+        if (folder/'recovery.json').is_file():
+            names.append('recovery.json')
+        if all((folder/n).is_file() and not (folder/n).is_symlink() for n in names):
+            index[folder.name] = {n:sha(folder/n) for n in names}
+            try:
+                meta = json.loads((folder/('recovery.json' if 'recovery.json' in names else 'result.json')).read_bytes())
+                digest = meta.get('heap_sha256','')
+                if (isinstance(digest,str) and len(digest)==64
+                        and all(c in '0123456789abcdef' for c in digest)
+                        and (not path.is_symlink() or path.resolve().name==digest)):
+                    objects[folder.name] = dict(sha256=digest,platform=path.parent.name)
+            except (ValueError,AttributeError):
+                continue
+    probes = {}
+    for lane in state.parent.glob('probe*'):
+        p = lane/'prefixes.json'
+        if p.is_file() and not p.is_symlink() and not lane.is_symlink():
+            probes[lane.name] = sha(p)
+    return dict(heaps=index,probes=probes,objects=objects)
+
+
+def checkpoint_files(state, codex):
+    # Bind a resumable queue and board to the same stopped thread transcripts.
+    evidence = {}
+    for directory,base,patterns in [('state',state,('board.json','selected.json','jobs/*.json')),
+                                    ('codex',codex,('sessions/**/*.jsonl','archived_sessions/**/*.jsonl'))]:
+        for pattern in patterns:
+            for path in base.glob(pattern):
+                if path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(base.resolve()):
+                    evidence[directory+'/'+str(path.relative_to(base))] = sha(path)
+    return evidence
+
+
 def verify_archive(root):
     index = json.loads((root/"archive.json").read_bytes())
     errors = []
     for key in {"accounting.jsonl","session-usage.json","campaign-usage.json","integrity.json",
                 "environment-manifest.json","environment-end.json","reconciliation.json","result.json"}-index.keys():
         errors.append("missing:"+key)
+    if 'result.json' in index and (root/'result.json').is_file():
+        try:
+            result = json.loads((root/'result.json').read_bytes())
+            if 'recovery_charged_seconds' in result and 'recovery-index.json' not in index:
+                errors.append('missing:recovery-index.json')
+            if 'reconstruction.json' in index and 'recovery_charged_seconds' in result:
+                recovery = json.loads((root/'reconstruction.json').read_bytes())
+                receipt = recovery['receipt']
+                if (recovery['status']!='reconstruction_verified'
+                        or receipt['targets']!=receipt['pinned']+receipt['rechecked']
+                        or receipt['targets']!=recovery['selected_targets']
+                        or recovery['charged_seconds']+recovery['consumed_before']!=result['consumed_seconds']
+                        or recovery['remaining_seconds']+result['consumed_seconds']!=result['budget_seconds']
+                        or not 0<=recovery['charged_seconds']<=result['recovery_charged_seconds']):
+                    errors.append('reconstruction')
+            if result.get('status')=='quota_exhausted':
+                checkpoint = json.loads((root/'quota-checkpoint.json').read_bytes())
+                if ('quota-checkpoint.json' not in index or checkpoint.get('phase')!='checkpointed'
+                        or 'pending.json' not in index or not isinstance(checkpoint.get('files'),dict)):
+                    errors.append('quota-checkpoint')
+                drain = json.loads((root/'quota-drain.json').read_bytes())
+                if ('quota-drain.json' not in index or drain.get('charged') is not True or
+                        drain.get('stop_reason')!='quota_exhausted' or
+                        not 0 <= drain['elapsed_s'] <= drain['active_seconds'] <= result['consumed_total_seconds']):
+                    errors.append('quota-drain')
+        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+            errors.append('invalid-result-or-drain')
     for key, digest in index.items():
         p = root/key
         if (not p.resolve().is_relative_to(root.resolve()) or p.is_symlink() or

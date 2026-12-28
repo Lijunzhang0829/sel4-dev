@@ -1,0 +1,802 @@
+{
+  "all_visible": {
+    "100ms": {
+      "both": 115,
+      "missed_by_both": 0,
+      "only_rule_first": 0,
+      "only_simp_first": 0,
+      "rule_first": {
+        "calls_started": 5709,
+        "candidates_started": 3041,
+        "cheap": 1,
+        "closed": 114,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 897,
+        "residual_seen": 935,
+        "simulated_ms": {
+          "p50": 5.997,
+          "p90": 51.595,
+          "p95": 100.0,
+          "p99": 100.0
+        },
+        "simulated_total_s": 17.110936,
+        "solved": 115,
+        "unknown_budget": 65,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 83
+        }
+      },
+      "simp_first": {
+        "calls_started": 5234,
+        "candidates_started": 2610,
+        "cheap": 1,
+        "closed": 114,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 897,
+        "residual_seen": 798,
+        "simulated_ms": {
+          "p50": 5.991,
+          "p90": 51.595,
+          "p95": 100.0,
+          "p99": 100.0
+        },
+        "simulated_total_s": 17.018118,
+        "solved": 115,
+        "unknown_budget": 65,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 83
+        }
+      }
+    },
+    "10ms": {
+      "both": 93,
+      "missed_by_both": 17,
+      "only_rule_first": 0,
+      "only_simp_first": 5,
+      "rule_first": {
+        "calls_started": 5604,
+        "candidates_started": 2980,
+        "cheap": 1,
+        "closed": 92,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 674,
+        "residual_seen": 897,
+        "simulated_ms": {
+          "p50": 5.997,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0
+        },
+        "simulated_total_s": 6.891451,
+        "solved": 93,
+        "unknown_budget": 310,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 61
+        }
+      },
+      "simp_first": {
+        "calls_started": 4556,
+        "candidates_started": 2044,
+        "cheap": 1,
+        "closed": 97,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 674,
+        "residual_seen": 617,
+        "simulated_ms": {
+          "p50": 5.991,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0
+        },
+        "simulated_total_s": 6.837487,
+        "solved": 98,
+        "unknown_budget": 305,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 66
+        }
+      }
+    },
+    "50ms": {
+      "both": 110,
+      "missed_by_both": 5,
+      "only_rule_first": 0,
+      "only_simp_first": 0,
+      "rule_first": {
+        "calls_started": 5614,
+        "candidates_started": 2984,
+        "cheap": 1,
+        "closed": 109,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 855,
+        "residual_seen": 914,
+        "simulated_ms": {
+          "p50": 5.997,
+          "p90": 50.0,
+          "p95": 50.0,
+          "p99": 50.0
+        },
+        "simulated_total_s": 12.93238,
+        "solved": 110,
+        "unknown_budget": 112,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 78
+        }
+      },
+      "simp_first": {
+        "calls_started": 5086,
+        "candidates_started": 2496,
+        "cheap": 1,
+        "closed": 109,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 855,
+        "residual_seen": 761,
+        "simulated_ms": {
+          "p50": 5.991,
+          "p90": 50.0,
+          "p95": 50.0,
+          "p99": 50.0
+        },
+        "simulated_total_s": 12.846705,
+        "solved": 110,
+        "unknown_budget": 112,
+        "unknown_method_timeout": 0,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 78
+        }
+      }
+    },
+    "uncapped": {
+      "both": 115,
+      "missed_by_both": 0,
+      "only_rule_first": 0,
+      "only_simp_first": 0,
+      "rule_first": {
+        "calls_started": 5709,
+        "candidates_started": 3041,
+        "cheap": 1,
+        "closed": 114,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 901,
+        "residual_seen": 935,
+        "simulated_ms": {
+          "p50": 5.997,
+          "p90": 51.595,
+          "p95": 103.352,
+          "p99": 165.705
+        },
+        "simulated_total_s": 18.656877,
+        "solved": 115,
+        "unknown_budget": 0,
+        "unknown_method_timeout": 61,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 83
+        }
+      },
+      "simp_first": {
+        "calls_started": 5440,
+        "candidates_started": 2804,
+        "cheap": 1,
+        "closed": 114,
+        "extra_ids": [
+          "00889",
+          "00890",
+          "00912",
+          "00973"
+        ],
+        "n": 1077,
+        "not_closed": 901,
+        "residual_seen": 860,
+        "simulated_ms": {
+          "p50": 5.991,
+          "p90": 51.595,
+          "p95": 103.352,
+          "p99": 165.705
+        },
+        "simulated_total_s": 18.564059,
+        "solved": 115,
+        "unknown_budget": 0,
+        "unknown_method_timeout": 61,
+        "verified_extra_vs_local_and_simp": 4,
+        "wins_by_method": {
+          "local": 28,
+          "rule": 4,
+          "simp": 83
+        }
+      }
+    }
+  },
+  "by_kind": {
+    "cut": {
+      "100ms": {
+        "both": 111,
+        "missed_by_both": 0,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 5112,
+          "candidates_started": 2755,
+          "cheap": 1,
+          "closed": 110,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 805,
+          "residual_seen": 863,
+          "simulated_ms": {
+            "p50": 6.059,
+            "p90": 51.105,
+            "p95": 100.0,
+            "p99": 100.0
+          },
+          "simulated_total_s": 15.399574,
+          "solved": 111,
+          "unknown_budget": 57,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 80
+          }
+        },
+        "simp_first": {
+          "calls_started": 4690,
+          "candidates_started": 2357,
+          "cheap": 1,
+          "closed": 110,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 805,
+          "residual_seen": 734,
+          "simulated_ms": {
+            "p50": 6.012,
+            "p90": 51.105,
+            "p95": 100.0,
+            "p99": 100.0
+          },
+          "simulated_total_s": 15.316237,
+          "solved": 111,
+          "unknown_budget": 57,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 80
+          }
+        }
+      },
+      "10ms": {
+        "both": 91,
+        "missed_by_both": 15,
+        "only_rule_first": 0,
+        "only_simp_first": 5,
+        "rule_first": {
+          "calls_started": 5022,
+          "candidates_started": 2701,
+          "cheap": 1,
+          "closed": 90,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 599,
+          "residual_seen": 828,
+          "simulated_ms": {
+            "p50": 6.059,
+            "p90": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "simulated_total_s": 6.243089,
+          "solved": 91,
+          "unknown_budget": 283,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 60
+          }
+        },
+        "simp_first": {
+          "calls_started": 4067,
+          "candidates_started": 1834,
+          "cheap": 1,
+          "closed": 95,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 599,
+          "residual_seen": 566,
+          "simulated_ms": {
+            "p50": 6.012,
+            "p90": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "simulated_total_s": 6.190169,
+          "solved": 96,
+          "unknown_budget": 278,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 65
+          }
+        }
+      },
+      "50ms": {
+        "both": 106,
+        "missed_by_both": 5,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 5024,
+          "candidates_started": 2701,
+          "cheap": 1,
+          "closed": 105,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 767,
+          "residual_seen": 844,
+          "simulated_ms": {
+            "p50": 6.059,
+            "p90": 50.0,
+            "p95": 50.0,
+            "p99": 50.0
+          },
+          "simulated_total_s": 11.666433,
+          "solved": 106,
+          "unknown_budget": 100,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 75
+          }
+        },
+        "simp_first": {
+          "calls_started": 4551,
+          "candidates_started": 2252,
+          "cheap": 1,
+          "closed": 105,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 767,
+          "residual_seen": 699,
+          "simulated_ms": {
+            "p50": 6.012,
+            "p90": 50.0,
+            "p95": 50.0,
+            "p99": 50.0
+          },
+          "simulated_total_s": 11.590239,
+          "solved": 106,
+          "unknown_budget": 100,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 75
+          }
+        }
+      },
+      "uncapped": {
+        "both": 111,
+        "missed_by_both": 0,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 5112,
+          "candidates_started": 2755,
+          "cheap": 1,
+          "closed": 110,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 809,
+          "residual_seen": 863,
+          "simulated_ms": {
+            "p50": 6.059,
+            "p90": 51.105,
+            "p95": 102.879,
+            "p99": 165.705
+          },
+          "simulated_total_s": 16.768603,
+          "solved": 111,
+          "unknown_budget": 0,
+          "unknown_method_timeout": 53,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 80
+          }
+        },
+        "simp_first": {
+          "calls_started": 4864,
+          "candidates_started": 2527,
+          "cheap": 1,
+          "closed": 110,
+          "extra_ids": [
+            "00889",
+            "00890",
+            "00912",
+            "00973"
+          ],
+          "n": 973,
+          "not_closed": 809,
+          "residual_seen": 789,
+          "simulated_ms": {
+            "p50": 6.012,
+            "p90": 51.105,
+            "p95": 102.879,
+            "p99": 165.705
+          },
+          "simulated_total_s": 16.685266,
+          "solved": 111,
+          "unknown_budget": 0,
+          "unknown_method_timeout": 53,
+          "verified_extra_vs_local_and_simp": 4,
+          "wins_by_method": {
+            "local": 27,
+            "rule": 4,
+            "simp": 80
+          }
+        }
+      }
+    },
+    "partial": {
+      "100ms": {
+        "both": 4,
+        "missed_by_both": 0,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 597,
+          "candidates_started": 286,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 92,
+          "residual_seen": 72,
+          "simulated_ms": {
+            "p50": 5.494,
+            "p90": 55.88,
+            "p95": 100.0,
+            "p99": 100.0
+          },
+          "simulated_total_s": 1.711362,
+          "solved": 4,
+          "unknown_budget": 8,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        },
+        "simp_first": {
+          "calls_started": 544,
+          "candidates_started": 253,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 92,
+          "residual_seen": 64,
+          "simulated_ms": {
+            "p50": 5.46,
+            "p90": 55.88,
+            "p95": 100.0,
+            "p99": 100.0
+          },
+          "simulated_total_s": 1.701881,
+          "solved": 4,
+          "unknown_budget": 8,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        }
+      },
+      "10ms": {
+        "both": 2,
+        "missed_by_both": 2,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 582,
+          "candidates_started": 279,
+          "cheap": 0,
+          "closed": 2,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 75,
+          "residual_seen": 69,
+          "simulated_ms": {
+            "p50": 5.494,
+            "p90": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "simulated_total_s": 0.648362,
+          "solved": 2,
+          "unknown_budget": 27,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 1
+          }
+        },
+        "simp_first": {
+          "calls_started": 489,
+          "candidates_started": 210,
+          "cheap": 0,
+          "closed": 2,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 75,
+          "residual_seen": 51,
+          "simulated_ms": {
+            "p50": 5.46,
+            "p90": 10.0,
+            "p95": 10.0,
+            "p99": 10.0
+          },
+          "simulated_total_s": 0.647318,
+          "solved": 2,
+          "unknown_budget": 27,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 1
+          }
+        }
+      },
+      "50ms": {
+        "both": 4,
+        "missed_by_both": 0,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 590,
+          "candidates_started": 283,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 88,
+          "residual_seen": 70,
+          "simulated_ms": {
+            "p50": 5.494,
+            "p90": 50.0,
+            "p95": 50.0,
+            "p99": 50.0
+          },
+          "simulated_total_s": 1.265947,
+          "solved": 4,
+          "unknown_budget": 12,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        },
+        "simp_first": {
+          "calls_started": 535,
+          "candidates_started": 244,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 88,
+          "residual_seen": 62,
+          "simulated_ms": {
+            "p50": 5.46,
+            "p90": 50.0,
+            "p95": 50.0,
+            "p99": 50.0
+          },
+          "simulated_total_s": 1.256466,
+          "solved": 4,
+          "unknown_budget": 12,
+          "unknown_method_timeout": 0,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        }
+      },
+      "uncapped": {
+        "both": 4,
+        "missed_by_both": 0,
+        "only_rule_first": 0,
+        "only_simp_first": 0,
+        "rule_first": {
+          "calls_started": 597,
+          "candidates_started": 286,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 92,
+          "residual_seen": 72,
+          "simulated_ms": {
+            "p50": 5.494,
+            "p90": 55.88,
+            "p95": 104.727,
+            "p99": 155.464
+          },
+          "simulated_total_s": 1.888274,
+          "solved": 4,
+          "unknown_budget": 0,
+          "unknown_method_timeout": 8,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        },
+        "simp_first": {
+          "calls_started": 576,
+          "candidates_started": 277,
+          "cheap": 0,
+          "closed": 4,
+          "extra_ids": [],
+          "n": 104,
+          "not_closed": 92,
+          "residual_seen": 71,
+          "simulated_ms": {
+            "p50": 5.46,
+            "p90": 55.88,
+            "p95": 104.727,
+            "p99": 155.464
+          },
+          "simulated_total_s": 1.878793,
+          "solved": 4,
+          "unknown_budget": 0,
+          "unknown_method_timeout": 8,
+          "verified_extra_vs_local_and_simp": 0,
+          "wins_by_method": {
+            "local": 1,
+            "simp": 3
+          }
+        }
+      }
+    }
+  },
+  "notes": [
+    "Offline simulation using recorded methods trials at the same state. No new Isabelle execution. Not measured policy latency, import expense, or LLM savings.",
+    "All states pay recorded rank_us first. Both policies try assumption | rule refl, then either candidates before default simp (rule_first), or default simp before candidates (simp_first).",
+    "Candidates follow recorded rank; at most three facts. For each try rule then, only on equality facts, sym and subst. No selection on duration, success, commands or heldout labels.",
+    "Stop on closed or cheap. closed removes the leading goal and preserves the original tail. cheap additionally discharges up to four generated obligations using the logged trivial steps. Neither verifies the full contract.",
+    "Each new trial restarts from the original goal state. residual_seen counts states with at least one returned residual, including later wins. Residual, failed and other never count as wins.",
+    "Independent trial times in microseconds are summed to an ideal hard deadline and clipped there. Crossing discards the operation outcome and returns unknown_budget. Initial state preparation, load_us, waiting, and dispatch are excluded.",
+    "Original per-method soft timeouts are unknown. Continue independent actions if budget remains; an exhausted plan with a recorded timeout is unknown_method_timeout. Uncapped removes only the simulated deadline.",
+    "verified_extra_vs_local_and_simp is post-hoc evidence among wins with both archived controls explicitly failed, same or residual. No control labels were consulted to choose the next trial.",
+    "Synthetic cuts and natural partial stops are separate panels of the same eligible sample. Visible facts may never have been retrieved by an agent. States within targets are correlated."
+  ],
+  "population": {
+    "archive": 1252,
+    "methods_status": {
+      "miss_timeout": 27,
+      "ok": 1224,
+      "skip_no_goal": 1
+    },
+    "ready_with_visible": 1077,
+    "ready_without_visible": 147,
+    "targets": 122
+  },
+  "sha256": "ac498dbe2a20df1bae0b647888e406f323670aaf4b2506d9161a9d27e92cc53b",
+  "source": "docs/pm-v5/lemma-assessment/trials.jsonl.gz"
+}

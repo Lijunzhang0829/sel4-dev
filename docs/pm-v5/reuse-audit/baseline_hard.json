@@ -1,0 +1,948 @@
+{
+  "by_hour": {
+    "1": {
+      "all": 171,
+      "both": 0,
+      "deadline_tail": 0,
+      "high_probe": 2,
+      "tail_probed": 0,
+      "tail_submitted": 0
+    },
+    "2": {
+      "all": 223,
+      "both": 1,
+      "deadline_tail": 2,
+      "high_probe": 6,
+      "tail_probed": 2,
+      "tail_submitted": 2
+    },
+    "3": {
+      "all": 242,
+      "both": 2,
+      "deadline_tail": 3,
+      "high_probe": 11,
+      "tail_probed": 3,
+      "tail_submitted": 3
+    },
+    "4": {
+      "all": 253,
+      "both": 3,
+      "deadline_tail": 4,
+      "high_probe": 16,
+      "tail_probed": 4,
+      "tail_submitted": 4
+    },
+    "5": {
+      "all": 274,
+      "both": 4,
+      "deadline_tail": 7,
+      "high_probe": 23,
+      "tail_probed": 7,
+      "tail_submitted": 7
+    },
+    "6": {
+      "all": 287,
+      "both": 10,
+      "deadline_tail": 20,
+      "high_probe": 29,
+      "tail_probed": 16,
+      "tail_submitted": 8
+    },
+    "7": {
+      "all": 287,
+      "both": 10,
+      "deadline_tail": 20,
+      "high_probe": 29,
+      "tail_probed": 16,
+      "tail_submitted": 8
+    },
+    "8": {
+      "all": 287,
+      "both": 10,
+      "deadline_tail": 20,
+      "high_probe": 29,
+      "tail_probed": 16,
+      "tail_submitted": 8
+    }
+  },
+  "campaign": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "consumed_seconds": 24784,
+  "groups": {
+    "all": {
+      "accepted": 287,
+      "missing": [],
+      "signals": {
+        "board": 39,
+        "files": 5,
+        "library": 25,
+        "library_direct": 75,
+        "library_direct_or_indirect": 103,
+        "library_indirect_named": 41,
+        "library_prior_cross_role": 23,
+        "library_same_attempt": 6,
+        "messages": 25,
+        "messages_direct_import": 15,
+        "provider_aux": 128,
+        "provider_aux_cross_role": 71
+      },
+      "size": 287
+    },
+    "both": {
+      "accepted": 10,
+      "missing": [],
+      "signals": {
+        "board": 2,
+        "files": 4,
+        "library": 0,
+        "library_direct": 4,
+        "library_direct_or_indirect": 8,
+        "library_indirect_named": 7,
+        "library_prior_cross_role": 0,
+        "library_same_attempt": 0,
+        "messages": 6,
+        "messages_direct_import": 3,
+        "provider_aux": 10,
+        "provider_aux_cross_role": 9
+      },
+      "size": 10
+    },
+    "deadline_tail": {
+      "accepted": 20,
+      "missing": [],
+      "signals": {
+        "board": 7,
+        "files": 4,
+        "library": 2,
+        "library_direct": 7,
+        "library_direct_or_indirect": 12,
+        "library_indirect_named": 8,
+        "library_prior_cross_role": 2,
+        "library_same_attempt": 1,
+        "messages": 6,
+        "messages_direct_import": 3,
+        "provider_aux": 12,
+        "provider_aux_cross_role": 11
+      },
+      "size": 20
+    },
+    "high_probe": {
+      "accepted": 29,
+      "missing": [],
+      "signals": {
+        "board": 4,
+        "files": 5,
+        "library": 7,
+        "library_direct": 16,
+        "library_direct_or_indirect": 25,
+        "library_indirect_named": 16,
+        "library_prior_cross_role": 7,
+        "library_same_attempt": 1,
+        "messages": 14,
+        "messages_direct_import": 8,
+        "provider_aux": 28,
+        "provider_aux_cross_role": 24
+      },
+      "size": 29
+    },
+    "tail_probed": {
+      "accepted": 16,
+      "missing": [],
+      "signals": {
+        "board": 7,
+        "files": 2,
+        "library": 2,
+        "library_direct": 6,
+        "library_direct_or_indirect": 10,
+        "library_indirect_named": 6,
+        "library_prior_cross_role": 2,
+        "library_same_attempt": 1,
+        "messages": 4,
+        "messages_direct_import": 2,
+        "provider_aux": 10,
+        "provider_aux_cross_role": 9
+      },
+      "size": 16
+    },
+    "tail_submitted": {
+      "accepted": 8,
+      "missing": [],
+      "signals": {
+        "board": 3,
+        "files": 0,
+        "library": 0,
+        "library_direct": 2,
+        "library_direct_or_indirect": 4,
+        "library_indirect_named": 3,
+        "library_prior_cross_role": 0,
+        "library_same_attempt": 0,
+        "messages": 2,
+        "messages_direct_import": 2,
+        "provider_aux": 5,
+        "provider_aux_cross_role": 4
+      },
+      "size": 8
+    }
+  },
+  "integrity": "ok",
+  "rows": [
+    {
+      "accepted": true,
+      "accepted_seconds": 21073.165,
+      "arm_probes": 483,
+      "id": "c0068",
+      "name": "handleInvocation_corres",
+      "observed": [
+        "board",
+        "files",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        368,
+        465
+      ],
+      "rank": 1,
+      "total": 833
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 18952.392,
+      "arm_probes": 348,
+      "id": "c0121",
+      "name": "inv_untyped_corres'",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        307,
+        249
+      ],
+      "rank": 2,
+      "total": 556
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21220.688,
+      "arm_probes": 308,
+      "id": "c0080",
+      "name": "kernel_corres'",
+      "observed": [
+        "files",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        0,
+        424
+      ],
+      "rank": 3,
+      "total": 424
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 19247.965,
+      "arm_probes": 386,
+      "id": "c0061",
+      "name": "cteDelete_corres",
+      "observed": [
+        "files",
+        "library_direct",
+        "library_direct_or_indirect",
+        "messages",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        49,
+        315
+      ],
+      "rank": 4,
+      "total": 364
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 7793.123,
+      "arm_probes": 57,
+      "id": "c0047",
+      "name": "cteInsert_corres",
+      "observed": [
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        264,
+        32
+      ],
+      "rank": 5,
+      "total": 296
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 13669.344,
+      "arm_probes": 85,
+      "id": "c0138",
+      "name": "restart_corres",
+      "observed": [
+        "files",
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "library_prior_cross_role",
+        "messages",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        130,
+        96
+      ],
+      "rank": 6,
+      "total": 226
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 15890.899,
+      "arm_probes": 5,
+      "id": "c0149",
+      "name": "handleReply_handleRecv_corres",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        90,
+        136
+      ],
+      "rank": 6,
+      "total": 226
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 13735.063,
+      "arm_probes": 143,
+      "id": "c0083",
+      "name": "performASIDControlInvocation_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        120,
+        99
+      ],
+      "rank": 8,
+      "total": 219
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 6895.695,
+      "arm_probes": 160,
+      "id": "c0197",
+      "name": "arch_decodeInvocation_corres",
+      "observed": [
+        "board",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        53,
+        140
+      ],
+      "rank": 9,
+      "total": 193
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 20471.659,
+      "arm_probes": 191,
+      "id": "c0193",
+      "name": "invokeCNode_corres",
+      "observed": [
+        "files",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        0,
+        191
+      ],
+      "rank": 10,
+      "total": 191
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 11054.605,
+      "arm_probes": 85,
+      "id": "c0253",
+      "name": "deleteObjects_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        103,
+        83
+      ],
+      "rank": 11,
+      "total": 186
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 15289.359,
+      "arm_probes": 59,
+      "id": "c0167",
+      "name": "doReplyTransfer_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        43,
+        137
+      ],
+      "rank": 12,
+      "total": 180
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 15788.993,
+      "arm_probes": 72,
+      "id": "c0283",
+      "name": "handleRecv_isBlocking_corres'",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        85,
+        80
+      ],
+      "rank": 13,
+      "total": 165
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 9505.025,
+      "arm_probes": 120,
+      "id": "c0079",
+      "name": "performPageInvocation_corres",
+      "observed": [
+        "board",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        86,
+        78
+      ],
+      "rank": 14,
+      "total": 164
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 19373.88,
+      "arm_probes": 178,
+      "id": "c0120",
+      "name": "transferCaps_corres",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        56,
+        94
+      ],
+      "rank": 15,
+      "total": 150
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 14406.426,
+      "arm_probes": 112,
+      "id": "c0177",
+      "name": "sendIPC_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        78,
+        53
+      ],
+      "rank": 16,
+      "total": 131
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 10111.203,
+      "arm_probes": 89,
+      "id": "c0100",
+      "name": "emptySlot_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        36,
+        89
+      ],
+      "rank": 17,
+      "total": 125
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 5204.811,
+      "arm_probes": 132,
+      "id": "c0247",
+      "name": "isFinalCapability_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        66,
+        57
+      ],
+      "rank": 18,
+      "total": 123
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 15009.647,
+      "arm_probes": 28,
+      "id": "c0014",
+      "name": "invokeIRQHandler_corres",
+      "observed": [
+        "board",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        74,
+        40
+      ],
+      "rank": 19,
+      "total": 114
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 10520.508,
+      "arm_probes": 69,
+      "id": "c0180",
+      "name": "schedule_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        51,
+        63
+      ],
+      "rank": 19,
+      "total": 114
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 2403.742,
+      "arm_probes": 64,
+      "id": "c0007",
+      "name": "tcbSchedEnqueue_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "messages",
+        "provider_aux"
+      ],
+      "probes": [
+        52,
+        50
+      ],
+      "rank": 21,
+      "total": 102
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 14933.4,
+      "arm_probes": 32,
+      "id": "c0261",
+      "name": "sendFaultIPC_corres",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "messages",
+        "messages_direct_import",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        59,
+        42
+      ],
+      "rank": 22,
+      "total": 101
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 9696.834,
+      "arm_probes": 98,
+      "id": "c0113",
+      "name": "transferCapsToSlots_corres",
+      "observed": [
+        "provider_aux"
+      ],
+      "probes": [
+        45,
+        55
+      ],
+      "rank": 23,
+      "total": 100
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 12904.545,
+      "arm_probes": 71,
+      "id": "c0265",
+      "name": "resetUntypedCap_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_same_attempt",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        50,
+        48
+      ],
+      "rank": 24,
+      "total": 98
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 11997.597,
+      "arm_probes": 55,
+      "id": "c0246",
+      "name": "do_user_op_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        60,
+        37
+      ],
+      "rank": 25,
+      "total": 97
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 5865.736,
+      "arm_probes": 20,
+      "id": "c0135",
+      "name": "cancelBadgedSends_corres",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "provider_aux"
+      ],
+      "probes": [
+        41,
+        48
+      ],
+      "rank": 26,
+      "total": 89
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 1634.031,
+      "arm_probes": 52,
+      "id": "c0132",
+      "name": "rab_corres'",
+      "observed": [],
+      "probes": [
+        41,
+        46
+      ],
+      "rank": 27,
+      "total": 87
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 6244.411,
+      "arm_probes": 119,
+      "id": "c0085",
+      "name": "cteInsert_simple_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect",
+        "messages",
+        "messages_direct_import",
+        "provider_aux"
+      ],
+      "probes": [
+        1,
+        85
+      ],
+      "rank": 28,
+      "total": 86
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 14910.698,
+      "arm_probes": 103,
+      "id": "c0159",
+      "name": "invokeTCB_ReadRegisters_corres",
+      "observed": [
+        "library_direct_or_indirect",
+        "library_indirect_named",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        53,
+        32
+      ],
+      "rank": 29,
+      "total": 85
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21220.688,
+      "arm_probes": 76,
+      "id": "c0026",
+      "name": "entry_corres",
+      "observed": [
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "library_same_attempt",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        16,
+        64
+      ],
+      "rank": 31,
+      "total": 80
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 15313.807,
+      "arm_probes": 34,
+      "id": "c0034",
+      "name": "finaliseCap_corres",
+      "observed": [
+        "library_direct",
+        "library_direct_or_indirect"
+      ],
+      "probes": [
+        25,
+        50
+      ],
+      "rank": 36,
+      "total": 75
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21073.165,
+      "arm_probes": 50,
+      "id": "c0036",
+      "name": "handleEvent_corres",
+      "observed": [
+        "board",
+        "library",
+        "library_direct",
+        "library_direct_or_indirect",
+        "library_prior_cross_role",
+        "provider_aux",
+        "provider_aux_cross_role"
+      ],
+      "probes": [
+        25,
+        48
+      ],
+      "rank": 38,
+      "total": 73
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 19373.88,
+      "arm_probes": 22,
+      "id": "c0244",
+      "name": "invokeTCB_corres",
+      "observed": [
+        "board",
+        "library_direct_or_indirect",
+        "library_indirect_named"
+      ],
+      "probes": [
+        17,
+        13
+      ],
+      "rank": 86,
+      "total": 30
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 20523.697,
+      "arm_probes": 18,
+      "id": "c0046",
+      "name": "performInvocation_corres",
+      "observed": [
+        "board"
+      ],
+      "probes": [
+        6,
+        14
+      ],
+      "rank": 117,
+      "total": 20
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 14795.17,
+      "arm_probes": 6,
+      "id": "c0231",
+      "name": "arch_performInvocation_corres",
+      "observed": [
+        "board"
+      ],
+      "probes": [
+        2,
+        10
+      ],
+      "rank": 162,
+      "total": 12
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 6895.695,
+      "arm_probes": 26,
+      "id": "c0037",
+      "name": "decodeInvocation_corres",
+      "observed": [
+        "board"
+      ],
+      "probes": [
+        4,
+        6
+      ],
+      "rank": 175,
+      "total": 10
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21220.688,
+      "arm_probes": 7,
+      "id": "c0128",
+      "name": "kernel_corres",
+      "observed": [],
+      "probes": [
+        1,
+        9
+      ],
+      "rank": 175,
+      "total": 10
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21073.165,
+      "arm_probes": 2,
+      "id": "c0126",
+      "name": "handleSend_corres",
+      "observed": [],
+      "probes": [
+        0,
+        2
+      ],
+      "rank": 246,
+      "total": 2
+    },
+    {
+      "accepted": true,
+      "accepted_seconds": 21073.165,
+      "arm_probes": 2,
+      "id": "c0183",
+      "name": "handleCall_corres",
+      "observed": [],
+      "probes": [
+        0,
+        0
+      ],
+      "rank": 272,
+      "total": 0
+    }
+  ],
+  "status": "full_submission_ready_for_audit"
+}

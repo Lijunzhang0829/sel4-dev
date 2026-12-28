@@ -10,6 +10,10 @@ class ServiceLost(OSError):
     pass
 
 
+def paused():
+    return Path('/run/native-gate/model-paused').exists()
+
+
 def locked(path):
     try:
         with path.open('r') as f:
@@ -69,3 +73,34 @@ def capacity():
     if slots < 1:
         raise ValueError('Invalid slot budget')
     return slots
+
+
+class CapacityWait(Exception):
+    """Scheduling deferral, before any proof was loaded."""
+
+
+def release_excess_probe(root, slots, limit_bytes, requested):
+    """Release at most one idle exploration lane when probes alone prevent admission."""
+    keep = max(0, min(slots-1, (limit_bytes // GIB - 2 - requested)//7))
+    lanes = []
+    for folder in sorted(root.glob("probe*"),reverse=True):
+        try:
+            generation = (folder/"generation").read_text().strip()
+        except FileNotFoundError:
+            continue
+        if live_probe(folder,generation):
+            lanes.append((folder,generation))
+    if len(lanes)<=keep:
+        return None
+    for folder,generation in lanes:
+        if keep and folder.name=="probe":
+            continue
+        with (folder/"lock").open("a") as guard:
+            try:
+                fcntl.flock(guard,fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue
+            if live_probe(folder,generation) and not (folder/"request").exists():
+                (folder/"stop").touch()
+                return folder.name
+    return None

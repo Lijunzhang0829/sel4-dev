@@ -2,6 +2,41 @@
 
 本入口用于 Refine ARM 和 Isabelle Semantic_Base。旧版 `python3 -m regen` 的参数与恢复协议保持原样。v5 使用独立目录，不能接续 v4 的运行账本。
 
+[P0 证明探索与复用](../../docs/pm-v5/P0-REUSE-20261227.md)介绍查询词优先排序、`find --statement` 和 `--examples`、`assist` 协作、Probe 超时定位及原生回归测试。
+
+[统一 Proof Library](../../docs/pm-v5/query-lifecycle/UNIFIED-LIBRARY.md) 介绍基础知识索引、生成提供方与局部证明状态。新工作区在计时前自动准备索引。可选用 `python3 -m regen.v5.work.prepare_facts` 提前构建，将可信种子目录只读挂载至 `/foundation-cache` 并提供匹配的 `PM_IMAGE_DIGEST`。在容器中使用 `./pm find --help` 查看查询选项。
+
+[阶段性知识迁出研究](../../docs/pm-v5/retirement/README.md) 给出两轮回放和小规模 Isabelle 对照。默认 `PM_RETIREMENT=K0` 保留全量检索。K1 至 K4 只用于隔离试验，影响未指定依赖的关键词检索中的生成辅助引理。
+
+## 按需预测与仓库感知检索
+
+在同一线程中使用 Proof 或 Helper Probe 返回的 ID。仅当需要提示时查库。下面三个命令分别用于根据诊断查找、发现候选和找回已看过的候选。
+
+```sh
+./pm find --from-probe "$PROBE_ID" --target c0121 --limit 4
+./pm find initContext --target c0121 --intent discover
+./pm find initContext --target c0121 --intent reuse
+```
+
+* `PM_KNOWLEDGE_DEMAND=on` 默认在释放 Probe 通道后从失败或未完成的证明中提取需求。仅保存元数据及摘要，查库时校验当前实验、线程（缺失时用角色）、目标、原始请求、前缀和诊断，再重算信号。可复用同线程同目标上一轮尝试的诊断。设为 `record` 仅记事件，`off` 关闭。超时、前缀失败及没有可识别子目标或缺失事实的请求不推荐。
+* `--from-probe` 默认合计最多四项，`--origin base` 仅在 Arch 索引查找符号定义和缺失事实的相关绑定，`--origin generated` 仅搜索当前已验收且无环的提供方。混合返回时优先匹配明确缺失的名称，通常为基础事实留一半位置，空位可以互补。不会调用实时 Isabelle 查询、替用户选择依赖、改写证明或向其他线程推送历史。
+* `PM_REPOSITORY_RANKING=on` 默认对带目标的普通关键词检索以及诊断检索重排。仅移动显式查询同分的已验收辅助引理，保留原有精确名称、规约、草稿和规划项位置。精确查名、局部语句、显式依赖查询及原生查询沿用原有路径。`shadow` 计算建议顺序但返回原序，`off` 跳过图计算与展示记录写入。两项实验开关都写入环境清单，exact 恢复检查配置一致性。
+* 评分使用目标相似度 T、相近目标的导入和显式引用 R。诊断检索还使用局部声明 L、未解决子目标 G、失败命令与错误摘要 C。仅对版本仍匹配的依赖闭包加分。默认普通查询使用 `reuse`，允许对本线程曾通过 `find` 或 `get-library` 返回的相同版本加分 E。诊断查询默认使用 `discover`，忽略 E。均可显式选择。图索引基于选集快照和传递依赖版本增量更新，重排异常时退回原序。
+
+### 如何核对贡献
+
+`python3 -B regen/v5/knowledge.py RUN/log/timeline.jsonl --details` 在 `prediction` 汇总需求、实际查询、空结果、重排、决策与验收，在 `rows[].prediction` 给出逐条关联。按目标 ID 对照冻结的困难分组时，请按唯一目标计数。
+
+| 事件 | 核对内容 |
+|---|---|
+| `knowledge_demand` | 源 `probe_event_id`、需求类别、可用信号、哈希、分析耗时 |
+| `knowledge_ranked` | 选集版本、检索意图、候选规模、各通道分数、原位置和建议位置、实际返回槽位、被替换项、耗时和输出字节数 |
+| `retrieved` | 以 `ranking_id` 关联排序，按需检索另有 `demand_id` 与 `source_probe_id`。以最终命中列表为准 |
+| `helper_decision` | 保持检索、决策和提交的 `PM_ATTEMPT` 一致，显式记录 `--hit HIT_ID --name NAME`，结合原生回执确认候选结果 |
+| `knowledge_unavailable` | 需求提取、诊断读取或展示记录写入失败。图排序降级另见 `knowledge_ranked.status=fallback` |
+
+位置从 1 开始。`old_position` 和 `new_position` 是生成候选内的位置，`output_slot` 包含混排的基础事实。仅统计经过最终截断仍可见的移动。`shadow` 下同一位置的建议与实际返回项可能不同。相同命中存在多条可匹配回执时保留歧义。拒绝候选也可能关联通过的整稿，验收不能证明该引理被内核使用。详见[分组回放与证据限制](../../docs/pm-v5/prediction/README.md)。
+
 ## 生成实验目录
 
 从 Git 工作树根目录执行，输入为冻结的、已去除目标证明的规划数据或相同结构的 Refine benchmark。请使用全新输出目录。
@@ -30,7 +65,7 @@ bash regen/v5/supervisor-smoke.sh
 
 在专属的 sel4-public:tuned 容器中以 root 执行 `bash /task/launch.sh`，设置非零且未占用的 HARNESS_UID、HARNESS_GID，唯一 CAMPAIGN_ID 和正整数 CAMPAIGN_SECONDS。为该 UID 单独准备已授权的 /agent-home/.codex。不要挂载项目源码、历史结果、宿主 socket 或个人 HOME。内部 Codex 采用原生多 Agent，执行隔离依赖外层容器，勿在宿主运行启动器。由外层按实验环境限制网络及资源。监督器继承 B 的 Astra medium、可配置的 Agent 上限与 Isabelle 槽位和独占用量采集。主调用连续异常退出最多恢复三次，共用原截止时间。单次调用运行至少 600 秒且有响应回执后，重新计算连续失败次数。低于 15 GiB 或 10000 个可用 inode 停止。宿主机重启后不能自动恢复整个 Campaign。
 
-启动时分别传入正整数 `PM_MAX_AGENTS`（含主 Agent，默认 3）和 `PM_NATIVE_SLOTS`（默认 4）。单 Agent 禁用子 Agent，其余配置把子 Agent 上限设为总数减一。恢复时沿用原上限。检查队列的 Worker 数量按需选择。Probe、Resident、冷检查与构建竞争同一槽池，无固定预留。每个运行中的 Isabelle 服务持有一个槽，停止后释放。实际并发还受内存准入限制。
+启动时可传入正整数 `PM_MAX_AGENTS`（含主 Agent，默认 3）和 `PM_NATIVE_SLOTS`（默认 auto，也可指定正整数）。单 Agent 禁用子 Agent，其余配置把子 Agent 上限设为总数减一。恢复时沿用原上限。检查队列的 Worker 数量按需选择。Probe、Resident、冷检查与构建竞争同一槽池，无固定预留。每个运行中的 Isabelle 服务持有一个槽，停止后释放。实际并发还受内存准入限制。
 
 运行期间 `/log/status.json` 的 `thread_alerts` 列出当前调用中收到中止事件的线程和无在途工具且静默至少 90 秒的线程。协调者结合任务、笔记和会话状态优先续接原线程。告警本身不触发替换。全部活动线程静默 300 秒或单线程持续静默 600 秒时，主管在无在途工具、运行中队列作业或常驻请求时尝试恢复主调用。中断时间和回执缺失保留在实验记录中。
 
@@ -56,8 +91,18 @@ bash regen/v5/supervisor-smoke.sh
 - 保留默认的整批验收。对可独立交付的目标使用 `./pm submit batch.json --partial --auto`。Worker 返回 `partial` 时，`poll` 的 `verified` 已入选，`unverified` 包含失败、受阻和未运行的目标。先查诊断和当前选择，只修复仍未完成的部分。旧作业不会自动开启此选项。
 - 直接调用 `./pm check-batch batch.json --partial` 时，退出码 0 表示全部通过，3 表示部分通过，1 表示失败，2 表示超时、冲突或其他错误。部分通过需显式 `./pm accept RUN --partial`，不能同时替换已入选证明。整批失败、进程中断和超时不提供部分验收凭证。
 - Isabelle 在加载前清除本批根节点，异常后只对已加载的目标再次调用理论加载器并查询结果。仅当复核顺利结束才写入本次运行专属的文件。Harness 核对加载记录、导入闭包和源码哈希，接受时在锁内重新渲染子集，沿用选择事务。恢复审计只认可事件与凭证共同确认的子集。大批次在一组报错后可能尚有未执行的目标。正式交付仍需独立冷构建和审计。
-- Probe 从上下文与分段字节完全匹配的最长缓存前缀恢复。只把已验证的前缀发布为路由提示，最终片段失败也保留已完成前缀。最后的试探性片段始终重新执行，不能发布。查询借用其他上下文时用 `./pm probe --raw --target c0002 --purpose query`，用途可选 `proof`、`query`、`helper`、`diagnostic`。
+- Probe 从上下文与分段字节完全匹配的最长缓存前缀恢复。只把已验证的前缀发布为路由提示，最终片段失败也保留已完成前缀。正文可复用下述证明中间状态，最后一条命令始终重新执行，Probe 结果不能发布。查询借用其他上下文时用 `./pm probe --raw --target c0002 --purpose query`，用途可选 `proof`、`query`、`helper`、`diagnostic`。
 - `context_target` 记录位置参数，`logical_target` 表示实际目标，原始片段未明确目标时留空。终态事件记录 `prefix_segments`、`resumed_segments`、`stored_segments`。`body_started` 表示 ML 已进入最终片段，`prefix_seconds` 记录进入时的前缀准备耗时，未进入时留空。`pm report` 按发生阶段汇总 ML 超时。命中一个快照可能恢复多段，跨版本比较时按恢复段数和实际耗时统计。`pm report` 的 verified 和 unverified 是检查次数，当前成功数以 selected 为准。
+
+### 单个证明的命令级缓存
+
+常规 `./pm probe ID FILE` 默认复用正文中的证明状态。一个请求分两步恢复。首先恢复完整的依赖、显式前缀和辅助声明段，其次只在同一服务、同一个前缀状态中寻找正文的最长可用命令前缀。基础上下文与 Arch 上下文相互隔离。重启、恢复归档或前缀被淘汰后重新执行都会产生新的状态标识。
+
+- 使用 Isabelle 自身的命令边界比较完整源码，保留注释与空白。至少三条命令、正文不超过 128 KiB 且源码可精确还原时才保存状态。只保存执行成功且仍处于证明中的状态，不保存错误、验收凭证或已结束的证明。未列入允许清单的命令会阻止本次请求在该处及之后保存或恢复。每条通道最多保存 16 个最近状态和 16 个按每 32 条命令分段选取的状态。
+- `--raw`、未指定目标的片段以及显式指定非 proof 用途的请求默认重跑正文。对确定性的原始证明片段，可显式使用 `--step-cache`。使用 `--no-step-cache` 重跑整个正文，仍可复用依赖与辅助声明前缀。实验默认值可用 `PM_STEP_CACHE=0` 关闭，单次选项优先。遇到内嵌 tactic、外部 SMT 等已知高风险方法时停止保存。正文执行期间检测到 Isabelle 警告、writeln、跟踪或错误输出后，该命令及后续命令不再存入缓存。自定义方法仍可能产生无法观察的外部副作用，调试或使用有状态方法时应关闭。普通、预热和长请求的时间预算不变。
+- 日志中的 `step_cache` 表示是否请求命令缓存。进入正文且解析完成后，`commands_total` 和 `commands_resumed` 分别表示正文有效命令总数和跳过的命令数，包含目标声明。没有进入正文或超时中断时字段可缺失。`commands_stored` 统计保存动作，`commands_barrier` 标明遇到的首条不支持命令的位置。只统计可执行部分，忽略空白命令。正式 check、accept、build 均不读取命令缓存。
+- 正文缓存通过 `commands_entries` 记录保留的检查点条目数，通过 `commands_output` 标记执行期输出。淘汰前缀时一并丢弃关联检查点。使用 `python3 -B regen/v5/step_benchmark.py CHECKER_ASSETS WARM_RUN /tmp/paired.json --limit 100` 可在两个独立的 3 CPU、12 GiB 容器中并行回放首代普通通道的连续 proof 请求，比较完整诊断摘要、耗时和容器峰值内存。
+- 用 `bash regen/v5/step-cache-smoke.sh CHECKER_ASSETS` 验证分支、隔离与诊断。可追加 warm-002 目录回放三对修复和一对警告回归输入。用 `python3 regen/v5/step_overlap.py CHECKER_ASSETS WARM_RUN` 对相邻编辑做静态统计。两项均使用本地 Docker 和只读证明环境，不调用模型。
 
 ## 实现来源与验证范围
 
@@ -127,16 +172,30 @@ Use `python3 -m regen.v5.preflight NEW_DIRECTORY` for an offline ledger check an
 disposable copy with a simulated CLI. See the [recovery assessment](../../docs/pm-v5/recovery-20261220/README.md)
 for measured costs, limitations and the boundaries of automatic recovery.
 
+### 精确续跑与计时恢复
+
+对已有冻结清单的 v5 实验，`python3 -B -m regen.v5.restore SOURCE NEW_DIRECTORY --arm proofmason --policy choice --exact` 复制原始脚本与提示，沿用原累计预算。该入口也能处理最后一次调用明确报告额度耗尽的 `agent_error`。原容器、原会话目录与归档均须保留。启动前另行核对镜像、外部挂载、Agent 上限与资源配置。
+
+新准备的 choice 工作区有已采纳目标时，`bash /task/launch.sh` 默认先运行随工作区冻结的恢复程序。旧版 `--exact` 仍使用原始启动器。需要计时重建时将新版 `regen/v5/prewarm` 只读挂载至 `/pre`，执行 `bash /pre/launch.sh` 并记录包装器版本。旧归档没有受信镜像索引时走完整重验。新旧计时口径须分组报告。固定冷检查和空选集不启动 Resident。仅在无模型的账本测试中使用 `PM_RECONSTRUCT=0` 跳过恢复。
+
+- **计时**。进入 `rebuilding` 就开始扣减累计预算，Resident 与 Probe 并行时只计算一次墙钟。每 5 秒更新剩余预算。重建结束时向上取整到秒，更新隔离副本的 `log/resume.json`，原归档保持不变。可捕获的失败同样扣时。模型在 `reconstruction_verified` 后启动，预算用尽或校验失败时不启动。宿主停机、准备副本、启动容器及工具链初始化另报。进程遭强杀后需用保留的副本和时间记录核对未落账尾段。
+- **保存**。新 Refine 部分冷构建默认在同一 Isabelle 进程内保存可恢复 Heap，`PM_RECOVERY_HEAP=0` 关闭自动保存。也可显式执行 `./pm build --save-recovery`。不允许同时使用包含空位的 `--full`。镜像受现有数量、容量和写入锁约束，保存成本计入构建。主管把回执、版本清单和前缀索引摘要写入 `log/recovery-index.json` 并纳入归档。选择普通热点 Heap 的策略仍由 `PM_HEAP_STRATEGY` 控制。
+- **本地复用**。保存后将 `PM_Warm` 设为只读。续跑准备程序按已归档的 SHA-256 将同一实验的镜像硬链接到 `log/heap-objects/<sha256>`，工作树只保留相对符号链接。重复续跑与同一摘要的多个引用共享物理文件，无需新增容器挂载。跨文件系统、硬链接受限或来源仍可写时复制到独立只读文件。保留 `work`、`log` 的同级目录关系。仅在原实验链内复用，不搜索其他实验的答案。硬链接共享文件内容，不要原地修改文件或权限。
+- **核验**。`log/resume.json` 的 `heap_transfers` 记录硬链接、去重、复制或缺失。启动 Resident 前仍要读取镜像重新计算 SHA-256，并匹配父环境和源码。成功时记录 `heap_verified` 以及 `log/reconstruction.json` 中的 `receipt.heap_sha256`。哈希不一致时拒绝加载并尝试下一张镜像或完整复验。
+- **恢复**。按版本兼容覆盖数从大到小尝试有归档绑定的镜像。校验基准、源码闭包、父 Heap、镜像摘要，启动时在 ML 中逐一查询所有固定 Theory 和 Library。只重验剩余目标，再比对整个选集的传递版本、看板和各服务代次。镜像缺失或身份不符时回退，增量检查失败时停止。恢复不发放新通过凭据，不替代最终冷构建。
+- **Probe**。各通道并行重放归档前缀，先加载最长分支，再逐项确认所有前缀命中且顺序一致。末段为空，不执行旧候选正文。资源不足以同时容纳原通道与一个 Resident 时明确报错。新归档支持有编号的额外 Probe，旧归档恢复普通和长通道。
+- **审计**。`log/reconstruction.json` 记录 `charged_seconds`、`remaining_seconds`、镜像 ID、`pinned`、`rechecked`、服务 ID、Library 数、各通道前缀摘要及耗时。`campaign_profile` 分列重建和生成事件。用 `bash regen/v5/recovery-smoke.sh ASSETS` 测试镜像加载和损坏回退，用 `bash regen/v5/probe-recovery-smoke.sh ASSETS CHECKPOINT` 在断网副本验证原始两通道。ASSETS 布局同 heap-smoke.sh，CHECKPOINT 是暂停时的工作区根目录。
+
 ### 可变槽位与上下文复用
 
-在容器启动前设置正整数 `PM_NATIVE_SLOTS`，默认 4。两组须采用相同预算和检查策略。启动脚本在 /run/native-gate/capacity 固定上限，Gate 在每次启动 Isabelle 前核对该值。环境清单、状态文件、恢复检查点和审计沿用同一预算。旧档案缺省为四槽。预算上限和实际占用需分别报告。
+默认 `PM_NATIVE_SLOTS=auto`。取 CPU 亲和性与 cgroup 配额中较小者，每两核一槽。取物理内存与 cgroup 上限中较小者，扣除 2 GiB 后每 7 GiB 一槽。两者向下取整取较小值，至少一槽，内存不足时仍会拒绝准入。可传入正整数覆盖槽位上限。恢复时省略该参数沿用原值。两组须采用相同预算和检查策略。启动脚本在 /run/native-gate/capacity 固定上限，Gate 在每次启动 Isabelle 前核对该值。环境清单、状态文件、恢复检查点和审计沿用同一预算。旧档案缺省为四槽。预算上限和实际占用需分别报告。
 
 在 /work 内运行 `./pm pool` 查看占用、服务及当前内存许可。Gate 对所有服务统一进行槽位与 cgroup 准入，移除了原先仅对正式检查生效的八份额锁。保留量仍为 Probe 和小冷检查各 7 GiB、中大型冷检查和 Resident 各 18 GiB，加 2 GiB 安全余量。在 34 GiB 下两个 Resident 无法并存。不要为了占满槽位降低预留。单槽时先停止 Probe 再运行冷检查，冷检查结束后按需重开 Probe。
 
 - `./pm probe-server --lane 2` 和 `./pm serve --lane 2` 各开一个独立实例。lane 是逻辑标识，实际物理槽由 Gate 选择。默认实例为 1。`./pm probe-server --long` 保持慢通道语义。普通 Probe 优先选择空闲通道，再比较同一代次的前缀命中提示。提示不具有证明效力。
-- `./pm submit batch.json --resident` 在可用 Resident 间路由。`--auto` 也考虑冷启动。`check` 和 `check-batch` 支持相同选项。无选项保留冷检查。fixed-cold 禁用 Resident。Management 提建议，协调 Agent 决定何时启动和释放服务。系统不会擅自增加实例。
+- `./pm submit batch.json --resident` 在可用 Resident 间路由。`--auto` 也考虑冷启动。`check` 和 `check-batch` 支持相同选项。无选项保留冷检查。fixed-cold 禁用 Resident。多槽 choice 模式下主管自动管理一个按需启动的正式 Resident。协调 Agent 继续管理探索通道和队列 Worker。
 - `checker_route` 记录估计等待、缺失版本和路由。`context_cost` 记录实际出现加载标记的上游目标。节点版本覆盖输入和全部祖先。加载预测采用历史 Theory 时间，未知项初值 10 秒，冷启动初值 12 秒。内部并行、排队和 GC 均会造成误差。估算不能充当回执。正式检查总是重新加载目标，最终 build 仍从 Semantic_Base 冷构建。
-- 启动 `./pm serve --checkpoint RUN` 前先对稳定的已选节点运行 `./pm checkpoint c0001 c0002 --expected-reuse 3`。这会在独立进程中按闭包复验，保存 Poly/ML 子 Heap。装载时验证基准、父 Heap、源文件和子 Heap 哈希。与固定版本冲突的请求须换其他实例或冷检。保存本身有成本，建议先评估复用次数。仅使用本地可信工作区生成的 Heap。恢复副本保留 runs 目录，服务必须显式重新启动。
+- 启动 `./pm serve --checkpoint RUN` 前先对稳定的已选节点运行 `./pm checkpoint c0001 c0002 --expected-reuse 3`。这会在独立进程中按闭包复验，保存 Poly/ML 子 Heap。装载时验证基准、父 Heap、源文件和子 Heap 哈希。与固定版本冲突的请求须换其他实例或冷检。保存本身有成本，建议先评估复用次数。仅使用本地可信工作区生成的 Heap。恢复副本保留 runs 目录。新主管会在收到自动路由需求时重建服务。
 - `./pm library helper.txt --arch --dep c0001 >lib.json` 打包独立引理。若无需 Arch 或上游，可省略对应参数。用 `./pm check c0002 proof --library lib.json --dep c0001` 验证。批量提案的可选 libraries 数组内嵌描述对象，库所需依赖须列入消费者 imports。相同内容在同一仓库中仅生成一个 Library_*.thy。选入后可通过 `./pm find TERMS` 搜索并用 `./pm get-library NAME` 取出。草稿和 Probe 均无正式信用。库名按描述内容计算，上游变更由依赖图和源码校验处理。
 - `./pm minimize c0002 --limit 3` 优先尝试能最大幅度缩小依赖闭包的删除，每次正式检查，只返回建议和最后一个通过的 run。默认不更新选集。显式 `./pm accept RUN --replace` 才会替换，可能撤销下游。它是有界贪心试验，不保证最小依赖集。
 
@@ -171,3 +230,137 @@ replay_context 按历史完成次序比较依赖加载次数。它没有重跑�
 invocations 的时间为主管墙钟秒，elapsed_seconds 不填补未观测到的结束。线程 first_response_at 和 last_response_at 只界定响应观察范围，无法推算活跃推理时间。每段统计 各自保留 issues，正常续跑不清除旧段风险。session_diff 对比已有回执，不涵盖中断时服务端可能已处理但客户端未收到的请求。停止流程在发送信号前记录 invocation_stop_requested，原截止与终止策略不变。
 
 历史日志可只读执行 `python3 -B -m regen.v5.tooling.vero.isabelle.usage_audit RUN/log`。如只有暂停归档可追加 `--snapshot SNAPSHOT.tar`，仅逐行读取 sessions 和 archived_sessions 里的回执，不解包。无单事件读取权限时退回 metrics/events.jsonl，标记 projection_unchecked。详见 [两次历史 Refine 核查](../../docs/pm-v5/usage-audit/README.md)。新字段由新准备的环境生成，旧实验副本不会自动升级。
+
+### 资源等待与历史任务重放
+
+- 新准备的 choice 实验在多槽下使用 `./pm submit FILE --auto`。管理器在非特权用户下独立运行，模型重试时保留该进程树。服务在 Isabelle 输出 RESIDENT_READY 后发布。固定冷检查和单槽模式不启动管理器。原实验目录中的脚本保持冻结，直接恢复旧副本不会自动使用新版实现。
+- 正式队列 Job 的冷准入每 30 秒让出 Worker，资源不足保留原 Job 并写 job_deferred，poll 的 waiting_for 指示等待原因。退避上限 30 秒。claims 是领取次数，attempts 排除资源退回。等待本身不占用原生证明执行时限，整个 Campaign 的截止仍有效。独立 Build 和手动服务的 Gate 等待上限仍为 180 秒。若 Probe 数量本身阻止大任务准入，优先释放具有空闲客户端锁且没有请求文件的额外通道。
+- 管理器按需求检查已有 Warm Heap，新建前取最近 12 次至少加载了 30 个依赖的批检查记录。依赖版本至少出现 3 次且满足 PM_HEAP_MIN_REUSE，候选保留依赖闭合部分。至少 30 个稳定节点、剩余时间至少 1800 秒且每节点至少预留 40 秒时才尝试自动构建。每个版本集合自动尝试一次。这是保守启发式，正式验证依旧使用原生检查。
+- `./pm build --periodic` 在最近 90 分钟已发布兼容的部分构建时跳过重复构建，输出 Deferred 并记录 build_deferred，不产生新的验证凭据。显式 `./pm build` 和全量终验仍正常执行。并发 Build 由互斥锁保护。
+- 复现方法及结果见 [Refine 资源回放](../../docs/pm-v5/CAPACITY-REPLAY-20261225.md)。离线步骤只恢复归档的证明输入及其依赖，不产生新的 Campaign 证明进度。
+
+
+### 动态分工和复盘
+
+主线程可用 `./pm plan main` 起步，按需启动原生子线程，用 `./pm join peer` 登记，再用 `./pm assign peer c0001 --from main` 转移任务。回收前先完成在途检查，执行 `./pm retire peer --to main` 并关闭对应线程。看板命令只管理分工。已采纳目标保留历史归属，若失效则由接手者负责。
+
+用 `./pm brief [NAME]` 查看少量建议和最近事件，`--since SEQ` 逐页追踪，`./pm unneed NAME ID PROVIDER` 撤销需求。`caller_last_input` 显示调用线程本轮最近一次输入回执（含缓存），约 30 秒刷新，允许缺失。建议按已声明需求计算，不能替代形式依赖或检查。恢复时按需读取完整目标和诊断。
+
+在仓库根目录执行 `python3 -B -m regen.v5.campaign_profile reports/RUN`，可传多个目录。每 1800 秒汇总净采纳量、检查、资源及响应指标。输入含缓存，响应线程数按窗口去重。最后一段可不足半小时。旧记录缺失释放事件时占槽估算可能偏高。
+
+### 2026-12-26 调度实验
+
+策略均通过环境变量传给容器。A、B、C 分别设置 `PM_MAX_AGENTS=3/4/6`，固定 `PM_NATIVE_SLOTS=4`，使用 `PM_SCHEDULER=baseline`、`PM_HEAP_STRATEGY=baseline`。D 与 C 相同，改用 `PM_SCHEDULER=adaptive`。E 在 D 上再设置 `PM_HEAP_STRATEGY=net`。日常运行仍可设置 `PM_NATIVE_SLOTS=auto`。精确续跑要保持原配置，启动时会核对记录的调度选项。
+
+- 基线沿用构建锁驱逐和原来的长通道借用。自适应模式下，构建锁只负责互斥。有代次租约的构建者在取得客户端锁后才可释放对应服务。预热进程保留子进程，主管管理器接管孤儿检查清理。周期评估依据活跃时钟、兼容版本、排队和预算估算。显式构建和最终全量构建绕过周期延后。每次释放发布一个可合并的唤醒通知，等待构建的任务保留 120 秒兜底。
+- `PM_PROBE_POLICY=A/B/C/D` 依次代表单普通通道、空闲借用、前缀优先和预计完成时间优先。默认基线用 B，自适应用 D。普通请求始终保留原 ML 超时标记。预测只读取当前代次提示。可独立启用 `PM_ELASTIC_PROBE=1`，每 10 秒观察一次，连续两次有至少两项等待且最久超过 8 秒、无正式任务积压并有可用资源时，尝试增加一个普通通道。空闲 120 秒后请求回收。该开关不用于 A–E。
+- `net` 按最近 64 次发生依赖重载的记录，取成功样本、传递版本和独立服务代次。首次需求按同一服务代次计算，历史重复需求按一半权重估计。构建代价下限为每项 10 秒，每次切换估计 30 秒。只在净收益为正且剩余预算足够时新建。这些系数是待校准的启发式估计。旧镜像仍须通过版本和原生验证。
+- `PM_ORDER_BY_CONTEXT=1` 开启就绪任务排序，等待满 300 秒或临近截止时按提交时间优先。`PM_PROVIDER_UPDATES=1` 让 `pm brief NAME` 按角色返回最多 6 项尚未读过的草稿或采纳版本，通用事件仍使用 `--since`。`PM_REUSE_ADVICE=1` 让 `pm advise` 显示相同上下文的重复声明和高成本候选。这三项分别消融，默认关闭。建议不自动改写证明或分工。
+- 明确的模型额度错误会停止重试并冻结新领取。`PM_QUOTA_DRAIN_SECONDS` 默认 120，实际排空不能超过剩余预算，记录在 `log/quota-drain.json`。额度停止仍需通过归档、会话和选集校验才能续跑。缺失用量不会补零。
+
+在仓库根目录执行以下断网测试。阶段回放需要原容器、原始检查点和对应只读 Isabelle 挂载。回放目录包含历史答案，仅供离线检查，勿挂入模型运行目录。
+
+```bash
+python3 -B -m unittest discover -s regen/v5 -t .
+bash regen/v5/gate-smoke.sh
+bash regen/v5/supervisor-smoke.sh
+PM_SCHEDULER=adaptive PM_SMOKE_QUOTA=1 bash regen/v5/supervisor-smoke.sh
+run=reports/proofmason-refine-adaptive-a6-auto-8h-20261225-warm-002
+python3 -B -m regen.v5.campaign_profile "$run"
+python3 -B -m regen.v5.replay_probe "$run"
+python3 -B -m regen.v5.replay_segment "$run" reports/check-inputs --prepare-only
+python3 -B -m regen.v5.replay_segment "$run" reports/segment-a --scheduler baseline --mode historical
+python3 -B -m regen.v5.replay_segment "$run" reports/segment-b --scheduler adaptive --mode asap
+```
+
+`replay_probe` 固定历史占用和已观测的缓存变化，只统计各策略的分流决策，无法预测新排队时间。`replay_segment` 按归档的正式检查顺序串行验证，历史模式按原提交时间释放请求，尽快模式跳过到达间隔。两者都使用原构建决策时刻，独立墙钟上限 `--budget` 默认 18,000 秒，`--slots` 默认 4，可用 `--stop-after c0059` 截断。回放覆盖原生验证与发布，未模拟模型思考及全部 Worker 竞争。比较耗时应在相同模式、版本、资源和输入下进行。
+
+### Native peer context
+
+New ProofMason prompts request `fork_turns="none"` for every fresh spawn.
+An existing thread resumes with its own history. Exact restores preserve frozen
+prompts. Updated ProofMason restores add the spawn instructions for new peers.
+This policy depends on the coordinator's actual tool arguments.
+
+Workers read the shared rules from /task/PROMPT.md, then run
+`PM_AGENT=lookup ./pm handoff lookup` in /work. Register the role first.
+The read-only packet lists up to 64 open IDs, pending checks, four focus goals,
+six selected providers (explicit needs first) and four shared lemma hints.
+Use `--target ID` to refresh a single owned goal after a transfer. Check
+`./pm tasks NAME` for overflow and poll jobs before submitting. Search hits are
+lexical suggestions. Check full library imports and current versions before use.
+Each worker_handoff event records the role, calling thread, focus IDs, board
+sequence, packet digest and byte count. These bytes exclude the static rules.
+
+Run the offline comparison with a local Linux campaign image containing Python
+and the campaign Codex executables. The fixture uses a dummy credential, a
+loopback Responses server and a one-contract synthetic board.
+
+```sh
+bin=$(dirname "$(command -v codex)")
+docker run --rm --network none --memory 1g \
+  -v "$bin/codex:/runtime/codex:ro" \
+  -v "$bin/codex-code-mode-host:/runtime/codex-code-mode-host:ro" \
+  -v "$PWD/regen/v5:/src:ro" "$IMAGE" python3 -B /src/spawn_smoke.py
+python3 -B regen/v5/audit_spawn.py "$CODEX_HOME"
+```
+
+Use a dedicated closed campaign home for the audit. It requires a child, a
+matching number of explicit none calls, known parents and zero shared tool
+output call IDs across parent and child. It counts both function and custom
+tool results. It will flag failed attempts or imported pre-policy sessions for
+review. No conversation text is emitted. For end-to-end comparisons also
+measure first response input, uncached input, first compaction, handoff reads
+and accepted goals under identical budgets. The mock reports serialized JSON
+size only and cannot establish token savings or proof throughput.
+
+### Knowledge provenance
+
+Keep one PM_ATTEMPT per candidate through evaluation and submission, and
+preserve CODEX_THREAD_ID. Example for a helper discovered via a message
+and then retrieved through the catalog (replace the example identifiers).
+
+```sh
+export PM_AGENT=lookup PM_ATTEMPT=lookup-c0059-v3
+./pm find helper --target c0059
+./pm decision c0059 c0001 import --name helper --source direct_message --source library_retrieval
+./pm submit candidate.json --auto
+```
+
+For an individual shared descriptor use its full Library_HASH as provider and
+`./pm get-library Library_HASH --target ID`. For independent derivation use
+`./pm decision ID - local --source local_context --name NAME`. Other routes
+include shared_file and isabelle_query. A route describes discovery, while
+import/template/local/reject/draft describes the decision. Use a new attempt
+after revision. Legacy decisions remain valid with unknown sources.
+
+Run `python3 -B regen/v5/knowledge.py RUN/log/timeline.jsonl` on a complete
+single campaign timeline, adding `--details` for individual decisions and
+receipts. The join uses thread (agent fallback), attempt and target, then
+job and native run including retries. Late, missing or ambiguous links stay
+unattributed. The most recent pre-submission choice for a provider and lemma
+wins within the attempt. Replacements and invalidations remove prior credit.
+
+* Sources are agent declarations. Matching earlier catalog hits, handoff hints,
+  descriptor reads and completed probes are recorded separately by event ID.
+  A probe is target-level evidence only. Messages, file use and local reasoning
+  are self-reported. An optional hashed reference is a correlation hint.
+* Decision counts include rejected options on surviving candidates. Outcome
+  fields describe the candidate, even when a particular helper was rejected.
+* Edge counts use unique current consumer/provider pairs. Attribution requires
+  a verified and selected import with matching version. Combined source sets
+  are disjoint buckets. Unexplained edges stay unknown. A newly published
+  library in an atomic batch is separate from a previously selected one.
+  Historical commits without edge telemetry are reported as missing coverage.
+* Direct dependencies establish declared inputs. Neither a declaration nor a
+  successful check establishes kernel use of a particular lemma. Estimating
+  causal benefit requires controlled changes to retrieval availability.
+
+### Collaboration evidence
+
+All four channels remain enabled. See the [logging protocol and historical
+check](../../docs/pm-v5/COLLABORATION-EVIDENCE.md). Use
+`python3 -B regen/v5/collaboration.py RUN --details` on a completed campaign.
+The optional dedicated Codex home adds native envelope counts. Explicit
+artifact and exchange receipts are separate from those counts. Ordinary
+shell reads are outside receipt coverage.

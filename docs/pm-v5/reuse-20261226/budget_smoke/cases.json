@@ -1,0 +1,227 @@
+{
+  "absent": {
+    "local": "d121_prev_less",
+    "plan": [
+      "simp",
+      "auto",
+      "blast"
+    ],
+    "prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "c0083",
+    "source": "delta_prev_less",
+    "source_in_prefix": false,
+    "statement": "b6a3805f757ab5c97cae5a2d23a897812767a16f0973b4b18fd5b65d581e3f7f",
+    "tag": "unavailable",
+    "target": "c0121"
+  },
+  "alpha_eq_pt": {
+    "local": "alpha_eq_pt",
+    "plan": [
+      "rule",
+      "template",
+      "simp"
+    ],
+    "prefix": "974872cbc5d553f86c196880fdb6fd836e0bb9685b2058bd8f41249609706d66",
+    "provider": "c0198",
+    "source": "main_eq_pd",
+    "source_in_prefix": true,
+    "statement": "f2aeff1a8908b8592cf9dc1757247c1f769bfe17780da7f748a9d2888241e359",
+    "tag": "template",
+    "target": "c0055"
+  },
+  "collision": {
+    "local": "delta_bitmapQ",
+    "plan": [
+      "rule",
+      "template",
+      "simp"
+    ],
+    "prefix": "f0ee3a3149aa8d9900983060c121e8288ce4ff492637b50fa9a41e9608637d74",
+    "provider": "c0007",
+    "source": "alpha_bitmap",
+    "source_in_prefix": true,
+    "statement": "9e045e72bf9114ba48abfc042d775fc692fb53382d47804d471d1f13fac9560c",
+    "tag": "wrong_source",
+    "target": "c0180"
+  },
+  "d121_bind": {
+    "local": "d121_bind",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "e2811c3f7879b64ddb5be77a55c5fdd41bf6c8dc7262ead553d4636b608c99a2",
+    "provider": "c0085",
+    "source": "beta_brun",
+    "source_in_prefix": true,
+    "statement": "ef86a7d116a428e7576773dfaa2acc006cc1858016a550de4f27e0ea4009563b",
+    "tag": "exact",
+    "target": "c0121"
+  },
+  "d121_prev_less": {
+    "local": "d121_prev_less",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "4e946f9b9b4ff8406fac84b82bd859b3b48efdf4c1ffd4082bde21a45e7982a0",
+    "provider": "c0083",
+    "source": "delta_prev_less",
+    "source_in_prefix": true,
+    "statement": "b6a3805f757ab5c97cae5a2d23a897812767a16f0973b4b18fd5b65d581e3f7f",
+    "tag": "exact",
+    "target": "c0121"
+  },
+  "delta_bitmapQ": {
+    "local": "delta_bitmapQ",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "e457c5edabf6f85515509f7f58b4b4249223398d2336ed1d8ea9753236c694db",
+    "provider": "c0105",
+    "source": "alpha_bitmap",
+    "source_in_prefix": true,
+    "statement": "9e045e72bf9114ba48abfc042d775fc692fb53382d47804d471d1f13fac9560c",
+    "tag": "exact",
+    "target": "c0180"
+  },
+  "delta_eq_pg": {
+    "local": "delta_eq_pg",
+    "plan": [
+      "rule",
+      "template",
+      "simp"
+    ],
+    "prefix": "974872cbc5d553f86c196880fdb6fd836e0bb9685b2058bd8f41249609706d66",
+    "provider": "c0198",
+    "source": "main_eq_pd",
+    "source_in_prefix": true,
+    "statement": "b50b3be4cbfd9bb2845ecab8ec11727f0ecde923f0b4f23b9a25439168d43bc9",
+    "tag": "template",
+    "target": "c0079"
+  },
+  "gj_ancestor": {
+    "local": "gj_ancestor",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "ce0768e628b108421659207964cd9c33019dc7922210f89fe4f592a465766e2b",
+    "provider": "Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08",
+    "source": "gd_ancestor",
+    "source_in_prefix": true,
+    "statement": "19132a3dd70dc1cd11f3946b5d213cc32601beb35cfff222a871881f127aba80",
+    "tag": "exact",
+    "target": "c0167"
+  },
+  "gj_class": {
+    "local": "gj_class",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "3b3600648958b4085a8df4bd9e98f4bb73814471711e2bb27c610ca67716cd38",
+    "provider": "c0138",
+    "source": "alpha_class",
+    "source_in_prefix": true,
+    "statement": "d934f619020f3d3aa66d7fc53db73b68003d651b285294c37079f354b1c80f17",
+    "tag": "exact",
+    "target": "c0167"
+  },
+  "gj_path": {
+    "local": "gj_path",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "15cb161b76f855a78e4781fb760bde8b823f0e4dca369e7c6ac341199b603151",
+    "provider": "Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08",
+    "source": "gd_path",
+    "source_in_prefix": true,
+    "statement": "a6a215fdbbc1e2ead7dfca0c1b706c6ae6e55a5b0bf47a770e13e26e2f172b6e",
+    "tag": "exact",
+    "target": "c0167"
+  },
+  "gj_unique": {
+    "local": "gj_unique",
+    "plan": [
+      "fact",
+      "rule",
+      "simp"
+    ],
+    "prefix": "eb857aaed5d6e29a24eeea9a42d4e7d168962a193f7e934e244fe9f08fb80f25",
+    "provider": "Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08",
+    "source": "gd_unique",
+    "source_in_prefix": true,
+    "statement": "089392118651c68da7a833c92a97a36c3bf31b68a8841471f33320f4eb4bccd0",
+    "tag": "exact",
+    "target": "c0167"
+  },
+  "machine": {
+    "local": "gamma_machine",
+    "plan": [
+      "rule",
+      "template",
+      "simp"
+    ],
+    "prefix": "d6618c92fae19e6387d9ec166d454eb797cae8bc9bc137c8a808d4ced6f2c384",
+    "provider": "Library_9e2cb34b72ed06d7f5032f25afc29919ca6d8404692ae43355953df1317a64ad",
+    "source": "delta_do_machine_corres",
+    "source_in_prefix": true,
+    "statement": "211f781467b11499e0153151f6dc2eff608a4202f7823effc07f1e21f850e9e6",
+    "tag": "general",
+    "target": "c0190"
+  },
+  "no_candidate": {
+    "local": "alpha_mach_ps",
+    "plan": [
+      "simp",
+      "auto",
+      "blast"
+    ],
+    "prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": null,
+    "source": null,
+    "source_in_prefix": false,
+    "statement": "205124af690d604ebd0f510ff47205221343ec8c72a2c6fa0aa630d5accb5568",
+    "tag": "local_fallback",
+    "target": "c0036"
+  },
+  "pool": {
+    "local": "alpha_clear_pool",
+    "plan": [
+      "rule",
+      "template",
+      "simp"
+    ],
+    "prefix": "0867fcbf5d6083a68ffbdaaddad0535b0f3c34535100f7d85e6d7f3dd5496e46",
+    "provider": "c0238",
+    "source": "alpha_pool_update",
+    "source_in_prefix": true,
+    "statement": "739a79658e69e2f7af79c7a580aba05126bfaffb29fe42975a33f31734a3be9c",
+    "tag": "template",
+    "target": "c0249"
+  },
+  "priority": {
+    "local": "gamma_priority_frame",
+    "plan": [
+      "rule",
+      "field",
+      "field_nq"
+    ],
+    "prefix": "85037011ea29d43334ba356ed84b5ae65f8e58bbf830b714db7fd22e0ceead29",
+    "provider": "c0223",
+    "source": "gamma_slice_frame",
+    "source_in_prefix": true,
+    "statement": "9aa366325e995062e723fcf2384c86c7ed7da12f560427a0ab14f3b55b8a63c7",
+    "tag": "field_edit",
+    "target": "c0166"
+  }
+}

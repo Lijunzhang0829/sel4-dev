@@ -1,0 +1,72 @@
+{
+  "all": {
+    "targets": 287,
+    "local_lemmas": 1094,
+    "local_targets": 135,
+    "static_candidates": 17,
+    "static_targets": 10,
+    "checked_lemmas": 7,
+    "checked_targets": [
+      "c0121",
+      "c0167",
+      "c0180"
+    ]
+  },
+  "both": {
+    "targets": 10,
+    "local_lemmas": 396,
+    "local_targets": 9,
+    "static_candidates": 9,
+    "static_targets": 5,
+    "checked_lemmas": 2,
+    "checked_targets": [
+      "c0121"
+    ]
+  },
+  "deadline_tail": {
+    "targets": 20,
+    "local_lemmas": 411,
+    "local_targets": 15,
+    "static_candidates": 9,
+    "static_targets": 5,
+    "checked_lemmas": 2,
+    "checked_targets": [
+      "c0121"
+    ]
+  },
+  "high_probe": {
+    "targets": 29,
+    "local_lemmas": 695,
+    "local_targets": 26,
+    "static_candidates": 14,
+    "static_targets": 7,
+    "checked_lemmas": 7,
+    "checked_targets": [
+      "c0121",
+      "c0167",
+      "c0180"
+    ]
+  },
+  "tail_probed": {
+    "targets": 16,
+    "local_lemmas": 346,
+    "local_targets": 13,
+    "static_candidates": 7,
+    "static_targets": 4,
+    "checked_lemmas": 2,
+    "checked_targets": [
+      "c0121"
+    ]
+  },
+  "tail_submitted": {
+    "targets": 8,
+    "local_lemmas": 190,
+    "local_targets": 7,
+    "static_candidates": 4,
+    "static_targets": 2,
+    "checked_lemmas": 2,
+    "checked_targets": [
+      "c0121"
+    ]
+  }
+}

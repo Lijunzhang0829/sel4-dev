@@ -1,0 +1,101 @@
+{
+  "all": {
+    "total": 1550,
+    "eligible": 815,
+    "observable": 952,
+    "ready": 764,
+    "prior_calls": 395,
+    "before_targets": 46,
+    "current6_targets": 13,
+    "before_misses": {
+      "assumption": 252,
+      "in_closure": 357,
+      "local_body": 100,
+      "other_prefix": 27,
+      "not_in_closure": 3
+    },
+    "as_logged": {
+      "no_hit": 1511,
+      "only_later": 14,
+      "no_owner_draft": 10,
+      "before": 15
+    },
+    "logged6": {
+      "no_hit": 1522,
+      "only_later": 10,
+      "no_owner_draft": 7,
+      "before": 11
+    },
+    "current6": {
+      "no_hit": 1476,
+      "no_owner_draft": 29,
+      "only_later": 20,
+      "before": 25
+    }
+  },
+  "high": {
+    "total": 883,
+    "eligible": 573,
+    "observable": 483,
+    "ready": 410,
+    "prior_calls": 259,
+    "before_targets": 16,
+    "current6_targets": 4,
+    "before_misses": {
+      "in_closure": 118,
+      "assumption": 208,
+      "local_body": 66,
+      "not_in_closure": 2,
+      "other_prefix": 7
+    },
+    "as_logged": {
+      "no_hit": 866,
+      "no_owner_draft": 8,
+      "only_later": 4,
+      "before": 5
+    },
+    "logged6": {
+      "no_hit": 871,
+      "no_owner_draft": 5,
+      "only_later": 2,
+      "before": 5
+    },
+    "current6": {
+      "no_hit": 846,
+      "no_owner_draft": 17,
+      "before": 9,
+      "only_later": 11
+    }
+  },
+  "core": {
+    "total": 483,
+    "eligible": 332,
+    "observable": 182,
+    "ready": 157,
+    "prior_calls": 97,
+    "before_targets": 5,
+    "current6_targets": 1,
+    "before_misses": {
+      "local_body": 27,
+      "assumption": 96,
+      "not_in_closure": 2,
+      "in_closure": 31
+    },
+    "as_logged": {
+      "no_hit": 476,
+      "no_owner_draft": 5,
+      "only_later": 2
+    },
+    "logged6": {
+      "no_hit": 479,
+      "no_owner_draft": 2,
+      "only_later": 2
+    },
+    "current6": {
+      "no_hit": 464,
+      "no_owner_draft": 11,
+      "only_later": 7,
+      "before": 1
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "codex": {
+    "selected": 203,
+    "edges": 209,
+    "types": {
+      "regular": 1859
+    },
+    "same_commit": 11,
+    "resident": 0,
+    "many": {
+      "n": 20,
+      "rank": 81.5,
+      "seconds": 1422.12
+    },
+    "few": {
+      "n": 74,
+      "rank": 117.5,
+      "seconds": 1998.97
+    },
+    "none": {
+      "n": 109,
+      "rank": 92.0,
+      "seconds": 1597.35
+    },
+    "signal_gap_s": {
+      "n": 209,
+      "median": 0,
+      "total": 2224.21,
+      "positive": 14,
+      "positive_only": {
+        "n": 14,
+        "median": 185.13,
+        "total": 2224.21,
+        "positive": 14
+      }
+    },
+    "probe_gap_s": {
+      "n": 208,
+      "median": 0.0,
+      "total": 30285.68,
+      "positive": 62,
+      "positive_only": {
+        "n": 62,
+        "median": 239.32,
+        "total": 30285.68,
+        "positive": 62
+      }
+    },
+    "positive_signals": {
+      "mention": 3,
+      "decision": 11
+    },
+    "all": {
+      "pairs": {
+        "n": 208,
+        "median": 0.0,
+        "total": 30285.68,
+        "positive": 62
+      },
+      "gap_positive_s": 239.32,
+      "consumers": 141,
+      "exposed": 57,
+      "extra": {
+        "n": 141,
+        "median": 0,
+        "total": 163,
+        "positive": 32
+      },
+      "exact": 2
+    },
+    "shared": {
+      "pairs": {
+        "n": 89,
+        "median": 0,
+        "total": 14255.26,
+        "positive": 32
+      },
+      "gap_positive_s": 202.11,
+      "consumers": 74,
+      "exposed": 32,
+      "extra": {
+        "n": 74,
+        "median": 0.0,
+        "total": 80,
+        "positive": 17
+      },
+      "exact": 2,
+      "probes_pre_accept": 546,
+      "pre_accept_consumers": 74
+    },
+    "separate": {
+      "pairs": {
+        "n": 84,
+        "median": 0.0,
+        "total": 10817.89,
+        "positive": 27
+      },
+      "gap_positive_s": 197.12,
+      "consumers": 69,
+      "exposed": 27,
+      "extra": {
+        "n": 69,
+        "median": 0,
+        "total": 70,
+        "positive": 12
+      },
+      "exact": 2
+    }
+  },
+  "proofmason": {
+    "selected": 231,
+    "edges": 324,
+    "types": {
+      "excluded_raw": 1473,
+      "regular": 587,
+      "named_raw": 74
+    },
+    "same_commit": 8,
+    "resident": 147,
+    "many": {
+      "n": 35,
+      "rank": 78.5,
+      "seconds": 1010.13
+    },
+    "few": {
+      "n": 110,
+      "rank": 129.5,
+      "seconds": 1691.93
+    },
+    "none": {
+      "n": 86,
+      "rank": 105.25,
+      "seconds": 1262.95
+    },
+    "signal_gap_s": {
+      "n": 324,
+      "median": 0.0,
+      "total": 2580.01,
+      "positive": 56,
+      "positive_only": {
+        "n": 56,
+        "median": 29.2,
+        "total": 2580.01,
+        "positive": 56
+      }
+    },
+    "probe_gap_s": {
+      "n": 204,
+      "median": 0.0,
+      "total": 2626.98,
+      "positive": 25,
+      "positive_only": {
+        "n": 25,
+        "median": 48.46,
+        "total": 2626.98,
+        "positive": 25
+      }
+    },
+    "positive_signals": {
+      "mention": 4,
+      "decision": 52
+    },
+    "all": {
+      "pairs": {
+        "n": 204,
+        "median": 0.0,
+        "total": 2626.98,
+        "positive": 25
+      },
+      "gap_positive_s": 48.46,
+      "consumers": 142,
+      "exposed": 23,
+      "extra": {
+        "n": 142,
+        "median": 0.0,
+        "total": 29,
+        "positive": 15
+      },
+      "exact": 0
+    },
+    "shared": {
+      "pairs": {
+        "n": 89,
+        "median": 0,
+        "total": 1402.85,
+        "positive": 13
+      },
+      "gap_positive_s": 46.75,
+      "consumers": 74,
+      "exposed": 12,
+      "extra": {
+        "n": 74,
+        "median": 0.0,
+        "total": 9,
+        "positive": 8
+      },
+      "exact": 0,
+      "probes_pre_accept": 314,
+      "pre_accept_consumers": 74
+    },
+    "separate": {
+      "pairs": {
+        "n": 84,
+        "median": 0.0,
+        "total": 1161.48,
+        "positive": 8
+      },
+      "gap_positive_s": 33.52,
+      "consumers": 69,
+      "exposed": 7,
+      "extra": {
+        "n": 69,
+        "median": 0,
+        "total": 5,
+        "positive": 4
+      },
+      "exact": 0
+    }
+  },
+  "common": {
+    "selected": 203,
+    "edges": 121,
+    "2": {
+      "n": 28,
+      "codex_s": 1718.41,
+      "pm_s": 1124.39,
+      "pm_first": 28,
+      "pm_gain_s": 513.82,
+      "codex_rank": 103.0,
+      "pm_rank": 89.0
+    },
+    "3": {
+      "n": 14,
+      "codex_s": 1422.12,
+      "pm_s": 935.96,
+      "pm_first": 14,
+      "pm_gain_s": 477.46,
+      "codex_rank": 81.5,
+      "pm_rank": 71.0
+    },
+    "4": {
+      "n": 9,
+      "codex_s": 1458.58,
+      "pm_s": 986.25,
+      "pm_first": 9,
+      "pm_gain_s": 482.58,
+      "codex_rank": 84.0,
+      "pm_rank": 74.0
+    },
+    "5": {
+      "n": 5,
+      "codex_s": 1718.41,
+      "pm_s": 1090.12,
+      "pm_first": 5,
+      "pm_gain_s": 565.67,
+      "codex_rank": 103.0,
+      "pm_rank": 86.0
+    }
+  },
+  "needs": {
+    "n": 8,
+    "median": 319.35,
+    "total": 6192.54,
+    "positive": 8
+  },
+  "priority": {
+    "high": {
+      "n": 14,
+      "pm_earlier": {
+        "n": 14,
+        "median": 477.46,
+        "total": 5844.9,
+        "positive": 14
+      },
+      "raw_gain": {
+        "n": 14,
+        "median": 1.0,
+        "total": 8.0,
+        "positive": 7
+      },
+      "common_gain": {
+        "n": 14,
+        "median": 1.0,
+        "total": 9.0,
+        "positive": 7
+      },
+      "common_tied": 0
+    },
+    "others": {
+      "n": 189,
+      "pm_earlier": {
+        "n": 189,
+        "median": 517.36,
+        "total": 111453.55,
+        "positive": 158
+      },
+      "raw_gain": {
+        "n": 189,
+        "median": -0.5,
+        "total": -150.0,
+        "positive": 89
+      },
+      "common_gain": {
+        "n": 189,
+        "median": 0.0,
+        "total": -9.0,
+        "positive": 93
+      },
+      "common_tied": 8
+    }
+  },
+  "sensitivity": {
+    "codex_regular": {
+      "pairs": 85,
+      "positive_gap": {
+        "n": 31,
+        "median": 197.35,
+        "total": 13618.51,
+        "positive": 31
+      },
+      "extra": {
+        "n": 70,
+        "median": 0.0,
+        "total": 62,
+        "positive": 16
+      }
+    },
+    "proofmason_regular": {
+      "pairs": 85,
+      "positive_gap": {
+        "n": 13,
+        "median": 46.75,
+        "total": 1402.86,
+        "positive": 13
+      },
+      "extra": {
+        "n": 70,
+        "median": 0.0,
+        "total": 9,
+        "positive": 8
+      }
+    },
+    "codex_all_contexts": {
+      "pairs": 89,
+      "positive_gap": {
+        "n": 32,
+        "median": 202.11,
+        "total": 14255.26,
+        "positive": 32
+      },
+      "extra": {
+        "n": 74,
+        "median": 0.0,
+        "total": 80,
+        "positive": 17
+      }
+    },
+    "proofmason_all_contexts": {
+      "pairs": 89,
+      "positive_gap": {
+        "n": 25,
+        "median": 33.71,
+        "total": 2646.68,
+        "positive": 25
+      },
+      "extra": {
+        "n": 74,
+        "median": 0.0,
+        "total": 87,
+        "positive": 13
+      }
+    }
+  }
+}

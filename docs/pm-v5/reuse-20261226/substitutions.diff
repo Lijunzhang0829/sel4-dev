@@ -1,0 +1,145 @@
+--- original/c0121/aux
++++ reused/c0121/aux
+@@ -1,15 +1,2 @@
+-lemma d121_prev_less:
+- fixes p :: machine_word
+- assumes clear: "\<And>x. x\<in>{p..q} \<Longrightarrow> h x = None" and pq: "p \<le> q"
+-   and k: "fst (lookupAround2 q h) = Some (x,v)"
+- shows "x < p"
+-proof -
+- have n: "h q = None" by (rule clear, simp add: pq)
+- let ?S = "{a\<in>dom h. a<q}"
+- have s: "?S \<noteq> {}" "x = Max ?S" using k n
+-    by (auto simp: lookupAround2_def lookupAround_def Let_def split: if_splits)
+- have "x\<in>?S" unfolding s(2) by (rule Max_in, simp, rule s)
+- thus ?thesis using clear[of x] by (auto; meson less_imp_le not_le)
+-qed
+ definition d121_block where
+  "d121_block p n k \<equiv> {p + i * 2^n | i::machine_word. i < 2^k}"
+@@ -42,5 +29,5 @@
+        psMap_def psMap_update_def fun_app_def split_def foldR_def d121_fold[simplified] d121_enum[OF b,simplified])
+   apply (cases "fst (lookupAround2 (p + mask ?n) (ksPSpace s))"; clarsimp simp: mask_def assert_def return_def split: if_splits)
+-  apply (frule d121_prev_less[OF cl pq, unfolded mask_def], simp)
++  apply (frule delta_prev_less[OF cl pq, unfolded mask_def], simp)
+   apply assumption
+   done
+@@ -1328,5 +1315,4 @@
+      assert_def gets_def get_def bind_def put_def return_def)
+ qed
+-lemma d121_bind: "f s = return v t \<Longrightarrow> (f >>= g) s = g v t" by (simp add: bind_def return_def)
+ lemma d121_patch_many:
+  fixes s :: det_state
+@@ -1344,5 +1330,5 @@
+  have t: "mapM_x (d121_cp g p) xs ?s=return () (?s\<lparr>kheap:=(kheap ?s)(p\<mapsto>d121_pd (d121_patch a xs ?b))\<rparr>)"
+     by (rule Cons.hyps; use Cons.prems al in auto)
+- show ?case by (simp only: mapM_x_Cons d121_bind[where f="d121_cp g p x",OF r] K_bind_def t; simp add: d121_patch_def fun_upd_def)
++ show ?case by (simp only: mapM_x_Cons beta_brun[where f="d121_cp g p x",OF r] K_bind_def t; simp add: d121_patch_def fun_upd_def)
+ qed
+ abbreviation d121_indices where
+--- original/c0167/aux
++++ reused/c0167/aux
+@@ -5,6 +5,4 @@
+ lemma gj_vmI: "valid_mdb_ctes m \<Longrightarrow> gj_vm m"
+   unfolding gj_vm_def valid_mdb_ctes_def by auto
+-lemma gj_unique: "m \<turnstile> x \<leadsto> y \<Longrightarrow> m \<turnstile> x \<leadsto> z \<Longrightarrow> y=z"
+-  by (simp add: mdb_next_rel_def)
+ lemma gj_loop:
+   assumes vm: "gj_vm m"
+@@ -21,5 +19,5 @@
+   proof (induction rule: converse_trancl_induct)
+     case (base y)
+-    then show ?case using zero by (blast elim: converse_tranclE dest: gj_unique)
++    then show ?case using zero by (blast elim: converse_tranclE dest: gd_unique)
+   next
+     case (step y z)
+@@ -28,14 +26,9 @@
+       assume "m \<turnstile> y \<leadsto>\<^sup>+ y"
+       then have "y=z \<or> m \<turnstile> z \<leadsto>\<^sup>+ y"
+-        using step(1) by (blast elim: converse_tranclE dest: gj_unique)
++        using step(1) by (blast elim: converse_tranclE dest: gd_unique)
+       thus False using step by (blast intro: trancl_into_trancl r_into_trancl)
+     qed
+   qed
+ qed
+-
+-lemma gj_path: "m \<turnstile> x \<rightarrow> y \<Longrightarrow> m \<turnstile> x \<leadsto>\<^sup>+ y"
+-  by (induction rule: subtree.induct) (auto intro: r_into_trancl trancl_into_trancl)
+-lemma gj_ancestor: "m \<turnstile> x \<rightarrow> y \<Longrightarrow> m \<turnstile> x parentOf y"
+-  by (erule subtree.cases, auto)
+ 
+ definition gj_edges where
+@@ -101,5 +94,5 @@
+       case False
+       have steps: "m \<turnstile> i \<leadsto> d" "m \<turnstile> d \<leadsto> j" using e False by auto
+-      note pd = between[OF nd trancl_into_trancl[OF gj_path[OF old] steps(1)] steps(2) trans_parent(4)]
++      note pd = between[OF nd trancl_into_trancl[OF gd_path[OF old] steps(1)] steps(2) trans_parent(4)]
+       show ?thesis by (rule subtree.trans_parent[OF subtree.trans_parent[OF old steps(1) dn pd] steps(2) trans_parent(3) pa])
+     qed
+@@ -140,5 +133,5 @@
+       assume j: "j \<noteq> d"
+       have pa: "m' \<turnstile> x parentOf j"
+-        by (rule par[OF j trans_parent(3,2,4)], use gj_ancestor[OF trans_parent(1)] in auto)
++        by (rule par[OF j trans_parent(3,2,4)], use gd_ancestor[OF trans_parent(1)] in auto)
+       show ?thesis
+       proof (cases "i=d")
+@@ -240,10 +233,4 @@
+   then show ?case using step(3)[OF f] by simp
+ qed
+-lemma gj_class:
+-  "capClass c = ReplyClass t \<Longrightarrow> \<exists>m g. c = capability.ReplyCap t m g"
+-  apply (cases c; simp add: capClass_def acapClass_def)
+-  subgoal for ac by (cases ac; simp)
+-  done
+-
+ lemma gj_between:
+   assumes g: "gj_change m m' d n" and xd: "x \<noteq> d" and yd: "y \<noteq> d"
+@@ -255,5 +242,5 @@
+   obtain t v h where c: "c = capability.ReplyCap t v h" using rep(2) by (cases c; simp add: isReplyCap_def)
+   obtain r z where a: "a = capability.ReplyCap t r z"
+-    using gj_class_path[OF cl path e rep(1)] gj_class[where t=t and c=a] by (simp add: c capClass_def; blast)
++    using gj_class_path[OF cl path e rep(1)] alpha_class[where t=t and c=a] by (simp add: c capClass_def; blast)
+   have old: "m \<turnstile> x parentOf y" using pa[unfolded gj_parent[OF g xd yd e f]] by simp
+   show ?thesis using old rep(1)
+@@ -957,7 +944,7 @@
+     have step: "m \<turnstile> d \<leadsto> ?n" by (simp add: mdb_next_rel_def mdb_next_def f)
+     obtain b z where z: "cteCap w = capability.ReplyCap t b z"
+-      using cl[unfolded class_links_def,rule_format,OF f(1) w step] f gj_class[where t=t and c="cteCap w"]
++      using cl[unfolded class_links_def,rule_format,OF f(1) w step] f alpha_class[where t=t and c="cteCap w"]
+       by (simp add: capClass_def; blast)
+-    have parent: "m \<turnstile> p parentOf d" by (rule gj_ancestor[OF sub])
++    have parent: "m \<turnstile> p parentOf d" by (rule gd_ancestor[OF sub])
+     have pa: "m \<turnstile> p parentOf ?n" using parent e f w z
+       by (cases u; cases v; cases w; auto simp: parentOf_def isMDBParentOf_def Retype_H.sameRegionAs_def Let_def 
+--- original/c0180/aux
++++ reused/c0180/aux
+@@ -647,16 +647,4 @@
+  done
+ 
+-lemma delta_bitmapQ:
+-  assumes sr: "(s,s') \<in> state_relation" and v: "valid_bitmaps s'"
+-  shows "ready_queues s d p \<noteq> [] \<longleftrightarrow> bitmapQ d p s'"
+-proof -
+-  have rel: "ready_queues_relation s s'" using sr by (simp add: state_relation_def)
+-  have l: "(\<exists>f. heap_ls f (tcbQueueHead (ksReadyQueues s' (d,p))) (ready_queues s d p))"
+-    using rel unfolding ready_queues_relation_2_def Let_def ready_queue_relation_def list_queue_relation_def
+-    by blast
+-  have e: "(ready_queues s d p = []) = tcbQueueEmpty (ksReadyQueues s' (d,p))"
+-    using l by (cases "ready_queues s d p"; auto simp: tcbQueueEmpty_def)
+-  show ?thesis using v e by (auto simp: valid_bitmaps_def valid_bitmapQ_def)
+-qed
+ lemma delta_choose:
+   "corres dc (invs and valid_queues and valid_etcbs) delta_sc0 choose_thread chooseThread"
+@@ -674,5 +662,5 @@
+   proof (cases "ksReadyQueuesL1Bitmap s' ?d = 0")
+     case True
+-    have e: "\<And>p. ready_queues s ?d p = []" using delta_bitmapQ[OF sr v,where d="?d"]
++    have e: "\<And>p. ready_queues s ?d p = []" using Goal_c0105.alpha_bitmap[OF sr v,where d="?d"]
+       by (simp add: bitmapQ_def True)
+     show ?thesis using bspec[OF delta_switch_idle[unfolded corres_underlying_def] sr] inv vi q et
+@@ -734,5 +722,5 @@
+   proof (cases "ksReadyQueuesL1Bitmap s' d = 0")
+     case True
+-    have e: "\<And>p. ready_queues s d p = []" using delta_bitmapQ[OF sr v,where d=d]
++    have e: "\<And>p. ready_queues s d p = []" using Goal_c0105.alpha_bitmap[OF sr v,where d=d]
+       by (simp add: bitmapQ_def True)
+     show ?thesis by (simp add: True e isHighestPrio_def getReadyQueuesL1Bitmap_def

@@ -108,6 +108,33 @@ class Workflow(unittest.TestCase):
         self.assertEqual(row["execution_s"], 0)
         self.assertEqual(row["total_s"], row["queue_s"])
 
+    def test_handoff(self):
+        self.pm("plan", "main")
+        self.pm("join", "lookup")
+        self.pm("assign", "lookup", "c0002", "c0003", "--from", "main")
+        self.pm("need", "lookup", "c0002", "c0001", "helper")
+        self.pm("note", "main", "PRIVATE_HISTORY")
+        self.pm("handoff", "missing", fail=True)
+        self.pm("handoff", "lookup", "--target", "c0001", fail=True)
+        view = json.loads(self.pm("handoff", "lookup"))
+        self.assertEqual(view["providers"], [])
+        self.assertEqual(view["focus"][0]["waiting"], ["c0001"])
+        lib = dict(aux='lemma demo: "True" by simp', imports=[], arch=False)
+        self.commit({"c0001":dict(candidate(),libraries=[lib])})
+        f = self.work / "queued.json"
+        f.write_text(json.dumps({"c0003":candidate()}))
+        job = self.pm("submit", f)
+        raw = self.pm("handoff", "lookup")
+        self.assertNotIn("PRIVATE_HISTORY", raw)
+        self.assertNotIn("by simp", raw)
+        view = json.loads(raw)
+        self.assertEqual(view["pending"], {"c0003":job})
+        self.assertEqual([x["id"] for x in view["focus"]], ["c0002"])
+        self.assertEqual(view["providers"][0]["id"], "c0001")
+        self.assertEqual(view["library_hints"][0]["lemma"], "demo")
+        self.pm("assign", "main", "c0002", "--from", "lookup")
+        self.pm("handoff", "lookup", "--target", "c0002", fail=True)
+
     def test_plan_share_transfer(self):
         self.pm("plan", "a", "b", "c")
         tasks = json.loads(self.pm("tasks"))

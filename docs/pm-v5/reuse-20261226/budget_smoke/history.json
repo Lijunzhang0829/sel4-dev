@@ -1,0 +1,494 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "population": "All archived probe_finished events labelled helper; one row per probe_id. Includes retries.",
+  "interpretation": [
+    "Descriptive cutoffs on observed latencies. No changed timeout was executed. Not a causal prediction, proof success rate, or savings estimate.",
+    "finished means PROBE_FINISHED for a disposable fragment, not formal acceptance. partial is an open proof. Non-timeout feedback includes finished, partial and ordinary errors.",
+    "acquired_s is client seconds after acquiring the lane including prefix, dispatch, computation and polling. wait_s measures lane lock queueing. Neither includes the agent or full process launch.",
+    "The default clock excludes queueing. The service-plus-queue sensitivity adds wait_s. A budget cutoff on either clock differs from ML execution time.",
+    "A late finish is an actually finished fragment whose recorded latency exceeds the cutoff. Target counts include only nonempty logical_target values; different helpers may share one target.",
+    "ml_timeout is the ML timeout diagnostic, recorded as error. before_body means no PROBE_BODY marker. A body timeout may reflect the total budget or the command segment. status=timeout instead means missing PROBE_DONE at the 240 s client limit.",
+    "ML total soft limits are 10, 40, 140 s for short, warm_prefix, long. Each segment is capped at 32 s, warm_prefix body at 10 s. Soft limits can be exceeded.",
+    "Each distinct request_hash identifies context, full prefix and body, not lane, timeout, target, actor or cache state. Identical retries can see warmer caches. Different modes select different workloads.",
+    "No attempt was made to infer which reuse action caused a probe outcome. Quantiles use nearest rank and times are in seconds."
+  ],
+  "source": "Archived work/probe:79-120,142-194 and work/probe.ML:143-177",
+  "raw": 3259,
+  "logical_targets": 114,
+  "no_target": 0,
+  "all": {
+    "requests": 3259,
+    "observed_finished": 861,
+    "targets_with_finish": 108,
+    "status": {
+      "error_body": 2073,
+      "finished": 861,
+      "ml_timeout_body": 294,
+      "partial": 10,
+      "ml_timeout_before_body": 20,
+      "error_before_body": 1
+    },
+    "seconds": {
+      "n": 3259,
+      "p25": 0.38365,
+      "p50": 1.56943,
+      "p75": 3.94877,
+      "p90": 10.06214,
+      "p95": 10.14362,
+      "p99": 25.39573,
+      "p100": 75.64075
+    },
+    "finished_seconds": {
+      "n": 861,
+      "p25": 0.44445,
+      "p50": 1.58479,
+      "p75": 3.34415,
+      "p90": 6.0068,
+      "p95": 7.77698,
+      "p99": 17.86138,
+      "p100": 75.64075
+    },
+    "by_budget_s": {
+      "1": {
+        "non_timeout_feedback": 1344,
+        "feedback_fraction_all": 0.412396,
+        "finished": 339,
+        "finished_fraction_all": 0.10402,
+        "finished_fraction_of_observed_finished": 0.393728,
+        "observed_finished_later": 522,
+        "observed_finished_later_fraction": 0.606272,
+        "targets_all_observed_finishes_later": 24
+      },
+      "2": {
+        "non_timeout_feedback": 1823,
+        "feedback_fraction_all": 0.559374,
+        "finished": 486,
+        "finished_fraction_all": 0.149125,
+        "finished_fraction_of_observed_finished": 0.56446,
+        "observed_finished_later": 375,
+        "observed_finished_later_fraction": 0.43554,
+        "targets_all_observed_finishes_later": 14
+      },
+      "5": {
+        "non_timeout_feedback": 2582,
+        "feedback_fraction_all": 0.792268,
+        "finished": 738,
+        "finished_fraction_all": 0.22645,
+        "finished_fraction_of_observed_finished": 0.857143,
+        "observed_finished_later": 123,
+        "observed_finished_later_fraction": 0.142857,
+        "targets_all_observed_finishes_later": 4
+      },
+      "10": {
+        "non_timeout_feedback": 2899,
+        "feedback_fraction_all": 0.889537,
+        "finished": 848,
+        "finished_fraction_all": 0.260203,
+        "finished_fraction_of_observed_finished": 0.984901,
+        "observed_finished_later": 13,
+        "observed_finished_later_fraction": 0.015099,
+        "targets_all_observed_finishes_later": 1
+      }
+    }
+  },
+  "by_mode": {
+    "short": {
+      "requests": 2832,
+      "observed_finished": 749,
+      "targets_with_finish": 92,
+      "status": {
+        "error_body": 1808,
+        "finished": 749,
+        "ml_timeout_body": 263,
+        "partial": 7,
+        "ml_timeout_before_body": 5
+      },
+      "seconds": {
+        "n": 2832,
+        "p25": 0.3538,
+        "p50": 1.40335,
+        "p75": 3.64879,
+        "p90": 9.4504,
+        "p95": 10.11387,
+        "p99": 11.33972,
+        "p100": 16.81425
+      },
+      "finished_seconds": {
+        "n": 749,
+        "p25": 0.41372,
+        "p50": 1.48826,
+        "p75": 3.15653,
+        "p90": 5.34996,
+        "p95": 6.95878,
+        "p99": 9.37791,
+        "p100": 9.91524
+      },
+      "by_budget_s": {
+        "1": {
+          "non_timeout_feedback": 1209,
+          "feedback_fraction_all": 0.426907,
+          "finished": 302,
+          "finished_fraction_all": 0.106638,
+          "finished_fraction_of_observed_finished": 0.403204,
+          "observed_finished_later": 447,
+          "observed_finished_later_fraction": 0.596796,
+          "targets_all_observed_finishes_later": 19
+        },
+        "2": {
+          "non_timeout_feedback": 1649,
+          "feedback_fraction_all": 0.582274,
+          "finished": 435,
+          "finished_fraction_all": 0.153602,
+          "finished_fraction_of_observed_finished": 0.580774,
+          "observed_finished_later": 314,
+          "observed_finished_later_fraction": 0.419226,
+          "targets_all_observed_finishes_later": 10
+        },
+        "5": {
+          "non_timeout_feedback": 2302,
+          "feedback_fraction_all": 0.812853,
+          "finished": 659,
+          "finished_fraction_all": 0.232698,
+          "finished_fraction_of_observed_finished": 0.87984,
+          "observed_finished_later": 90,
+          "observed_finished_later_fraction": 0.12016,
+          "targets_all_observed_finishes_later": 2
+        },
+        "10": {
+          "non_timeout_feedback": 2560,
+          "feedback_fraction_all": 0.903955,
+          "finished": 749,
+          "finished_fraction_all": 0.264477,
+          "finished_fraction_of_observed_finished": 1.0,
+          "observed_finished_later": 0,
+          "observed_finished_later_fraction": 0.0,
+          "targets_all_observed_finishes_later": 0
+        }
+      }
+    },
+    "warm_prefix": {
+      "requests": 362,
+      "observed_finished": 94,
+      "targets_with_finish": 31,
+      "status": {
+        "error_body": 226,
+        "finished": 94,
+        "ml_timeout_body": 24,
+        "partial": 3,
+        "ml_timeout_before_body": 14,
+        "error_before_body": 1
+      },
+      "seconds": {
+        "n": 362,
+        "p25": 0.57151,
+        "p50": 2.39489,
+        "p75": 5.17213,
+        "p90": 11.41939,
+        "p95": 26.41151,
+        "p99": 40.19216,
+        "p100": 40.66029
+      },
+      "finished_seconds": {
+        "n": 94,
+        "p25": 0.60125,
+        "p50": 1.95736,
+        "p75": 3.71426,
+        "p90": 7.73942,
+        "p95": 9.53588,
+        "p99": 37.6015,
+        "p100": 37.6015
+      },
+      "by_budget_s": {
+        "1": {
+          "non_timeout_feedback": 129,
+          "feedback_fraction_all": 0.356354,
+          "finished": 36,
+          "finished_fraction_all": 0.099448,
+          "finished_fraction_of_observed_finished": 0.382979,
+          "observed_finished_later": 58,
+          "observed_finished_later_fraction": 0.617021,
+          "targets_all_observed_finishes_later": 12
+        },
+        "2": {
+          "non_timeout_feedback": 165,
+          "feedback_fraction_all": 0.455801,
+          "finished": 48,
+          "finished_fraction_all": 0.132597,
+          "finished_fraction_of_observed_finished": 0.510638,
+          "observed_finished_later": 46,
+          "observed_finished_later_fraction": 0.489362,
+          "targets_all_observed_finishes_later": 8
+        },
+        "5": {
+          "non_timeout_feedback": 270,
+          "feedback_fraction_all": 0.745856,
+          "finished": 76,
+          "finished_fraction_all": 0.209945,
+          "finished_fraction_of_observed_finished": 0.808511,
+          "observed_finished_later": 18,
+          "observed_finished_later_fraction": 0.191489,
+          "targets_all_observed_finishes_later": 3
+        },
+        "10": {
+          "non_timeout_feedback": 302,
+          "feedback_fraction_all": 0.834254,
+          "finished": 90,
+          "finished_fraction_all": 0.248619,
+          "finished_fraction_of_observed_finished": 0.957447,
+          "observed_finished_later": 4,
+          "observed_finished_later_fraction": 0.042553,
+          "targets_all_observed_finishes_later": 1
+        }
+      }
+    },
+    "long": {
+      "requests": 65,
+      "observed_finished": 18,
+      "targets_with_finish": 10,
+      "status": {
+        "ml_timeout_body": 7,
+        "error_body": 39,
+        "finished": 18,
+        "ml_timeout_before_body": 1
+      },
+      "seconds": {
+        "n": 65,
+        "p25": 6.74377,
+        "p50": 9.09409,
+        "p75": 18.18087,
+        "p90": 32.2147,
+        "p95": 33.9752,
+        "p99": 75.64075,
+        "p100": 75.64075
+      },
+      "finished_seconds": {
+        "n": 18,
+        "p25": 6.97588,
+        "p50": 9.50934,
+        "p75": 18.13635,
+        "p90": 32.10862,
+        "p95": 75.64075,
+        "p99": 75.64075,
+        "p100": 75.64075
+      },
+      "by_budget_s": {
+        "1": {
+          "non_timeout_feedback": 6,
+          "feedback_fraction_all": 0.092308,
+          "finished": 1,
+          "finished_fraction_all": 0.015385,
+          "finished_fraction_of_observed_finished": 0.055556,
+          "observed_finished_later": 17,
+          "observed_finished_later_fraction": 0.944444,
+          "targets_all_observed_finishes_later": 9
+        },
+        "2": {
+          "non_timeout_feedback": 9,
+          "feedback_fraction_all": 0.138462,
+          "finished": 3,
+          "finished_fraction_all": 0.046154,
+          "finished_fraction_of_observed_finished": 0.166667,
+          "observed_finished_later": 15,
+          "observed_finished_later_fraction": 0.833333,
+          "targets_all_observed_finishes_later": 9
+        },
+        "5": {
+          "non_timeout_feedback": 10,
+          "feedback_fraction_all": 0.153846,
+          "finished": 3,
+          "finished_fraction_all": 0.046154,
+          "finished_fraction_of_observed_finished": 0.166667,
+          "observed_finished_later": 15,
+          "observed_finished_later_fraction": 0.833333,
+          "targets_all_observed_finishes_later": 9
+        },
+        "10": {
+          "non_timeout_feedback": 37,
+          "feedback_fraction_all": 0.569231,
+          "finished": 9,
+          "finished_fraction_all": 0.138462,
+          "finished_fraction_of_observed_finished": 0.5,
+          "observed_finished_later": 9,
+          "observed_finished_later_fraction": 0.5,
+          "targets_all_observed_finishes_later": 6
+        }
+      }
+    }
+  },
+  "including_wait": {
+    "requests": 3259,
+    "observed_finished": 861,
+    "targets_with_finish": 108,
+    "status": {
+      "error_body": 2073,
+      "finished": 861,
+      "ml_timeout_body": 294,
+      "partial": 10,
+      "ml_timeout_before_body": 20,
+      "error_before_body": 1
+    },
+    "seconds": {
+      "n": 3259,
+      "p25": 0.74743,
+      "p50": 2.7605,
+      "p75": 7.81513,
+      "p90": 13.26386,
+      "p95": 19.93399,
+      "p99": 38.05456,
+      "p100": 118.71114
+    },
+    "finished_seconds": {
+      "n": 861,
+      "p25": 0.81077,
+      "p50": 2.58255,
+      "p75": 5.70728,
+      "p90": 10.78652,
+      "p95": 17.41068,
+      "p99": 36.05485,
+      "p100": 75.64088
+    },
+    "by_budget_s": {
+      "1": {
+        "non_timeout_feedback": 958,
+        "feedback_fraction_all": 0.293955,
+        "finished": 247,
+        "finished_fraction_all": 0.07579,
+        "finished_fraction_of_observed_finished": 0.286876,
+        "observed_finished_later": 614,
+        "observed_finished_later_fraction": 0.713124,
+        "targets_all_observed_finishes_later": 39
+      },
+      "2": {
+        "non_timeout_feedback": 1365,
+        "feedback_fraction_all": 0.41884,
+        "finished": 368,
+        "finished_fraction_all": 0.112918,
+        "finished_fraction_of_observed_finished": 0.42741,
+        "observed_finished_later": 493,
+        "observed_finished_later_fraction": 0.57259,
+        "targets_all_observed_finishes_later": 27
+      },
+      "5": {
+        "non_timeout_feedback": 2134,
+        "feedback_fraction_all": 0.654802,
+        "finished": 616,
+        "finished_fraction_all": 0.189015,
+        "finished_fraction_of_observed_finished": 0.715447,
+        "observed_finished_later": 245,
+        "observed_finished_later_fraction": 0.284553,
+        "targets_all_observed_finishes_later": 14
+      },
+      "10": {
+        "non_timeout_feedback": 2610,
+        "feedback_fraction_all": 0.800859,
+        "finished": 768,
+        "finished_fraction_all": 0.235655,
+        "finished_fraction_of_observed_finished": 0.891986,
+        "observed_finished_later": 93,
+        "observed_finished_later_fraction": 0.108014,
+        "targets_all_observed_finishes_later": 6
+      }
+    }
+  },
+  "first_by_request_hash": {
+    "requests": 3196,
+    "observed_finished": 854,
+    "targets_with_finish": 108,
+    "status": {
+      "error_body": 2036,
+      "finished": 854,
+      "ml_timeout_body": 281,
+      "partial": 10,
+      "ml_timeout_before_body": 15
+    },
+    "seconds": {
+      "n": 3196,
+      "p25": 0.38273,
+      "p50": 1.54361,
+      "p75": 3.89258,
+      "p90": 10.05504,
+      "p95": 10.131,
+      "p99": 18.13635,
+      "p100": 40.60612
+    },
+    "finished_seconds": {
+      "n": 854,
+      "p25": 0.44739,
+      "p50": 1.58479,
+      "p75": 3.3142,
+      "p90": 5.95026,
+      "p95": 7.73217,
+      "p99": 13.41408,
+      "p100": 37.6015
+    },
+    "by_budget_s": {
+      "1": {
+        "non_timeout_feedback": 1325,
+        "feedback_fraction_all": 0.414581,
+        "finished": 335,
+        "finished_fraction_all": 0.104819,
+        "finished_fraction_of_observed_finished": 0.392272,
+        "observed_finished_later": 519,
+        "observed_finished_later_fraction": 0.607728,
+        "targets_all_observed_finishes_later": 24
+      },
+      "2": {
+        "non_timeout_feedback": 1799,
+        "feedback_fraction_all": 0.562891,
+        "finished": 482,
+        "finished_fraction_all": 0.150814,
+        "finished_fraction_of_observed_finished": 0.564403,
+        "observed_finished_later": 372,
+        "observed_finished_later_fraction": 0.435597,
+        "targets_all_observed_finishes_later": 14
+      },
+      "5": {
+        "non_timeout_feedback": 2548,
+        "feedback_fraction_all": 0.797247,
+        "finished": 734,
+        "finished_fraction_all": 0.229662,
+        "finished_fraction_of_observed_finished": 0.859485,
+        "observed_finished_later": 120,
+        "observed_finished_later_fraction": 0.140515,
+        "targets_all_observed_finishes_later": 4
+      },
+      "10": {
+        "non_timeout_feedback": 2863,
+        "feedback_fraction_all": 0.895807,
+        "finished": 844,
+        "finished_fraction_all": 0.26408,
+        "finished_fraction_of_observed_finished": 0.98829,
+        "observed_finished_later": 10,
+        "observed_finished_later_fraction": 0.01171,
+        "targets_all_observed_finishes_later": 1
+      }
+    }
+  },
+  "wait_s": {
+    "n": 3259,
+    "p25": 4e-05,
+    "p50": 6e-05,
+    "p75": 1.53565,
+    "p90": 8.01262,
+    "p95": 12.97909,
+    "p99": 31.76607,
+    "p100": 105.19847
+  },
+  "prefix_s_when_body_started": {
+    "n": 3238,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 0.0,
+    "p95": 0.001,
+    "p99": 3.616,
+    "p100": 58.551
+  },
+  "retry_observations": {
+    "unique_request_hashes": 3196,
+    "hashes_with_ml_timeout": 296,
+    "hashes_retried_after_first_timeout": 28,
+    "hashes_later_finished_after_first_timeout": 4
+  }
+}

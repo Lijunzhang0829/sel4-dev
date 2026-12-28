@@ -1,0 +1,501 @@
+{
+  "archived_content_matches": [
+    {
+      "exact_candidate": true,
+      "file_bytes": 12304,
+      "file_hash": "9fdcb3fd6332e82a90686f19886e19cc80fa1efd63920fa1c68678995fde6b7c",
+      "fragment": false
+    },
+    {
+      "exact_candidate": false,
+      "file_bytes": 6469,
+      "file_hash": "b175e0f703bd5a8827201b91a58596a1c38276064b87cf3690abf71bda505d2b",
+      "fragment": true
+    }
+  ],
+  "details": {
+    "decisions": [
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "3828645f5a29482a88ad0b981f1a4c42",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0126",
+        "reason": "pending",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "9c8875e8638843b0bf158a7fabc1c100",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0183",
+        "reason": "pending",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "42f524dcc5b64b62853feed638cc3f29",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0285",
+        "reason": "pending",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "b798623296f14892acd57b29d49cc62c",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0149",
+        "reason": "pending",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "8e0c61308c244b50841a27b029001df4",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0168",
+        "reason": "available",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "2f0fa98408f34405ac7321412b2e4976",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0216",
+        "reason": "available",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "0421e2f991244b6188486f188864d761",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0195",
+        "reason": "available",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "e430d093fe5c4d35b3d958f6782c4ad5",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0189",
+        "reason": "available",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      },
+      {
+        "agent_id": "monad",
+        "attempt_id": null,
+        "choice": "import",
+        "event_id": "afbb7b336cca4c77b8cde7afd84c1c6e",
+        "evidence_events": [],
+        "link": "missing_identity_or_attempt",
+        "name": null,
+        "observed": [],
+        "outcomes": [],
+        "provider": "c0092",
+        "reason": "available",
+        "reference_hash": null,
+        "sources": [],
+        "superseded": false,
+        "target": "c0036",
+        "thread_id": "01a2ae52-8305-74f0-a304-80e21e6cdb73",
+        "version": null
+      }
+    ],
+    "demands": [
+      {
+        "before_submission": true,
+        "event": "4ade8db7f4e941f4905bb8de6e5f934c",
+        "event_page_views": null,
+        "final_import": true,
+        "provider": "c0126",
+        "requester": "monad",
+        "seq": 827,
+        "target": "c0036"
+      },
+      {
+        "before_submission": true,
+        "event": "b81321b94f884932bc6e21b35a08024a",
+        "event_page_views": null,
+        "final_import": true,
+        "provider": "c0183",
+        "requester": "monad",
+        "seq": 828,
+        "target": "c0036"
+      },
+      {
+        "before_submission": true,
+        "event": "1acb50a37be7436db33be2ae0ab12ca1",
+        "event_page_views": null,
+        "final_import": true,
+        "provider": "c0285",
+        "requester": "monad",
+        "seq": 829,
+        "target": "c0036"
+      },
+      {
+        "before_submission": true,
+        "event": "0f2bfb14f1384f0796a1c0798fe481f2",
+        "event_page_views": null,
+        "final_import": true,
+        "provider": "c0149",
+        "requester": "monad",
+        "seq": 830,
+        "target": "c0036"
+      }
+    ],
+    "drafts": [],
+    "files": [],
+    "final": {
+      "c0036": {
+        "job": "c8762ea1c5c9401977f568ff1a33e3eed339ef7a27d1b86e572691b6d0825241",
+        "run": "1e6f25facc1e43b887b1642e1baec22a",
+        "signals": [
+          "board_demand_imported"
+        ],
+        "submit_thread": "01a2ae52-0e3f-7211-ad7c-68bcaf4db2b5",
+        "submitter": "main",
+        "version": "9fde5e998837fbf24c336e271d09533052a5ea2089ba5bc6886d2dafcc22d934"
+      }
+    },
+    "messages": [],
+    "transfers": [
+      {
+        "previous": "lattice",
+        "seq": 825,
+        "successor": "monad",
+        "target": "c0036"
+      },
+      {
+        "previous": "monad",
+        "seq": 880,
+        "successor": "main",
+        "target": "c0036"
+      }
+    ]
+  },
+  "events": {
+    "board_assign": 16,
+    "board_join": 1,
+    "board_need": 143,
+    "board_note": 655,
+    "board_plan": 1,
+    "board_share": 81,
+    "board_unneed": 16,
+    "draft_read": 5,
+    "retrieved": 599
+  },
+  "knowledge": {
+    "current_decisions_by_choice_and_source": {},
+    "current_targets": 287,
+    "decision_funnel_by_declared_sources": {
+      "unknown": {
+        "evaluations": 722,
+        "late_decision": 2,
+        "missing_identity_or_attempt": 720
+      }
+    },
+    "decisions": 722,
+    "declared_sources": 0,
+    "direct_edges_by_declared_source": {},
+    "direct_edges_by_kind_and_source": {},
+    "links": {
+      "late_decision": 2,
+      "missing_identity_or_attempt": 720
+    },
+    "logged_direct_edges": 0,
+    "targets_without_edge_log": 287
+  },
+  "native_messages": {
+    "inbox_records": 843,
+    "routes": [
+      {
+        "inbox_records": 26,
+        "recipient": "/root/calculus",
+        "send_calls": 26,
+        "sender": "/root"
+      },
+      {
+        "inbox_records": 50,
+        "recipient": "/root/lattice",
+        "send_calls": 50,
+        "sender": "/root"
+      },
+      {
+        "inbox_records": 23,
+        "recipient": "/root/lookup",
+        "send_calls": 25,
+        "sender": "/root"
+      },
+      {
+        "inbox_records": 35,
+        "recipient": "/root/monad",
+        "send_calls": 36,
+        "sender": "/root"
+      },
+      {
+        "inbox_records": 26,
+        "recipient": "/root/relations",
+        "send_calls": 27,
+        "sender": "/root"
+      },
+      {
+        "inbox_records": 51,
+        "recipient": "/root",
+        "send_calls": 51,
+        "sender": "/root/calculus"
+      },
+      {
+        "inbox_records": 25,
+        "recipient": "/root/lattice",
+        "send_calls": 25,
+        "sender": "/root/calculus"
+      },
+      {
+        "inbox_records": 11,
+        "recipient": "/root/lookup",
+        "send_calls": 11,
+        "sender": "/root/calculus"
+      },
+      {
+        "inbox_records": 8,
+        "recipient": "/root/monad",
+        "send_calls": 8,
+        "sender": "/root/calculus"
+      },
+      {
+        "inbox_records": 14,
+        "recipient": "/root/relations",
+        "send_calls": 15,
+        "sender": "/root/calculus"
+      },
+      {
+        "inbox_records": 71,
+        "recipient": "/root",
+        "send_calls": 71,
+        "sender": "/root/lattice"
+      },
+      {
+        "inbox_records": 27,
+        "recipient": "/root/calculus",
+        "send_calls": 27,
+        "sender": "/root/lattice"
+      },
+      {
+        "inbox_records": 16,
+        "recipient": "/root/lookup",
+        "send_calls": 17,
+        "sender": "/root/lattice"
+      },
+      {
+        "inbox_records": 31,
+        "recipient": "/root/monad",
+        "send_calls": 31,
+        "sender": "/root/lattice"
+      },
+      {
+        "inbox_records": 21,
+        "recipient": "/root/relations",
+        "send_calls": 21,
+        "sender": "/root/lattice"
+      },
+      {
+        "inbox_records": 55,
+        "recipient": "/root",
+        "send_calls": 55,
+        "sender": "/root/lookup"
+      },
+      {
+        "inbox_records": 19,
+        "recipient": "/root/calculus",
+        "send_calls": 23,
+        "sender": "/root/lookup"
+      },
+      {
+        "inbox_records": 16,
+        "recipient": "/root/lattice",
+        "send_calls": 16,
+        "sender": "/root/lookup"
+      },
+      {
+        "inbox_records": 7,
+        "recipient": "/root/monad",
+        "send_calls": 8,
+        "sender": "/root/lookup"
+      },
+      {
+        "inbox_records": 9,
+        "recipient": "/root/relations",
+        "send_calls": 9,
+        "sender": "/root/lookup"
+      },
+      {
+        "inbox_records": 62,
+        "recipient": "/root",
+        "send_calls": 63,
+        "sender": "/root/monad"
+      },
+      {
+        "inbox_records": 9,
+        "recipient": "/root/calculus",
+        "send_calls": 9,
+        "sender": "/root/monad"
+      },
+      {
+        "inbox_records": 23,
+        "recipient": "/root/lattice",
+        "send_calls": 23,
+        "sender": "/root/monad"
+      },
+      {
+        "inbox_records": 3,
+        "recipient": "/root/lookup",
+        "send_calls": 3,
+        "sender": "/root/monad"
+      },
+      {
+        "inbox_records": 46,
+        "recipient": "/root/relations",
+        "send_calls": 46,
+        "sender": "/root/monad"
+      },
+      {
+        "inbox_records": 53,
+        "recipient": "/root",
+        "send_calls": 53,
+        "sender": "/root/relations"
+      },
+      {
+        "inbox_records": 23,
+        "recipient": "/root/calculus",
+        "send_calls": 23,
+        "sender": "/root/relations"
+      },
+      {
+        "inbox_records": 30,
+        "recipient": "/root/lattice",
+        "send_calls": 30,
+        "sender": "/root/relations"
+      },
+      {
+        "inbox_records": 10,
+        "recipient": "/root/lookup",
+        "send_calls": 10,
+        "sender": "/root/relations"
+      },
+      {
+        "inbox_records": 43,
+        "recipient": "/root/monad",
+        "send_calls": 45,
+        "sender": "/root/relations"
+      }
+    ],
+    "send_calls": 857,
+    "sessions": 6,
+    "unreadable_destinations": 0
+  },
+  "totals": {
+    "cross_agent_file_targets": null,
+    "demand_pairs": 142,
+    "demand_pairs_in_final_imports": 127,
+    "distinct_libraries": 25,
+    "file_reads_matching_final": null,
+    "final_targets": 287,
+    "libraries_with_multiple_targets": 6,
+    "library_target_pairs": 32,
+    "missing_submitter": 0,
+    "paired_message_receipts": null,
+    "target_signal_combinations": {
+      "board_demand_imported": 76,
+      "board_demand_imported+library_in_selection": 10,
+      "library_in_selection": 12,
+      "no_recorded_signal": 189
+    },
+    "unmatched_message_sends": null
+  }
+}

@@ -52,14 +52,46 @@ def no_running_checks():
     return not any((STATE/"services").glob("*/pending"))
 
 
-def stop_agent_processes():
+def managed_descendant(folder, manager):
+    """Follow kernel parent links, never accept PIDs from the writable workspace."""
+    if manager is None or manager.poll() is not None:
+        return False
+    pid = int(folder.name)
+    seen = set()
+    while pid > 1 and pid not in seen:
+        if pid == manager.pid:
+            return manager.poll() is None
+        seen.add(pid)
+        pid = int(next(line.split()[1] for line in Path(f'/proc/{pid}/status').read_text().splitlines()
+                       if line.startswith('PPid:')))
+    return False
+
+
+class ReconstructionChild:
+    def __init__(self,pid):
+        self.pid = pid
+        self.result = None
+
+    def poll(self):
+        if self.result is None:
+            try:
+                pid,status = os.waitpid(self.pid,os.WNOHANG)
+                if pid:
+                    self.result = os.waitstatus_to_exitcode(status)
+            except ChildProcessError:
+                self.result = -1
+        return self.result
+
+
+def stop_agent_processes(manager=None, prewarm=None):
     agent_uid = os.environ['HARNESS_UID']
     for sig in (signal.SIGTERM, signal.SIGKILL):
         for folder in Path('/proc').glob('[0-9]*'):
             try:
                 uid = next(line.split()[1] for line in (folder / 'status').read_text().splitlines()
                            if line.startswith('Uid:'))
-                if uid == agent_uid:
+                if (uid == agent_uid and not managed_descendant(folder,manager)
+                        and not managed_descendant(folder,prewarm)):
                     os.kill(int(folder.name), sig)
             except (ProcessLookupError, FileNotFoundError):
                 continue
@@ -162,6 +194,66 @@ def root_thread(events):
     return None
 
 
+def quota_seen(events, offset):
+    """Inspect only complete CLI error records, never tool output or prompts."""
+    with events.open('rb') as stream:
+        stream.seek(offset)
+        for line in stream:
+            if not line.endswith(b'\n'):
+                break
+            offset = stream.tell()
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(event,dict) or event.get('type') not in ('error','turn.failed'):
+                continue
+            error = event.get('error') or event
+            if not isinstance(error,dict):
+                continue
+            msg = str(error.get('message','')).lower()
+            if (error.get('code') in ('usage_limit_reached','quota_exhausted','insufficient_quota')
+                    or 'hit your usage limit' in msg):
+                return True,offset
+    return False,offset
+
+
+def native_busy():
+    import fcntl
+    for path in [STATE/'inflight.lock',STATE/'build.lock',STATE/'heap-build.lock',*(STATE/'jobs').glob('*.lock')]:
+        if not path.is_file() or path.is_symlink():
+            continue
+        try:
+            with path.open('rb') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        except FileNotFoundError:
+            continue
+    return any((STATE/'services').glob('*/pending'))
+
+
+def drain_quota(process, until, received, log, identity, common, number, limit):
+    start = time.monotonic()
+    end = min(until,start+limit)
+    Path('/run/native-gate/model-paused').touch()
+    write_json(LOG/'status.json', dict(common,status='model_paused',invocation=number,
+               selected_targets=len(selected_contracts()),remaining_seconds=max(0,int(until-start))))
+    log.emit('quota_pause',invocation_id=identity,drain_limit_s=max(0,end-start))
+    # runuser forwards SIGTERM to the model child only. Do not signal its
+    # whole group here: existing native jobs get a bounded chance to finish.
+    if process.poll() is None:
+        process.terminate()
+    while not received and time.monotonic()<end and native_busy():
+        time.sleep(max(0,min(.25,end-time.monotonic())))
+    elapsed = time.monotonic()-start
+    report = dict(invocation_id=identity,elapsed_s=elapsed,charged=True,
+                  stop_reason='quota_exhausted',pending=native_busy(),
+                  active_seconds=min(BUDGET,BUDGET-until+time.monotonic()))
+    write_json(LOG/'quota-drain.json',report)
+    log.emit('quota_drain_finished',**report)
+
+
 def main():
     if not Path('/.dockerenv').exists() or os.getuid() != 0 or int(os.environ['HARNESS_UID']) <= 0:
         raise RuntimeError('Dedicated campaign container required')
@@ -175,11 +267,41 @@ def main():
         raise ValueError("Expected positive native slot count")
     config = dict(budget_seconds=BUDGET, model=MODEL, reasoning_effort=EFFORT,
                   agent_threads=agents, native_slots=slots, threads=2, parallel_proofs=0)
+    resources = Path('/run/native-gate/resources.json')
+    if resources.is_file():
+        config["resources"] = json.loads(resources.read_bytes())
+        if config["resources"]["native_slots"] != slots:
+            raise ValueError("Resolved slot limit changed")
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
+    config["retirement_policy"] = os.getenv("PM_RETIREMENT", "K0")
+    if config["retirement_policy"] not in ("K0", "K1", "K2", "K3", "K4"):
+        raise ValueError("Unknown PM_RETIREMENT policy")
+    config["knowledge_demand"] = os.getenv("PM_KNOWLEDGE_DEMAND", "on")
+    config["repository_ranking"] = os.getenv("PM_REPOSITORY_RANKING", "on")
+    if config["knowledge_demand"] not in ("off", "record", "on"):
+        raise ValueError("Unknown PM_KNOWLEDGE_DEMAND policy")
+    if config["repository_ranking"] not in ("off", "shadow", "on"):
+        raise ValueError("Unknown PM_REPOSITORY_RANKING policy")
     if config["checker_policy"] not in ("choice","fixed-cold"):
         raise ValueError("Unknown checker policy")
+    drain_limit = int(os.getenv('PM_QUOTA_DRAIN_SECONDS','120'))
+    if drain_limit < 0:
+        raise ValueError('Negative quota drain limit')
+    scheduler = os.getenv('PM_SCHEDULER','baseline')
+    policy = os.getenv('PM_PROBE_POLICY','D' if scheduler=='adaptive' else 'B')
+    if (scheduler not in ('adaptive','baseline') or policy not in ('A','B','C','D')
+            or os.getenv('PM_HEAP_STRATEGY','baseline') not in ('net','baseline')):
+        raise ValueError('Unknown scheduling policy')
+    config.update(recovery_heap=os.getenv('PM_RECOVERY_HEAP','1'),scheduler=scheduler,
+                  heap_strategy=os.getenv('PM_HEAP_STRATEGY','baseline'),
+                  probe_policy=policy, step_cache=os.getenv("PM_STEP_CACHE", "1"),
+                  quota_drain_seconds=drain_limit)
     checkpoint = LOG / "resume.json"
     previous = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
+    config['ablations'] = {k:os.getenv(k,'0') for k in
+                           ('PM_ORDER_BY_CONTEXT','PM_PROVIDER_UPDATES','PM_REUSE_ADVICE','PM_ELASTIC_PROBE')}
+    if previous and any(config.get(k)!=v for k,v in previous.get('scheduling',{}).items()):
+        raise ValueError('Exact restore scheduling mismatch')
     config["heap_policy"] = audit.heap_policy(previous)
     initial = audit.environment(LOG, config)
     write_json(LOG / "environment-manifest.json", initial)
@@ -221,6 +343,8 @@ def main():
     if previous:
         common.update(consumed_seconds=consumed, segment_budget_seconds=BUDGET-consumed,
                       original_started_at=previous["original_started_at"])
+    common['recovery_charged_seconds'] = (previous or {}).get('recovery_charged_seconds',0)
+    common['segments'] = (previous or {}).get('segments',[]) + [[common['started_at'],consumed]]
     write_json(LOG / 'start.json', common)
     received = []
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1):
@@ -228,7 +352,13 @@ def main():
     action = None
     failures = 0
     reason = 'supervisor_error'
+    manager = None
+    child = int(os.environ.pop('PM_RECONSTRUCTION_CHILD','0'))
+    prewarm = ReconstructionChild(child) if child>1 and previous and scheduler=='adaptive' else None
+    if prewarm and prewarm.poll() is not None:
+        raise RuntimeError('Reconstruction child exited before handoff')
     env = {key: value for key, value in os.environ.items() if key != 'PYTHONPATH'}
+    env.update(PM_ACTIVE_ORIGIN=str(until-BUDGET),PM_ACTIVE_UNTIL=str(until))
     try:
         while time.monotonic() < until and not received:
             number += 1
@@ -239,12 +369,19 @@ def main():
                      resume=bool(thread), previous_invocation=f'{RUN}:{number-1:04d}' if number>1 else None, event_id=f'start:{identity}', invocation_id=identity,
                      requested_model=MODEL, reasoning_effort=EFFORT, role='repository_agent',
                      accounting_exclusive_home=True)
+            if ((slots>1 or prewarm) and config["checker_policy"]=="choice"
+                    and (manager is None or manager.poll() is not None)):
+                manager = subprocess.Popen(
+                    ["runuser","-u","harnessagent","--","python3","-B","/work/manager.py"],
+                    cwd="/work",env=dict(env, PM_MANAGER_UNTIL=str(until),PM_AGENT="checker-manager"),
+                    stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,start_new_session=True)
             collector = ResponseUsageCollector(log, codex_home=Path(env['CODEX_HOME']), cli_events=events,
                                                invocation_id=identity, model=MODEL, reasoning_effort=EFFORT,
                                                exclusive_home=True)
             monitor = audit.Transport(log, identity, events)
             invocation_start = time.monotonic()
-            next_usage = 0
+            next_usage = quota_offset = 0
+            exhausted = False
             def incident(kind, **fields):
                 log.emit('supervisor_incident', invocation_id=identity, incident=kind, **fields)
             watchdog = Watchdog(Path(env['CODEX_HOME']), incident)
@@ -264,8 +401,11 @@ def main():
                         write_json(LOG / "usage-live.json", collector.live_usage())
                         next_usage = time.monotonic() + 30
                     monitor.poll()
+                    exhausted,quota_offset = quota_seen(events,quota_offset)
+                    if exhausted:
+                        break
                     audit.sample(log, identity)
-                    action = watchdog.poll(no_running_checks)
+                    action = watchdog.poll(no_running_checks, roles=collector.thread_roles)
                     if action:
                         break
                     if any(shutil.disk_usage(path).free < 15 * 2**30 or os.statvfs(path).f_favail < 10000
@@ -278,11 +418,17 @@ def main():
                                'remaining_seconds': max(0, int(until - time.monotonic())),
                                'observed_at': utc_now().isoformat(), 'usage': {**collector.summary(missing=True), 'provisional': True}})
                     time.sleep(min(5, max(0, until - time.monotonic())))
-                if process.poll() is None:
+                exhausted = exhausted or quota_seen(events,quota_offset)[0]
+                if exhausted and not received and time.monotonic()<until:
+                    action = 'quota_exhausted'
+                    log.emit('invocation_stop_requested', invocation_id=identity, cause=action)
+                    drain_quota(process,until,received,log,identity,common,number,drain_limit)
+                    stop_agent_processes(manager,prewarm)
+                elif process.poll() is None:
                     cause = action or ("storage_pressure" if reason=="storage_pressure" else
                             "pause" if signal.SIGUSR1 in received else "signal" if received else "deadline")
                     log.emit("invocation_stop_requested", invocation_id=identity, cause=cause)
-                    stop_agent_processes()
+                    stop_agent_processes(manager,prewarm)
                 code = process.wait(timeout=15)
             completed = code == 0 and not (action or received or time.monotonic() >= until or reason == "storage_pressure")
             summary = collector.finish('completed' if completed else 'interrupted')
@@ -292,12 +438,15 @@ def main():
             log.emit('invocation_finished', event_id=f'end:{identity}', invocation_id=identity, returncode=code,
                      status="completed" if completed else "interrupted", accounting=summary)
             write_json(LOG / f'usage-{number:04d}.json', summary)
-            stop_agent_processes()
+            stop_agent_processes(manager,prewarm)
             if action or code or received or reason=="storage_pressure" or time.monotonic()>=until:
                 log.emit("invocation_stopped", invocation_id=identity, returncode=code,
                          cause=action or ("storage_pressure" if reason=="storage_pressure" else
                                 "signal" if received else "deadline" if time.monotonic()>=until
                                 else "process_exit"))
+            if action=='quota_exhausted':
+                reason = 'budget_exhausted' if time.monotonic()>=until else action
+                break
             if action == 'resource_drift':
                 reason = action
                 break
@@ -329,9 +478,16 @@ def main():
             reason = 'interrupted' if received else 'budget_exhausted'
     finally:
         stop_agent_processes()
+        if manager is not None:
+            try:
+                manager.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                manager.kill()
+                manager.wait()
         if signal.SIGUSR1 in received and reason == 'interrupted':
             reason = 'paused'
         built = freeze_snapshot(expected)
+        write_json(LOG/'recovery-index.json',audit.recovery_index(STATE))
         built_count = len(json.loads((LOG / "cutoff/built-selection.json").read_bytes())) if built else 0
         if not built and reason == 'full_submission_ready_for_audit':
             reason = 'snapshot_invalid'
@@ -343,7 +499,10 @@ def main():
             jobs = [json.loads(p.read_bytes()) for p in (STATE/"jobs").glob("*.json")]
             write_json(LOG/"pending.json", dict(reason=reason,
                 jobs=[j["id"] for j in jobs if j["state"] in ("queued","running")],
-                consumed_seconds=final["consumed_total_seconds"], interrupted_tail_possible=bool(received or action)))
+                consumed_seconds=final["consumed_total_seconds"], interrupted_tail_possible=bool(received or action or reason=="budget_exhausted" or any(j["state"]=="running" for j in jobs))))
+        if reason=='quota_exhausted':
+            write_json(LOG/'quota-checkpoint.json',dict(phase='checkpointed',
+                       files=audit.checkpoint_files(STATE,Path(env['CODEX_HOME']))))
         try:
             usage, integrity = audit.finalize(log, LOG, Path(env["CODEX_HOME"]), STATE, deadline.timestamp())
             final["usage"] = usage

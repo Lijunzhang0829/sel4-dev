@@ -1,0 +1,223 @@
+{
+  "all": {
+    "n": 142,
+    "early": 138,
+    "provider_before_submit": 114,
+    "imported": 127,
+    "imported_after_request": 127,
+    "prior_find": 66,
+    "30_any": 77,
+    "30_owner": 23,
+    "30_only_owner": 17,
+    "30_multiple": 8,
+    "30_four_plus": 1,
+    "60_any": 91,
+    "60_owner": 34,
+    "60_only_owner": 17,
+    "60_multiple": 29,
+    "60_four_plus": 1,
+    "120_any": 118,
+    "120_owner": 50,
+    "120_only_owner": 17,
+    "120_multiple": 56,
+    "120_four_plus": 3
+  },
+  "cross": {
+    "n": 113,
+    "early": 109,
+    "provider_before_submit": 102,
+    "imported": 99,
+    "imported_after_request": 99,
+    "prior_find": 58,
+    "30_any": 60,
+    "30_owner": 23,
+    "30_only_owner": 17,
+    "30_multiple": 8,
+    "30_four_plus": 1,
+    "60_any": 68,
+    "60_owner": 34,
+    "60_only_owner": 17,
+    "60_multiple": 27,
+    "60_four_plus": 1,
+    "120_any": 92,
+    "120_owner": 50,
+    "120_only_owner": 17,
+    "120_multiple": 46,
+    "120_four_plus": 3
+  },
+  "open_cross": {
+    "n": 109,
+    "early": 109,
+    "provider_before_submit": 102,
+    "imported": 96,
+    "imported_after_request": 96,
+    "prior_find": 55,
+    "30_any": 57,
+    "30_owner": 22,
+    "30_only_owner": 16,
+    "30_multiple": 7,
+    "30_four_plus": 1,
+    "60_any": 64,
+    "60_owner": 33,
+    "60_only_owner": 16,
+    "60_multiple": 26,
+    "60_four_plus": 1,
+    "120_any": 88,
+    "120_owner": 46,
+    "120_only_owner": 16,
+    "120_multiple": 43,
+    "120_four_plus": 2
+  },
+  "same": {
+    "n": 29,
+    "early": 29,
+    "provider_before_submit": 12,
+    "imported": 28,
+    "imported_after_request": 28,
+    "prior_find": 8,
+    "30_any": 17,
+    "30_owner": 0,
+    "30_only_owner": 0,
+    "30_multiple": 0,
+    "30_four_plus": 0,
+    "60_any": 23,
+    "60_owner": 0,
+    "60_only_owner": 0,
+    "60_multiple": 2,
+    "60_four_plus": 0,
+    "120_any": 26,
+    "120_owner": 0,
+    "120_only_owner": 0,
+    "120_multiple": 10,
+    "120_four_plus": 0
+  },
+  "provider": {
+    "import": {
+      "n": 57,
+      "named": 46,
+      "imported": 55,
+      "named_import_ref": 43,
+      "context": 1
+    },
+    "template": {
+      "n": 13,
+      "named": 10,
+      "imported": 6,
+      "named_import_ref": 1,
+      "context": 4
+    },
+    "draft": {
+      "n": 5,
+      "named": 3,
+      "imported": 5,
+      "named_import_ref": 3,
+      "context": 0
+    },
+    "local": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    },
+    "reject": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    }
+  },
+  "exact": {
+    "import": {
+      "n": 16,
+      "named": 16,
+      "imported": 16,
+      "named_import_ref": 16,
+      "context": 0
+    },
+    "template": {
+      "n": 3,
+      "named": 3,
+      "imported": 1,
+      "named_import_ref": 0,
+      "context": 1
+    },
+    "draft": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    },
+    "local": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    },
+    "reject": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    }
+  },
+  "total": {
+    "import": {
+      "n": 600,
+      "named": 450,
+      "imported": 561,
+      "named_import_ref": 377,
+      "context": 1
+    },
+    "template": {
+      "n": 97,
+      "named": 78,
+      "imported": 42,
+      "named_import_ref": 4,
+      "context": 44
+    },
+    "draft": {
+      "n": 22,
+      "named": 18,
+      "imported": 17,
+      "named_import_ref": 12,
+      "context": 0
+    },
+    "local": {
+      "n": 0,
+      "named": 0,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    },
+    "reject": {
+      "n": 3,
+      "named": 1,
+      "imported": 0,
+      "named_import_ref": 0,
+      "context": 0
+    }
+  },
+  "exact_kind": {
+    "import_aux": 7,
+    "import_spec": 9,
+    "template_spec": 2,
+    "template_aux": 1
+  },
+  "consumer_bound_hits": {
+    "aux": {
+      "unique": 115,
+      "imported": 24,
+      "ref": 8
+    },
+    "spec": {
+      "unique": 111,
+      "imported": 28,
+      "ref": 12
+    }
+  }
+}

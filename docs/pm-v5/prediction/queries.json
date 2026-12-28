@@ -1,0 +1,98 @@
+{
+  "K0": {
+    "changed_requests": 0,
+    "all": {
+      "gold": 815,
+      "hits": 74,
+      "targets": 35,
+      "gains": 0,
+      "losses": 0
+    },
+    "high": {
+      "gold": 573,
+      "hits": 37,
+      "targets": 13,
+      "gains": 0,
+      "losses": 0
+    },
+    "core": {
+      "gold": 332,
+      "hits": 19,
+      "targets": 5,
+      "gains": 0,
+      "losses": 0
+    }
+  },
+  "popular": {
+    "changed_requests": 77,
+    "all": {
+      "gold": 815,
+      "hits": 83,
+      "targets": 37,
+      "gains": 10,
+      "losses": 1
+    },
+    "high": {
+      "gold": 573,
+      "hits": 42,
+      "targets": 14,
+      "gains": 6,
+      "losses": 1
+    },
+    "core": {
+      "gold": 332,
+      "hits": 20,
+      "targets": 5,
+      "gains": 2,
+      "losses": 1
+    }
+  },
+  "TR": {
+    "changed_requests": 87,
+    "all": {
+      "gold": 815,
+      "hits": 85,
+      "targets": 40,
+      "gains": 12,
+      "losses": 1
+    },
+    "high": {
+      "gold": 573,
+      "hits": 43,
+      "targets": 15,
+      "gains": 6,
+      "losses": 0
+    },
+    "core": {
+      "gold": 332,
+      "hits": 22,
+      "targets": 6,
+      "gains": 3,
+      "losses": 0
+    }
+  },
+  "TRE": {
+    "changed_requests": 86,
+    "all": {
+      "gold": 815,
+      "hits": 88,
+      "targets": 41,
+      "gains": 15,
+      "losses": 1
+    },
+    "high": {
+      "gold": 573,
+      "hits": 43,
+      "targets": 15,
+      "gains": 6,
+      "losses": 0
+    },
+    "core": {
+      "gold": 332,
+      "hits": 22,
+      "targets": 6,
+      "gains": 3,
+      "losses": 0
+    }
+  }
+}

@@ -12,6 +12,60 @@ import uuid
 from native import libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
 
 
+def command_info(match, offset, lines):
+    """Keep Isabelle's segment line and map body lines back to the supplied file."""
+    stage, segment, index, line, before, after, name = match.groups()[2:]
+
+    def number(raw):
+        return None if raw == b"-" else int(raw)
+
+    line = number(line)
+    file_line = (line - offset if stage == b"body" and line and offset < line <= offset + lines
+                 else None)
+    return dict(stage=stage.decode(), segment=int(segment) or None, index=int(index),
+                name=name.decode(errors="replace"), line=line, file_line=file_line,
+                goals_before=number(before), goals_after=number(after))
+
+
+def show_progress(meta):
+    def describe(cmd):
+        location = "body" if cmd["stage"] == "body" else f"prefix {cmd['segment']}"
+        parts = [f"{location} #{cmd['index']} {cmd['name']}"]
+        if cmd["line"]:
+            parts.append(f"line {cmd['line']}")
+        if cmd["file_line"] and cmd["file_line"] != cmd["line"]:
+            parts.append(f"(file line {cmd['file_line']})")
+        before, after = cmd["goals_before"], cmd["goals_after"]
+        if before is not None and after is not None:
+            parts.append(f"goals {before} -> {after}")
+        elif before is not None:
+            parts.append(f"goals before {before}")
+        elif after is not None:
+            parts.append(f"goals after {after}")
+        return " ".join(parts)
+
+    details = []
+    if meta["timeout_stage"]:
+        segment = f" {meta['timeout_segment']}" if meta["timeout_segment"] else ""
+        details.append(f"timeout in {meta['timeout_stage']}{segment}")
+    last = meta["last_completed_command"]
+    if last:
+        cached = last["stage"] == "body" and last["index"] == meta.get("commands_resumed")
+        details.append(("resumed at " if cached else "last completed ") + describe(last))
+    if meta.get("goal_delta"):
+        delta = meta["goal_delta"]
+        details.append(f"unchanged {delta['unchanged']}, removed {delta['removed']}, new {delta['new']}")
+    if meta["active_command"]:
+        details.append("active " + describe(meta["active_command"]))
+    if meta["resumable_commands"] or meta["resumable_segments"]:
+        details.append(f"cached on {meta['lane']} for unchanged prefixes "
+                       f"(segments {meta['resumable_segments']}, body commands {meta['resumable_commands']})")
+    elif meta["timeout_stage"]:
+        details.append("no confirmed checkpoint")
+    if details:
+        print("Probe " + " | ".join(details), file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("id", nargs="?")
@@ -21,6 +75,11 @@ def main():
     parser.add_argument("--prefix", action="append", default=[])
     parser.add_argument("--dep", action="append", default=[])
     parser.add_argument("--raw", action="store_true")
+    steps = parser.add_mutually_exclusive_group()
+    steps.add_argument("--step-cache", dest="steps", action="store_true", default=None,
+                       help="Reuse intermediate states of deterministic proof commands")
+    steps.add_argument("--no-step-cache", dest="steps", action="store_false",
+                       help="Re-execute the entire proof body, keeping the segment cache")
     budget = parser.add_mutually_exclusive_group()
     budget.add_argument("--long", action="store_true", help="Allow expensive exploration")
     budget.add_argument("--warm-prefix", action="store_true",
@@ -34,20 +93,24 @@ def main():
         inv.contract(a.target)
     ctx = "0" if a.base else "1"
     text = read_file(a.file)
+    body_offset, file_lines = 0, text.count("\n") + 1
     if a.id and not a.raw:
         c = inv.contract(a.id)
         ctx = str(int(bool(c["context"])))
         require(all(line.strip() == "context begin interpretation Arch ." for line in c["context"]),
                 "Unsupported context for fast probe. Use pm check")
         text = c["statement"] + "\n" + text
+        body_offset += c["statement"].count("\n") + 1
     aux = read_file(a.aux) if a.aux else ""
     # A nested context must open before its local declarations. Raw streams
     # can span unfinished commands, so retain their original parse boundary.
     cache_aux = bool(aux.strip() and a.id and not a.raw and len(c["context"]) <= 1)
     if a.aux and not cache_aux:
         text = aux + "\n" + text
+        body_offset += aux.count("\n") + 1
     if a.id and not a.raw and len(c["context"]) > 1:
         text = "\n".join([*c["context"][1:], text, *(["end"]*(len(c["context"])-1))])
+        body_offset += len(c["context"]) - 1
     prefix = [read_file(path) + "\n" for path in a.prefix]
     if a.dep:
         entries = inv.selected()
@@ -69,12 +132,15 @@ def main():
     require(all(chr(1) not in part for part in [*prefix, text]), "Reserved probe separator")
     require(not a.warm_prefix or prefix, "--warm-prefix requires a cacheable prefix")
     mode = "L" if a.long else "W" if a.warm_prefix else "S"
+    incremental = a.steps if a.steps is not None else (
+        bool(a.id) and not a.raw and a.purpose in (None, "proof")
+        and os.getenv("PM_STEP_CACHE", "1") == "1")
     run = uuid.uuid4().hex
-    d = routing.probe_lane(ROOT/'state',ctx,prefix,a.long)
+    d, borrowed = routing.probe_dispatch(ROOT/'state',ctx,prefix,a.long,a.warm_prefix)
     folder = d / run
     folder.mkdir(parents=True)
-    (folder/"input").write_text(run + mode + ctx + chr(1).join(prefix + [text]))
-    meta = dict(probe_id=run, target_ids=[a.id] if a.id else [],
+    (folder/"input").write_text(run + (mode.lower() if incremental else mode) + ctx + chr(1).join(prefix + [text]))
+    meta = dict(probe_id=run, step_cache=incremental, target_ids=[a.id] if a.id else [],
                 context_target=a.id, logical_target=a.target or (a.id if not a.raw else None),
                 probe_purpose=a.purpose or ("proof" if a.id and not a.raw else "unknown"),
                 prefix_segments=len(prefix), resumed_segments=0,
@@ -87,17 +153,33 @@ def main():
             segment_bytes=[len(p.encode()) for p in prefix])
     queued = time.time()
     enqueued = time.monotonic()
-    with (d/"lock").open("a") as lock:
+    if os.getenv('PM_ELASTIC_PROBE')=='1' and mode=='S':
+        queued_request = d/('waiting-'+run)
+        marker = queued_request.open('x')
+        fcntl.flock(marker,fcntl.LOCK_EX)
+    else:
+        marker = None
+    with (borrowed or (d/"lock").open("a")) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if marker:
+            marker.close()
+            queued_request.unlink(missing_ok=True)
         start = time.monotonic()
         wait_seconds = start - enqueued
         generation = d/"generation"
         meta["checker_id"] = generation.read_text().strip() if generation.is_file() else None
+        forecast = routing.load(d/'forecast.json')
+        if forecast.get('generation')!=meta['checker_id']:
+            forecast = dict(generation=meta['checker_id'])
+        cost = routing.probe_cost(d,ctx,prefix)
+        forecast['last_request'] = time.time()
+        forecast['until'] = start+cost['body']+cost['missing']
+        atomic(d/'forecast.json',forecast)
         tr.emit("probe_acquired", **meta, wait_seconds=wait_seconds)
         aux_hit = None
         cache = []
         def event(status):
-            tr.emit("probe_started" if status=="running" else "probe_finished",
+            event_id = tr.emit("probe_started" if status=="running" else "probe_finished",
                     **meta, status=status, seconds=time.monotonic()-start, cache=cache, aux_hit=aux_hit)
             with (d/"probes.jsonl").open("a") as log:
                 print(json.dumps(dict({**tr.identity(), **meta}, run=run, target=a.id, argv=sys.argv, status=status,
@@ -106,6 +188,7 @@ def main():
                                       prefix_bytes=sum(len(p.encode()) for p in prefix),
                                       aux_segment=cache_aux, aux_hit=aux_hit,
                                       cache=cache, publishable=False)), file=log)
+            return event_id
         if not (d/"server.log").exists():
             event("service_lost")
             raise FileNotFoundError("No Probe service. Start ./pm probe-server")
@@ -138,7 +221,34 @@ def main():
             result = bytes(buf).partition(begin)[2]
             stored = []
             body_start = None
+            steps_saved = 0
+            stage, segment, checkpoint, ml_timeout = None, None, 0, None
+            meta.update(last_completed_command=None, active_command=None, goal_delta=None)
             for line in result.splitlines():
+                delta = re.fullmatch(rb"PROBE_DELTA (\w+) (\d{1,8}) (\d{1,8}) (\d{1,8})", line)
+                if delta and delta[1] == run.encode() and meta["last_completed_command"]:
+                    same, removed, added = map(int, delta.groups()[1:])
+                    last = meta["last_completed_command"]
+                    if (same + removed == last["goals_before"] and same + added == last["goals_after"]):
+                        meta["goal_delta"] = dict(unchanged=same, removed=removed, new=added)
+                progress = re.fullmatch(rb"PROBE_PROGRESS (\w+) (dispatch|prefix|body) (\d{1,8}) "
+                                        rb"(\d{1,8}) (timeout|stop)", line)
+                if progress and progress[1] == run.encode():
+                    stage, segment = progress[2].decode(), int(progress[3]) or None
+                    checkpoint, ml_timeout = int(progress[4]), progress[5] == b"timeout"
+                command = re.fullmatch(rb"PROBE_COMMAND (\w+) (last|active) (body|prefix) (\d{1,8}) "
+                                       rb"(\d{1,8}) (-|\d{1,8}) (-|\d{1,8}) (-|\d{1,8}) (\S+)", line)
+                if command and command[1] == run.encode():
+                    key = "last_completed_command" if command[2] == b"last" else "active_command"
+                    meta[key] = command_info(command, body_offset, file_lines)
+                step = re.fullmatch(rb"PROBE_STEP (\w+) (total|resumed|stored|barrier|saves|entries|output) (\d+)", line)
+                if step and step[1] == run.encode():
+                    if step[2] == b"stored":
+                        steps_saved += 1
+                    elif step[2] == b"saves":
+                        steps_saved = int(step[3])
+                    else:
+                        meta["commands_" + step[2].decode()] = int(step[3])
                 match = re.fullmatch(rb"PROBE_PREFIX (\w+) (\d{1,8}) (hit|miss|eviction)", line)
                 if match and match[1] == run.encode() and 1 <= int(match[2]) <= len(prefix):
                     cache.append([match[2].decode(), match[3].decode()])
@@ -150,9 +260,16 @@ def main():
                 match = re.fullmatch(rb"PROBE_BODY (\w+) (\d{1,8}\.\d+)", line)
                 if match and match[1] == run.encode():
                     body_start = float(match[2])
+            meta["commands_stored"] = steps_saved
             meta["prefix_seconds"] = body_start
             meta["body_started"] = body_start is not None
-            meta["ml_timeout"] = b"PROBE_ERROR Timeout" in result
+            # Older servers only have a textual timeout. A timeout of the
+            # client itself cannot establish that any checkpoint survived.
+            meta["ml_timeout"] = ml_timeout if ml_timeout is not None else b"PROBE_ERROR Timeout" in result
+            if not stage:
+                stage = "body" if body_start is not None else "prefix" if cache else "dispatch"
+            meta["timeout_stage"] = stage if meta["ml_timeout"] or marker not in result else None
+            meta["timeout_segment"] = segment if meta["timeout_stage"] == "prefix" else None
             out.write(result)
             status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
                       else "finished" if b"PROBE_FINISHED\n" in result else "partial")
@@ -162,22 +279,51 @@ def main():
             touched = [n for n in resumed+stored if 1 <= n <= len(prefix)]
             meta["resumed_segments"] = max(resumed, default=0)
             meta["stored_segments"] = len(stored)
-            if touched and marker in result and routing.generation(d)==meta["checker_id"]:
+            live = marker in result and health.live_probe(d, meta["checker_id"])
+            meta["resumable_segments"] = max(touched, default=0) if live else 0
+            meta["resumable_commands"] = (checkpoint if live and incremental and stage == "body"
+                                          and meta["resumable_segments"] == len(prefix) else 0)
+            offset = meta['resumed_segments']
+            meta['new_prefix_segments'] = len(prefix)-offset if body_start is not None else None
+            meta['new_prefix_bytes'] = sum(len(s.encode()) for s in prefix[offset:]) if body_start is not None else None
+            if live and body_start is not None:
+                if len(prefix)>offset:
+                    forecast['segment'] = body_start/(len(prefix)-offset)
+                if mode=='S':
+                    forecast['body'] = max(.01,time.monotonic()-start-body_start)
+                atomic(d/'forecast.json',forecast)
+            if a.long and d.name == "probe-long" and live:
+                atomic(d/"ready.json", dict(generation=meta["checker_id"]))
+            if touched and live:
                 hints = routing.load(d/"prefixes.json")
                 prev = hints.get("keys",[]) if hints.get("generation")==meta["checker_id"] else []
                 keys = [tr.fingerprint([ctx,prefix[:i]]) for i in reversed(touched)]
                 atomic(d/"prefixes.json",dict(generation=meta["checker_id"],keys=list(dict.fromkeys(keys+prev))[:128]))
-            event(status)
+            probe_event_id = event(status)
             print(run, status, round(time.monotonic()-start, 2), flush=True)
+            if status != "finished":
+                show_progress(meta)
             if meta["ml_timeout"] and not meta["body_started"] and prefix and mode == "S":
                 print("Prefix timed out before the final fragment. Retry with --warm-prefix if reusable.",
                       file=sys.stderr)
             # Keep the full evidence in diagnostic.log. Internal timing and
             # routing markers are not useful in the agent context.
             for line in result.splitlines(keepends=True):
-                if not line.startswith((b"PROBE_STORED ", b"PROBE_BODY ")):
+                if not line.startswith((b"PROBE_STORED ", b"PROBE_BODY ", b"PROBE_STEP ",
+                                        b"PROBE_PROGRESS ", b"PROBE_COMMAND ", b"PROBE_DELTA ")):
                     sys.stdout.buffer.write(line)
-            return int(status != "finished")
+    # Do not hold an Isabelle lane while deriving optional retrieval evidence.
+    if (meta["logical_target"] and meta["probe_purpose"] in ("proof", "helper")
+            and status in ("error", "partial", "timeout")):
+        try:
+            import knowledge_events
+            if a.dep:
+                from native import digest, encode
+                meta["scope_versions"] = {k: digest(encode(entries[k])) for k in order}
+            knowledge_events.record(inv, meta, status, text, result, probe_event_id, ctx == "1")
+        except Exception as exc:
+            tr.emit("knowledge_unavailable", stage="demand", probe_id=run, reason=type(exc).__name__)
+    return int(status != "finished")
 
 
 if __name__ == "__main__":

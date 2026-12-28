@@ -1,0 +1,540 @@
+{
+  "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "campaign": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "groups": {
+    "all": {
+      "advanced_then_finished": {
+        "declarations": 6,
+        "records": 6,
+        "targets": 6
+      },
+      "command_diff": {
+        "declarations": 54,
+        "records": 63,
+        "targets": 30
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 6,
+        "records": 6,
+        "targets": 6
+      },
+      "declaration_diff": {
+        "declarations": 184,
+        "records": 415,
+        "targets": 84
+      },
+      "declaration_generated_both": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "earlier_different": 16,
+      "earlier_submissions": 19,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "immediate_finish_whole": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "query_between": {
+        "declarations": 5,
+        "records": 5,
+        "targets": 5
+      },
+      "query_then_whole_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "records": {
+        "aligned_error": 904,
+        "aligned_external": 496,
+        "aligned_generated": 16,
+        "checked_body": 3801,
+        "error_at_command": 2365,
+        "final_units": 2684,
+        "final_with_refs": 2570,
+        "matched": 3157,
+        "probes": 4270,
+        "recorded_closure": 1024
+      },
+      "same_input_through_command": {
+        "declarations": 6,
+        "records": 6,
+        "targets": 6
+      },
+      "targets": 287,
+      "targets_with": {
+        "aligned_error": 134,
+        "aligned_external": 104,
+        "aligned_generated": 13,
+        "checked_body": 248,
+        "error_at_command": 190,
+        "final_units": 287,
+        "final_with_refs": 287,
+        "matched": 240,
+        "probes": 248,
+        "recorded_closure": 132
+      },
+      "whole_input_one_change": {
+        "declarations": 4,
+        "records": 4,
+        "targets": 4
+      }
+    },
+    "both": {
+      "advanced_then_finished": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "command_diff": {
+        "declarations": 27,
+        "records": 32,
+        "targets": 7
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "declaration_diff": {
+        "declarations": 62,
+        "records": 113,
+        "targets": 8
+      },
+      "declaration_generated_both": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "earlier_different": 0,
+      "earlier_submissions": 0,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "immediate_finish_whole": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "query_between": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "query_then_whole_change": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "records": {
+        "aligned_error": 377,
+        "aligned_external": 212,
+        "checked_body": 1258,
+        "error_at_command": 822,
+        "final_units": 1085,
+        "final_with_refs": 1010,
+        "matched": 1101,
+        "probes": 1301,
+        "recorded_closure": 55
+      },
+      "same_input_through_command": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "targets": 10,
+      "targets_with": {
+        "aligned_error": 9,
+        "aligned_external": 9,
+        "checked_body": 10,
+        "error_at_command": 10,
+        "final_units": 10,
+        "final_with_refs": 10,
+        "matched": 10,
+        "probes": 10,
+        "recorded_closure": 3
+      },
+      "whole_input_one_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      }
+    },
+    "deadline_tail": {
+      "advanced_then_finished": {
+        "declarations": 4,
+        "records": 4,
+        "targets": 4
+      },
+      "command_diff": {
+        "declarations": 28,
+        "records": 34,
+        "targets": 8
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 4,
+        "records": 4,
+        "targets": 4
+      },
+      "declaration_diff": {
+        "declarations": 69,
+        "records": 129,
+        "targets": 12
+      },
+      "declaration_generated_both": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "earlier_different": 1,
+      "earlier_submissions": 1,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "immediate_finish_whole": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "query_between": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "query_then_whole_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "records": {
+        "aligned_error": 401,
+        "aligned_external": 220,
+        "checked_body": 1378,
+        "error_at_command": 905,
+        "final_units": 1130,
+        "final_with_refs": 1054,
+        "matched": 1171,
+        "probes": 1428,
+        "recorded_closure": 55
+      },
+      "same_input_through_command": {
+        "declarations": 4,
+        "records": 4,
+        "targets": 4
+      },
+      "targets": 20,
+      "targets_with": {
+        "aligned_error": 14,
+        "aligned_external": 12,
+        "checked_body": 17,
+        "error_at_command": 17,
+        "final_units": 20,
+        "final_with_refs": 20,
+        "matched": 16,
+        "probes": 17,
+        "recorded_closure": 3
+      },
+      "whole_input_one_change": {
+        "declarations": 4,
+        "records": 4,
+        "targets": 4
+      }
+    },
+    "high_probe": {
+      "advanced_then_finished": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "command_diff": {
+        "declarations": 37,
+        "records": 45,
+        "targets": 14
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "declaration_diff": {
+        "declarations": 99,
+        "records": 216,
+        "targets": 22
+      },
+      "declaration_generated_both": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "earlier_different": 1,
+      "earlier_submissions": 1,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "immediate_finish_whole": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "query_between": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "query_then_whole_change": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "records": {
+        "aligned_error": 558,
+        "aligned_external": 302,
+        "aligned_generated": 1,
+        "checked_body": 2101,
+        "error_at_command": 1337,
+        "final_units": 1655,
+        "final_with_refs": 1562,
+        "matched": 1833,
+        "probes": 2205,
+        "recorded_closure": 215
+      },
+      "same_input_through_command": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "targets": 29,
+      "targets_with": {
+        "aligned_error": 26,
+        "aligned_external": 26,
+        "aligned_generated": 1,
+        "checked_body": 28,
+        "error_at_command": 28,
+        "final_units": 29,
+        "final_with_refs": 29,
+        "matched": 28,
+        "probes": 28,
+        "recorded_closure": 14
+      },
+      "whole_input_one_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      }
+    },
+    "tail_probed": {
+      "advanced_then_finished": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "command_diff": {
+        "declarations": 21,
+        "records": 27,
+        "targets": 7
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "declaration_diff": {
+        "declarations": 59,
+        "records": 115,
+        "targets": 11
+      },
+      "declaration_generated_both": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "earlier_different": 1,
+      "earlier_submissions": 1,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "immediate_finish_whole": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "query_between": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "query_then_whole_change": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "records": {
+        "aligned_error": 328,
+        "aligned_external": 180,
+        "checked_body": 1087,
+        "error_at_command": 706,
+        "final_units": 856,
+        "final_with_refs": 802,
+        "matched": 994,
+        "probes": 1135,
+        "recorded_closure": 48
+      },
+      "same_input_through_command": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      },
+      "targets": 16,
+      "targets_with": {
+        "aligned_error": 12,
+        "aligned_external": 10,
+        "checked_body": 15,
+        "error_at_command": 15,
+        "final_units": 16,
+        "final_with_refs": 16,
+        "matched": 14,
+        "probes": 15,
+        "recorded_closure": 2
+      },
+      "whole_input_one_change": {
+        "declarations": 3,
+        "records": 3,
+        "targets": 3
+      }
+    },
+    "tail_submitted": {
+      "advanced_then_finished": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "command_diff": {
+        "declarations": 13,
+        "records": 17,
+        "targets": 3
+      },
+      "command_generated_either": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "command_single_change": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "declaration_diff": {
+        "declarations": 25,
+        "records": 46,
+        "targets": 5
+      },
+      "declaration_generated_both": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "earlier_different": 1,
+      "earlier_submissions": 1,
+      "formal_single_edits": 0,
+      "immediate_finish": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "immediate_finish_whole": {
+        "declarations": 0,
+        "records": 0,
+        "targets": 0
+      },
+      "query_between": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "query_then_whole_change": {
+        "declarations": 1,
+        "records": 1,
+        "targets": 1
+      },
+      "records": {
+        "aligned_error": 168,
+        "aligned_external": 97,
+        "checked_body": 550,
+        "error_at_command": 362,
+        "final_units": 277,
+        "final_with_refs": 263,
+        "matched": 497,
+        "probes": 598,
+        "recorded_closure": 48
+      },
+      "same_input_through_command": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      },
+      "targets": 8,
+      "targets_with": {
+        "aligned_error": 5,
+        "aligned_external": 4,
+        "checked_body": 8,
+        "error_at_command": 8,
+        "final_units": 8,
+        "final_with_refs": 8,
+        "matched": 7,
+        "probes": 8,
+        "recorded_closure": 2
+      },
+      "whole_input_one_change": {
+        "declarations": 2,
+        "records": 2,
+        "targets": 2
+      }
+    }
+  },
+  "index_sha256": "2c9ccff4bfc98f81ae3074bd2652bf23868b9b7e229069fa67686c6aea9d485d",
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c"
+}

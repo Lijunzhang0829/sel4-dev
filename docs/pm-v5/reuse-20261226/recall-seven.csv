@@ -1,0 +1,8 @@
+target,local,provider,name,spec_rank,goal_with_target_rank,goal_without_target_rank,goal_helpers_only_rank,known_name_rank,available,calls,provider_hit,library_read,actual,selected,helpers,statement,query_first,mixed_query,split,all
+c0121,d121_bind,c0085,beta_brun,0,1148,175,919,23,1,6,0,0,0,0,0,0,0,0,0,0
+c0121,d121_prev_less,c0083,delta_prev_less,0,4,1,1,6,1,4,0,0,0,0,0,0,0,0,0,0
+c0180,delta_bitmapQ,c0105,alpha_bitmap,464,2,1,2,1,1,5,0,0,0,0,0,0,0,0,0,0
+c0167,gj_class,c0138,alpha_class,1259,436,1,335,91,1,8,1,0,0,0,0,0,0,0,0,0
+c0167,gj_unique,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_unique,0,856,13,640,90,1,8,0,0,0,0,0,0,0,0,0,0
+c0167,gj_path,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_path,0,499,1,386,90,1,8,0,0,0,0,0,0,0,0,0,0
+c0167,gj_ancestor,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_ancestor,0,675,7,514,90,1,8,0,0,0,0,0,0,0,0,0,0

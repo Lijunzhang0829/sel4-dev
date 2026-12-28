@@ -1,0 +1,103 @@
+{
+  "environment": "67a5998fbe51b16011570c4f1501161253085359182d881dd775b4f70f4aaf3e",
+  "helpers": {
+    "interleave": {
+      "distinct_names": 42,
+      "lost_targets": [
+        "c0014",
+        "c0079"
+      ],
+      "targets": 33,
+      "triples": 59
+    },
+    "original": {
+      "distinct_names": 51,
+      "lost_targets": [],
+      "targets": 35,
+      "triples": 74
+    },
+    "separate": {
+      "distinct_names": 51,
+      "lost_targets": [],
+      "targets": 35,
+      "triples": 74
+    }
+  },
+  "helpers_high_probe": {
+    "interleave": {
+      "distinct_names": 24,
+      "lost_targets": [
+        "c0014",
+        "c0079"
+      ],
+      "targets": 11,
+      "triples": 29
+    },
+    "original": {
+      "distinct_names": 30,
+      "lost_targets": [],
+      "targets": 13,
+      "triples": 37
+    },
+    "separate": {
+      "distinct_names": 30,
+      "lost_targets": [],
+      "targets": 13,
+      "triples": 37
+    }
+  },
+  "queries": 355,
+  "same_submitter_before_submission": 343,
+  "separate_base_slots": {
+    "0": 6,
+    "2": 349
+  },
+  "specs": {
+    "interleave": {
+      "distinct_names": 41,
+      "lost_targets": [
+        "c0014",
+        "c0076",
+        "c0163",
+        "c0171"
+      ],
+      "targets": 34,
+      "triples": 46
+    },
+    "original": {
+      "distinct_names": 50,
+      "lost_targets": [],
+      "targets": 38,
+      "triples": 57
+    },
+    "separate": {
+      "distinct_names": 50,
+      "lost_targets": [],
+      "targets": 38,
+      "triples": 57
+    }
+  },
+  "specs_high_probe": {
+    "interleave": {
+      "distinct_names": 8,
+      "lost_targets": [
+        "c0014"
+      ],
+      "targets": 5,
+      "triples": 9
+    },
+    "original": {
+      "distinct_names": 9,
+      "lost_targets": [],
+      "targets": 6,
+      "triples": 10
+    },
+    "separate": {
+      "distinct_names": 9,
+      "lost_targets": [],
+      "targets": 6,
+      "triples": 10
+    }
+  },
+  "stage": "proofmason-refine-reuse-a6-auto-8h-20261226-001"
+}

@@ -1,0 +1,30 @@
+probe,target,n,status,reason
+0ab4583ea2144f69951019b60f9816de,c0197,3,skip,supplier limit
+60f43dc1b574471287604232f3b0980a,c0197,6,skip,supplier limit
+9f646c1d017541858f8142f335375143,c0013,1,skip,prefix
+ed90c211d59a47dbbaf5c159b73a5244,c0282,5,skip,supplier limit
+5f135e089fd44c2faa22df137ee24536,c0282,5,skip,supplier limit
+64c6ae7d60b84562bd591965669dc2cc,c0282,5,skip,supplier limit
+387418034d4f4c96b1f30d6eaa4e1d93,c0079,1,skip,supplier limit
+804ada48de0944949d4342faa3771ec2,c0079,2,skip,supplier limit
+bf1b3d214d2d4ae38eb98707f00ed1b5,c0180,2,paired,
+6a426d21a1fb4b3e8950d95a78c51127,c0268,5,skip,prefix
+09d580f473944e6a88408b7e7a5c5b73,c0268,5,skip,prefix
+5b9f8e916e20417f8bbcffe3cd923436,c0268,5,skip,prefix
+179e10d6f141404e88edc1bc572e6f3c,c0032,1,paired,
+3a243e495a694699b9598193254bea1a,c0274,2,paired,
+d28a4d4cc50147d1abc0608a6bcdb5ee,c0261,3,skip,supplier limit
+93391e7e96c64247b0b56b6e89c21ca7,c0026,2,paired,
+470418c4566f4a41b62124c1ce908b93,c0283,4,paired,
+85cb12e0e1ef4880afb83942aea48173,c0121,1,paired,
+09d27279057348ffab642c058a85db41,c0121,1,skip,repeat goal
+a5faa52d01c74cd88c411e915d0eddf1,c0121,1,skip,repeat goal
+94eff890a1f743c3b7dca364a534b2ff,c0121,1,skip,repeat goal
+9cb404385cc845a78cef98b96ab6ee8e,c0121,1,skip,repeat goal
+9b6c2cdc51a840d58ed0cce020694525,c0121,1,skip,repeat goal
+f460222efe7845ca8c1fd603e0f990ae,c0120,1,paired,
+755b0734446341c3a949a9c0cf446aaf,c0120,3,skip,repeat goal
+fe54f931505148cc974d01482f27b49e,c0120,3,skip,repeat goal
+9c8867ae24ae4bc7a226ed1da30d5899,c0120,3,skip,repeat goal
+58ffc35f11f74ede9ad0f732cdbe8517,c0121,3,skip,repeat goal
+8f36a989fde848a58c87950247feed05,c0193,1,skip,prefix

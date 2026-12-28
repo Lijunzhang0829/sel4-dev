@@ -1,0 +1,44 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "events": 47357,
+  "append_order_inversions": 6,
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "benchmark_sha256": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+  "commits": 195,
+  "targets": 287,
+  "libraries": 39,
+  "probes_started": 7078,
+  "queries": 355,
+  "abstraction_sha256": "ac430a4cb62609a255ace4ad4c1649657db1d22b8be2f64d3946d4bf0989a230",
+  "groups_sha256": "c80b5499edbec49631fddadfb7360dc855c25c02c152b4dadd7e21303b795764",
+  "primary": {
+    "providers": 22,
+    "direct_pairs": 30,
+    "library_names": 5,
+    "prior_submitted": 12,
+    "prior_after_publication": 11,
+    "prior_accepted": 12,
+    "prior_accepted_after_publication": 11,
+    "first_hit_any_thread_utc_ns": {
+      "pairs_by_start": 0,
+      "pairs_by_end": 1,
+      "pairs_before_submit": 2
+    },
+    "first_hit_submit_thread_utc_ns": {
+      "pairs_by_start": 0,
+      "pairs_by_end": 1,
+      "pairs_before_submit": 2
+    },
+    "calls_by_end": 35,
+    "calls_before_submit": 55
+  },
+  "units": {
+    "windows": "First complete commit at or above each percentage. Names are (provider, name). Quiet means no external reference by a finally accepted job submitted in (start, end]. Late jobs were submitted after end.",
+    "labels": "Lexical references only. Counts do not establish dependency, discovery, causality or proof success.",
+    "prior": "Other referencing jobs submitted by start, optionally also accepted by start. After-publication requires provider acceptance strictly before their submission. Includes all threads.",
+    "signals": "At end across unfinished targets. Independent alternatives overlap. Provider signals keep all its names. Same-target columns require a signal from the eventual consumer. No difficulty labels used to protect names.",
+    "pins": "Outstanding board needs, queued direct probe dependencies, library reads, and import/template intentions. An intention can precede publication. Closure adds queued transitive dependencies and their attached libraries.",
+    "find": "Actual selected hits with matching version. Handoffs are separate and may be multi-target. Calls and ranks use the final submitter thread after publication and strictly before submission. First hits also show all threads.",
+    "probes": "probe_started by logical target, all purposes, strictly before submission. Blank means unobserved."
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "citation_evidence_sha256": "ccf093a4a6963c4a09b44b46b5fc84021af7079e0c3a118d10d25b1ba0ed4e23",
+  "groups": {
+    "all": {
+      "any_text": {
+        "changed": 3,
+        "obtains": 4,
+        "same_body": 23,
+        "variable_spelling": 1
+      },
+      "by_stage": {
+        "not_published_by_submit": {
+          "changed": 1,
+          "same_body": 26
+        },
+        "published": {
+          "changed": 14,
+          "obtains": 24,
+          "same_body": 190,
+          "same_body_with_types": 30,
+          "variable_spelling": 5
+        },
+        "published_by_submit": {
+          "changed": 3,
+          "same_body": 35,
+          "same_body_with_types": 3,
+          "variable_spelling": 1
+        }
+      },
+      "distinct_results": {
+        "error": 96,
+        "finished": 38
+      },
+      "first_result": {
+        "error": 242,
+        "finished": 90
+      },
+      "labels": 332,
+      "match": {
+        "changed": 18,
+        "obtains": 24,
+        "same_body": 251,
+        "same_body_with_types": 33,
+        "variable_spelling": 6
+      },
+      "position": {
+        "earlier_line": 134,
+        "finished": 90,
+        "later_line": 65,
+        "same_line": 26,
+        "unknown": 17
+      },
+      "prior": {
+        "decision_event": 4,
+        "decision_same_attempt": 0,
+        "draft_hit_event": 0,
+        "named_event": 8,
+        "named_same_attempt": 2,
+        "read_event": 25,
+        "read_same_attempt": 0,
+        "seen_prior": 31,
+        "seen_same_attempt": 2
+      },
+      "probes": 134,
+      "providers": 228,
+      "same_attempt_ids": 2,
+      "stage": {
+        "not_published_by_submit": 27,
+        "published": 263,
+        "published_by_submit": 42
+      },
+      "targets": 39
+    },
+    "core": {
+      "any_text": {
+        "changed": 1,
+        "obtains": 1,
+        "same_body": 7,
+        "variable_spelling": 1
+      },
+      "by_stage": {
+        "not_published_by_submit": {
+          "same_body": 1
+        },
+        "published": {
+          "changed": 5,
+          "obtains": 8,
+          "same_body": 70,
+          "same_body_with_types": 11,
+          "variable_spelling": 3
+        },
+        "published_by_submit": {
+          "same_body": 5,
+          "variable_spelling": 1
+        }
+      },
+      "distinct_results": {
+        "error": 27,
+        "finished": 12
+      },
+      "first_result": {
+        "error": 76,
+        "finished": 28
+      },
+      "labels": 104,
+      "match": {
+        "changed": 5,
+        "obtains": 8,
+        "same_body": 76,
+        "same_body_with_types": 11,
+        "variable_spelling": 4
+      },
+      "position": {
+        "earlier_line": 40,
+        "finished": 28,
+        "later_line": 24,
+        "same_line": 8,
+        "unknown": 4
+      },
+      "prior": {
+        "decision_event": 1,
+        "decision_same_attempt": 0,
+        "draft_hit_event": 0,
+        "named_event": 0,
+        "named_same_attempt": 0,
+        "read_event": 10,
+        "read_same_attempt": 0,
+        "seen_prior": 10,
+        "seen_same_attempt": 0
+      },
+      "probes": 39,
+      "providers": 81,
+      "same_attempt_ids": 0,
+      "stage": {
+        "not_published_by_submit": 1,
+        "published": 97,
+        "published_by_submit": 6
+      },
+      "targets": 8
+    },
+    "high": {
+      "any_text": {
+        "changed": 2,
+        "obtains": 3,
+        "same_body": 17,
+        "variable_spelling": 1
+      },
+      "by_stage": {
+        "not_published_by_submit": {
+          "same_body": 9
+        },
+        "published": {
+          "changed": 11,
+          "obtains": 19,
+          "same_body": 157,
+          "same_body_with_types": 23,
+          "variable_spelling": 5
+        },
+        "published_by_submit": {
+          "same_body": 29,
+          "same_body_with_types": 3,
+          "variable_spelling": 1
+        }
+      },
+      "distinct_results": {
+        "error": 65,
+        "finished": 27
+      },
+      "first_result": {
+        "error": 181,
+        "finished": 76
+      },
+      "labels": 257,
+      "match": {
+        "changed": 11,
+        "obtains": 19,
+        "same_body": 195,
+        "same_body_with_types": 26,
+        "variable_spelling": 6
+      },
+      "position": {
+        "earlier_line": 99,
+        "finished": 76,
+        "later_line": 49,
+        "same_line": 19,
+        "unknown": 14
+      },
+      "prior": {
+        "decision_event": 3,
+        "decision_same_attempt": 0,
+        "draft_hit_event": 0,
+        "named_event": 4,
+        "named_same_attempt": 0,
+        "read_event": 20,
+        "read_same_attempt": 0,
+        "seen_prior": 23,
+        "seen_same_attempt": 0
+      },
+      "probes": 92,
+      "providers": 186,
+      "same_attempt_ids": 0,
+      "stage": {
+        "not_published_by_submit": 9,
+        "published": 215,
+        "published_by_submit": 33
+      },
+      "targets": 19
+    }
+  },
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c"
+}

@@ -146,6 +146,27 @@ class Watch(unittest.TestCase):
         self.put('message','main')
         self.assertIsNone(self.w.poll())
 
+    def test_active_root_handles_stalled_peer(self):
+        roles = dict(main='repository_agent', peer='subagent')
+        self.put('task_started')
+        self.t = 590
+        self.put('message', 'main')
+        self.t = 601
+        self.assertIsNone(self.w.poll(roles=roles))
+        self.assertIsNone(self.w.poll(roles=roles))
+        self.assertEqual(self.events.count('peer_recovery_requested'), 1)
+        self.assertEqual(self.w.alerts()['silent'], ['peer'])
+        self.t = 899
+        self.assertEqual(self.w.poll(roles=roles), 'stalled')
+        self.assertIn('invocation_stall', self.events)
+
+    def test_stalled_root_cannot_delegate(self):
+        self.put('task_started','main')
+        self.t = 590
+        self.put('message')
+        self.t = 601
+        self.assertEqual(self.w.poll(roles=dict(main='repository_agent',peer='subagent')), 'stalled')
+
     def test_isolated_stall_waits_for_checkpoint(self):
         self.put('message')
         self.t = 590

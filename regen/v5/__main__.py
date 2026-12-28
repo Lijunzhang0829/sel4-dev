@@ -43,14 +43,20 @@ def prepare(source, output):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp) / "stage"
         for folder, files in {
-            "work": "pm heaps.py routing.py health.py pmtrace.py native.py board.py probe probe-server probe.ML batch.ML resident.ML",
-            "task": "agent_harness_campaign.py launch.sh bin/isabelle bin/native-gate PROMPT.md CONTINUE.txt",
+            "work": ("pm manager.py schedule.py heaps.py routing.py health.py pmtrace.py native.py "
+                     "board.py assistance.py statements.py usage_examples.py foundation.py export_facts.ML "
+                     "prepare_facts.py proof_library.py live_facts.py retirement.py "
+                     "knowledge_events.py knowledge_demand.py knowledge_graph.py probe probe-server probe.ML batch.ML resident.ML"),
+            "task": "capacity.py agent_harness_campaign.py launch.sh bin/isabelle bin/native-gate PROMPT.md CONTINUE.txt",
             "tooling/vero/isabelle": "response_usage.py usage_audit.py telemetry.py campaign_log.py watchdog.py",
         }.items():
             for name in files.split():
                 target = root / folder / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(here / folder / name, target)
+        (root/'task/prewarm').mkdir()
+        for name in ('start.py','load.py'):
+            shutil.copy2(here/'prewarm'/name,root/'task/prewarm'/name)
         (root / "task/benchmark.json").write_text(json.dumps(spec, indent=2))
         (root / "work/state/probe").mkdir(parents=True)
         (root / "log").mkdir()

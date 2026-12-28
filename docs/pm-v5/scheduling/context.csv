@@ -1,0 +1,13 @@
+run,role,fork_turns,input,cached,uncached,parent_prior_outputs,matched_outputs,matched_chars,mentioned_ids,final_owned_mentions,own_large_outputs,cross_thread_same,own_chars,same_chars,first_compact_min,before_compact_responses,responses
+warm,main,-,11331,8192,3139,0,0,0,0,0,1683,0,2515478,0,70.7,441,2593
+warm,lattice,omitted,14120,13266,854,3,3,4764,15,3,1445,1,2269038,271,68.1,437,2392
+warm,relations,omitted,18333,13380,4953,3,3,4764,15,3,1488,0,2531492,0,72.5,446,2380
+warm,monad,omitted,18448,13486,4962,3,3,4764,15,3,1158,0,2336932,0,82.0,411,2053
+warm,calculus,omitted,18553,13597,4956,3,3,4764,15,3,1643,0,2684365,0,70.8,454,2560
+warm,lookup,omitted,99732,94714,5018,139,139,168674,83,14,1277,0,2347847,0,33.2,284,2035
+pm,main,-,10452,8192,2260,0,0,0,0,0,731,0,1578679,0,43.7,348,1050
+pm,peer1,omitted,15610,11194,4416,1,1,1627,12,3,643,0,1440728,0,39.3,286,927
+pm,peer2,omitted,16885,11333,5552,1,1,1627,12,4,641,0,1447025,0,37.7,297,993
+codex,main,-,10187,8192,1995,0,0,0,0,0,541,0,952143,0,46.7,304,689
+codex,peer1,omitted,12486,11531,955,2,2,3009,72,3,470,0,861425,0,59.3,297,645
+codex,peer2,omitted,12636,11697,939,2,2,3009,72,0,520,0,1032433,0,48.1,311,803

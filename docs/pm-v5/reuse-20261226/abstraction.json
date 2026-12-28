@@ -1,0 +1,781 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "scope": {
+    "consumer": "Distinct final contract IDs with an unambiguous name in aux or proof, via direct or transitive imports. Local shadows excluded.",
+    "direct": "Consumer explicitly imports the provider or includes its library descriptor.",
+    "later": "Provider final commit precedes consumer final submission. Library time uses earliest final commit among contracts embedding that descriptor.",
+    "owner": "Distinct final board owners of consumer contracts.",
+    "internal": "Other helper proofs of the same provider mentioning the name. Excludes the main contract proof.",
+    "matches": "Opposite provider kind only. Exact = statement and proof tokens excluding declaration name and comments. Normalized replaces locally declared names and corresponding _def references by order of first appearance.",
+    "statement_context": "A statement token matches a generated definition or abbreviation in the same file (local), only via imports (imported), or neither (none).",
+    "limits": "Textual proxies only. No theorem dependency resolution, implicit automation, semantic equivalence, attribution or cost inference. ID lists use |."
+  },
+  "arch_libraries": 39,
+  "ambiguous_target_names": [
+    [
+      "c0130",
+      "alpha_bitmap"
+    ]
+  ],
+  "library": {
+    "providers": 39,
+    "with_helpers": 39,
+    "helpers": 500,
+    "internal_only_among_unmentioned": 302,
+    "statement_context": {
+      "local": {
+        "helpers": 265,
+        "shared": 47,
+        "shared_later": 35
+      },
+      "imported": {
+        "helpers": 51,
+        "shared": 8,
+        "shared_later": 6
+      },
+      "none": {
+        "helpers": 184,
+        "shared": 44,
+        "shared_later": 29
+      }
+    },
+    "consumer": {
+      "at_least_one": 193,
+      "at_least_two": 99,
+      "histogram": {
+        "0": 307,
+        "1": 94,
+        "2": 45,
+        "3": 17,
+        "4": 10,
+        "5": 3,
+        "6": 5,
+        "7": 6,
+        "8": 1,
+        "9": 4,
+        "12": 2,
+        "13": 1,
+        "14": 1,
+        "17": 1,
+        "18": 1,
+        "23": 2
+      }
+    },
+    "direct_consumer": {
+      "at_least_one": 100,
+      "at_least_two": 38,
+      "histogram": {
+        "0": 400,
+        "1": 62,
+        "2": 23,
+        "3": 8,
+        "4": 2,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "10": 1
+      }
+    },
+    "later_consumer": {
+      "at_least_one": 166,
+      "at_least_two": 70,
+      "histogram": {
+        "0": 334,
+        "1": 96,
+        "2": 27,
+        "3": 15,
+        "4": 5,
+        "5": 5,
+        "6": 5,
+        "7": 1,
+        "8": 3,
+        "9": 1,
+        "11": 2,
+        "12": 1,
+        "13": 1,
+        "16": 1,
+        "17": 1,
+        "22": 2
+      }
+    },
+    "later_direct_consumer": {
+      "at_least_one": 37,
+      "at_least_two": 18,
+      "histogram": {
+        "0": 463,
+        "1": 19,
+        "2": 13,
+        "3": 1,
+        "4": 1,
+        "6": 1,
+        "7": 1,
+        "9": 1
+      }
+    },
+    "owner": {
+      "at_least_one": 193,
+      "at_least_two": 85,
+      "histogram": {
+        "0": 307,
+        "1": 108,
+        "2": 57,
+        "3": 13,
+        "4": 9,
+        "5": 4,
+        "6": 2
+      }
+    },
+    "same_statement_other_kind": 23,
+    "exact_other_kind": 10,
+    "normalized_other_kind": 53,
+    "top_consumers": [
+      {
+        "provider": "Library_56dd2835db29a1aa5c186229f4f3f21abca28ce6301676c7466e3cab9d1fb3d4",
+        "name": "gamma_ac",
+        "consumer_count": 23,
+        "direct_consumer_count": 4,
+        "later_consumer_count": 22,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_56dd2835db29a1aa5c186229f4f3f21abca28ce6301676c7466e3cab9d1fb3d4",
+        "name": "gamma_cut",
+        "consumer_count": 23,
+        "direct_consumer_count": 7,
+        "later_consumer_count": 22,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464",
+        "name": "main_slot_inj",
+        "consumer_count": 18,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 17,
+        "owner_count": 6
+      },
+      {
+        "provider": "Library_a69ca6ea19a3062ff2ee44002f374e9f3ec34621a7270b46660d3f65015242b2",
+        "name": "main_mop",
+        "consumer_count": 17,
+        "direct_consumer_count": 8,
+        "later_consumer_count": 16,
+        "owner_count": 3
+      },
+      {
+        "provider": "Library_27f513b311f17b12c95fe68d6ca47a6bdb1e77da5267ae9cc86a2a31862fc0bc",
+        "name": "gamma_aligned",
+        "consumer_count": 14,
+        "direct_consumer_count": 5,
+        "later_consumer_count": 13,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_d10eef6bbdd95ccef13eda20bc3fce01eff95b15eb17646185e8506f694e5d46",
+        "name": "main_ctes",
+        "consumer_count": 13,
+        "direct_consumer_count": 2,
+        "later_consumer_count": 12,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464",
+        "name": "main_cap_set",
+        "consumer_count": 12,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 11,
+        "owner_count": 6
+      },
+      {
+        "provider": "Library_ff452b1bf90c74b637e2446088bb0244bd66ec71178e608034968933b550c5a1",
+        "name": "gamma_get",
+        "consumer_count": 12,
+        "direct_consumer_count": 10,
+        "later_consumer_count": 11,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_1f076d0ad558344974ea1364145a105b46d6ed38c766c2597d0f3b0ec5401ee8",
+        "name": "gamma_heapD",
+        "consumer_count": 9,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 8,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_1f076d0ad558344974ea1364145a105b46d6ed38c766c2597d0f3b0ec5401ee8",
+        "name": "gamma_heapI",
+        "consumer_count": 9,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 9,
+        "owner_count": 4
+      }
+    ]
+  },
+  "contract": {
+    "providers": 287,
+    "with_helpers": 163,
+    "helpers": 2397,
+    "internal_only_among_unmentioned": 1619,
+    "statement_context": {
+      "local": {
+        "helpers": 1134,
+        "shared": 43,
+        "shared_later": 42
+      },
+      "imported": {
+        "helpers": 201,
+        "shared": 13,
+        "shared_later": 11
+      },
+      "none": {
+        "helpers": 1062,
+        "shared": 117,
+        "shared_later": 108
+      }
+    },
+    "consumer": {
+      "at_least_one": 490,
+      "at_least_two": 173,
+      "histogram": {
+        "0": 1907,
+        "1": 317,
+        "2": 101,
+        "3": 26,
+        "4": 12,
+        "5": 11,
+        "6": 1,
+        "7": 2,
+        "8": 4,
+        "9": 3,
+        "10": 2,
+        "11": 1,
+        "12": 2,
+        "13": 1,
+        "14": 2,
+        "17": 1,
+        "23": 1,
+        "25": 1,
+        "30": 1,
+        "42": 1
+      }
+    },
+    "direct_consumer": {
+      "at_least_one": 401,
+      "at_least_two": 114,
+      "histogram": {
+        "0": 1996,
+        "1": 287,
+        "2": 81,
+        "3": 19,
+        "4": 4,
+        "5": 5,
+        "6": 2,
+        "8": 1,
+        "10": 1,
+        "17": 1
+      }
+    },
+    "later_consumer": {
+      "at_least_one": 475,
+      "at_least_two": 161,
+      "histogram": {
+        "0": 1922,
+        "1": 314,
+        "2": 92,
+        "3": 26,
+        "4": 13,
+        "5": 9,
+        "7": 1,
+        "8": 4,
+        "9": 3,
+        "10": 2,
+        "11": 1,
+        "12": 2,
+        "13": 1,
+        "14": 2,
+        "17": 1,
+        "23": 1,
+        "25": 1,
+        "29": 1,
+        "42": 1
+      }
+    },
+    "later_direct_consumer": {
+      "at_least_one": 379,
+      "at_least_two": 106,
+      "histogram": {
+        "0": 2018,
+        "1": 273,
+        "2": 78,
+        "3": 16,
+        "4": 2,
+        "5": 5,
+        "6": 2,
+        "7": 1,
+        "10": 1,
+        "17": 1
+      }
+    },
+    "owner": {
+      "at_least_one": 490,
+      "at_least_two": 137,
+      "histogram": {
+        "0": 1907,
+        "1": 353,
+        "2": 85,
+        "3": 28,
+        "4": 9,
+        "5": 11,
+        "6": 4
+      }
+    },
+    "same_statement_other_kind": 38,
+    "exact_other_kind": 14,
+    "normalized_other_kind": 58,
+    "top_consumers": [
+      {
+        "provider": "c0276",
+        "name": "gamma_getcap",
+        "consumer_count": 42,
+        "direct_consumer_count": 17,
+        "later_consumer_count": 42,
+        "owner_count": 6
+      },
+      {
+        "provider": "c0175",
+        "name": "alpha_tcb_data",
+        "consumer_count": 30,
+        "direct_consumer_count": 8,
+        "later_consumer_count": 29,
+        "owner_count": 6
+      },
+      {
+        "provider": "c0164",
+        "name": "beta_ctes_read",
+        "consumer_count": 25,
+        "direct_consumer_count": 6,
+        "later_consumer_count": 25,
+        "owner_count": 6
+      },
+      {
+        "provider": "c0164",
+        "name": "beta_ctes_at",
+        "consumer_count": 23,
+        "direct_consumer_count": 5,
+        "later_consumer_count": 23,
+        "owner_count": 6
+      },
+      {
+        "provider": "c0066",
+        "name": "alpha_tcb_get",
+        "consumer_count": 17,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 17,
+        "owner_count": 5
+      },
+      {
+        "provider": "c0007",
+        "name": "alpha_sched_assert",
+        "consumer_count": 14,
+        "direct_consumer_count": 4,
+        "later_consumer_count": 14,
+        "owner_count": 5
+      },
+      {
+        "provider": "c0066",
+        "name": "alpha_tcb_set",
+        "consumer_count": 14,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 14,
+        "owner_count": 4
+      },
+      {
+        "provider": "c0007",
+        "name": "alpha_threadSet",
+        "consumer_count": 13,
+        "direct_consumer_count": 5,
+        "later_consumer_count": 13,
+        "owner_count": 5
+      },
+      {
+        "provider": "c0010",
+        "name": "gamma_tcb_rel",
+        "consumer_count": 12,
+        "direct_consumer_count": 6,
+        "later_consumer_count": 12,
+        "owner_count": 5
+      },
+      {
+        "provider": "c0211",
+        "name": "main_align",
+        "consumer_count": 12,
+        "direct_consumer_count": 10,
+        "later_consumer_count": 12,
+        "owner_count": 3
+      }
+    ]
+  },
+  "library_no_target_imports": {
+    "providers": 16,
+    "with_helpers": 16,
+    "helpers": 68,
+    "internal_only_among_unmentioned": 30,
+    "statement_context": {
+      "local": {
+        "helpers": 14,
+        "shared": 3,
+        "shared_later": 2
+      },
+      "imported": {
+        "helpers": 0,
+        "shared": 0,
+        "shared_later": 0
+      },
+      "none": {
+        "helpers": 54,
+        "shared": 26,
+        "shared_later": 21
+      }
+    },
+    "consumer": {
+      "at_least_one": 38,
+      "at_least_two": 29,
+      "histogram": {
+        "0": 30,
+        "1": 9,
+        "2": 5,
+        "3": 10,
+        "4": 4,
+        "5": 1,
+        "6": 2,
+        "7": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "17": 1,
+        "23": 2
+      }
+    },
+    "direct_consumer": {
+      "at_least_one": 34,
+      "at_least_two": 20,
+      "histogram": {
+        "0": 34,
+        "1": 14,
+        "2": 10,
+        "3": 3,
+        "4": 2,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "10": 1
+      }
+    },
+    "later_consumer": {
+      "at_least_one": 30,
+      "at_least_two": 23,
+      "histogram": {
+        "0": 38,
+        "1": 7,
+        "2": 5,
+        "3": 8,
+        "4": 3,
+        "5": 1,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "16": 1,
+        "22": 2
+      }
+    },
+    "later_direct_consumer": {
+      "at_least_one": 21,
+      "at_least_two": 12,
+      "histogram": {
+        "0": 47,
+        "1": 9,
+        "2": 7,
+        "3": 1,
+        "4": 1,
+        "6": 1,
+        "7": 1,
+        "9": 1
+      }
+    },
+    "owner": {
+      "at_least_one": 38,
+      "at_least_two": 21,
+      "histogram": {
+        "0": 30,
+        "1": 17,
+        "2": 10,
+        "3": 4,
+        "4": 4,
+        "5": 3
+      }
+    },
+    "same_statement_other_kind": 6,
+    "exact_other_kind": 4,
+    "normalized_other_kind": 15,
+    "top_consumers": [
+      {
+        "provider": "Library_56dd2835db29a1aa5c186229f4f3f21abca28ce6301676c7466e3cab9d1fb3d4",
+        "name": "gamma_ac",
+        "consumer_count": 23,
+        "direct_consumer_count": 4,
+        "later_consumer_count": 22,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_56dd2835db29a1aa5c186229f4f3f21abca28ce6301676c7466e3cab9d1fb3d4",
+        "name": "gamma_cut",
+        "consumer_count": 23,
+        "direct_consumer_count": 7,
+        "later_consumer_count": 22,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_a69ca6ea19a3062ff2ee44002f374e9f3ec34621a7270b46660d3f65015242b2",
+        "name": "main_mop",
+        "consumer_count": 17,
+        "direct_consumer_count": 8,
+        "later_consumer_count": 16,
+        "owner_count": 3
+      },
+      {
+        "provider": "Library_27f513b311f17b12c95fe68d6ca47a6bdb1e77da5267ae9cc86a2a31862fc0bc",
+        "name": "gamma_aligned",
+        "consumer_count": 14,
+        "direct_consumer_count": 5,
+        "later_consumer_count": 13,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_d10eef6bbdd95ccef13eda20bc3fce01eff95b15eb17646185e8506f694e5d46",
+        "name": "main_ctes",
+        "consumer_count": 13,
+        "direct_consumer_count": 2,
+        "later_consumer_count": 12,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_ff452b1bf90c74b637e2446088bb0244bd66ec71178e608034968933b550c5a1",
+        "name": "gamma_get",
+        "consumer_count": 12,
+        "direct_consumer_count": 10,
+        "later_consumer_count": 11,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_9e2cb34b72ed06d7f5032f25afc29919ca6d8404692ae43355953df1317a64ad",
+        "name": "delta_do_machine_corres",
+        "consumer_count": 7,
+        "direct_consumer_count": 6,
+        "later_consumer_count": 3,
+        "owner_count": 2
+      },
+      {
+        "provider": "Library_a5766757901c604d09ebf0e70cc376f1c9d8b392f753ed0539dde61faf4e84c8",
+        "name": "delta_gen_invocation_type",
+        "consumer_count": 6,
+        "direct_consumer_count": 4,
+        "later_consumer_count": 4,
+        "owner_count": 3
+      },
+      {
+        "provider": "Library_d10eef6bbdd95ccef13eda20bc3fce01eff95b15eb17646185e8506f694e5d46",
+        "name": "main_tc_ps",
+        "consumer_count": 6,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 5,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_943a06ec6633371193afe7c0ede3319b424b204bfb99d1609405de9e832381eb",
+        "name": "delta_lookupSlot_inv",
+        "consumer_count": 5,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 4,
+        "owner_count": 4
+      }
+    ]
+  },
+  "library_with_target_imports": {
+    "providers": 23,
+    "with_helpers": 23,
+    "helpers": 432,
+    "internal_only_among_unmentioned": 272,
+    "statement_context": {
+      "local": {
+        "helpers": 251,
+        "shared": 44,
+        "shared_later": 33
+      },
+      "imported": {
+        "helpers": 51,
+        "shared": 8,
+        "shared_later": 6
+      },
+      "none": {
+        "helpers": 130,
+        "shared": 18,
+        "shared_later": 8
+      }
+    },
+    "consumer": {
+      "at_least_one": 155,
+      "at_least_two": 70,
+      "histogram": {
+        "0": 277,
+        "1": 85,
+        "2": 40,
+        "3": 7,
+        "4": 6,
+        "5": 2,
+        "6": 3,
+        "7": 5,
+        "8": 1,
+        "9": 4,
+        "12": 1,
+        "18": 1
+      }
+    },
+    "direct_consumer": {
+      "at_least_one": 66,
+      "at_least_two": 18,
+      "histogram": {
+        "0": 366,
+        "1": 48,
+        "2": 13,
+        "3": 5
+      }
+    },
+    "later_consumer": {
+      "at_least_one": 136,
+      "at_least_two": 47,
+      "histogram": {
+        "0": 296,
+        "1": 89,
+        "2": 22,
+        "3": 7,
+        "4": 2,
+        "5": 4,
+        "6": 5,
+        "7": 1,
+        "8": 3,
+        "9": 1,
+        "11": 1,
+        "17": 1
+      }
+    },
+    "later_direct_consumer": {
+      "at_least_one": 16,
+      "at_least_two": 6,
+      "histogram": {
+        "0": 416,
+        "1": 10,
+        "2": 6
+      }
+    },
+    "owner": {
+      "at_least_one": 155,
+      "at_least_two": 64,
+      "histogram": {
+        "0": 277,
+        "1": 91,
+        "2": 47,
+        "3": 9,
+        "4": 5,
+        "5": 1,
+        "6": 2
+      }
+    },
+    "same_statement_other_kind": 17,
+    "exact_other_kind": 6,
+    "normalized_other_kind": 38,
+    "top_consumers": [
+      {
+        "provider": "Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464",
+        "name": "main_slot_inj",
+        "consumer_count": 18,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 17,
+        "owner_count": 6
+      },
+      {
+        "provider": "Library_eb6b9ff2b9b4677b1bff131fe31788d3c5f1c4bf56b2fe34ce7339db71fd6464",
+        "name": "main_cap_set",
+        "consumer_count": 12,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 11,
+        "owner_count": 6
+      },
+      {
+        "provider": "Library_1f076d0ad558344974ea1364145a105b46d6ed38c766c2597d0f3b0ec5401ee8",
+        "name": "gamma_heapD",
+        "consumer_count": 9,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 8,
+        "owner_count": 5
+      },
+      {
+        "provider": "Library_1f076d0ad558344974ea1364145a105b46d6ed38c766c2597d0f3b0ec5401ee8",
+        "name": "gamma_heapI",
+        "consumer_count": 9,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 9,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d",
+        "name": "beta_mdb_stepI",
+        "consumer_count": 9,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 8,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d",
+        "name": "beta_set_ac",
+        "consumer_count": 9,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 8,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_82a9b0b68e3a282eb3ea0c24bdca219c9140e0bd684d9335da773c52e6fb8774",
+        "name": "gamma_drop_invs",
+        "consumer_count": 8,
+        "direct_consumer_count": 3,
+        "later_consumer_count": 7,
+        "owner_count": 3
+      },
+      {
+        "provider": "Library_1f076d0ad558344974ea1364145a105b46d6ed38c766c2597d0f3b0ec5401ee8",
+        "name": "gamma_heap_up",
+        "consumer_count": 7,
+        "direct_consumer_count": 2,
+        "later_consumer_count": 6,
+        "owner_count": 4
+      },
+      {
+        "provider": "Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d",
+        "name": "beta_insert_cdt",
+        "consumer_count": 7,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 6,
+        "owner_count": 3
+      },
+      {
+        "provider": "Library_2d65d78c48386ab155abf72afdcef1754792322db63ea091da4fd72ef227848d",
+        "name": "beta_insert_list",
+        "consumer_count": 7,
+        "direct_consumer_count": 1,
+        "later_consumer_count": 6,
+        "owner_count": 3
+      }
+    ]
+  }
+}

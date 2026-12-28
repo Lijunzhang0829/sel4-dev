@@ -1,0 +1,1024 @@
+{
+  "cohort": 48,
+  "confirmed_extra": 4,
+  "paired": 43,
+  "rows": [
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00017",
+      "name_matches": [
+        "delta_do_machine_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0189",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00027",
+      "name_matches": [
+        "delta_do_machine_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0277",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00038",
+      "name_matches": [
+        "beta_ipc_bounds"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0116",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00044",
+      "name_matches": [
+        "loadWordUser_corres"
+      ],
+      "paired": true,
+      "ranks": {
+        "add:loadWordUser_corres": 1,
+        "only:loadWordUser_corres": 1
+      },
+      "target": "c0020",
+      "wins": [
+        "only:loadWordUser_corres",
+        "add:loadWordUser_corres"
+      ]
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00045",
+      "name_matches": [
+        "check_active_irq_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0171",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00046",
+      "name_matches": [
+        "check_active_irq_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0173",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00053",
+      "name_matches": [
+        "delta_lwu_inv"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0057",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00075",
+      "name_matches": [
+        "gamma_cut"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0070",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00092",
+      "name_matches": [
+        "gamma_ac"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0200",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00113",
+      "name_matches": [
+        "gamma_ac"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0217",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00116",
+      "name_matches": [
+        "main_set"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0270",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00135",
+      "name_matches": [
+        "gamma_ac"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0025",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00160",
+      "name_matches": [
+        "beta_asid_simps",
+        "beta_find_defs",
+        "beta_tab_eq"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0112",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00200",
+      "name_matches": [
+        "beta_hw_list"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0220",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00222",
+      "name_matches": [
+        "main_uniq"
+      ],
+      "paired": true,
+      "ranks": {
+        "add:main_uniq": 18
+      },
+      "target": "c0004",
+      "wins": [
+        "add:main_uniq"
+      ]
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00226",
+      "name_matches": [
+        "alpha_asUser_read"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0066",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00251",
+      "name_matches": [
+        "main_uniq"
+      ],
+      "paired": true,
+      "ranks": {
+        "add:main_uniq": 20
+      },
+      "target": "c0151",
+      "wins": [
+        "add:main_uniq"
+      ]
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00286",
+      "name_matches": [
+        "invalidateHWASIDEntry_corres"
+      ],
+      "paired": true,
+      "ranks": {
+        "add:invalidateHWASIDEntry_corres": 4
+      },
+      "target": "c0251",
+      "wins": [
+        "add:invalidateHWASIDEntry_corres"
+      ]
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00298",
+      "name_matches": [
+        "alpha_as_user_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0175",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00299",
+      "name_matches": [
+        "threadGet_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0082",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00316",
+      "name_matches": [
+        "beta_slot_eq"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0185",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00356",
+      "name_matches": [
+        "gamma_frame"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0243",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00376",
+      "name_matches": [
+        "delta_set_ntfn_eq"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0098",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00394",
+      "name_matches": [
+        "gamma_frame"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0097",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00407",
+      "name_matches": [
+        "delta_work_limit"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0039",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00422",
+      "name_matches": [
+        "gamma_ac"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0219",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00456",
+      "name_matches": [
+        "alpha_tcb_set"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0257",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00494",
+      "name_matches": [
+        "alpha_tcb_set"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0134",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00498",
+      "name_matches": [
+        "alpha_tcb_set"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0245",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00521",
+      "name_matches": [
+        "main_slot"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0088",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00527",
+      "name_matches": [
+        "gamma_state_eq"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0133",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00554",
+      "name_matches": [
+        "main_slot"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0215",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00576",
+      "name_matches": [
+        "gamma_lf"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0143",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00613",
+      "name_matches": [
+        "main_vslot"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0178",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00622",
+      "name_matches": [
+        "gamma_pc_noop"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0129",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00653",
+      "name_matches": [
+        "main_vslot"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0084",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00670",
+      "name_matches": [
+        "beta_desc_ex",
+        "beta_small_desc"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0164",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00697",
+      "name_matches": [
+        "delta_invocation_type"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0049",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          null,
+          null
+        ],
+        "methods": [
+          null,
+          null
+        ]
+      },
+      "id": "00740",
+      "name_matches": [
+        "delta_gen_invocation_type"
+      ],
+      "paired": false,
+      "ranks": {},
+      "target": "c0142",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          null,
+          null
+        ],
+        "methods": [
+          null,
+          null
+        ]
+      },
+      "id": "00861",
+      "name_matches": [
+        "cs_thread"
+      ],
+      "paired": false,
+      "ranks": {},
+      "target": "c0263",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "failed"
+        ],
+        "methods": [
+          "failed",
+          "failed"
+        ]
+      },
+      "id": "00918",
+      "name_matches": [
+        "setSchedulerAction_corres"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0110",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "00951",
+      "name_matches": [
+        "beta_mrs_rewrite"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0060",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "01099",
+      "name_matches": [
+        "alpha_flush_back"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0160",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "01115",
+      "name_matches": [
+        "delta_invocation_type"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0207",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          "failed",
+          "residual"
+        ],
+        "methods": [
+          "failed",
+          "residual"
+        ]
+      },
+      "id": "01134",
+      "name_matches": [
+        "cs_offsets"
+      ],
+      "paired": true,
+      "ranks": {},
+      "target": "c0234",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          null,
+          null
+        ],
+        "methods": [
+          null,
+          null
+        ]
+      },
+      "id": "01177",
+      "name_matches": [
+        "csi_list"
+      ],
+      "paired": false,
+      "ranks": {},
+      "target": "c0147",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          null,
+          null
+        ],
+        "methods": [
+          null,
+          null
+        ]
+      },
+      "id": "01204",
+      "name_matches": [
+        "ep_cancel_corres"
+      ],
+      "paired": false,
+      "ranks": {},
+      "target": "c0107",
+      "wins": []
+    },
+    {
+      "controls": {
+        "commands": [
+          null,
+          null
+        ],
+        "methods": [
+          null,
+          null
+        ]
+      },
+      "id": "01231",
+      "name_matches": [
+        "main_arch_size"
+      ],
+      "paired": false,
+      "ranks": {},
+      "target": "c0253",
+      "wins": []
+    }
+  ],
+  "simp-commands": {
+    "elapsed": {
+      "n": 43,
+      "p50_ms": 167.713,
+      "p95_ms": 1530.626,
+      "total_s": 16.5461
+    },
+    "states": {
+      "any_closed": 4,
+      "baseline_closed": 0,
+      "extra_closed": 4,
+      "has_timeout": 6,
+      "miss_timeout": 5,
+      "named_extra_closed": 4,
+      "ok": 43,
+      "visible": 38
+    }
+  },
+  "simp-methods": {
+    "elapsed": {
+      "n": 43,
+      "p50_ms": 103.787,
+      "p95_ms": 472.774,
+      "total_s": 8.625
+    },
+    "states": {
+      "any_closed": 4,
+      "baseline_closed": 0,
+      "extra_closed": 4,
+      "has_timeout": 6,
+      "miss_timeout": 5,
+      "named_extra_closed": 4,
+      "ok": 43,
+      "visible": 38
+    }
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "changed_targets": [
+    "c0061",
+    "c0068",
+    "c0080",
+    "c0113",
+    "c0121",
+    "c0193",
+    "c0197"
+  ],
+  "outcomes": {
+    "theory_error": 10
+  },
+  "pairs": {
+    "00013": {
+      "id": "00013",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to apply proof method",
+        "seconds": 3.121,
+        "status": "error"
+      },
+      "operation": "subst",
+      "original": {
+        "seconds": 3.723,
+        "status": "theory"
+      },
+      "prefix_hash": "070203806a14fed02128ae98fa09bcf7fcdc65146f872b39359e4bdaf7c84c5d",
+      "probe": "ad81c5681ab242e3828e4c4eab871c67",
+      "removed": [
+        "beta_brun"
+      ],
+      "suffix_hash": "8a0171fc08d77d7996d36d4c87d971950f92c78b2856d6ae0e84c781d10d08db",
+      "target": "c0061",
+      "trials": {
+        "rule:beta_brun": [
+          "failed",
+          0,
+          0
+        ],
+        "subst:beta_brun": [
+          "residual",
+          2,
+          24
+        ],
+        "sym:beta_brun": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00018": {
+      "id": "00018",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to apply proof method",
+        "seconds": 2.101,
+        "status": "error"
+      },
+      "operation": "simp",
+      "original": {
+        "seconds": 3.452,
+        "status": "theory"
+      },
+      "prefix_hash": "04cd792a72deab85d3ae79cc00e4671fc02e596ae1b526a979fbfdf30ab89b3c",
+      "probe": "f19e7d07638c451e8900a8a8c4a32524",
+      "removed": [
+        "alpha_ro_ret"
+      ],
+      "suffix_hash": "1583dcdcf6c36bdd513cb1c1765ac8ccd7286732dade1e3e7d0717b220d81e8c",
+      "target": "c0068",
+      "trials": {}
+    },
+    "00023": {
+      "id": "00023",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to apply proof method",
+        "seconds": 4.845,
+        "status": "error"
+      },
+      "operation": "OF",
+      "original": {
+        "seconds": 4.73,
+        "status": "theory"
+      },
+      "prefix_hash": "2056bf0dc6884d95ae2575292bc80f241235a70525dfce56dd2084570e77ed45",
+      "probe": "dc387769315d4d9496b214c10d9cc7c5",
+      "removed": [
+        "main_kvm"
+      ],
+      "suffix_hash": "f98e9b6c40d02d5e39d03d05fc558d6bf7427a7d6177659dcf56125912fc6337",
+      "target": "c0080",
+      "trials": {
+        "rule:main_kvm": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00024": {
+      "id": "00024",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to finish proof",
+        "seconds": 3.796,
+        "status": "error"
+      },
+      "operation": "alternatives",
+      "original": {
+        "seconds": 3.939,
+        "status": "theory"
+      },
+      "prefix_hash": "0b3db23e829ae13ac595697fb16e49fbc4e863209f020077405ae8e54106d0a0",
+      "probe": "40a438d723ab48e389d04fd21e398ffc",
+      "removed": [
+        "csku_bindE"
+      ],
+      "suffix_hash": "56201f01f6cf1baf32870a0cda89042fca646c18f75a1128a05b657916d4c725",
+      "target": "c0080",
+      "trials": {
+        "rule:csku_bindE": [
+          "residual",
+          2,
+          103
+        ]
+      }
+    },
+    "00026": {
+      "id": "00026",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to finish proof",
+        "seconds": 9.466,
+        "status": "error"
+      },
+      "operation": "wpsimp",
+      "original": {
+        "seconds": 9.93,
+        "status": "theory"
+      },
+      "prefix_hash": "05bcaa0d30f545bed90da3fb9d060f2a47b7ffdbf060a2ea33bc14019b860998",
+      "probe": "4e47f6df76df44a78b7929d764c97b22",
+      "removed": [
+        "bkw_signal"
+      ],
+      "suffix_hash": "0c6d13a68c98fceacb1dd02afadabb825fe3241ebf1f1477d107362809d022bc",
+      "target": "c0080",
+      "trials": {
+        "rule:bkw_signal": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00041": {
+      "id": "00041",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to finish proof",
+        "seconds": 3.564,
+        "status": "error"
+      },
+      "operation": "wp",
+      "original": {
+        "seconds": 3.474,
+        "status": "theory"
+      },
+      "prefix_hash": "00eae18067bf53607e165a302400e37c950504fb460ebc2d40b896340f58a19b",
+      "probe": "0fd768791c104589afdb7309b8ad8374",
+      "removed": [
+        "bt_get_all",
+        "bt_buf_cap",
+        "bt_buf_mdb"
+      ],
+      "suffix_hash": "26ed986f34201ff7a7cc9fdcd604f2d5916798254ecdcb3b7c3431272b3d0870",
+      "target": "c0113",
+      "trials": {
+        "rule:bt_buf_cap": [
+          "failed",
+          0,
+          0
+        ],
+        "rule:bt_buf_mdb": [
+          "failed",
+          0,
+          0
+        ],
+        "rule:bt_get_all": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00047": {
+      "id": "00047",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to apply initial proof method",
+        "seconds": 7.079,
+        "status": "error"
+      },
+      "operation": "unfold_rule",
+      "original": {
+        "seconds": 7.096,
+        "status": "theory"
+      },
+      "prefix_hash": "13a9de8ba26b73b8997f7786d184ac7d0788c5a60794c68545dc62c6ad222548",
+      "probe": "b4509c2d4f2e447c9c5ec29145908dad",
+      "removed": [
+        "d121_abs_run"
+      ],
+      "suffix_hash": "f91469009e83eecf6f27f5f90e874214b095e9e5e5fb2c09cc418e19199a1593",
+      "target": "c0121",
+      "trials": {
+        "rule:d121_abs_run": [
+          "failed",
+          0,
+          0
+        ],
+        "subst:d121_abs_run": [
+          "residual",
+          4,
+          143
+        ],
+        "sym:d121_abs_run": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00076": {
+      "id": "00076",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Excessive subgoal parameter specification",
+        "seconds": 5.349,
+        "status": "error"
+      },
+      "operation": "rule",
+      "original": {
+        "seconds": 7.398,
+        "status": "theory"
+      },
+      "prefix_hash": "dcabc784a41146be4e5d34ce871fdccf5ba8a671af4e3af56ae62b7475739e71",
+      "probe": "fa92439529f84f109bcf4bcf45831a99",
+      "removed": [
+        "main_down_le"
+      ],
+      "suffix_hash": "115f1578122325e34eb7dde578e844470745e5fce474343743f04736ae4dfb09",
+      "target": "c0193",
+      "trials": {
+        "rule:main_down_le": [
+          "residual",
+          1,
+          14
+        ]
+      }
+    },
+    "00080": {
+      "id": "00080",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to finish proof",
+        "seconds": 0.04,
+        "status": "error"
+      },
+      "operation": "simp",
+      "original": {
+        "seconds": 0.174,
+        "status": "theory"
+      },
+      "prefix_hash": "7fe48764118369ed87fed1c4f87273b605fdad52899cbe4b3dd1689ee325e505",
+      "probe": "0ab4583ea2144f69951019b60f9816de",
+      "removed": [
+        "delta_invocation_type"
+      ],
+      "suffix_hash": "2e42649e493ed2e1796f1b04811c0e446f3f6626127a429d230fe48deee33d57",
+      "target": "c0197",
+      "trials": {
+        "rule:delta_invocation_type": [
+          "failed",
+          0,
+          0
+        ],
+        "subst:delta_invocation_type": [
+          "failed",
+          0,
+          0
+        ],
+        "sym:delta_invocation_type": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    },
+    "00082": {
+      "id": "00082",
+      "in_paired_sample": true,
+      "omit": {
+        "diagnostic": "Failed to apply proof method",
+        "seconds": 0.489,
+        "status": "error"
+      },
+      "operation": "frule",
+      "original": {
+        "seconds": 0.506,
+        "status": "theory"
+      },
+      "prefix_hash": "00f90185fe436711d5facb51667c68225c74b8ceecbc5b9a1b83111f675eaa50",
+      "probe": "7504b406f9994b2ab12477659f2d9576",
+      "removed": [
+        "delta_pte_lookup"
+      ],
+      "suffix_hash": "387301150fd763d4dd42874a4a5cf425ffbfbbaeb449a45341222d9d48382dc0",
+      "target": "c0197",
+      "trials": {
+        "rule:delta_pte_lookup": [
+          "failed",
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

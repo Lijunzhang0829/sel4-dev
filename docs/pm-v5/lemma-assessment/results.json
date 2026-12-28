@@ -1,0 +1,1309 @@
+{
+  "all_methods_wins": {
+    "cheap": 9,
+    "closed": 3,
+    "extra_confirmed": 4,
+    "wins": 12
+  },
+  "container_peaks": {
+    "commands": [
+      4782997504,
+      4783312896
+    ],
+    "methods": [
+      4778471424,
+      4782260224
+    ]
+  },
+  "engines": {
+    "commands": {
+      "assessment": {
+        "n": 1159,
+        "p50_ms": 130.625,
+        "p95_ms": 1792.275,
+        "total_s": 450.8929
+      },
+      "matched_assessment": {
+        "n": 1159,
+        "p50_ms": 130.625,
+        "p95_ms": 1792.275,
+        "total_s": 450.8929
+      },
+      "matched_top3": {
+        "n": 1012,
+        "p50_ms": 24.75,
+        "p95_ms": 204.946,
+        "total_s": 58.2221
+      },
+      "prefix_replay": {
+        "n": 1252,
+        "p50_ms": 51.0,
+        "p95_ms": 7583.807,
+        "total_s": 1892.3138
+      },
+      "sections": {
+        "all": {
+          "counts": {
+            "activity": 862,
+            "additional_solved": 4,
+            "candidate_solved": 10,
+            "controls_unresolved": 127,
+            "has_timeout": 136,
+            "local_solved": 143,
+            "mentions": 261,
+            "mentions_action": 119,
+            "mentions_solved": 4,
+            "mentions_visible": 249,
+            "no_visible": 147,
+            "plain": 30,
+            "plain_action": 27,
+            "plain_solved": 1,
+            "prior_find": 201,
+            "prior_find_activity": 31,
+            "prior_find_resolved": 201,
+            "prior_read": 61,
+            "prior_read_activity": 38,
+            "prior_read_exact": 168,
+            "prior_read_exact_activity": 55,
+            "prior_read_exact_resolved": 168,
+            "residual_expands": 862,
+            "residual_only": 852,
+            "rewrite_activity": 238,
+            "rewrite_only_activity": 18,
+            "rule_activity": 844,
+            "rule_solved": 10,
+            "states": 1159,
+            "visible": 1012
+          },
+          "full_times_visible": {
+            "n": 1012,
+            "p50_ms": 130.625,
+            "p95_ms": 1978.113,
+            "total_s": 434.9455
+          },
+          "operations": {
+            "local": {
+              "closed": 39,
+              "failed": 1021,
+              "other": 28,
+              "timeout": 71
+            },
+            "rule": {
+              "cheap": 9,
+              "closed": 3,
+              "failed": 24572,
+              "other": 39,
+              "residual": 3185,
+              "timeout": 35
+            },
+            "simp": {
+              "closed": 143,
+              "failed": 564,
+              "other": 27,
+              "residual": 325,
+              "timeout": 100
+            },
+            "subst": {
+              "failed": 8334,
+              "other": 6,
+              "residual": 373,
+              "timeout": 15
+            },
+            "sym": {
+              "failed": 8718,
+              "timeout": 10
+            }
+          },
+          "targets": {
+            "activity": 104,
+            "additional_solved": 3,
+            "candidate_solved": 8,
+            "controls_unresolved": 29,
+            "has_timeout": 17,
+            "local_solved": 48,
+            "mentions": 103,
+            "mentions_action": 58,
+            "mentions_solved": 3,
+            "mentions_visible": 103,
+            "no_visible": 26,
+            "plain": 25,
+            "plain_action": 22,
+            "plain_solved": 1,
+            "prior_find": 14,
+            "prior_find_activity": 2,
+            "prior_find_resolved": 14,
+            "prior_read": 7,
+            "prior_read_activity": 3,
+            "prior_read_exact": 16,
+            "prior_read_exact_activity": 7,
+            "prior_read_exact_resolved": 16,
+            "residual_expands": 104,
+            "residual_only": 104,
+            "rewrite_activity": 55,
+            "rewrite_only_activity": 10,
+            "rule_activity": 102,
+            "rule_solved": 8,
+            "states": 146,
+            "visible": 122
+          },
+          "top_k": {
+            "1": {
+              "additional": 4,
+              "any_step": 731,
+              "mentions": 86,
+              "plain": 18,
+              "rewrite": 14,
+              "solved": 10
+            },
+            "10": {
+              "additional": 4,
+              "any_step": 852,
+              "mentions": 201,
+              "plain": 30,
+              "rewrite": 90,
+              "solved": 10
+            },
+            "3": {
+              "additional": 4,
+              "any_step": 840,
+              "mentions": 123,
+              "plain": 29,
+              "rewrite": 32,
+              "solved": 10
+            },
+            "5": {
+              "additional": 4,
+              "any_step": 845,
+              "mentions": 166,
+              "plain": 29,
+              "rewrite": 53,
+              "solved": 10
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 1012,
+              "p50_ms": 17.477,
+              "p95_ms": 139.077,
+              "total_s": 38.7318
+            },
+            "10": {
+              "n": 1012,
+              "p50_ms": 51.031,
+              "p95_ms": 501.793,
+              "total_s": 133.8916
+            },
+            "3": {
+              "n": 1012,
+              "p50_ms": 24.75,
+              "p95_ms": 204.946,
+              "total_s": 58.2221
+            },
+            "5": {
+              "n": 1012,
+              "p50_ms": 31.855,
+              "p95_ms": 256.727,
+              "total_s": 76.1871
+            }
+          }
+        },
+        "both": {
+          "counts": {},
+          "full_times_visible": {
+            "n": 0
+          },
+          "operations": {},
+          "targets": {},
+          "top_k": {},
+          "top_k_times_including_controls": {}
+        },
+        "cut": {
+          "counts": {
+            "activity": 807,
+            "additional_solved": 4,
+            "candidate_solved": 10,
+            "controls_unresolved": 120,
+            "has_timeout": 129,
+            "local_solved": 139,
+            "mentions": 261,
+            "mentions_action": 119,
+            "mentions_solved": 4,
+            "mentions_visible": 249,
+            "no_visible": 142,
+            "plain": 30,
+            "plain_action": 27,
+            "plain_solved": 1,
+            "prior_find": 191,
+            "prior_find_activity": 31,
+            "prior_find_resolved": 191,
+            "prior_read": 53,
+            "prior_read_activity": 31,
+            "prior_read_exact": 141,
+            "prior_read_exact_activity": 47,
+            "prior_read_exact_resolved": 141,
+            "residual_expands": 807,
+            "residual_only": 797,
+            "rewrite_activity": 219,
+            "rewrite_only_activity": 15,
+            "rule_activity": 792,
+            "rule_solved": 10,
+            "states": 1057,
+            "visible": 915
+          },
+          "full_times_visible": {
+            "n": 915,
+            "p50_ms": 126.65,
+            "p95_ms": 1938.866,
+            "total_s": 393.1526
+          },
+          "operations": {
+            "local": {
+              "closed": 38,
+              "failed": 922,
+              "other": 27,
+              "timeout": 70
+            },
+            "rule": {
+              "cheap": 9,
+              "closed": 3,
+              "failed": 22856,
+              "other": 36,
+              "residual": 2980,
+              "timeout": 26
+            },
+            "simp": {
+              "closed": 139,
+              "failed": 499,
+              "other": 26,
+              "residual": 299,
+              "timeout": 94
+            },
+            "subst": {
+              "failed": 7678,
+              "other": 6,
+              "residual": 348,
+              "timeout": 2
+            },
+            "sym": {
+              "failed": 8033,
+              "timeout": 1
+            }
+          },
+          "targets": {
+            "activity": 99,
+            "additional_solved": 3,
+            "candidate_solved": 8,
+            "controls_unresolved": 27,
+            "has_timeout": 16,
+            "local_solved": 46,
+            "mentions": 103,
+            "mentions_action": 58,
+            "mentions_solved": 3,
+            "mentions_visible": 103,
+            "no_visible": 23,
+            "plain": 25,
+            "plain_action": 22,
+            "plain_solved": 1,
+            "prior_find": 13,
+            "prior_find_activity": 2,
+            "prior_find_resolved": 13,
+            "prior_read": 6,
+            "prior_read_activity": 2,
+            "prior_read_exact": 14,
+            "prior_read_exact_activity": 6,
+            "prior_read_exact_resolved": 14,
+            "residual_expands": 99,
+            "residual_only": 99,
+            "rewrite_activity": 52,
+            "rewrite_only_activity": 10,
+            "rule_activity": 97,
+            "rule_solved": 8,
+            "states": 139,
+            "visible": 116
+          },
+          "top_k": {
+            "1": {
+              "additional": 4,
+              "any_step": 681,
+              "mentions": 86,
+              "plain": 18,
+              "rewrite": 13,
+              "solved": 10
+            },
+            "10": {
+              "additional": 4,
+              "any_step": 797,
+              "mentions": 201,
+              "plain": 30,
+              "rewrite": 86,
+              "solved": 10
+            },
+            "3": {
+              "additional": 4,
+              "any_step": 786,
+              "mentions": 123,
+              "plain": 29,
+              "rewrite": 29,
+              "solved": 10
+            },
+            "5": {
+              "additional": 4,
+              "any_step": 790,
+              "mentions": 166,
+              "plain": 29,
+              "rewrite": 49,
+              "solved": 10
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 915,
+              "p50_ms": 16.443,
+              "p95_ms": 136.758,
+              "total_s": 33.7163
+            },
+            "10": {
+              "n": 915,
+              "p50_ms": 48.435,
+              "p95_ms": 497.589,
+              "total_s": 113.8868
+            },
+            "3": {
+              "n": 915,
+              "p50_ms": 24.081,
+              "p95_ms": 200.144,
+              "total_s": 49.8125
+            },
+            "5": {
+              "n": 915,
+              "p50_ms": 30.071,
+              "p95_ms": 256.537,
+              "total_s": 64.2484
+            }
+          }
+        },
+        "high_probe": {
+          "counts": {
+            "activity": 17,
+            "mentions": 8,
+            "mentions_action": 5,
+            "mentions_visible": 8,
+            "prior_read_exact": 14,
+            "prior_read_exact_resolved": 14,
+            "residual_expands": 17,
+            "residual_only": 17,
+            "rewrite_activity": 4,
+            "rewrite_only_activity": 1,
+            "rule_activity": 16,
+            "states": 27,
+            "visible": 27
+          },
+          "full_times_visible": {
+            "n": 27,
+            "p50_ms": 114.819,
+            "p95_ms": 415.162,
+            "total_s": 4.5112
+          },
+          "operations": {
+            "local": {
+              "failed": 27
+            },
+            "rule": {
+              "failed": 964,
+              "residual": 101
+            },
+            "simp": {
+              "failed": 19,
+              "residual": 8
+            },
+            "subst": {
+              "failed": 347,
+              "residual": 6
+            },
+            "sym": {
+              "failed": 353
+            }
+          },
+          "targets": {
+            "activity": 3,
+            "mentions": 3,
+            "mentions_action": 2,
+            "mentions_visible": 3,
+            "prior_read_exact": 1,
+            "prior_read_exact_resolved": 1,
+            "residual_expands": 3,
+            "residual_only": 3,
+            "rewrite_activity": 2,
+            "rewrite_only_activity": 1,
+            "rule_activity": 3,
+            "states": 3,
+            "visible": 3
+          },
+          "top_k": {
+            "1": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 2,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            },
+            "10": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 5,
+              "plain": 0,
+              "rewrite": 1,
+              "solved": 0
+            },
+            "3": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 3,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            },
+            "5": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 4,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 27,
+              "p50_ms": 16.884,
+              "p95_ms": 44.044,
+              "total_s": 0.543
+            },
+            "10": {
+              "n": 27,
+              "p50_ms": 47.276,
+              "p95_ms": 106.309,
+              "total_s": 1.2618
+            },
+            "3": {
+              "n": 27,
+              "p50_ms": 25.817,
+              "p95_ms": 60.127,
+              "total_s": 0.793
+            },
+            "5": {
+              "n": 27,
+              "p50_ms": 31.13,
+              "p95_ms": 61.538,
+              "total_s": 0.9031
+            }
+          }
+        },
+        "partial": {
+          "counts": {
+            "activity": 55,
+            "controls_unresolved": 7,
+            "has_timeout": 7,
+            "local_solved": 4,
+            "no_visible": 5,
+            "prior_find": 10,
+            "prior_find_resolved": 10,
+            "prior_read": 8,
+            "prior_read_activity": 7,
+            "prior_read_exact": 27,
+            "prior_read_exact_activity": 8,
+            "prior_read_exact_resolved": 27,
+            "residual_expands": 55,
+            "residual_only": 55,
+            "rewrite_activity": 19,
+            "rewrite_only_activity": 3,
+            "rule_activity": 52,
+            "states": 102,
+            "visible": 97
+          },
+          "full_times_visible": {
+            "n": 97,
+            "p50_ms": 189.871,
+            "p95_ms": 2112.237,
+            "total_s": 41.7929
+          },
+          "operations": {
+            "local": {
+              "closed": 1,
+              "failed": 99,
+              "other": 1,
+              "timeout": 1
+            },
+            "rule": {
+              "failed": 1716,
+              "other": 3,
+              "residual": 205,
+              "timeout": 9
+            },
+            "simp": {
+              "closed": 4,
+              "failed": 65,
+              "other": 1,
+              "residual": 26,
+              "timeout": 6
+            },
+            "subst": {
+              "failed": 656,
+              "residual": 25,
+              "timeout": 13
+            },
+            "sym": {
+              "failed": 685,
+              "timeout": 9
+            }
+          },
+          "targets": {
+            "activity": 22,
+            "controls_unresolved": 6,
+            "has_timeout": 5,
+            "local_solved": 2,
+            "no_visible": 3,
+            "prior_find": 4,
+            "prior_find_resolved": 4,
+            "prior_read": 2,
+            "prior_read_activity": 1,
+            "prior_read_exact": 7,
+            "prior_read_exact_activity": 2,
+            "prior_read_exact_resolved": 7,
+            "residual_expands": 22,
+            "residual_only": 22,
+            "rewrite_activity": 8,
+            "rewrite_only_activity": 2,
+            "rule_activity": 20,
+            "states": 29,
+            "visible": 27
+          },
+          "top_k": {
+            "1": {
+              "additional": 0,
+              "any_step": 50,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 1,
+              "solved": 0
+            },
+            "10": {
+              "additional": 0,
+              "any_step": 55,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 4,
+              "solved": 0
+            },
+            "3": {
+              "additional": 0,
+              "any_step": 54,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 3,
+              "solved": 0
+            },
+            "5": {
+              "additional": 0,
+              "any_step": 55,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 4,
+              "solved": 0
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 97,
+              "p50_ms": 22.027,
+              "p95_ms": 220.826,
+              "total_s": 5.0154
+            },
+            "10": {
+              "n": 97,
+              "p50_ms": 76.92,
+              "p95_ms": 648.559,
+              "total_s": 20.0047
+            },
+            "3": {
+              "n": 97,
+              "p50_ms": 31.261,
+              "p95_ms": 460.514,
+              "total_s": 8.4096
+            },
+            "5": {
+              "n": 97,
+              "p50_ms": 40.366,
+              "p95_ms": 588.621,
+              "total_s": 11.9387
+            }
+          }
+        }
+      },
+      "status": {
+        "miss_timeout": 28,
+        "ok": 1159,
+        "skip_no_goal": 1,
+        "skip_timeout": 64
+      },
+      "top3_but_not_all": 64,
+      "top3_including_interrupted": {
+        "n": 1076,
+        "p50_ms": 26.952,
+        "p95_ms": 492.414,
+        "total_s": 90.2426
+      },
+      "top3_over_100ms": 260
+    },
+    "methods": {
+      "assessment": {
+        "n": 1224,
+        "p50_ms": 19.794,
+        "p95_ms": 185.436,
+        "total_s": 87.5304
+      },
+      "matched_assessment": {
+        "n": 1159,
+        "p50_ms": 18.684,
+        "p95_ms": 95.539,
+        "total_s": 33.5453
+      },
+      "matched_top3": {
+        "n": 1012,
+        "p50_ms": 6.04,
+        "p95_ms": 63.624,
+        "total_s": 12.6837
+      },
+      "prefix_replay": {
+        "n": 1252,
+        "p50_ms": 52.29,
+        "p95_ms": 7405.411,
+        "total_s": 1858.9127
+      },
+      "sections": {
+        "all": {
+          "counts": {
+            "activity": 929,
+            "additional_solved": 4,
+            "candidate_solved": 10,
+            "controls_unresolved": 88,
+            "has_timeout": 61,
+            "local_solved": 144,
+            "mentions": 296,
+            "mentions_action": 138,
+            "mentions_solved": 4,
+            "mentions_visible": 276,
+            "no_visible": 147,
+            "plain": 30,
+            "plain_action": 27,
+            "plain_solved": 1,
+            "prior_find": 263,
+            "prior_find_activity": 31,
+            "prior_find_resolved": 263,
+            "prior_read": 61,
+            "prior_read_activity": 38,
+            "prior_read_exact": 222,
+            "prior_read_exact_activity": 55,
+            "prior_read_exact_resolved": 222,
+            "residual_expands": 929,
+            "residual_only": 919,
+            "rewrite_activity": 280,
+            "rewrite_only_activity": 20,
+            "rule_activity": 909,
+            "rule_solved": 10,
+            "states": 1224,
+            "visible": 1077
+          },
+          "full_times_visible": {
+            "n": 1077,
+            "p50_ms": 20.28,
+            "p95_ms": 222.505,
+            "total_s": 84.7587
+          },
+          "operations": {
+            "local": {
+              "closed": 39,
+              "failed": 1157,
+              "other": 28
+            },
+            "rule": {
+              "cheap": 9,
+              "closed": 3,
+              "failed": 27848,
+              "other": 39,
+              "residual": 3543
+            },
+            "simp": {
+              "closed": 144,
+              "failed": 608,
+              "other": 27,
+              "residual": 384,
+              "timeout": 61
+            },
+            "subst": {
+              "failed": 9125,
+              "other": 6,
+              "residual": 493,
+              "timeout": 392
+            },
+            "sym": {
+              "failed": 10016
+            }
+          },
+          "targets": {
+            "activity": 104,
+            "additional_solved": 3,
+            "candidate_solved": 8,
+            "controls_unresolved": 28,
+            "has_timeout": 8,
+            "local_solved": 49,
+            "mentions": 103,
+            "mentions_action": 58,
+            "mentions_solved": 3,
+            "mentions_visible": 103,
+            "no_visible": 26,
+            "plain": 25,
+            "plain_action": 22,
+            "plain_solved": 1,
+            "prior_find": 14,
+            "prior_find_activity": 2,
+            "prior_find_resolved": 14,
+            "prior_read": 7,
+            "prior_read_activity": 3,
+            "prior_read_exact": 16,
+            "prior_read_exact_activity": 7,
+            "prior_read_exact_resolved": 16,
+            "residual_expands": 104,
+            "residual_only": 104,
+            "rewrite_activity": 56,
+            "rewrite_only_activity": 11,
+            "rule_activity": 102,
+            "rule_solved": 8,
+            "states": 146,
+            "visible": 122
+          },
+          "top_k": {
+            "1": {
+              "additional": 4,
+              "any_step": 803,
+              "mentions": 103,
+              "plain": 18,
+              "rewrite": 14,
+              "solved": 10
+            },
+            "10": {
+              "additional": 4,
+              "any_step": 920,
+              "mentions": 218,
+              "plain": 30,
+              "rewrite": 92,
+              "solved": 10
+            },
+            "3": {
+              "additional": 4,
+              "any_step": 907,
+              "mentions": 140,
+              "plain": 29,
+              "rewrite": 33,
+              "solved": 10
+            },
+            "5": {
+              "additional": 4,
+              "any_step": 913,
+              "mentions": 183,
+              "plain": 29,
+              "rewrite": 55,
+              "solved": 10
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 1077,
+              "p50_ms": 5.392,
+              "p95_ms": 102.334,
+              "total_s": 18.0154
+            },
+            "10": {
+              "n": 1077,
+              "p50_ms": 9.713,
+              "p95_ms": 106.508,
+              "total_s": 22.3969
+            },
+            "3": {
+              "n": 1077,
+              "p50_ms": 6.433,
+              "p95_ms": 103.663,
+              "total_s": 19.1167
+            },
+            "5": {
+              "n": 1077,
+              "p50_ms": 7.344,
+              "p95_ms": 104.786,
+              "total_s": 20.0252
+            }
+          }
+        },
+        "both": {
+          "counts": {},
+          "full_times_visible": {
+            "n": 0
+          },
+          "operations": {},
+          "targets": {},
+          "top_k": {},
+          "top_k_times_including_controls": {}
+        },
+        "cut": {
+          "counts": {
+            "activity": 865,
+            "additional_solved": 4,
+            "candidate_solved": 10,
+            "controls_unresolved": 79,
+            "has_timeout": 53,
+            "local_solved": 140,
+            "mentions": 296,
+            "mentions_action": 138,
+            "mentions_solved": 4,
+            "mentions_visible": 276,
+            "no_visible": 142,
+            "plain": 30,
+            "plain_action": 27,
+            "plain_solved": 1,
+            "prior_find": 247,
+            "prior_find_activity": 31,
+            "prior_find_resolved": 247,
+            "prior_read": 53,
+            "prior_read_activity": 31,
+            "prior_read_exact": 195,
+            "prior_read_exact_activity": 47,
+            "prior_read_exact_resolved": 195,
+            "residual_expands": 865,
+            "residual_only": 855,
+            "rewrite_activity": 254,
+            "rewrite_only_activity": 15,
+            "rule_activity": 850,
+            "rule_solved": 10,
+            "states": 1115,
+            "visible": 973
+          },
+          "full_times_visible": {
+            "n": 973,
+            "p50_ms": 20.345,
+            "p95_ms": 224.893,
+            "total_s": 79.4337
+          },
+          "operations": {
+            "local": {
+              "closed": 38,
+              "failed": 1050,
+              "other": 27
+            },
+            "rule": {
+              "cheap": 9,
+              "closed": 3,
+              "failed": 25833,
+              "other": 36,
+              "residual": 3307
+            },
+            "simp": {
+              "closed": 140,
+              "failed": 542,
+              "other": 26,
+              "residual": 354,
+              "timeout": 53
+            },
+            "subst": {
+              "failed": 8387,
+              "other": 6,
+              "residual": 452,
+              "timeout": 378
+            },
+            "sym": {
+              "failed": 9223
+            }
+          },
+          "targets": {
+            "activity": 99,
+            "additional_solved": 3,
+            "candidate_solved": 8,
+            "controls_unresolved": 26,
+            "has_timeout": 7,
+            "local_solved": 47,
+            "mentions": 103,
+            "mentions_action": 58,
+            "mentions_solved": 3,
+            "mentions_visible": 103,
+            "no_visible": 23,
+            "plain": 25,
+            "plain_action": 22,
+            "plain_solved": 1,
+            "prior_find": 13,
+            "prior_find_activity": 2,
+            "prior_find_resolved": 13,
+            "prior_read": 6,
+            "prior_read_activity": 2,
+            "prior_read_exact": 14,
+            "prior_read_exact_activity": 6,
+            "prior_read_exact_resolved": 14,
+            "residual_expands": 99,
+            "residual_only": 99,
+            "rewrite_activity": 52,
+            "rewrite_only_activity": 10,
+            "rule_activity": 97,
+            "rule_solved": 8,
+            "states": 139,
+            "visible": 116
+          },
+          "top_k": {
+            "1": {
+              "additional": 4,
+              "any_step": 746,
+              "mentions": 103,
+              "plain": 18,
+              "rewrite": 13,
+              "solved": 10
+            },
+            "10": {
+              "additional": 4,
+              "any_step": 856,
+              "mentions": 218,
+              "plain": 30,
+              "rewrite": 86,
+              "solved": 10
+            },
+            "3": {
+              "additional": 4,
+              "any_step": 845,
+              "mentions": 140,
+              "plain": 29,
+              "rewrite": 29,
+              "solved": 10
+            },
+            "5": {
+              "additional": 4,
+              "any_step": 849,
+              "mentions": 183,
+              "plain": 29,
+              "rewrite": 49,
+              "solved": 10
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 973,
+              "p50_ms": 5.486,
+              "p95_ms": 102.218,
+              "total_s": 16.26
+            },
+            "10": {
+              "n": 973,
+              "p50_ms": 9.907,
+              "p95_ms": 106.503,
+              "total_s": 19.9936
+            },
+            "3": {
+              "n": 973,
+              "p50_ms": 6.522,
+              "p95_ms": 103.219,
+              "total_s": 17.1985
+            },
+            "5": {
+              "n": 973,
+              "p50_ms": 7.417,
+              "p95_ms": 104.601,
+              "total_s": 17.9447
+            }
+          }
+        },
+        "high_probe": {
+          "counts": {
+            "activity": 17,
+            "mentions": 8,
+            "mentions_action": 5,
+            "mentions_visible": 8,
+            "prior_read_exact": 14,
+            "prior_read_exact_resolved": 14,
+            "residual_expands": 17,
+            "residual_only": 17,
+            "rewrite_activity": 4,
+            "rewrite_only_activity": 1,
+            "rule_activity": 16,
+            "states": 27,
+            "visible": 27
+          },
+          "full_times_visible": {
+            "n": 27,
+            "p50_ms": 23.615,
+            "p95_ms": 70.823,
+            "total_s": 0.7334
+          },
+          "operations": {
+            "local": {
+              "failed": 27
+            },
+            "rule": {
+              "failed": 964,
+              "residual": 101
+            },
+            "simp": {
+              "failed": 19,
+              "residual": 8
+            },
+            "subst": {
+              "failed": 347,
+              "residual": 6
+            },
+            "sym": {
+              "failed": 353
+            }
+          },
+          "targets": {
+            "activity": 3,
+            "mentions": 3,
+            "mentions_action": 2,
+            "mentions_visible": 3,
+            "prior_read_exact": 1,
+            "prior_read_exact_resolved": 1,
+            "residual_expands": 3,
+            "residual_only": 3,
+            "rewrite_activity": 2,
+            "rewrite_only_activity": 1,
+            "rule_activity": 3,
+            "states": 3,
+            "visible": 3
+          },
+          "top_k": {
+            "1": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 2,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            },
+            "10": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 5,
+              "plain": 0,
+              "rewrite": 1,
+              "solved": 0
+            },
+            "3": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 3,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            },
+            "5": {
+              "additional": 0,
+              "any_step": 16,
+              "mentions": 4,
+              "plain": 0,
+              "rewrite": 0,
+              "solved": 0
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 27,
+              "p50_ms": 4.391,
+              "p95_ms": 23.715,
+              "total_s": 0.2199
+            },
+            "10": {
+              "n": 27,
+              "p50_ms": 7.592,
+              "p95_ms": 25.754,
+              "total_s": 0.3013
+            },
+            "3": {
+              "n": 27,
+              "p50_ms": 5.555,
+              "p95_ms": 24.191,
+              "total_s": 0.2475
+            },
+            "5": {
+              "n": 27,
+              "p50_ms": 6.3,
+              "p95_ms": 24.688,
+              "total_s": 0.2608
+            }
+          }
+        },
+        "partial": {
+          "counts": {
+            "activity": 64,
+            "controls_unresolved": 9,
+            "has_timeout": 8,
+            "local_solved": 4,
+            "no_visible": 5,
+            "prior_find": 16,
+            "prior_find_resolved": 16,
+            "prior_read": 8,
+            "prior_read_activity": 7,
+            "prior_read_exact": 27,
+            "prior_read_exact_activity": 8,
+            "prior_read_exact_resolved": 27,
+            "residual_expands": 64,
+            "residual_only": 64,
+            "rewrite_activity": 26,
+            "rewrite_only_activity": 5,
+            "rule_activity": 59,
+            "states": 109,
+            "visible": 104
+          },
+          "full_times_visible": {
+            "n": 104,
+            "p50_ms": 18.383,
+            "p95_ms": 207.421,
+            "total_s": 5.325
+          },
+          "operations": {
+            "local": {
+              "closed": 1,
+              "failed": 107,
+              "other": 1
+            },
+            "rule": {
+              "failed": 2015,
+              "other": 3,
+              "residual": 236
+            },
+            "simp": {
+              "closed": 4,
+              "failed": 66,
+              "other": 1,
+              "residual": 30,
+              "timeout": 8
+            },
+            "subst": {
+              "failed": 738,
+              "residual": 41,
+              "timeout": 14
+            },
+            "sym": {
+              "failed": 793
+            }
+          },
+          "targets": {
+            "activity": 22,
+            "controls_unresolved": 3,
+            "has_timeout": 2,
+            "local_solved": 2,
+            "no_visible": 3,
+            "prior_find": 4,
+            "prior_find_resolved": 4,
+            "prior_read": 2,
+            "prior_read_activity": 1,
+            "prior_read_exact": 7,
+            "prior_read_exact_activity": 2,
+            "prior_read_exact_resolved": 7,
+            "residual_expands": 22,
+            "residual_only": 22,
+            "rewrite_activity": 9,
+            "rewrite_only_activity": 3,
+            "rule_activity": 20,
+            "states": 29,
+            "visible": 27
+          },
+          "top_k": {
+            "1": {
+              "additional": 0,
+              "any_step": 57,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 1,
+              "solved": 0
+            },
+            "10": {
+              "additional": 0,
+              "any_step": 64,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 6,
+              "solved": 0
+            },
+            "3": {
+              "additional": 0,
+              "any_step": 62,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 4,
+              "solved": 0
+            },
+            "5": {
+              "additional": 0,
+              "any_step": 64,
+              "mentions": 0,
+              "plain": 0,
+              "rewrite": 6,
+              "solved": 0
+            }
+          },
+          "top_k_times_including_controls": {
+            "1": {
+              "n": 104,
+              "p50_ms": 4.501,
+              "p95_ms": 103.516,
+              "total_s": 1.7553
+            },
+            "10": {
+              "n": 104,
+              "p50_ms": 8.223,
+              "p95_ms": 106.508,
+              "total_s": 2.4033
+            },
+            "3": {
+              "n": 104,
+              "p50_ms": 5.666,
+              "p95_ms": 104.866,
+              "total_s": 1.9182
+            },
+            "5": {
+              "n": 104,
+              "p50_ms": 6.326,
+              "p95_ms": 105.414,
+              "total_s": 2.0805
+            }
+          }
+        }
+      },
+      "status": {
+        "miss_timeout": 27,
+        "ok": 1224,
+        "skip_no_goal": 1
+      },
+      "top3_but_not_all": 0,
+      "top3_including_interrupted": {
+        "n": 1077,
+        "p50_ms": 6.433,
+        "p95_ms": 103.663,
+        "total_s": 19.1167
+      },
+      "top3_over_100ms": 65
+    }
+  },
+  "input_stats": {
+    "cut_no_boundary": 2,
+    "cut_no_declarations": 26,
+    "cut_requests": 148,
+    "partial_no_declarations": 5,
+    "partial_requests": 118,
+    "repeated_cut": 10
+  },
+  "non_timeout_diff": [],
+  "paired": {
+    "all_paired_method_wins": 12,
+    "closed_confirmed": 12,
+    "methods_closed": 12,
+    "methods_rewrite_change": 373,
+    "rewrite_confirmed": 373,
+    "states": 1159,
+    "timeout_in_either": 231,
+    "trials": 47617
+  }
+}

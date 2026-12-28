@@ -1,0 +1,218 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "notes": "12 evenly spaced requests, alternating K0/K4 order. Fresh pm process, real base index, frozen selections and drafts, no task-owner metadata. Wall time includes process startup.",
+  "samples": [
+    {
+      "ordinal": 16,
+      "event_id": "bae9f7297feb426391e7c48a48a0d800",
+      "target": "c0276",
+      "accepted": 0,
+      "bytes_prior": 12737,
+      "K0": {
+        "wall_ms": 169.29,
+        "bytes": 3740,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 165.48,
+        "bytes": 3740,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 2633,
+      "event_id": "0e872ac82f5b4e2da94d53412d815bc6",
+      "target": "c0264",
+      "accepted": 45,
+      "bytes_prior": 2879998,
+      "K4": {
+        "wall_ms": 204.99,
+        "bytes": 5080,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 161.84,
+        "bytes": 5080,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 6772,
+      "event_id": "c7bc3ee7d98543898d52520893e493ee",
+      "target": "c0133",
+      "accepted": 92,
+      "bytes_prior": 7444677,
+      "K0": {
+        "wall_ms": 198.52,
+        "bytes": 4241,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 303.84,
+        "bytes": 4241,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 11818,
+      "event_id": "bdd6e465884245858f8428ae429b80d5",
+      "target": "c0045",
+      "accepted": 172,
+      "bytes_prior": 13336601,
+      "K4": {
+        "wall_ms": 373.1,
+        "bytes": 4456,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 192.65,
+        "bytes": 4456,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 15532,
+      "event_id": "ed7a38ab3a354d4aa375ae303f4c7b8f",
+      "target": "c0099",
+      "accepted": 191,
+      "bytes_prior": 17702289,
+      "K0": {
+        "wall_ms": 200.57,
+        "bytes": 4355,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 455.81,
+        "bytes": 4355,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 18428,
+      "event_id": "c0f5933a2df64bd0a3be3793a6bc8592",
+      "target": "c0159",
+      "accepted": 217,
+      "bytes_prior": 21145559,
+      "K4": {
+        "wall_ms": 518.01,
+        "bytes": 4123,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 202.36,
+        "bytes": 4123,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 21528,
+      "event_id": "b3944f08491a4ee2bb96c9aedae1e64e",
+      "target": "c0180",
+      "accepted": 229,
+      "bytes_prior": 24946357,
+      "K0": {
+        "wall_ms": 225.3,
+        "bytes": 4544,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 573.43,
+        "bytes": 4544,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 25575,
+      "event_id": "10a2bccb3e5d4c1495d66f3766266b9f",
+      "target": "c0246",
+      "accepted": 243,
+      "bytes_prior": 29682629,
+      "K4": {
+        "wall_ms": 679.41,
+        "bytes": 4322,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 235.97,
+        "bytes": 4322,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 28472,
+      "event_id": "e171380fded7408c8d2c64f8ab445caa",
+      "target": "c0034",
+      "accepted": 245,
+      "bytes_prior": 33527934,
+      "K0": {
+        "wall_ms": 245.92,
+        "bytes": 4234,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 741.87,
+        "bytes": 4234,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 32486,
+      "event_id": "38a2a7b2d6c24730935a74ad3248c7ca",
+      "target": "c0068",
+      "accepted": 248,
+      "bytes_prior": 38721594,
+      "K4": {
+        "wall_ms": 826.19,
+        "bytes": 4251,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 276.32,
+        "bytes": 4251,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 37305,
+      "event_id": "e21be1f4c18f4b429d041b0f9933ccc8",
+      "target": "c0121",
+      "accepted": 271,
+      "bytes_prior": 44550367,
+      "K0": {
+        "wall_ms": 295.41,
+        "bytes": 4512,
+        "returned": 8
+      },
+      "K4": {
+        "wall_ms": 936.38,
+        "bytes": 4512,
+        "returned": 8
+      }
+    },
+    {
+      "ordinal": 46584,
+      "event_id": "5154248b915f455fbef2a3b35eb48233",
+      "target": "c0026",
+      "accepted": 278,
+      "bytes_prior": 54672202,
+      "K4": {
+        "wall_ms": 1094.99,
+        "bytes": 4888,
+        "returned": 8
+      },
+      "K0": {
+        "wall_ms": 314.03,
+        "bytes": 4888,
+        "returned": 8
+      }
+    }
+  ],
+  "K0": {
+    "median_ms": 213.83,
+    "bytes": 52746
+  },
+  "K4": {
+    "median_ms": 545.72,
+    "bytes": 52746
+  }
+}

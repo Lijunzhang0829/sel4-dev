@@ -1,0 +1,106 @@
+{
+  "image": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "pairs": 12,
+  "references": 9,
+  "samples": [
+    {
+      "target": "c0068",
+      "probe": "38d44a91bdfc400f87138d1af178024c",
+      "original": "csc_lookup",
+      "alternative": "cst_lookup",
+      "sites": 1,
+      "published_before_probe_s": -2139.66,
+      "hashes": [
+        "22c1eba582950a1a8b67d2f0e581cd6af0dcaae86fbbd12eb478ff68756f06b1",
+        "4e01a42445f0ae1906b05f317ce8950dc49e71ce7bb5f1406dee3f3fdab3e818",
+        "a44d46dcb882c61b5ba3c830fb9543b8dbd7e87384113d0708ec77f39fabcfe3"
+      ],
+      "outcomes": {
+        "orig": "theory",
+        "add": "theory",
+        "swap": "theory"
+      }
+    },
+    {
+      "target": "c0068",
+      "probe": "6e081463969e43e5bb4f914b297bd948",
+      "original": "csc_lookup",
+      "alternative": "cst_lookup",
+      "sites": 1,
+      "published_before_probe_s": 641.31,
+      "hashes": [
+        "631b38b6e5f6512b0fd52f389cf5935928b0bdb748e66deeef2f514be4f2164a",
+        "6fce98c39d984b0942b8c4657451c787c76b2344fb55e7ad72b7b965a9f9dd50",
+        "6a3dcd22a3bcce059febdb38f18fa26e58b271e4733b913be15cc11217211f22"
+      ],
+      "outcomes": {
+        "orig": "theory",
+        "add": "theory",
+        "swap": "theory"
+      }
+    },
+    {
+      "target": "c0080",
+      "probe": "4ba22e9d7ef64abf847aa51b1f5ddb21",
+      "original": "alpha_irq_bind",
+      "alternative": "bi_bind",
+      "sites": 4,
+      "published_before_probe_s": 2981.26,
+      "hashes": [
+        "da65578dc5e424dbdcf54928254d8b4ee43981026630c4bb53aedec9da4285a4",
+        "e4eb6cee68e48ab08e6708597d59b317b742d35991d390cb19c04e126ad6131b",
+        "3874b5efd46af677c7d7bd2d1403d0ce6bf3f4a28bf5687702ab880da582228b"
+      ],
+      "outcomes": {
+        "orig": "theory",
+        "add": "theory",
+        "swap": "theory"
+      }
+    },
+    {
+      "target": "c0080",
+      "probe": "839568134eed412b97a526458d5a443f",
+      "original": "alpha_irq_bind",
+      "alternative": "bi_bind",
+      "sites": 1,
+      "published_before_probe_s": 2985.91,
+      "hashes": [
+        "3a8ffcf58db987dd1d829f58655d28c03fc83868d4d907c9e6fe274c48326471",
+        "fefb14f0f6117317fe4c8b3ca1367b4636e801e98c93f4dfe3dbef8b22485a53",
+        "a4cbd67da352845d8ba0e7ac00a1dd4ebd14794f641b0fd9c00e35633bd39f65"
+      ],
+      "outcomes": {
+        "orig": "theory",
+        "add": "theory",
+        "swap": "theory"
+      }
+    }
+  ],
+  "results": {
+    "pair00": "theory",
+    "pair01": "theory",
+    "pair02": "theory",
+    "pair03": "theory",
+    "pair04": "theory",
+    "pair05": "theory",
+    "pair06": "theory",
+    "pair07": "theory",
+    "pair08": "theory",
+    "pair09": "theory",
+    "pair10": "theory",
+    "pair11": "theory",
+    "38d44a-orig": "theory",
+    "38d44a-add": "theory",
+    "38d44a-swap": "theory",
+    "6e0814-orig": "theory",
+    "6e0814-add": "theory",
+    "6e0814-swap": "theory",
+    "4ba22e-orig": "theory",
+    "4ba22e-add": "theory",
+    "4ba22e-swap": "theory",
+    "839568-orig": "theory",
+    "839568-add": "theory",
+    "839568-swap": "theory"
+  },
+  "reasons": []
+}

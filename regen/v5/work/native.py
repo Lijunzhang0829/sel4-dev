@@ -16,12 +16,13 @@ import time
 import uuid
 
 if __package__:
-    from . import pmtrace as tr, health, routing, heaps
+    from . import pmtrace as tr, health, routing, heaps, schedule
 else:
     import pmtrace as tr
     import health
     import routing
     import heaps
+    import schedule
 
 ROOT = Path(__file__).resolve().parent
 L4V = "/sel4-project/verification/l4v"
@@ -187,10 +188,15 @@ class Inventory:
             if self.built.is_symlink():
                 previous = self.built.resolve().parent / "manifest.json"
                 existing = len(json.loads(previous.read_bytes())["inputs"])
+            if schedule.remaining() <= 0:
+                tr.emit('build_skipped',native_run_id=repo.parent.name,reason='deadline',count=len(entries))
+                return
             if compatible and len(entries) >= existing:
                 temp = self.home / (".link-" + repo.parent.name)
                 temp.symlink_to(repo.relative_to(self.home))
                 os.replace(temp, self.built)
+                atomic(self.home/'published-clock.json', dict(run=repo.parent.name,
+                       active_elapsed=schedule.elapsed(), targets=len(entries)))
                 tr.emit("build_published", native_run_id=repo.parent.name,
                         selection_hash=tr.fingerprint(entries), count=len(entries))
                 print(f"Built selection: {self.built}")
@@ -281,14 +287,27 @@ class Inventory:
                 "-o", "parallel_proofs=0", "-e", ml]
 
     def execute(self, args):
+        # Shared lock tracks direct checks as well as board-owned jobs.
+        with (self.home/'inflight.lock').open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_SH)
+            if args.op!='generate':
+                require(not health.paused(), 'Model paused')
+            return self._execute(args)
+
+    def _execute(self, args):
         key = getattr(args, "id", None)
         with self.lock():
             entries = self.selected()
             snapshot = tr.fingerprint(entries)
             seqfile = self.home / "selection.seq"
             revision = json.loads(seqfile.read_bytes()) if seqfile.exists() else 0
+        if args.op == 'build':
+            require(snapshot == getattr(self,'admitted_selection',snapshot), 'Selection changed, retry build')
         batch = args.op == "check-batch"
         partial = batch and getattr(args, "partial", False)
+        save_recovery = (args.op=='build' and not args.full and bool(entries)
+                         and (getattr(args,'save_recovery',False) or (os.getenv('PM_RECOVERY_HEAP','1')=='1' and self.scope=='refine'
+                              and len(entries)<len(self.by_id))))
         if batch:
             proposals = json.loads(read_file(args.file))
             require(isinstance(proposals, dict) and proposals, "expected nonempty proposal object")
@@ -372,11 +391,25 @@ class Inventory:
                         f'in check_batch "{run}" true {width} ' +
                         json.dumps(list(map(theory, roots))) + " " +
                         json.dumps(list(map(theory, ordered))) + " end)")
-                if args.op == "checkpoint":
-                    image = work/"heap"/platform_id()/"PM_Warm"
+                if save_recovery:
+                    # Serialize retention with checkpoint creation. Never wait for a
+                    # busy builder or reject a proof because the optional cache is off.
+                    try:
+                        limits = heaps.policy(int(os.getenv('PM_HEAP_MIN_REUSE','3')))
+                        locks.enter_context(heaps.builder(self.home/'heap-build.lock',time.monotonic()+.1))
+                        recovery_platform = platform_id()
+                    except (TimeoutError,ValueError,OSError) as exc:
+                        tr.emit('recovery_heap_skipped',reason=str(exc))
+                        save_recovery = False
+                if args.op == "checkpoint" or save_recovery:
+                    image = work/"heap"/(recovery_platform if save_recovery else platform_id())/"PM_Warm"
                     image.parent.mkdir(parents=True)
                     (work/"heap"/"ROOT").write_text("session PM_Warm = Semantic_Base +\n")
-                    command.extend(["-e", "ML_Heap.save_child " + json.dumps(str(image))])
+                    save = "ML_Heap.save_child " + json.dumps(str(image))
+                    if save_recovery:
+                        save = ('(('+save+'; writeln "RECOVERY_SAVED") handle _ => '
+                                'writeln "RECOVERY_UNAVAILABLE")')
+                    command.extend(["-e",save])
                 manifest = dict(files=hashes, inputs=filled, command=command)
                 atomic(work / 'manifest.json', manifest)
                 if args.op == "generate":
@@ -398,7 +431,7 @@ class Inventory:
                                     raise subprocess.TimeoutExpired(command, timeout)
                             rc = native(work, command, out, remaining, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
                     out.flush()
-                    complete, error = False, False
+                    complete, error, saved = False, False, False
                     timings = {}
                     loaded = []
                     pending = None
@@ -413,6 +446,7 @@ class Inventory:
                             elif pending and (elapsed := re.match(rb"### (\d+(?:\.\d+)?)s elapsed", line)):
                                 timings[pending] = float(elapsed[1])
                                 pending = None
+                            saved |= line.strip() == b"RECOVERY_SAVED"
                             complete |= line.strip() == b"HARNESS_COMPLETE"
                             error |= line.startswith(b"***")
                     row.update(theory_seconds=timings, loaded=loaded,
@@ -441,6 +475,8 @@ class Inventory:
                 out.write(b"\nTime limit exceeded\n")
             except KeyboardInterrupt:
                 status = "interrupted"
+            except health.CapacityWait as exc:
+                row.update(infrastructure_error="capacity_wait", wait_reason=str(exc))
             except health.ServiceLost as exc:
                 row["infrastructure_error"] = "resident_lost"
                 out.write((str(exc) + "\n").encode())
@@ -484,6 +520,18 @@ class Inventory:
                             expected_reuse=args.expected_reuse, limits=args.heap_limits)
                 else:
                     atomic(work / "result.json", row)
+                if save_recovery and status=='passed' and saved:
+                    try:
+                        receipt = dict(run=run,source_sha256=row['source_sha256'],
+                                       heap_sha256=sha_file(image),parent_identity=parent_identity(),
+                                       heap_bytes=image.stat().st_size)
+                        heaps.retain(image,limits,lambda: atomic(work/'recovery.json',receipt))
+                        tr.emit('recovery_heap_saved',**receipt)
+                    except (ValueError,OSError) as exc:
+                        tr.emit('recovery_heap_skipped',reason=str(exc))
+                if save_recovery and not (work/'recovery.json').is_file():
+                    for unused in (work/'heap').glob('*/PM_Warm'):
+                        unused.unlink(missing_ok=True)
                 self.event(row)
                 tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
                         target_ids=roots, verified=row.get("verified"), unverified=row.get("unverified"),
@@ -492,6 +540,31 @@ class Inventory:
                         theory_seconds=row.get("theory_seconds"), diagnostic=str(diag),
                         returncode=rc, scope=self.scope,
                         dependency_seconds=row.get("dependency_seconds"), target_seconds=row.get("target_seconds"))
+        if args.op in ('check','check-batch') and 'loaded' in row:
+            actual = sorted(set(row['loaded'])-set(roots))
+            versions = routing.versions(ordered,filled)
+            sample = dict(run=run, active_elapsed=schedule.elapsed(),
+                          generation=Path(row.get('service') or run).name,
+                          requested=versions, roots=roots, loaded=actual,
+                          seconds=row.get('theory_seconds',{}), status=status, failure=row.get('infrastructure_error'))
+            tr.emit('reload_sample', **sample)
+            if actual:
+                with self.lock():
+                    history = self.home/'reload-observations.json'
+                    recent = routing.load(history).get('recent', [])[-63:]
+                    atomic(history, dict(recent=recent+[sample]))
+        if batch and row.get("loaded") and health.locked(self.home/"manager.lock"):
+            observed = set(row["loaded"])-set(roots)
+            if len(observed)>=30:
+                with self.lock():
+                    history = self.home/"reloads.json"
+                    try:
+                        recent = routing.load(history).get("recent", [])[-11:]
+                    except (ValueError, AttributeError, TypeError):
+                        recent = []
+                    current = routing.versions(ordered,filled)
+                    recent.append({k:current[k] for k in observed if k in current})
+                    atomic(history,dict(recent=recent))
         if args.op == "build" and status == "passed":
             self.publish(repo, entries)
         print(f"{run} {status} {row['seconds']}s  {repo}")
@@ -507,7 +580,7 @@ class Inventory:
         return 0
 
 
-def native(work, command, out, timeout, heap):
+def native(work, command, out, timeout, heap, publish_ready=None):
     home = work / "home"
     etc = home / ".isabelle/etc"
     etc.mkdir(parents=True)
@@ -523,9 +596,39 @@ def native(work, command, out, timeout, heap):
         (target/"PM_Warm").symlink_to(heap_dir/platform_id()/"PM_Warm")
     env = dict(os.environ, PM_HEAP_MB=str(heap), PM_CHECKER=work.name, PM_SERVICE="resident" if work.parent.name=="services" else "cold", HOME=str(home), USER_HOME=str(home), TMPDIR=str(tmp),
                ISABELLE_TMP_PREFIX=str(tmp), L4V_ARCH="ARM")
+    marker = work/"admitted"
+    separate_wait = bool(timeout and env["PM_SERVICE"]=="cold" and os.getenv("PM_JOB")
+                         and Path("/run/native-gate/capacity").exists())
+    if separate_wait:
+        env["PM_ADMISSION_MARKER"] = str(marker)
     with subprocess.Popen(command, cwd=work / "repo", env=env, stdout=out,
                           stderr=subprocess.STDOUT, start_new_session=True) as proc:
         try:
+            if publish_ready:
+                with (work/"diagnostic.log").open("rb") as stream:
+                    startup_deadline = time.monotonic()+300
+                    while proc.poll() is None:
+                        if time.monotonic() >= startup_deadline:
+                            raise TimeoutError("Resident startup timed out")
+                        pos = stream.tell()
+                        line = stream.readline()
+                        if not line.endswith(b"\n"):
+                            stream.seek(pos)
+                            time.sleep(.1)
+                        elif line.strip() == b"RESIDENT_READY":
+                            publish_ready()
+                            break
+                        if (work/"stop").exists():
+                            raise TimeoutError("Cancelled resident startup")
+            if separate_wait:
+                # Gate normally denies after 30s. Bound a broken wrapper separately.
+                gate_deadline = time.monotonic()+60
+                while not marker.exists() and proc.poll() is None:
+                    if time.monotonic() >= gate_deadline:
+                        raise TimeoutError("Native gate unresponsive")
+                    time.sleep(.05)
+                if marker.exists():
+                    timeout = max(.001, float(marker.read_text())+timeout-time.monotonic())
             return proc.wait(timeout=timeout or None)
         except BaseException:
             # Give the Isabelle JVM time to terminate its Poly/ML child.
@@ -562,16 +665,26 @@ def checkpoint(inv, run):
     require(re.fullmatch("[a-f0-9]{32}",run), "Invalid checkpoint ID")
     work = inv.runs/run
     receipt = json.loads((work/"result.json").read_bytes())
-    require(receipt["operation"]=="checkpoint" and receipt["status"]=="passed"
+    require(receipt["operation"] in ('build','checkpoint') and receipt["status"]=="passed"
             and receipt["returncode"]==0 and receipt["run"]==run
             and receipt["benchmark_id"]==inv.spec["benchmark_id"], "Checkpoint did not pass")
+    cache = receipt
+    if receipt['operation']=='build':
+        cache = json.loads((work/'recovery.json').read_bytes())
+        require(cache['run']==run and cache['source_sha256']==receipt['source_sha256'],
+                'Unbound recovery heap')
     entries = inv.selected()
     files, ordered = inv.sources(entries, receipt["roots"])
     require(digest(encode(file_hashes(files)))==receipt["source_sha256"], "Stale checkpoint inputs")
     folder = work/"heap"
+    image = folder/platform_id()/'PM_Warm'
+    require(not image.is_symlink() or heaps.local_object(image,cache['heap_sha256']),
+            'Invalid local heap reference')
     require((folder/"ROOT").read_text()=="session PM_Warm = Semantic_Base +\n"
-            and receipt["parent_identity"]==parent_identity()
-            and sha_file(folder/platform_id()/"PM_Warm")==receipt["heap_sha256"], "Checkpoint identity mismatch")
+            and cache["parent_identity"]==parent_identity()
+            and sha_file(image)==cache["heap_sha256"], "Checkpoint identity mismatch")
+    tr.emit('heap_verified',checkpoint_id=run,heap_sha256=cache['heap_sha256'],
+            storage='local_object' if image.is_symlink() else 'run',heap_bytes=image.stat().st_size)
     return folder, routing.versions(ordered,entries)
 
 
@@ -590,14 +703,21 @@ def serve(inv, lane, warm):
             command[command.index("Semantic_Base")] = "PM_Warm"
             command[2:2] = ["-d",str(heap)]
             entries = inv.selected()
+            names = {theory(k) for k in pinned}
+            names.update(n for k in pinned for n in libraries(entries[k]))
+            expected = json.dumps(['Refine_Proofs.'+n for n in sorted(names)])
+            command[-1] = ('(List.app (ignore o Thy_Info.get_theory) '+expected+'; '+ml+')')
             atomic(work/"cost.json",dict(versions=pinned,parents={k:entries[k]["imports"] for k in pinned}))
             atomic(work/"heap.json",str(heap))
         atomic(work / 'command.json', command)
         print(work, flush=True)
-        atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned, checkpoint=warm))
+        def publish_ready():
+            atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned, checkpoint=warm))
+            schedule.notify(inv.home,'resident')
+            tr.emit("resident_ready", checker_id=work.name, lane=lane, checkpoint_id=warm)
         try:
             with (work / 'diagnostic.log').open('wb') as out:
-                rc = native(work, command, out, 0, 10500)
+                rc = native(work, command, out, 0, 10500, publish_ready)
             atomic(work / 'exit.json', dict(finished=now(), returncode=rc))
             return rc
         finally:
@@ -621,14 +741,13 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
             time.sleep(delay)
 
     tr.emit("resident_acquired", checker_id=folder.name, wait_s=time.monotonic()-started)
+    started = time.monotonic()
     wait(0)
     require(not (folder / 'pending').exists(), 'previous service request interrupted, restart service')
     while not log.exists() or log.stat().st_size == 0:
         wait()
     with log.open('rb') as trace:
-        while b'RESIDENT_READY' not in trace.read(8192).splitlines():
-            wait()
-            trace.seek(0)
+        # Publication is gated by RESIDENT_READY, including long heap startup logs.
         changed = []
         for name, data in files.items():
             dest = staged / name
@@ -751,6 +870,7 @@ def accept(inv, args):
         proposals = {key: item}
     with inv.lock():
         entries = inv.selected()
+        require(schedule.remaining()>0, 'Acceptance deadline passed')
         # Replacing a provider invalidates all descendants, including diamonds.
         # Retain their exact inputs for explicit rechecks. An unchanged resubmission
         # is idempotent and does not evict any consumers.
@@ -782,10 +902,19 @@ def accept(inv, args):
                       native_run_id=args.run, scope=inv.scope, removed=removed,
                       added=sorted(proposals.keys()-before.keys()), replaced=sorted(changed),
                       versions={k:tr.fingerprint(v) for k,v in proposals.items()})
+            # Direct declared edges of this accepted version, not proof-term use.
+            prior_libraries = {lib for v in before.values() for lib in libraries(v)}
+            tx["previously_published"] = sorted(prior_libraries.intersection(
+                lib for v in proposals.values() for lib in libraries(v)))
+            tx["direct_dependencies"] = {
+                k: {**{dep: digest(encode(entries[dep])) for dep in v["imports"]},
+                    **{lib: lib[8:] for lib in libraries(v)}}
+                for k, v in proposals.items()}
             tx["helpers"] = {k:[dict(name=name, helper_id=k+"/"+name,
                                     aux_version=digest(v["aux"].encode())) for name in
                                     re.findall(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)",v["aux"])]
                              for k,v in proposals.items() if v["aux"]}
+            require(schedule.remaining()>0, 'Acceptance deadline passed')
             atomic(inv.home / "selection.pending", tx)
             tr.emit("selection_prepared", **tx)
             if inv.built.is_symlink():
@@ -861,6 +990,8 @@ def main():
     batch.add_argument("--partial", action="store_true", help="verify independent successes on failure (exit 3)")
     batch.add_argument("file", help="JSON file or - for stdin")
     b = sub.add_parser("build", help="generate and verify repository with Isabelle")
+    b.add_argument('--save-recovery', action='store_true',help='Save a verified recovery heap during cold build')
+    b.add_argument("--periodic",action="store_true",help="skip recently built partial snapshots")
     g = sub.add_parser("generate", help="emit a repository without checking")
     for cmd in (b, g):
         cmd.add_argument("--full", action="store_true", help="include unfilled contracts with oops")
@@ -882,6 +1013,12 @@ def main():
         args.auto = False
         require(args.op != "serve" and not getattr(args, "resident", False), "Cold checks only")
     inv = Inventory(args.synthetic)
+    if health.paused() and args.op in ('check','check-batch','build','serve','checkpoint'):
+        raise ValueError('Model paused')
+    if args.op == "build":
+        require(not (args.full and args.save_recovery),'Recovery requires a filled selection')
+        with schedule.build(inv, args.periodic and not args.full, args.full) as run:
+            return inv.execute(args) if run else 0
     if args.op == 'checkpoint':
         args.heap_limits = heaps.policy(args.expected_reuse)
         require(args.timeout > 0, "Checkpoint timeout must be positive")

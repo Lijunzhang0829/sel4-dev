@@ -1,0 +1,341 @@
+{
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "typed": 2897,
+  "directed": 552,
+  "later": {
+    "mutual": 210,
+    "specialization": 40
+  },
+  "older_distinct": 129,
+  "newer_distinct": 124,
+  "strict_newer_distinct": 25,
+  "switch_sample": {
+    "probes": 1602,
+    "targets": 25,
+    "final_ref_alt": 218,
+    "aligned_ref_alt": 163,
+    "aligned_refs": 71
+  },
+  "switches": [],
+  "groups": {
+    "all": {
+      "total": {
+        "refs": 1550,
+        "targets": 184,
+        "sites": 2549
+      },
+      "published": {
+        "refs": 1405,
+        "targets": 152,
+        "sites": 2364
+      },
+      "typed": {
+        "refs": 1550,
+        "targets": 184,
+        "sites": 2549
+      },
+      "paths": {
+        "assumption": 332,
+        "in_closure": 367,
+        "local_body": 167,
+        "other_prefix": 75,
+        "unknown": 380,
+        "no_binding": 11,
+        "sender_chain": 138,
+        "file": 64,
+        "other_finished_line": 16
+      },
+      "first_after_publish": {
+        "refs": 764,
+        "targets": 107,
+        "sites": 1264
+      },
+      "first_after_paths": {
+        "assumption": 263,
+        "in_closure": 367,
+        "local_body": 101,
+        "other_prefix": 30,
+        "no_binding": 3
+      },
+      "first_after_find": 395,
+      "first_after_named": 15,
+      "pair_history": {
+        "new": 85,
+        "old": 82,
+        "both": 15
+      },
+      "pair_history_with_prior": {
+        "old": 41,
+        "both": 10,
+        "new": 44
+      },
+      "pair_history_strict": {
+        "old": 18,
+        "new": 11,
+        "both": 3
+      },
+      "alt_published": {
+        "refs": 128,
+        "targets": 45,
+        "sites": 350
+      },
+      "alt_scoped": {
+        "refs": 90,
+        "targets": 27,
+        "sites": 269
+      },
+      "alt_unique": {
+        "refs": 90,
+        "targets": 27,
+        "sites": 269
+      },
+      "alt_newer": {
+        "refs": 52,
+        "targets": 18,
+        "sites": 158
+      },
+      "alt_not_co_cited": {
+        "refs": 47,
+        "targets": 17,
+        "sites": 150
+      },
+      "alt_mutual": {
+        "refs": 47,
+        "targets": 17,
+        "sites": 145
+      },
+      "alt_strict": {
+        "refs": 9,
+        "targets": 6,
+        "sites": 32
+      },
+      "alt_before_first": {
+        "refs": 20,
+        "targets": 11,
+        "sites": 41
+      },
+      "alt_independent_provider": {
+        "refs": 35,
+        "targets": 16,
+        "sites": 93
+      },
+      "alt_old_in_first": {
+        "refs": 8,
+        "targets": 3,
+        "sites": 18
+      }
+    },
+    "high": {
+      "total": {
+        "refs": 883,
+        "targets": 28,
+        "sites": 1632
+      },
+      "published": {
+        "refs": 846,
+        "targets": 28,
+        "sites": 1582
+      },
+      "typed": {
+        "refs": 883,
+        "targets": 28,
+        "sites": 1632
+      },
+      "paths": {
+        "other_prefix": 11,
+        "in_closure": 119,
+        "unknown": 182,
+        "assumption": 257,
+        "local_body": 94,
+        "sender_chain": 138,
+        "file": 64,
+        "other_finished_line": 16,
+        "no_binding": 2
+      },
+      "first_after_publish": {
+        "refs": 410,
+        "targets": 24,
+        "sites": 759
+      },
+      "first_after_paths": {
+        "in_closure": 119,
+        "assumption": 215,
+        "local_body": 66,
+        "no_binding": 2,
+        "other_prefix": 8
+      },
+      "first_after_find": 259,
+      "first_after_named": 5,
+      "pair_history": {
+        "new": 71,
+        "old": 76,
+        "both": 15
+      },
+      "pair_history_with_prior": {
+        "old": 40,
+        "both": 10,
+        "new": 37
+      },
+      "pair_history_strict": {
+        "old": 18,
+        "new": 9,
+        "both": 3
+      },
+      "alt_published": {
+        "refs": 90,
+        "targets": 19,
+        "sites": 275
+      },
+      "alt_scoped": {
+        "refs": 73,
+        "targets": 14,
+        "sites": 230
+      },
+      "alt_unique": {
+        "refs": 73,
+        "targets": 14,
+        "sites": 230
+      },
+      "alt_newer": {
+        "refs": 46,
+        "targets": 12,
+        "sites": 142
+      },
+      "alt_not_co_cited": {
+        "refs": 41,
+        "targets": 11,
+        "sites": 134
+      },
+      "alt_mutual": {
+        "refs": 41,
+        "targets": 11,
+        "sites": 129
+      },
+      "alt_strict": {
+        "refs": 9,
+        "targets": 6,
+        "sites": 32
+      },
+      "alt_before_first": {
+        "refs": 16,
+        "targets": 7,
+        "sites": 27
+      },
+      "alt_independent_provider": {
+        "refs": 29,
+        "targets": 10,
+        "sites": 77
+      },
+      "alt_old_in_first": {
+        "refs": 6,
+        "targets": 1,
+        "sites": 8
+      }
+    },
+    "core": {
+      "total": {
+        "refs": 483,
+        "targets": 10,
+        "sites": 997
+      },
+      "published": {
+        "refs": 476,
+        "targets": 10,
+        "sites": 980
+      },
+      "typed": {
+        "refs": 483,
+        "targets": 10,
+        "sites": 997
+      },
+      "paths": {
+        "local_body": 45,
+        "sender_chain": 124,
+        "file": 64,
+        "assumption": 104,
+        "other_finished_line": 16,
+        "unknown": 97,
+        "no_binding": 2,
+        "in_closure": 31
+      },
+      "first_after_publish": {
+        "refs": 157,
+        "targets": 8,
+        "sites": 339
+      },
+      "first_after_paths": {
+        "local_body": 27,
+        "assumption": 97,
+        "no_binding": 2,
+        "in_closure": 31
+      },
+      "first_after_find": 97,
+      "first_after_named": 0,
+      "pair_history": {
+        "new": 52,
+        "old": 61,
+        "both": 8
+      },
+      "pair_history_with_prior": {
+        "old": 31,
+        "new": 25,
+        "both": 6
+      },
+      "pair_history_strict": {
+        "old": 12,
+        "new": 6,
+        "both": 1
+      },
+      "alt_published": {
+        "refs": 55,
+        "targets": 7,
+        "sites": 195
+      },
+      "alt_scoped": {
+        "refs": 49,
+        "targets": 7,
+        "sites": 180
+      },
+      "alt_unique": {
+        "refs": 49,
+        "targets": 7,
+        "sites": 180
+      },
+      "alt_newer": {
+        "refs": 30,
+        "targets": 6,
+        "sites": 113
+      },
+      "alt_not_co_cited": {
+        "refs": 30,
+        "targets": 6,
+        "sites": 113
+      },
+      "alt_mutual": {
+        "refs": 28,
+        "targets": 6,
+        "sites": 110
+      },
+      "alt_strict": {
+        "refs": 6,
+        "targets": 3,
+        "sites": 22
+      },
+      "alt_before_first": {
+        "refs": 3,
+        "targets": 3,
+        "sites": 3
+      },
+      "alt_independent_provider": {
+        "refs": 20,
+        "targets": 6,
+        "sites": 61
+      },
+      "alt_old_in_first": {
+        "refs": 0,
+        "targets": 0,
+        "sites": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+target,local,provider,name,limit,published,same_target_find,any_find,other_targets,display,includes_proof,show_call,since_last_s,compactions_since_last,call_hash,prior_s
+c0121,d121_bind,c0085,beta_brun,first_probe,1,0,0,,1,1,1,886.235,0,71c5dd92642c023f67fce78ef39a0da2e405045aec21ab99645b50b90524b7d2,10456.947
+c0121,d121_bind,c0085,beta_brun,submission,1,0,0,,1,1,1,2945.355,0,71c5dd92642c023f67fce78ef39a0da2e405045aec21ab99645b50b90524b7d2,12516.067
+c0121,d121_prev_less,c0083,delta_prev_less,first_probe,0,0,0,,0,0,0,,,,
+c0121,d121_prev_less,c0083,delta_prev_less,submission,1,0,0,,0,0,0,,,,
+c0167,gj_ancestor,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_ancestor,first_probe,1,0,0,,1,1,0,56.931,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,3506.747
+c0167,gj_ancestor,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_ancestor,submission,1,0,0,,1,1,0,1359.361,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,4809.177
+c0167,gj_class,c0138,alpha_class,first_probe,1,0,0,,1,1,0,25.782,0,cef4f5ae2cf46b6ccde33bced44efec4ce729affdc0ee5b4284445f1acbeb0c2,25.782
+c0167,gj_class,c0138,alpha_class,submission,1,0,0,,1,1,0,1328.212,0,cef4f5ae2cf46b6ccde33bced44efec4ce729affdc0ee5b4284445f1acbeb0c2,1328.212
+c0167,gj_path,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_path,first_probe,1,0,0,,1,1,0,56.931,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,3506.747
+c0167,gj_path,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_path,submission,1,0,0,,1,1,0,1359.361,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,4809.177
+c0167,gj_unique,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_unique,first_probe,1,0,0,,1,1,0,56.931,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,3506.747
+c0167,gj_unique,Library_7430155f5ffe159e281b22c563bf6b4dc95dcb28d89eebb966f043a569d45e08,gd_unique,submission,1,0,0,,1,1,0,1359.361,0,c7722a2efe446145cd66b1f8e9b713916a40c58e5140407c338ca6e94ed9076f,4809.177
+c0180,delta_bitmapQ,c0105,alpha_bitmap,first_probe,1,0,0,,1,1,0,19.175,0,75b4979ec18b1de0b681a467c0e6aae3486c7410085ff4e88f305cb67bec1534,966.518
+c0180,delta_bitmapQ,c0105,alpha_bitmap,submission,1,0,0,,1,1,0,558.94,0,75b4979ec18b1de0b681a467c0e6aae3486c7410085ff4e88f305cb67bec1534,1506.283

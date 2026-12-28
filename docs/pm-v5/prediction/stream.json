@@ -1,0 +1,14 @@
+{
+  "timeline": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "counts": {
+    "open": 322,
+    "start": 261,
+    "error": 2674,
+    "finished": 1009,
+    "prefix_error": 468,
+    "partial": 118,
+    "service_lost": 1
+  },
+  "records": 3843,
+  "ranking_sha256": "8d2a504d11f3f98ffccaaab750499ee323b2aa962c2bf32398eb10fb3b8782d4"
+}

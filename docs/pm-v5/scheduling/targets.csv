@@ -1,0 +1,862 @@
+run,id,name,initial,owner,submitter,accepted
+pm,c0001,checkValidIPCBuffer_corres,peer1,peer1,peer1,2026-12-20 01:10:06
+pm,c0002,unmapPageTable_corres,main,main,main,2026-12-20 02:05:42
+pm,c0003,ep_cancel_corres,peer1,peer1,peer1,2026-12-20 02:21:05
+pm,c0004,invalidateTLBByASID_corres,main,main,main,2026-12-20 01:10:16
+pm,c0005,ensureSafeMapping_corres,peer2,peer2,peer2,2026-12-20 01:04:26
+pm,c0006,lookupExtraCaps_corres,peer2,peer2,peer2,2026-12-20 01:51:51
+pm,c0007,tcbSchedEnqueue_corres,main,peer1,peer1,2026-12-20 01:46:51
+pm,c0008,lookupCapAndSlot_corres,main,main,main,2026-12-20 01:45:47
+pm,c0009,doFaultTransfer_corres,peer2,peer2,peer2,2026-12-20 01:43:01
+pm,c0010,getObject_TCB_corres,peer1,peer1,peer1,2026-12-20 00:58:42
+pm,c0011,completeSignal_corres,peer2,peer2,peer2,2026-12-20 01:24:18
+pm,c0012,setIRQState_corres,peer1,peer1,peer1,2026-12-20 01:06:20
+pm,c0013,replyFromKernel_corres,peer1,main,main,2026-12-20 01:56:21
+pm,c0014,invokeIRQHandler_corres,peer2,peer2,,
+pm,c0015,gcd_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0016,checkCapAt_weak_corres,peer2,peer2,peer2,2026-12-20 01:22:40
+pm,c0017,check_active_irq_corres',peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0018,tcbSchedDequeue_corres,main,peer1,peer1,2026-12-20 01:50:07
+pm,c0019,tcbSchedAppend_corres,main,peer1,peer1,2026-12-20 01:46:51
+pm,c0020,loadWordUser_corres',peer2,peer2,peer2,2026-12-20 00:56:19
+pm,c0021,checkCapAt_cteInsert_corres,peer2,peer2,,
+pm,c0022,cancelSignal_corres,peer2,peer2,peer2,2026-12-20 01:28:43
+pm,c0023,isFinalCapability_corres',peer2,peer2,peer2,2026-12-20 02:20:40
+pm,c0024,insertNewCap_corres,main,main,,
+pm,c0025,getObject_ASIDPool_corres',peer2,main,main,2026-12-20 01:00:57
+pm,c0026,entry_corres,main,main,,
+pm,c0027,setObject_ASIDPool_corres,peer2,peer2,peer2,2026-12-20 01:08:38
+pm,c0028,asUser_getRestartPC_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0029,clear_page_table_corres,peer1,peer1,peer1,2026-12-20 01:37:05
+pm,c0030,syscall_corres,main,main,main,2026-12-20 02:40:48
+pm,c0031,thread_get_isRunnable_corres,peer1,peer1,peer1,2026-12-20 00:59:53
+pm,c0032,cteSwap_corres,peer2,peer2,,
+pm,c0033,setupCallerCap_corres,peer2,peer2,,
+pm,c0034,finaliseCap_corres,main,peer2,,
+pm,c0035,arch_postCapDeletion_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0036,handleEvent_corres,main,main,,
+pm,c0037,decodeInvocation_corres,main,main,,
+pm,c0038,slotCapLongRunningDelete_corres,peer2,peer2,peer2,2026-12-20 02:20:40
+pm,c0039,preemptionPoint_corres,peer1,peer1,peer1,2026-12-20 01:18:11
+pm,c0040,decodeUntypedInvocation_corres,main,main,,
+pm,c0041,updateCap_isUntypedCap_corres,main,peer2,peer2,2026-12-20 02:32:00
+pm,c0042,getBoundNotification_corres,peer1,peer1,peer1,2026-12-20 00:59:18
+pm,c0043,setupReplyMaster_corres,peer1,main,main,2026-12-20 02:35:55
+pm,c0044,lookupCap_corres,peer2,peer2,peer2,2026-12-20 01:47:12
+pm,c0045,decodeTCBInvocation_corres,main,main,main,2026-12-20 02:28:32
+pm,c0046,performInvocation_corres,main,main,,
+pm,c0047,cteInsert_corres,peer2,peer2,,
+pm,c0048,setDomain_corres,peer2,peer1,peer1,2026-12-20 02:14:16
+pm,c0049,arch_decodeIRQControlInvocation_corres,main,main,main,2026-12-20 01:49:48
+pm,c0050,scheduleSwitchThreadFastfail_corres,main,main,main,2026-12-20 01:50:30
+pm,c0051,transferCaps_corres,peer2,peer2,,
+pm,c0052,asUser_corres,peer2,peer1,peer1,2026-12-20 01:07:07
+pm,c0053,guarded_switch_to_chooseThread_fragment_corres,main,peer1,peer1,2026-12-20 01:59:45
+pm,c0054,switchToIdleThread_corres,peer1,peer1,peer1,2026-12-20 01:33:11
+pm,c0055,performPageTableInvocation_corres,peer1,peer2,peer2,2026-12-20 02:38:32
+pm,c0056,curDomain_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0057,loadCapTransfer_corres,peer1,peer1,peer1,2026-12-20 01:17:54
+pm,c0058,arch_finaliseCap_corres,main,peer2,peer2,2026-12-20 02:46:13
+pm,c0059,invokeTCB_CopyRegisters_corres,peer1,peer1,,
+pm,c0060,setMRs_corres,peer2,peer2,peer2,2026-12-20 01:41:28
+pm,c0061,cteDelete_corres,peer2,peer2,,
+pm,c0062,get_tcb_cap_corres,main,main,main,2026-12-20 01:17:26
+pm,c0063,getObject_PTE_corres,peer1,peer2,peer2,2026-12-20 01:00:18
+pm,c0064,check_active_irq_corres,main,main,main,2026-12-20 00:56:43
+pm,c0065,asUser_corres',peer2,peer1,peer1,2026-12-20 01:05:03
+pm,c0066,asUser_postModifyRegisters_corres,peer1,peer1,peer1,2026-12-20 01:14:33
+pm,c0067,storePTE_corres',peer1,peer2,peer2,2026-12-20 01:12:06
+pm,c0068,handleInvocation_corres,peer2,peer2,,
+pm,c0069,deleteASIDPool_corres,main,main,main,2026-12-20 02:17:00
+pm,c0070,getEndpoint_corres,peer1,peer1,peer1,2026-12-20 01:10:06
+pm,c0071,deriveCap_corres,peer2,peer2,peer2,2026-12-20 01:21:37
+pm,c0072,handleHypervisorFault_corres,peer2,peer2,peer2,2026-12-20 00:52:17
+pm,c0073,ensureEmptySlot_corres,peer2,peer2,peer2,2026-12-20 01:19:17
+pm,c0074,getQueue_corres,peer1,peer1,peer1,2026-12-20 00:56:07
+pm,c0075,receiveSignal_corres,peer2,peer2,peer2,2026-12-20 01:30:23
+pm,c0076,decodeSetSpace_corres,main,main,main,2026-12-20 02:24:16
+pm,c0077,invalidate_asid_ext_corres,main,main,main,2026-12-20 01:09:36
+pm,c0078,getMRs_corres,peer2,peer2,peer2,2026-12-20 01:36:15
+pm,c0079,performPageInvocation_corres,peer2,peer1,,
+pm,c0080,kernel_corres',main,main,,
+pm,c0081,unbindMaybeNotification_corres,peer2,peer2,peer2,2026-12-20 01:23:16
+pm,c0082,getThreadState_corres,peer1,peer1,peer1,2026-12-20 00:59:18
+pm,c0083,performASIDControlInvocation_corres,peer2,peer2,,
+pm,c0084,setVMRoot_corres,main,main,main,2026-12-20 01:25:18
+pm,c0085,cteInsert_simple_corres,peer2,peer2,,
+pm,c0086,lookupSlotForCNodeOp_corres,main,main,main,2026-12-20 01:46:15
+pm,c0087,cancelAllSignals_corres,peer1,peer1,peer1,2026-12-20 02:22:01
+pm,c0088,lookupPTSlot_corres,main,main,main,2026-12-20 01:04:29
+pm,c0089,addToBitmap_noop_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0090,decodeIRQHandlerInvocation_corres,main,main,main,2026-12-20 00:55:53
+pm,c0091,getIRQSlot_corres,peer1,peer1,peer1,2026-12-20 00:56:07
+pm,c0092,doNormalTransfer_corres,peer2,peer2,,
+pm,c0093,setBoundNotification_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0094,sendSignal_corres,peer2,peer1,peer1,2026-12-20 02:32:45
+pm,c0095,setObject_update_TCB_corres,main,peer1,peer1,2026-12-20 01:13:27
+pm,c0096,setCurThread_corres,peer1,peer1,peer1,2026-12-20 01:16:44
+pm,c0097,setObject_PD_corres,main,peer2,peer2,2026-12-20 01:10:41
+pm,c0098,setNotification_corres,peer1,peer1,peer1,2026-12-20 01:13:04
+pm,c0099,switchToThread_corres,main,peer1,peer1,2026-12-20 01:59:45
+pm,c0100,emptySlot_corres,peer2,peer2,,
+pm,c0101,invalidateHWASIDEntry_corres,peer1,peer1,peer1,2026-12-20 00:55:46
+pm,c0102,arch_performIRQControl_corres,peer2,peer2,,
+pm,c0103,setSchedulerAction_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0104,is_irq_active_corres,peer1,peer1,peer1,2026-12-20 01:06:20
+pm,c0105,isHighestPrio_corres,peer1,peer1,peer1,2026-12-20 01:26:16
+pm,c0106,asUser_setNextPC_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0107,fast_finaliseCap_corres,main,main,main,2026-12-20 02:39:48
+pm,c0108,postCapDeletion_corres,peer1,peer1,peer1,2026-12-20 01:08:47
+pm,c0109,storeHWASID_corres,main,main,main,2026-12-20 01:09:36
+pm,c0110,possibleSwitchTo_corres,main,peer1,peer1,2026-12-20 01:53:39
+pm,c0111,decodeBindNotification_corres,main,main,main,2026-12-20 01:31:54
+pm,c0112,find_pd_for_asid_corres,main,main,main,2026-12-20 01:06:43
+pm,c0113,transferCapsToSlots_corres,peer2,peer2,,
+pm,c0114,ethread_get_when_corres,peer2,peer2,peer2,2026-12-20 01:00:18
+pm,c0115,setCurrentPD_corres,peer1,peer1,peer1,2026-12-20 01:06:20
+pm,c0116,loadWordUser_corres,peer2,peer2,peer2,2026-12-20 00:55:17
+pm,c0117,handleFault_corres,peer2,peer2,,
+pm,c0118,isRunnable_corres,peer1,peer1,peer1,2026-12-20 00:59:53
+pm,c0119,activateIdleThread_corres,peer1,peer1,peer1,2026-12-20 00:55:46
+pm,c0120,transferCaps_corres,peer1,main,,
+pm,c0121,inv_untyped_corres',main,main,,
+pm,c0122,setMCPriority_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0123,getMessageInfo_corres,peer2,peer2,peer2,2026-12-20 01:12:24
+pm,c0124,decodeUnbindNotification_corres,peer2,peer2,peer2,2026-12-20 01:00:31
+pm,c0125,whenE_throwError_corres',peer2,peer2,peer2,2026-12-20 00:53:27
+pm,c0126,handleSend_corres,peer2,peer2,,
+pm,c0127,arch_switchToIdleThread_corres,main,main,main,2026-12-20 01:26:05
+pm,c0128,kernel_corres,main,main,,
+pm,c0129,handleDoubleFault_corres,peer2,peer2,peer2,2026-12-20 01:25:44
+pm,c0130,chooseThread_corres,peer1,peer1,peer1,2026-12-20 02:00:33
+pm,c0131,decodeIRQControlInvocation_corres,main,main,main,2026-12-20 01:50:20
+pm,c0132,rab_corres',main,main,main,2026-12-20 01:40:34
+pm,c0133,setThreadState_corres,peer1,peer1,peer1,2026-12-20 01:15:58
+pm,c0134,set_eobject_corres',main,peer1,peer1,2026-12-20 02:09:45
+pm,c0135,cancelBadgedSends_corres,peer1,peer1,peer1,2026-12-20 02:27:40
+pm,c0136,updateCap_corres,main,peer2,peer2,2026-12-20 02:41:44
+pm,c0137,checkMappingPPtr_corres,main,main,main,2026-12-20 01:29:01
+pm,c0138,restart_corres,peer1,peer1,,
+pm,c0139,capSwapForDelete_corres,peer2,peer2,,
+pm,c0140,blocked_cancelIPC_corres,main,main,main,2026-12-20 02:09:57
+pm,c0141,gets_the_noop_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0142,decodeCNodeInvocation_corres,main,peer1,,
+pm,c0143,makeFaultMessage_corres,peer2,peer2,peer2,2026-12-20 01:14:23
+pm,c0144,drop_spec_corres,peer1,peer1,peer1,2026-12-20 00:55:46
+pm,c0145,asUser_mapM_getRegister_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0146,getObject_PDE_corres,peer1,peer2,peer2,2026-12-20 01:00:18
+pm,c0147,copyMRs_corres,peer2,peer2,peer2,2026-12-20 01:39:26
+pm,c0148,doNBRecvFailedTransfer_corres,peer2,peer2,peer2,2026-12-20 01:12:24
+pm,c0149,handleReply_handleRecv_corres,peer2,peer2,,
+pm,c0150,clearUntypedFreeIndex_noop_corres,peer1,peer1,peer1,2026-12-20 01:21:23
+pm,c0151,flushSpace_corres,main,main,main,2026-12-20 01:10:16
+pm,c0152,threadGet_corres,peer2,peer2,peer2,2026-12-20 01:00:31
+pm,c0153,ethreadget_corres,peer2,peer2,peer2,2026-12-20 00:59:33
+pm,c0154,decodeWriteRegisters_corres,main,main,main,2026-12-20 00:53:55
+pm,c0155,getSlotCap_tcb_corres,peer1,main,main,2026-12-20 01:18:26
+pm,c0156,updateFreeIndex_corres,main,peer2,peer2,2026-12-20 02:33:29
+pm,c0157,device_mem_corres,peer1,peer1,peer1,2026-12-20 01:31:14
+pm,c0158,arch_deriveCap_corres,peer1,peer1,peer1,2026-12-20 01:10:06
+pm,c0159,invokeTCB_ReadRegisters_corres,peer1,peer1,,
+pm,c0160,performPageDirectoryInvocation_corres,main,main,main,2026-12-20 02:00:06
+pm,c0161,getSchedulerAction_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0162,create_reply_master_corres,main,main,main,2026-12-20 02:32:55
+pm,c0163,doIPCTransfer_corres,peer2,peer2,,
+pm,c0164,ensureNoChildren_corres,peer2,peer2,peer2,2026-12-20 01:20:47
+pm,c0165,setUntypedCapAsFull_corres,main,peer2,peer2,2026-12-20 02:33:29
+pm,c0166,setPriority_corres,peer1,peer1,peer1,2026-12-20 02:14:16
+pm,c0167,doReplyTransfer_corres,main,main,,
+pm,c0168,handleInterrupt_corres,peer1,main,main,2026-12-20 02:33:11
+pm,c0169,getObject_ASIDPool_corres,peer1,main,main,2026-12-20 01:00:02
+pm,c0170,handleFaultReply_corres,peer2,peer2,peer2,2026-12-20 01:44:12
+pm,c0171,checkActiveIRQ_just_running_corres,main,main,main,2026-12-20 00:56:43
+pm,c0172,pteCheckIfMapped_corres,peer2,peer2,peer2,2026-12-20 01:02:38
+pm,c0173,checkActiveIRQ_just_idle_corres,main,main,main,2026-12-20 00:56:43
+pm,c0174,pdeCheckIfMapped_corres,peer2,peer2,peer2,2026-12-20 01:02:38
+pm,c0175,asUser_getRegister_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0176,copyGlobalMappings_corres,peer2,peer2,peer2,2026-12-20 01:47:23
+pm,c0177,sendIPC_corres,peer2,peer2,,
+pm,c0178,setVMRootForFlush_corres,main,main,main,2026-12-20 01:19:34
+pm,c0179,decodeCopyRegisters_corres,main,main,main,2026-12-20 00:53:25
+pm,c0180,schedule_corres,peer1,main,,
+pm,c0181,getHWASID_corres,main,main,main,2026-12-20 01:15:03
+pm,c0182,invalidateASID_corres,main,main,main,2026-12-20 01:09:36
+pm,c0183,handleCall_corres,peer2,peer2,,
+pm,c0184,lookup_cap_corres,peer2,peer2,peer2,2026-12-20 01:47:12
+pm,c0185,pageTableMapped_corres,main,main,main,2026-12-20 01:11:57
+pm,c0186,find_pd_for_asid_corres',peer2,peer2,peer2,2026-12-20 01:08:13
+pm,c0187,deleteCallerCap_corres,peer1,main,,
+pm,c0188,getCurThread_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0189,setIRQTrigger_corres,peer1,peer1,peer1,2026-12-20 00:55:46
+pm,c0190,handleVMFault_corres,peer2,peer2,peer2,2026-12-20 01:13:13
+pm,c0191,getNotification_corres,peer1,peer1,peer1,2026-12-20 01:10:06
+pm,c0192,getObject_PTE_corres',peer1,peer2,peer2,2026-12-20 01:00:49
+pm,c0193,invokeCNode_corres,peer2,peer2,,
+pm,c0194,storePDE_corres,peer2,peer2,peer2,2026-12-20 01:11:26
+pm,c0195,handleReply_corres,peer1,main,,
+pm,c0196,unbindNotification_corres,peer1,peer1,peer1,2026-12-20 01:20:36
+pm,c0197,arch_decodeInvocation_corres,main,main,,
+pm,c0198,setCTE_UntypedCap_corres,main,peer2,peer2,2026-12-20 02:33:29
+pm,c0199,getDomainTime_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0200,getObject_PDE_corres',peer1,peer2,peer2,2026-12-20 01:00:49
+pm,c0201,findPDForASIDAssert_known_corres,main,main,main,2026-12-20 01:09:36
+pm,c0202,scheduleChooseNewThread_corres,peer2,peer1,peer1,2026-12-20 02:09:03
+pm,c0203,curDomain_corres',peer2,peer2,peer2,2026-12-20 00:53:27
+pm,c0204,use_spec_corres',peer1,peer1,peer1,2026-12-20 00:55:46
+pm,c0205,performIRQControl_corres,peer2,peer2,,
+pm,c0206,setEndpoint_corres,peer1,peer1,peer1,2026-12-20 01:12:49
+pm,c0207,decodeARMPageFlush_corres,main,main,main,2026-12-20 01:26:58
+pm,c0208,guarded_switch_to_corres,main,peer1,peer1,2026-12-20 01:59:45
+pm,c0209,setMessageInfo_corres,peer2,peer2,peer2,2026-12-20 01:12:24
+pm,c0210,flushPage_corres,main,main,main,2026-12-20 01:59:02
+pm,c0211,arch_switchToThread_corres,main,main,main,2026-12-20 01:53:05
+pm,c0212,checkPrio_corres,peer1,peer1,peer1,2026-12-20 00:59:18
+pm,c0213,loadHWASID_corres,main,main,main,2026-12-20 01:09:36
+pm,c0214,checkCapAt_corres,main,main,main,2026-12-20 01:30:46
+pm,c0215,resolveVAddr_corres,main,main,main,2026-12-20 01:28:34
+pm,c0216,handleYield_corres,peer1,peer1,peer1,2026-12-20 02:03:23
+pm,c0217,get_master_pte_corres',peer2,peer2,peer2,2026-12-20 01:01:55
+pm,c0218,cteMove_corres,peer2,peer2,,
+pm,c0219,setObject_ASIDPool_corres',peer2,peer2,peer2,2026-12-20 01:09:46
+pm,c0220,findFreeHWASID_corres,main,main,main,2026-12-20 01:14:13
+pm,c0221,asUser_setRegister_corres,peer1,peer1,peer1,2026-12-20 01:07:07
+pm,c0222,storeWordUser_corres,peer2,peer2,peer2,2026-12-20 00:56:19
+pm,c0223,timerTick_corres,peer1,peer1,peer1,2026-12-20 02:17:36
+pm,c0224,addToBitmap_if_null_noop_corres,peer1,peer1,peer1,2026-12-20 00:56:07
+pm,c0225,invokeTCB_WriteRegisters_corres,peer1,peer1,,
+pm,c0226,findPDForASIDAssert_corres,main,main,main,2026-12-20 01:08:27
+pm,c0227,decDomainTime_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0228,retype_region2_extra_ext_mapM_x_corres,main,peer1,peer1,2026-12-20 02:24:35
+pm,c0229,lookupIPCBuffer_corres,peer1,peer1,peer1,2026-12-20 01:32:24
+pm,c0230,decodeDomainInvocation_corres,main,main,main,2026-12-20 00:54:23
+pm,c0231,arch_performInvocation_corres,main,main,,
+pm,c0232,getIdleThread_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0233,armv_contextSwitch_corres,main,main,main,2026-12-20 01:15:39
+pm,c0234,createMappingEntries_corres,main,main,main,2026-12-20 01:27:52
+pm,c0235,decodeSetTLSBase_corres,peer2,peer2,peer2,2026-12-20 00:53:27
+pm,c0236,zipWithM_x_corres,peer2,peer2,peer2,2026-12-20 00:52:50
+pm,c0237,createObjects_corres',peer1,peer1,peer1,2026-12-20 01:15:15
+pm,c0238,performASIDPoolInvocation_corres,peer2,peer2,peer2,2026-12-20 02:35:30
+pm,c0239,scheduleChooseNewThread_fragment_corres,main,peer1,peer1,2026-12-20 02:09:03
+pm,c0240,activateThread_corres,peer1,peer1,peer1,2026-12-20 01:33:36
+pm,c0241,storePDE_corres',peer2,peer2,peer2,2026-12-20 01:12:06
+pm,c0242,decodeSetSchedParams_corres,main,main,main,2026-12-20 01:01:28
+pm,c0243,setObject_PT_corres,peer2,peer2,peer2,2026-12-20 01:10:41
+pm,c0244,invokeTCB_corres,peer1,peer1,,
+pm,c0245,set_eobject_corres,main,peer1,peer1,2026-12-20 02:09:45
+pm,c0246,do_user_op_corres,peer2,peer2,peer2,2026-12-20 02:49:53
+pm,c0247,isFinalCapability_corres,peer2,peer2,peer2,2026-12-20 02:19:13
+pm,c0248,checkVPAlignment_corres,peer1,peer1,peer1,2026-12-20 01:06:20
+pm,c0249,deleteASID_corres,peer2,peer2,peer2,2026-12-20 02:04:27
+pm,c0250,makeArchFaultMessage_corres,peer1,peer1,peer1,2026-12-20 01:08:47
+pm,c0251,invalidateASIDEntry_corres,main,main,main,2026-12-20 01:12:36
+pm,c0252,handle_fault_reply_registers_corres,main,peer2,peer2,2026-12-20 01:43:53
+pm,c0253,deleteObjects_corres,main,main,,
+pm,c0254,decodeReadRegisters_corres,peer2,peer2,peer2,2026-12-20 00:55:17
+pm,c0255,checkIRQ_corres,peer1,peer1,peer1,2026-12-20 01:06:20
+pm,c0256,storePTE_corres,peer1,peer2,peer2,2026-12-20 01:11:26
+pm,c0257,setObject_update_TCB_corres',main,peer1,peer1,2026-12-20 01:03:47
+pm,c0258,deletedIRQHandler_corres,peer1,peer1,peer1,2026-12-20 01:07:32
+pm,c0259,getReceiveSlots_corres,peer2,peer2,peer2,2026-12-20 01:54:55
+pm,c0260,get_master_pde_corres',peer2,peer2,peer2,2026-12-20 01:01:55
+pm,c0261,sendFaultIPC_corres,peer2,peer2,,
+pm,c0262,decodeSetPriority_corres,main,main,main,2026-12-20 01:01:28
+pm,c0263,decodeSetIPCBuffer_corres,main,main,main,2026-12-20 01:30:01
+pm,c0264,lookupSlotForThread_corres,main,main,main,2026-12-20 01:43:13
+pm,c0265,resetUntypedCap_corres,main,main,,
+pm,c0266,lookupIPCBuffer_corres',peer2,peer2,peer2,2026-12-20 01:31:43
+pm,c0267,user_mem_corres,peer1,peer1,peer1,2026-12-20 01:30:35
+pm,c0268,cap_delete_one_corres,peer2,peer2,,
+pm,c0269,getIRQState_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+pm,c0270,setObject_other_corres,main,main,main,2026-12-20 02:19:24
+pm,c0271,decodeTCBConfigure_corres,main,main,main,2026-12-20 02:25:46
+pm,c0272,rescheduleRequired_corres,peer2,peer1,peer1,2026-12-20 01:50:07
+pm,c0273,load_word_corres,peer2,peer2,peer2,2026-12-20 00:53:27
+pm,c0274,receiveIPC_corres,peer2,peer2,,
+pm,c0275,bindNotification_corres,peer1,peer1,peer1,2026-12-20 01:15:25
+pm,c0276,get_cap_corres',peer2,peer2,peer2,2026-12-20 01:17:44
+pm,c0277,arch_invokeIRQHandler_corres,peer1,peer1,peer1,2026-12-20 01:07:32
+pm,c0278,getSlotCap_corres,peer1,peer1,peer1,2026-12-20 01:19:04
+pm,c0279,get_master_pde_corres,peer2,peer2,peer2,2026-12-20 01:02:38
+pm,c0280,unmapPage_corres,main,peer1,peer1,2026-12-20 02:46:00
+pm,c0281,get_master_pte_corres,peer2,peer2,peer2,2026-12-20 01:02:38
+pm,c0282,flushTable_corres,main,main,main,2026-12-20 01:59:02
+pm,c0283,handleRecv_isBlocking_corres',peer2,peer2,,
+pm,c0284,doReplyTransfer_corres',main,main,,
+pm,c0285,handleRecv_isBlocking_corres,peer2,peer2,,
+pm,c0286,decodeSetMCPriority_corres,main,main,main,2026-12-20 01:01:28
+pm,c0287,nextDomain_corres,peer1,peer1,peer1,2026-12-20 00:55:10
+codex,c0001,checkValidIPCBuffer_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+codex,c0002,unmapPageTable_corres,main,main,,
+codex,c0003,ep_cancel_corres,peer1,peer1,peer1,2026-12-20 04:41:55
+codex,c0004,invalidateTLBByASID_corres,main,main,main,2026-12-20 03:24:10
+codex,c0005,ensureSafeMapping_corres,peer2,peer2,peer2,2026-12-20 03:15:23
+codex,c0006,lookupExtraCaps_corres,peer2,peer2,peer2,2026-12-20 04:29:11
+codex,c0007,tcbSchedEnqueue_corres,main,peer1,peer1,2026-12-20 03:53:15
+codex,c0008,lookupCapAndSlot_corres,main,main,main,2026-12-20 04:24:30
+codex,c0009,doFaultTransfer_corres,peer2,peer2,peer2,2026-12-20 04:07:32
+codex,c0010,getObject_TCB_corres,peer1,peer1,peer1,2026-12-20 03:07:06
+codex,c0011,completeSignal_corres,peer2,peer2,peer2,2026-12-20 03:39:57
+codex,c0012,setIRQState_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+codex,c0013,replyFromKernel_corres,peer1,peer1,peer1,2026-12-20 04:19:25
+codex,c0014,invokeIRQHandler_corres,peer2,peer2,,
+codex,c0015,gcd_corres,peer1,peer1,peer1,2026-12-20 02:55:04
+codex,c0016,checkCapAt_weak_corres,peer2,peer2,peer2,2026-12-20 03:30:10
+codex,c0017,check_active_irq_corres',peer1,peer1,peer1,2026-12-20 02:56:32
+codex,c0018,tcbSchedDequeue_corres,main,peer1,peer1,2026-12-20 03:59:21
+codex,c0019,tcbSchedAppend_corres,main,peer1,peer1,2026-12-20 03:55:27
+codex,c0020,loadWordUser_corres',peer2,peer2,peer2,2026-12-20 02:57:31
+codex,c0021,checkCapAt_cteInsert_corres,peer2,peer2,,
+codex,c0022,cancelSignal_corres,peer2,peer2,peer2,2026-12-20 03:35:35
+codex,c0023,isFinalCapability_corres',peer2,peer2,,
+codex,c0024,insertNewCap_corres,main,main,,
+codex,c0025,getObject_ASIDPool_corres',peer2,peer2,peer2,2026-12-20 03:00:46
+codex,c0026,entry_corres,main,main,,
+codex,c0027,setObject_ASIDPool_corres,peer2,peer2,peer2,2026-12-20 03:14:20
+codex,c0028,asUser_getRestartPC_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0029,clear_page_table_corres,peer1,peer1,peer1,2026-12-20 03:41:20
+codex,c0030,syscall_corres,main,main,main,2026-12-20 04:29:41
+codex,c0031,thread_get_isRunnable_corres,peer1,peer1,peer1,2026-12-20 03:08:26
+codex,c0032,cteSwap_corres,peer2,peer2,,
+codex,c0033,setupCallerCap_corres,peer2,peer2,,
+codex,c0034,finaliseCap_corres,main,main,,
+codex,c0035,arch_postCapDeletion_corres,peer1,peer1,peer1,2026-12-20 03:10:22
+codex,c0036,handleEvent_corres,main,main,,
+codex,c0037,decodeInvocation_corres,main,main,,
+codex,c0038,slotCapLongRunningDelete_corres,peer2,peer2,,
+codex,c0039,preemptionPoint_corres,peer1,peer1,peer1,2026-12-20 03:29:37
+codex,c0040,decodeUntypedInvocation_corres,main,main,,
+codex,c0041,updateCap_isUntypedCap_corres,main,main,,
+codex,c0042,getBoundNotification_corres,peer1,peer1,peer1,2026-12-20 03:08:26
+codex,c0043,setupReplyMaster_corres,peer1,peer1,,
+codex,c0044,lookupCap_corres,peer2,peer2,peer2,2026-12-20 04:23:38
+codex,c0045,decodeTCBInvocation_corres,main,main,,
+codex,c0046,performInvocation_corres,main,main,,
+codex,c0047,cteInsert_corres,peer2,peer2,,
+codex,c0048,setDomain_corres,peer2,peer1,,
+codex,c0049,arch_decodeIRQControlInvocation_corres,main,main,main,2026-12-20 04:29:21
+codex,c0050,scheduleSwitchThreadFastfail_corres,main,main,main,2026-12-20 02:53:07
+codex,c0051,transferCaps_corres,peer2,peer2,,
+codex,c0052,asUser_corres,peer2,peer2,peer2,2026-12-20 03:16:30
+codex,c0053,guarded_switch_to_chooseThread_fragment_corres,main,main,main,2026-12-20 04:23:15
+codex,c0054,switchToIdleThread_corres,peer1,peer1,peer1,2026-12-20 04:05:29
+codex,c0055,performPageTableInvocation_corres,peer1,peer1,,
+codex,c0056,curDomain_corres,peer1,peer1,peer1,2026-12-20 02:52:33
+codex,c0057,loadCapTransfer_corres,peer1,peer1,peer1,2026-12-20 03:15:46
+codex,c0058,arch_finaliseCap_corres,main,main,,
+codex,c0059,invokeTCB_CopyRegisters_corres,peer1,peer1,,
+codex,c0060,setMRs_corres,peer2,peer2,peer2,2026-12-20 03:55:34
+codex,c0061,cteDelete_corres,peer2,peer2,,
+codex,c0062,get_tcb_cap_corres,main,main,main,2026-12-20 03:28:28
+codex,c0063,getObject_PTE_corres,peer1,peer1,peer1,2026-12-20 03:09:47
+codex,c0064,check_active_irq_corres,main,main,main,2026-12-20 02:57:32
+codex,c0065,asUser_corres',peer2,peer2,peer2,2026-12-20 03:13:43
+codex,c0066,asUser_postModifyRegisters_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0067,storePTE_corres',peer1,peer1,peer1,2026-12-20 03:37:20
+codex,c0068,handleInvocation_corres,peer2,peer2,,
+codex,c0069,deleteASIDPool_corres,main,main,,
+codex,c0070,getEndpoint_corres,peer1,peer1,peer1,2026-12-20 02:58:56
+codex,c0071,deriveCap_corres,peer2,peer2,peer2,2026-12-20 04:19:03
+codex,c0072,handleHypervisorFault_corres,peer2,peer2,peer2,2026-12-20 02:53:59
+codex,c0073,ensureEmptySlot_corres,peer2,peer2,peer2,2026-12-20 03:27:55
+codex,c0074,getQueue_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0075,receiveSignal_corres,peer2,peer2,peer2,2026-12-20 03:38:45
+codex,c0076,decodeSetSpace_corres,main,main,,
+codex,c0077,invalidate_asid_ext_corres,main,main,main,2026-12-20 03:18:14
+codex,c0078,getMRs_corres,peer2,peer2,peer2,2026-12-20 03:50:23
+codex,c0079,performPageInvocation_corres,peer2,peer2,,
+codex,c0080,kernel_corres',main,main,,
+codex,c0081,unbindMaybeNotification_corres,peer2,peer2,peer2,2026-12-20 03:31:34
+codex,c0082,getThreadState_corres,peer1,peer1,peer1,2026-12-20 03:08:26
+codex,c0083,performASIDControlInvocation_corres,peer2,peer2,,
+codex,c0084,setVMRoot_corres,main,main,main,2026-12-20 03:58:27
+codex,c0085,cteInsert_simple_corres,peer2,peer2,,
+codex,c0086,lookupSlotForCNodeOp_corres,main,main,main,2026-12-20 04:20:32
+codex,c0087,cancelAllSignals_corres,peer1,peer1,peer1,2026-12-20 04:41:55
+codex,c0088,lookupPTSlot_corres,main,main,main,2026-12-20 03:29:02
+codex,c0089,addToBitmap_noop_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0090,decodeIRQHandlerInvocation_corres,main,main,main,2026-12-20 02:55:50
+codex,c0091,getIRQSlot_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+codex,c0092,doNormalTransfer_corres,peer2,peer2,,
+codex,c0093,setBoundNotification_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0094,sendSignal_corres,peer2,peer2,,
+codex,c0095,setObject_update_TCB_corres,main,main,main,2026-12-20 03:06:34
+codex,c0096,setCurThread_corres,peer1,peer1,peer1,2026-12-20 03:21:48
+codex,c0097,setObject_PD_corres,main,main,main,2026-12-20 03:32:15
+codex,c0098,setNotification_corres,peer1,peer1,peer1,2026-12-20 03:14:47
+codex,c0099,switchToThread_corres,main,peer1,peer1,2026-12-20 04:15:41
+codex,c0100,emptySlot_corres,peer2,peer2,,
+codex,c0101,invalidateHWASIDEntry_corres,peer1,peer1,peer1,2026-12-20 03:15:46
+codex,c0102,arch_performIRQControl_corres,peer2,peer2,,
+codex,c0103,setSchedulerAction_corres,peer1,peer1,peer1,2026-12-20 03:10:22
+codex,c0104,is_irq_active_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0105,isHighestPrio_corres,peer1,peer1,peer1,2026-12-20 03:39:12
+codex,c0106,asUser_setNextPC_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0107,fast_finaliseCap_corres,main,main,,
+codex,c0108,postCapDeletion_corres,peer1,peer1,peer1,2026-12-20 03:15:46
+codex,c0109,storeHWASID_corres,main,main,main,2026-12-20 03:18:14
+codex,c0110,possibleSwitchTo_corres,main,peer1,peer1,2026-12-20 04:27:48
+codex,c0111,decodeBindNotification_corres,main,main,main,2026-12-20 03:35:03
+codex,c0112,find_pd_for_asid_corres,main,main,main,2026-12-20 03:14:56
+codex,c0113,transferCapsToSlots_corres,peer2,peer2,,
+codex,c0114,ethread_get_when_corres,peer2,peer2,peer2,2026-12-20 02:58:33
+codex,c0115,setCurrentPD_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0116,loadWordUser_corres,peer2,peer2,peer2,2026-12-20 02:56:26
+codex,c0117,handleFault_corres,peer2,peer2,,
+codex,c0118,isRunnable_corres,peer1,peer1,peer1,2026-12-20 03:08:26
+codex,c0119,activateIdleThread_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+codex,c0120,transferCaps_corres,peer1,peer1,,
+codex,c0121,inv_untyped_corres',main,main,,
+codex,c0122,setMCPriority_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0123,getMessageInfo_corres,peer2,peer2,peer2,2026-12-20 03:19:22
+codex,c0124,decodeUnbindNotification_corres,peer2,peer2,peer2,2026-12-20 03:14:05
+codex,c0125,whenE_throwError_corres',peer2,peer2,peer2,2026-12-20 02:53:51
+codex,c0126,handleSend_corres,peer2,peer2,,
+codex,c0127,arch_switchToIdleThread_corres,main,main,main,2026-12-20 04:01:38
+codex,c0128,kernel_corres,main,main,,
+codex,c0129,handleDoubleFault_corres,peer2,peer2,peer2,2026-12-20 03:31:33
+codex,c0130,chooseThread_corres,peer1,peer1,peer1,2026-12-20 04:15:41
+codex,c0131,decodeIRQControlInvocation_corres,main,main,main,2026-12-20 04:29:21
+codex,c0132,rab_corres',main,main,main,2026-12-20 04:14:54
+codex,c0133,setThreadState_corres,peer1,peer1,peer1,2026-12-20 03:25:54
+codex,c0134,set_eobject_corres',main,main,main,2026-12-20 03:08:34
+codex,c0135,cancelBadgedSends_corres,peer1,peer1,peer1,2026-12-20 04:46:55
+codex,c0136,updateCap_corres,main,main,,
+codex,c0137,checkMappingPPtr_corres,main,main,main,2026-12-20 03:30:11
+codex,c0138,restart_corres,peer1,peer1,,
+codex,c0139,capSwapForDelete_corres,peer2,peer2,,
+codex,c0140,blocked_cancelIPC_corres,main,main,,
+codex,c0141,gets_the_noop_corres,peer1,peer1,peer1,2026-12-20 02:55:04
+codex,c0142,decodeCNodeInvocation_corres,main,main,,
+codex,c0143,makeFaultMessage_corres,peer2,peer2,peer2,2026-12-20 03:27:45
+codex,c0144,drop_spec_corres,peer1,peer1,peer1,2026-12-20 02:55:04
+codex,c0145,asUser_mapM_getRegister_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0146,getObject_PDE_corres,peer1,peer1,peer1,2026-12-20 03:09:47
+codex,c0147,copyMRs_corres,peer2,peer2,peer2,2026-12-20 04:01:45
+codex,c0148,doNBRecvFailedTransfer_corres,peer2,peer2,peer2,2026-12-20 03:16:53
+codex,c0149,handleReply_handleRecv_corres,peer2,peer2,,
+codex,c0150,clearUntypedFreeIndex_noop_corres,peer1,peer1,peer1,2026-12-20 03:36:58
+codex,c0151,flushSpace_corres,main,main,main,2026-12-20 03:24:28
+codex,c0152,threadGet_corres,peer2,peer2,peer2,2026-12-20 03:09:01
+codex,c0153,ethreadget_corres,peer2,peer2,peer2,2026-12-20 02:58:31
+codex,c0154,decodeWriteRegisters_corres,main,main,main,2026-12-20 02:54:26
+codex,c0155,getSlotCap_tcb_corres,peer1,peer1,peer1,2026-12-20 03:21:48
+codex,c0156,updateFreeIndex_corres,main,main,,
+codex,c0157,device_mem_corres,peer1,peer1,peer1,2026-12-20 03:34:25
+codex,c0158,arch_deriveCap_corres,peer1,peer1,peer1,2026-12-20 03:21:48
+codex,c0159,invokeTCB_ReadRegisters_corres,peer1,peer1,,
+codex,c0160,performPageDirectoryInvocation_corres,main,main,main,2026-12-20 04:05:25
+codex,c0161,getSchedulerAction_corres,peer1,peer1,peer1,2026-12-20 02:52:59
+codex,c0162,create_reply_master_corres,main,main,,
+codex,c0163,doIPCTransfer_corres,peer2,peer2,,
+codex,c0164,ensureNoChildren_corres,peer2,peer2,peer2,2026-12-20 04:15:51
+codex,c0165,setUntypedCapAsFull_corres,main,main,,
+codex,c0166,setPriority_corres,peer1,peer1,peer1,2026-12-20 04:32:17
+codex,c0167,doReplyTransfer_corres,main,main,,
+codex,c0168,handleInterrupt_corres,peer1,peer1,,
+codex,c0169,getObject_ASIDPool_corres,peer1,peer1,peer1,2026-12-20 02:58:58
+codex,c0170,handleFaultReply_corres,peer2,peer2,peer2,2026-12-20 03:27:11
+codex,c0171,checkActiveIRQ_just_running_corres,main,main,main,2026-12-20 02:58:05
+codex,c0172,pteCheckIfMapped_corres,peer2,peer2,peer2,2026-12-20 03:10:23
+codex,c0173,checkActiveIRQ_just_idle_corres,main,main,main,2026-12-20 02:58:06
+codex,c0174,pdeCheckIfMapped_corres,peer2,peer2,peer2,2026-12-20 03:10:59
+codex,c0175,asUser_getRegister_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0176,copyGlobalMappings_corres,peer2,peer2,peer2,2026-12-20 04:08:14
+codex,c0177,sendIPC_corres,peer2,peer2,,
+codex,c0178,setVMRootForFlush_corres,main,main,main,2026-12-20 03:52:51
+codex,c0179,decodeCopyRegisters_corres,main,main,main,2026-12-20 02:55:22
+codex,c0180,schedule_corres,peer1,peer1,,
+codex,c0181,getHWASID_corres,main,main,main,2026-12-20 03:44:46
+codex,c0182,invalidateASID_corres,main,main,main,2026-12-20 03:18:14
+codex,c0183,handleCall_corres,peer2,peer2,,
+codex,c0184,lookup_cap_corres,peer2,peer2,peer2,2026-12-20 04:25:26
+codex,c0185,pageTableMapped_corres,main,main,main,2026-12-20 03:33:17
+codex,c0186,find_pd_for_asid_corres',peer2,peer2,peer2,2026-12-20 03:20:05
+codex,c0187,deleteCallerCap_corres,peer1,peer1,,
+codex,c0188,getCurThread_corres,peer1,peer1,peer1,2026-12-20 02:52:15
+codex,c0189,setIRQTrigger_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0190,handleVMFault_corres,peer2,peer2,peer2,2026-12-20 03:21:11
+codex,c0191,getNotification_corres,peer1,peer1,peer1,2026-12-20 02:58:56
+codex,c0192,getObject_PTE_corres',peer1,peer1,peer1,2026-12-20 03:09:47
+codex,c0193,invokeCNode_corres,peer2,peer2,,
+codex,c0194,storePDE_corres,peer2,peer2,peer2,2026-12-20 03:36:21
+codex,c0195,handleReply_corres,peer1,peer1,,
+codex,c0196,unbindNotification_corres,peer1,peer1,peer1,2026-12-20 03:33:11
+codex,c0197,arch_decodeInvocation_corres,main,main,,
+codex,c0198,setCTE_UntypedCap_corres,main,main,,
+codex,c0199,getDomainTime_corres,peer1,peer1,peer1,2026-12-20 02:52:41
+codex,c0200,getObject_PDE_corres',peer1,peer1,peer1,2026-12-20 03:09:47
+codex,c0201,findPDForASIDAssert_known_corres,main,main,main,2026-12-20 03:18:14
+codex,c0202,scheduleChooseNewThread_corres,peer2,peer2,peer2,2026-12-20 04:48:25
+codex,c0203,curDomain_corres',peer2,peer2,peer2,2026-12-20 02:53:24
+codex,c0204,use_spec_corres',peer1,peer1,peer1,2026-12-20 02:55:04
+codex,c0205,performIRQControl_corres,peer2,peer2,,
+codex,c0206,setEndpoint_corres,peer1,peer1,peer1,2026-12-20 03:14:47
+codex,c0207,decodeARMPageFlush_corres,main,main,main,2026-12-20 03:23:23
+codex,c0208,guarded_switch_to_corres,main,peer1,peer1,2026-12-20 04:15:41
+codex,c0209,setMessageInfo_corres,peer2,peer2,peer2,2026-12-20 03:20:23
+codex,c0210,flushPage_corres,main,main,main,2026-12-20 04:05:25
+codex,c0211,arch_switchToThread_corres,main,main,main,2026-12-20 04:10:23
+codex,c0212,checkPrio_corres,peer1,peer1,peer1,2026-12-20 03:08:26
+codex,c0213,loadHWASID_corres,main,main,main,2026-12-20 03:18:14
+codex,c0214,checkCapAt_corres,main,main,main,2026-12-20 03:44:38
+codex,c0215,resolveVAddr_corres,main,main,main,2026-12-20 03:49:03
+codex,c0216,handleYield_corres,peer1,peer1,peer1,2026-12-20 04:07:02
+codex,c0217,get_master_pte_corres',peer2,peer2,peer2,2026-12-20 03:07:37
+codex,c0218,cteMove_corres,peer2,peer2,,
+codex,c0219,setObject_ASIDPool_corres',peer2,peer2,peer2,2026-12-20 03:17:15
+codex,c0220,findFreeHWASID_corres,main,main,main,2026-12-20 03:40:33
+codex,c0221,asUser_setRegister_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0222,storeWordUser_corres,peer2,peer2,peer2,2026-12-20 02:56:55
+codex,c0223,timerTick_corres,peer1,peer1,peer1,2026-12-20 04:26:21
+codex,c0224,addToBitmap_if_null_noop_corres,peer1,peer1,peer1,2026-12-20 03:12:36
+codex,c0225,invokeTCB_WriteRegisters_corres,peer1,peer1,,
+codex,c0226,findPDForASIDAssert_corres,main,main,main,2026-12-20 03:18:14
+codex,c0227,decDomainTime_corres,peer1,peer1,peer1,2026-12-20 03:10:22
+codex,c0228,retype_region2_extra_ext_mapM_x_corres,main,main,main,2026-12-20 03:11:30
+codex,c0229,lookupIPCBuffer_corres,peer1,peer1,peer1,2026-12-20 03:43:40
+codex,c0230,decodeDomainInvocation_corres,main,main,main,2026-12-20 02:56:06
+codex,c0231,arch_performInvocation_corres,main,main,,
+codex,c0232,getIdleThread_corres,peer1,peer1,peer1,2026-12-20 02:52:06
+codex,c0233,armv_contextSwitch_corres,main,main,main,2026-12-20 03:47:43
+codex,c0234,createMappingEntries_corres,main,main,main,2026-12-20 04:32:57
+codex,c0235,decodeSetTLSBase_corres,peer2,peer2,peer2,2026-12-20 02:53:33
+codex,c0236,zipWithM_x_corres,peer2,peer2,peer2,2026-12-20 02:54:16
+codex,c0237,createObjects_corres',peer1,peer1,peer1,2026-12-20 04:32:15
+codex,c0238,performASIDPoolInvocation_corres,peer2,peer2,,
+codex,c0239,scheduleChooseNewThread_fragment_corres,main,peer2,,
+codex,c0240,activateThread_corres,peer1,peer1,peer1,2026-12-20 03:33:11
+codex,c0241,storePDE_corres',peer2,peer2,peer2,2026-12-20 03:38:23
+codex,c0242,decodeSetSchedParams_corres,main,main,main,2026-12-20 03:12:43
+codex,c0243,setObject_PT_corres,peer2,peer2,peer2,2026-12-20 03:35:43
+codex,c0244,invokeTCB_corres,peer1,peer1,,
+codex,c0245,set_eobject_corres,main,main,main,2026-12-20 03:07:10
+codex,c0246,do_user_op_corres,peer2,peer2,,
+codex,c0247,isFinalCapability_corres,peer2,peer2,,
+codex,c0248,checkVPAlignment_corres,peer1,peer1,peer1,2026-12-20 03:10:22
+codex,c0249,deleteASID_corres,peer2,peer2,,
+codex,c0250,makeArchFaultMessage_corres,peer1,peer1,peer1,2026-12-20 03:19:16
+codex,c0251,invalidateASIDEntry_corres,main,main,main,2026-12-20 03:26:05
+codex,c0252,handle_fault_reply_registers_corres,main,main,main,2026-12-20 03:21:29
+codex,c0253,deleteObjects_corres,main,main,,
+codex,c0254,decodeReadRegisters_corres,peer2,peer2,peer2,2026-12-20 02:55:40
+codex,c0255,checkIRQ_corres,peer1,peer1,peer1,2026-12-20 03:10:22
+codex,c0256,storePTE_corres,peer1,peer1,peer1,2026-12-20 03:34:10
+codex,c0257,setObject_update_TCB_corres',main,main,main,2026-12-20 03:04:35
+codex,c0258,deletedIRQHandler_corres,peer1,peer1,peer1,2026-12-20 03:15:46
+codex,c0259,getReceiveSlots_corres,peer2,peer2,peer2,2026-12-20 04:31:51
+codex,c0260,get_master_pde_corres',peer2,peer2,peer2,2026-12-20 03:07:37
+codex,c0261,sendFaultIPC_corres,peer2,peer2,,
+codex,c0262,decodeSetPriority_corres,main,main,main,2026-12-20 03:11:35
+codex,c0263,decodeSetIPCBuffer_corres,main,main,,
+codex,c0264,lookupSlotForThread_corres,main,main,main,2026-12-20 04:17:16
+codex,c0265,resetUntypedCap_corres,main,main,,
+codex,c0266,lookupIPCBuffer_corres',peer2,peer2,peer2,2026-12-20 03:42:15
+codex,c0267,user_mem_corres,peer1,peer1,peer1,2026-12-20 03:37:20
+codex,c0268,cap_delete_one_corres,peer2,peer2,,
+codex,c0269,getIRQState_corres,peer1,peer1,peer1,2026-12-20 02:55:04
+codex,c0270,setObject_other_corres,main,main,main,2026-12-20 03:01:41
+codex,c0271,decodeTCBConfigure_corres,main,main,,
+codex,c0272,rescheduleRequired_corres,peer2,peer2,peer2,2026-12-20 03:57:08
+codex,c0273,load_word_corres,peer2,peer2,peer2,2026-12-20 02:54:54
+codex,c0274,receiveIPC_corres,peer2,peer2,,
+codex,c0275,bindNotification_corres,peer1,peer1,peer1,2026-12-20 03:29:22
+codex,c0276,get_cap_corres',peer2,peer2,peer2,2026-12-20 03:24:44
+codex,c0277,arch_invokeIRQHandler_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+codex,c0278,getSlotCap_corres,peer1,peer1,peer1,2026-12-20 03:29:22
+codex,c0279,get_master_pde_corres,peer2,peer2,peer2,2026-12-20 03:09:37
+codex,c0280,unmapPage_corres,main,main,,
+codex,c0281,get_master_pte_corres,peer2,peer2,peer2,2026-12-20 03:09:10
+codex,c0282,flushTable_corres,main,main,main,2026-12-20 04:05:25
+codex,c0283,handleRecv_isBlocking_corres',peer2,peer2,,
+codex,c0284,doReplyTransfer_corres',main,main,,
+codex,c0285,handleRecv_isBlocking_corres,peer2,peer2,,
+codex,c0286,decodeSetMCPriority_corres,main,main,main,2026-12-20 03:12:07
+codex,c0287,nextDomain_corres,peer1,peer1,peer1,2026-12-20 03:13:30
+warm,c0001,checkValidIPCBuffer_corres,lattice,lattice,lattice,2026-12-25 12:52:38
+warm,c0002,unmapPageTable_corres,main,main,main,2026-12-25 14:43:54
+warm,c0003,ep_cancel_corres,monad,monad,monad,2026-12-25 15:29:52
+warm,c0004,invalidateTLBByASID_corres,main,main,main,2026-12-25 13:25:33
+warm,c0005,ensureSafeMapping_corres,relations,relations,relations,2026-12-25 13:40:34
+warm,c0006,lookupExtraCaps_corres,monad,monad,monad,2026-12-25 14:00:18
+warm,c0007,tcbSchedEnqueue_corres,lattice,lattice,lattice,2026-12-25 13:36:59
+warm,c0008,lookupCapAndSlot_corres,calculus,calculus,calculus,2026-12-25 13:43:07
+warm,c0009,doFaultTransfer_corres,monad,monad,monad,2026-12-25 14:12:35
+warm,c0010,getObject_TCB_corres,monad,monad,monad,2026-12-25 12:57:27
+warm,c0011,completeSignal_corres,relations,relations,relations,2026-12-25 15:03:45
+warm,c0012,setIRQState_corres,calculus,calculus,calculus,2026-12-25 12:56:11
+warm,c0013,replyFromKernel_corres,lattice,lattice,lattice,2026-12-25 14:35:02
+warm,c0014,invokeIRQHandler_corres,calculus,calculus,calculus,2026-12-25 16:24:34
+warm,c0015,gcd_corres,calculus,calculus,calculus,2026-12-25 12:51:36
+warm,c0016,checkCapAt_weak_corres,relations,relations,relations,2026-12-25 13:38:27
+warm,c0017,check_active_irq_corres',calculus,calculus,calculus,2026-12-25 12:55:09
+warm,c0018,tcbSchedDequeue_corres,lattice,lattice,lattice,2026-12-25 13:41:59
+warm,c0019,tcbSchedAppend_corres,lattice,lattice,lattice,2026-12-25 13:36:59
+warm,c0020,loadWordUser_corres',relations,relations,relations,2026-12-25 13:23:29
+warm,c0021,checkCapAt_cteInsert_corres,relations,relations,relations,2026-12-25 15:15:00
+warm,c0022,cancelSignal_corres,monad,monad,monad,2026-12-25 13:46:56
+warm,c0023,isFinalCapability_corres',relations,relations,relations,2026-12-25 14:05:35
+warm,c0024,insertNewCap_corres,main,lookup,lookup,2026-12-25 14:48:16
+warm,c0025,getObject_ASIDPool_corres',monad,monad,monad,2026-12-25 12:58:45
+warm,c0026,entry_corres,main,main,main,2026-12-26 01:35:54
+warm,c0027,setObject_ASIDPool_corres,monad,monad,monad,2026-12-25 13:23:48
+warm,c0028,asUser_getRestartPC_corres,lattice,lattice,lattice,2026-12-25 13:26:58
+warm,c0029,clear_page_table_corres,lattice,lattice,lattice,2026-12-25 13:56:14
+warm,c0030,syscall_corres,main,main,main,2026-12-25 15:27:14
+warm,c0031,thread_get_isRunnable_corres,monad,monad,monad,2026-12-25 13:08:27
+warm,c0032,cteSwap_corres,relations,relations,relations,2026-12-25 15:49:54
+warm,c0033,setupCallerCap_corres,relations,relations,relations,2026-12-25 16:14:11
+warm,c0034,finaliseCap_corres,main,main,main,2026-12-25 16:24:04
+warm,c0035,arch_postCapDeletion_corres,calculus,calculus,calculus,2026-12-25 12:51:36
+warm,c0036,handleEvent_corres,lattice,main,main,2026-12-26 01:35:54
+warm,c0037,decodeInvocation_corres,calculus,calculus,calculus,2026-12-25 14:47:35
+warm,c0038,slotCapLongRunningDelete_corres,lattice,lattice,lattice,2026-12-25 14:07:21
+warm,c0039,preemptionPoint_corres,calculus,calculus,calculus,2026-12-25 13:22:56
+warm,c0040,decodeUntypedInvocation_corres,main,lookup,lookup,2026-12-25 14:34:05
+warm,c0041,updateCap_isUntypedCap_corres,main,main,main,2026-12-25 14:35:15
+warm,c0042,getBoundNotification_corres,calculus,calculus,calculus,2026-12-25 12:59:46
+warm,c0043,setupReplyMaster_corres,monad,monad,monad,2026-12-25 14:38:31
+warm,c0044,lookupCap_corres,calculus,calculus,calculus,2026-12-25 13:43:07
+warm,c0045,decodeTCBInvocation_corres,main,lookup,lookup,2026-12-25 14:09:09
+warm,c0046,performInvocation_corres,main,main,main,2026-12-26 01:30:04
+warm,c0047,cteInsert_corres,relations,relations,relations,2026-12-25 14:52:04
+warm,c0048,setDomain_corres,relations,main,main,2026-12-25 16:07:00
+warm,c0049,arch_decodeIRQControlInvocation_corres,main,main,main,2026-12-25 13:48:55
+warm,c0050,scheduleSwitchThreadFastfail_corres,relations,relations,relations,2026-12-25 13:25:52
+warm,c0051,transferCaps_corres,monad,monad,monad,2026-12-25 16:12:05
+warm,c0052,asUser_corres,relations,relations,relations,2026-12-25 13:25:15
+warm,c0053,guarded_switch_to_chooseThread_fragment_corres,relations,relations,relations,2026-12-25 14:09:21
+warm,c0054,switchToIdleThread_corres,lattice,lattice,lattice,2026-12-25 13:47:46
+warm,c0055,performPageTableInvocation_corres,lattice,lattice,lattice,2026-12-25 15:50:20
+warm,c0056,curDomain_corres,calculus,calculus,calculus,2026-12-25 12:51:36
+warm,c0057,loadCapTransfer_corres,calculus,calculus,calculus,2026-12-25 13:15:23
+warm,c0058,arch_finaliseCap_corres,main,main,main,2026-12-25 15:52:06
+warm,c0059,invokeTCB_CopyRegisters_corres,lattice,monad,monad,2026-12-26 00:59:34
+warm,c0060,setMRs_corres,relations,relations,relations,2026-12-25 14:11:45
+warm,c0061,cteDelete_corres,lattice,lattice,lattice,2026-12-26 01:11:59
+warm,c0062,get_tcb_cap_corres,relations,relations,relations,2026-12-25 13:25:52
+warm,c0063,getObject_PTE_corres,monad,monad,monad,2026-12-25 13:00:42
+warm,c0064,check_active_irq_corres,main,main,main,2026-12-25 13:35:45
+warm,c0065,asUser_corres',relations,relations,relations,2026-12-25 13:25:15
+warm,c0066,asUser_postModifyRegisters_corres,lattice,lattice,lattice,2026-12-25 13:03:40
+warm,c0067,storePTE_corres',lattice,lattice,lattice,2026-12-25 13:49:15
+warm,c0068,handleInvocation_corres,lattice,main,main,2026-12-26 01:32:29
+warm,c0069,deleteASIDPool_corres,lattice,lattice,lattice,2026-12-25 14:27:37
+warm,c0070,getEndpoint_corres,lattice,lattice,lattice,2026-12-25 12:58:05
+warm,c0071,deriveCap_corres,monad,monad,monad,2026-12-25 13:36:19
+warm,c0072,handleHypervisorFault_corres,relations,relations,relations,2026-12-25 12:51:59
+warm,c0073,ensureEmptySlot_corres,monad,monad,monad,2026-12-25 13:08:48
+warm,c0074,getQueue_corres,lattice,lattice,lattice,2026-12-25 12:52:38
+warm,c0075,receiveSignal_corres,relations,relations,relations,2026-12-25 16:19:08
+warm,c0076,decodeSetSpace_corres,main,lookup,lookup,2026-12-25 14:09:09
+warm,c0077,invalidate_asid_ext_corres,relations,relations,relations,2026-12-25 13:20:38
+warm,c0078,getMRs_corres,relations,relations,relations,2026-12-25 13:46:42
+warm,c0079,performPageInvocation_corres,calculus,calculus,calculus,2026-12-25 15:49:36
+warm,c0080,kernel_corres',main,main,main,2026-12-26 01:35:54
+warm,c0081,unbindMaybeNotification_corres,calculus,calculus,calculus,2026-12-25 13:24:49
+warm,c0082,getThreadState_corres,lattice,lattice,lattice,2026-12-25 12:59:04
+warm,c0083,performASIDControlInvocation_corres,calculus,calculus,calculus,2026-12-25 16:16:41
+warm,c0084,setVMRoot_corres,main,main,main,2026-12-25 13:35:58
+warm,c0085,cteInsert_simple_corres,relations,relations,relations,2026-12-25 14:39:47
+warm,c0086,lookupSlotForCNodeOp_corres,main,lookup,lookup,2026-12-25 13:32:27
+warm,c0087,cancelAllSignals_corres,monad,monad,monad,2026-12-25 15:37:18
+warm,c0088,lookupPTSlot_corres,main,main,main,2026-12-25 14:02:24
+warm,c0089,addToBitmap_noop_corres,calculus,calculus,calculus,2026-12-25 12:55:09
+warm,c0090,decodeIRQHandlerInvocation_corres,calculus,calculus,calculus,2026-12-25 13:07:16
+warm,c0091,getIRQSlot_corres,lattice,lattice,lattice,2026-12-25 12:55:13
+warm,c0092,doNormalTransfer_corres,monad,monad,monad,2026-12-25 16:12:05
+warm,c0093,setBoundNotification_corres,calculus,calculus,calculus,2026-12-25 13:14:44
+warm,c0094,sendSignal_corres,monad,monad,monad,2026-12-25 16:14:25
+warm,c0095,setObject_update_TCB_corres,main,main,main,2026-12-25 13:11:29
+warm,c0096,setCurThread_corres,lattice,lattice,lattice,2026-12-25 13:01:01
+warm,c0097,setObject_PD_corres,monad,monad,monad,2026-12-25 13:34:47
+warm,c0098,setNotification_corres,calculus,calculus,calculus,2026-12-25 13:07:16
+warm,c0099,switchToThread_corres,main,main,main,2026-12-25 13:57:07
+warm,c0100,emptySlot_corres,monad,monad,monad,2026-12-25 14:45:12
+warm,c0101,invalidateHWASIDEntry_corres,calculus,calculus,calculus,2026-12-25 12:56:11
+warm,c0102,arch_performIRQControl_corres,calculus,calculus,calculus,2026-12-25 14:41:00
+warm,c0103,setSchedulerAction_corres,lattice,lattice,lattice,2026-12-25 12:52:38
+warm,c0104,is_irq_active_corres,calculus,calculus,calculus,2026-12-25 12:55:09
+warm,c0105,isHighestPrio_corres,lattice,lattice,lattice,2026-12-25 13:16:00
+warm,c0106,asUser_setNextPC_corres,lattice,lattice,lattice,2026-12-25 13:26:58
+warm,c0107,fast_finaliseCap_corres,main,main,main,2026-12-25 15:43:53
+warm,c0108,postCapDeletion_corres,calculus,calculus,calculus,2026-12-25 12:58:49
+warm,c0109,storeHWASID_corres,relations,relations,relations,2026-12-25 13:20:38
+warm,c0110,possibleSwitchTo_corres,main,main,main,2026-12-25 15:09:30
+warm,c0111,decodeBindNotification_corres,main,lookup,lookup,2026-12-25 13:40:01
+warm,c0112,find_pd_for_asid_corres,relations,relations,relations,2026-12-25 13:04:39
+warm,c0113,transferCapsToSlots_corres,relations,relations,relations,2026-12-25 16:05:48
+warm,c0114,ethread_get_when_corres,relations,relations,relations,2026-12-25 13:00:59
+warm,c0115,setCurrentPD_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0116,loadWordUser_corres,relations,relations,relations,2026-12-25 13:23:29
+warm,c0117,handleFault_corres,relations,relations,relations,2026-12-25 17:05:02
+warm,c0118,isRunnable_corres,monad,monad,monad,2026-12-25 13:08:27
+warm,c0119,activateIdleThread_corres,lattice,lattice,lattice,2026-12-25 12:51:44
+warm,c0120,transferCaps_corres,lattice,calculus,calculus,2026-12-26 01:14:29
+warm,c0121,inv_untyped_corres',calculus,lookup,lookup,2026-12-25 16:51:57
+warm,c0122,setMCPriority_corres,lattice,lattice,lattice,2026-12-25 13:22:06
+warm,c0123,getMessageInfo_corres,monad,monad,monad,2026-12-25 13:37:55
+warm,c0124,decodeUnbindNotification_corres,calculus,calculus,calculus,2026-12-25 12:59:46
+warm,c0125,whenE_throwError_corres',relations,relations,relations,2026-12-25 12:51:59
+warm,c0126,handleSend_corres,lattice,main,main,2026-12-26 01:32:29
+warm,c0127,arch_switchToIdleThread_corres,main,main,main,2026-12-25 13:39:01
+warm,c0128,kernel_corres,main,main,main,2026-12-26 01:35:54
+warm,c0129,handleDoubleFault_corres,monad,monad,monad,2026-12-25 13:41:07
+warm,c0130,chooseThread_corres,lattice,lattice,lattice,2026-12-25 13:58:21
+warm,c0131,decodeIRQControlInvocation_corres,calculus,calculus,calculus,2026-12-25 13:49:25
+warm,c0132,rab_corres',main,lookup,lookup,2026-12-25 13:30:02
+warm,c0133,setThreadState_corres,monad,monad,monad,2026-12-25 13:13:48
+warm,c0134,set_eobject_corres',main,main,main,2026-12-25 13:26:12
+warm,c0135,cancelBadgedSends_corres,monad,monad,monad,2026-12-25 15:38:32
+warm,c0136,updateCap_corres,relations,relations,relations,2026-12-25 15:01:14
+warm,c0137,checkMappingPPtr_corres,main,main,main,2026-12-25 14:47:05
+warm,c0138,restart_corres,lattice,lattice,lattice,2026-12-25 16:13:42
+warm,c0139,capSwapForDelete_corres,relations,relations,relations,2026-12-25 15:52:39
+warm,c0140,blocked_cancelIPC_corres,main,main,main,2026-12-25 15:05:22
+warm,c0141,gets_the_noop_corres,lattice,lattice,lattice,2026-12-25 12:51:44
+warm,c0142,decodeCNodeInvocation_corres,main,lookup,lookup,2026-12-25 14:06:58
+warm,c0143,makeFaultMessage_corres,monad,monad,monad,2026-12-25 13:40:23
+warm,c0144,drop_spec_corres,monad,monad,monad,2026-12-25 12:51:13
+warm,c0145,asUser_mapM_getRegister_corres,lattice,lattice,lattice,2026-12-25 13:26:58
+warm,c0146,getObject_PDE_corres,monad,monad,monad,2026-12-25 13:00:42
+warm,c0147,copyMRs_corres,relations,relations,relations,2026-12-25 15:25:00
+warm,c0148,doNBRecvFailedTransfer_corres,monad,monad,monad,2026-12-25 13:37:55
+warm,c0149,handleReply_handleRecv_corres,relations,relations,relations,2026-12-26 01:15:45
+warm,c0150,clearUntypedFreeIndex_noop_corres,calculus,calculus,calculus,2026-12-25 13:46:28
+warm,c0151,flushSpace_corres,main,main,main,2026-12-25 13:38:49
+warm,c0152,threadGet_corres,lattice,lattice,lattice,2026-12-25 12:59:04
+warm,c0153,ethreadget_corres,relations,relations,relations,2026-12-25 13:00:59
+warm,c0154,decodeWriteRegisters_corres,calculus,calculus,calculus,2026-12-25 13:03:20
+warm,c0155,getSlotCap_tcb_corres,relations,relations,relations,2026-12-25 13:25:52
+warm,c0156,updateFreeIndex_corres,main,main,main,2026-12-25 14:35:15
+warm,c0157,device_mem_corres,calculus,calculus,calculus,2026-12-25 13:34:01
+warm,c0158,arch_deriveCap_corres,monad,monad,monad,2026-12-25 13:08:48
+warm,c0159,invokeTCB_ReadRegisters_corres,lattice,lattice,lattice,2026-12-25 16:18:24
+warm,c0160,performPageDirectoryInvocation_corres,lattice,lattice,lattice,2026-12-25 14:10:41
+warm,c0161,getSchedulerAction_corres,calculus,calculus,calculus,2026-12-25 12:51:36
+warm,c0162,create_reply_master_corres,main,main,main,2026-12-25 14:36:56
+warm,c0163,doIPCTransfer_corres,monad,monad,monad,2026-12-25 16:12:05
+warm,c0164,ensureNoChildren_corres,relations,relations,relations,2026-12-25 13:30:31
+warm,c0165,setUntypedCapAsFull_corres,main,lookup,lookup,2026-12-25 14:50:15
+warm,c0166,setPriority_corres,monad,monad,monad,2026-12-25 16:17:41
+warm,c0167,doReplyTransfer_corres,relations,relations,relations,2026-12-25 16:43:39
+warm,c0168,handleInterrupt_corres,lattice,lattice,lattice,2026-12-25 16:17:26
+warm,c0169,getObject_ASIDPool_corres,monad,monad,monad,2026-12-25 12:58:45
+warm,c0170,handleFaultReply_corres,monad,monad,monad,2026-12-25 13:42:17
+warm,c0171,checkActiveIRQ_just_running_corres,lattice,lattice,lattice,2026-12-25 12:55:11
+warm,c0172,pteCheckIfMapped_corres,relations,relations,relations,2026-12-25 13:31:24
+warm,c0173,checkActiveIRQ_just_idle_corres,lattice,lattice,lattice,2026-12-25 12:55:11
+warm,c0174,pdeCheckIfMapped_corres,relations,relations,relations,2026-12-25 13:31:24
+warm,c0175,asUser_getRegister_corres,lattice,lattice,lattice,2026-12-25 13:26:58
+warm,c0176,copyGlobalMappings_corres,relations,main,main,2026-12-25 15:52:25
+warm,c0177,sendIPC_corres,relations,monad,monad,2026-12-25 17:03:09
+warm,c0178,setVMRootForFlush_corres,main,main,main,2026-12-25 13:30:09
+warm,c0179,decodeCopyRegisters_corres,calculus,calculus,calculus,2026-12-25 13:06:19
+warm,c0180,schedule_corres,calculus,calculus,calculus,2026-12-25 15:36:29
+warm,c0181,getHWASID_corres,main,main,main,2026-12-25 13:30:09
+warm,c0182,invalidateASID_corres,relations,relations,relations,2026-12-25 13:20:38
+warm,c0183,handleCall_corres,lattice,main,main,2026-12-26 01:32:29
+warm,c0184,lookup_cap_corres,calculus,calculus,calculus,2026-12-25 13:43:07
+warm,c0185,pageTableMapped_corres,relations,relations,relations,2026-12-25 16:03:17
+warm,c0186,find_pd_for_asid_corres',relations,relations,relations,2026-12-25 13:04:39
+warm,c0187,deleteCallerCap_corres,monad,monad,monad,2026-12-25 15:55:42
+warm,c0188,getCurThread_corres,monad,monad,monad,2026-12-25 12:51:13
+warm,c0189,setIRQTrigger_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0190,handleVMFault_corres,monad,monad,monad,2026-12-25 13:40:23
+warm,c0191,getNotification_corres,calculus,calculus,calculus,2026-12-25 12:58:49
+warm,c0192,getObject_PTE_corres',monad,monad,monad,2026-12-25 13:00:42
+warm,c0193,invokeCNode_corres,calculus,calculus,calculus,2026-12-26 01:14:29
+warm,c0194,storePDE_corres,monad,monad,monad,2026-12-25 13:34:47
+warm,c0195,handleReply_corres,lattice,lattice,lattice,2026-12-25 16:44:17
+warm,c0196,unbindNotification_corres,calculus,calculus,calculus,2026-12-25 13:24:49
+warm,c0197,arch_decodeInvocation_corres,calculus,calculus,calculus,2026-12-25 14:44:47
+warm,c0198,setCTE_UntypedCap_corres,main,main,main,2026-12-25 14:31:35
+warm,c0199,getDomainTime_corres,calculus,calculus,calculus,2026-12-25 12:51:36
+warm,c0200,getObject_PDE_corres',monad,monad,monad,2026-12-25 13:00:42
+warm,c0201,findPDForASIDAssert_known_corres,relations,relations,relations,2026-12-25 13:20:38
+warm,c0202,scheduleChooseNewThread_corres,lattice,lattice,lattice,2026-12-25 14:01:56
+warm,c0203,curDomain_corres',lattice,lattice,lattice,2026-12-25 12:51:44
+warm,c0204,use_spec_corres',monad,monad,monad,2026-12-25 12:51:13
+warm,c0205,performIRQControl_corres,calculus,calculus,calculus,2026-12-25 14:41:00
+warm,c0206,setEndpoint_corres,lattice,lattice,lattice,2026-12-25 13:06:07
+warm,c0207,decodeARMPageFlush_corres,main,calculus,calculus,2026-12-25 14:02:08
+warm,c0208,guarded_switch_to_corres,main,main,main,2026-12-25 13:57:07
+warm,c0209,setMessageInfo_corres,calculus,calculus,calculus,2026-12-25 13:34:01
+warm,c0210,flushPage_corres,main,main,main,2026-12-25 14:10:11
+warm,c0211,arch_switchToThread_corres,main,main,main,2026-12-25 13:41:20
+warm,c0212,checkPrio_corres,lattice,lattice,lattice,2026-12-25 13:01:01
+warm,c0213,loadHWASID_corres,relations,relations,relations,2026-12-25 13:20:38
+warm,c0214,checkCapAt_corres,relations,relations,relations,2026-12-25 13:38:27
+warm,c0215,resolveVAddr_corres,main,main,main,2026-12-25 14:06:19
+warm,c0216,handleYield_corres,lattice,lattice,lattice,2026-12-25 14:07:32
+warm,c0217,get_master_pte_corres',monad,monad,monad,2026-12-25 13:01:44
+warm,c0218,cteMove_corres,relations,relations,relations,2026-12-25 15:52:39
+warm,c0219,setObject_ASIDPool_corres',monad,monad,monad,2026-12-25 13:23:48
+warm,c0220,findFreeHWASID_corres,relations,relations,relations,2026-12-25 13:27:21
+warm,c0221,asUser_setRegister_corres,lattice,lattice,lattice,2026-12-25 13:26:58
+warm,c0222,storeWordUser_corres,relations,relations,relations,2026-12-25 13:30:42
+warm,c0223,timerTick_corres,monad,lattice,lattice,2026-12-25 15:37:58
+warm,c0224,addToBitmap_if_null_noop_corres,lattice,lattice,lattice,2026-12-25 12:58:05
+warm,c0225,invokeTCB_WriteRegisters_corres,lattice,lattice,lattice,2026-12-25 16:25:55
+warm,c0226,findPDForASIDAssert_corres,relations,relations,relations,2026-12-25 13:17:24
+warm,c0227,decDomainTime_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0228,retype_region2_extra_ext_mapM_x_corres,main,lookup,lookup,2026-12-25 15:35:52
+warm,c0229,lookupIPCBuffer_corres,monad,monad,monad,2026-12-25 13:18:37
+warm,c0230,decodeDomainInvocation_corres,calculus,calculus,calculus,2026-12-25 13:06:19
+warm,c0231,arch_performInvocation_corres,calculus,calculus,calculus,2026-12-25 16:16:41
+warm,c0232,getIdleThread_corres,monad,monad,monad,2026-12-25 12:51:13
+warm,c0233,armv_contextSwitch_corres,main,main,main,2026-12-25 13:30:09
+warm,c0234,createMappingEntries_corres,main,calculus,calculus,2026-12-25 14:04:39
+warm,c0235,decodeSetTLSBase_corres,calculus,calculus,calculus,2026-12-25 12:58:49
+warm,c0236,zipWithM_x_corres,relations,relations,relations,2026-12-25 12:51:54
+warm,c0237,createObjects_corres',monad,monad,monad,2026-12-25 14:10:20
+warm,c0238,performASIDPoolInvocation_corres,lattice,lattice,lattice,2026-12-25 15:20:12
+warm,c0239,scheduleChooseNewThread_fragment_corres,relations,relations,relations,2026-12-25 14:02:47
+warm,c0240,activateThread_corres,lattice,lattice,lattice,2026-12-25 14:05:57
+warm,c0241,storePDE_corres',monad,monad,monad,2026-12-25 13:34:47
+warm,c0242,decodeSetSchedParams_corres,main,lookup,lookup,2026-12-25 13:37:12
+warm,c0243,setObject_PT_corres,monad,monad,monad,2026-12-25 13:34:47
+warm,c0244,invokeTCB_corres,calculus,calculus,calculus,2026-12-26 01:14:29
+warm,c0245,set_eobject_corres,main,main,main,2026-12-25 13:21:27
+warm,c0246,do_user_op_corres,lattice,lattice,lattice,2026-12-25 14:45:27
+warm,c0247,isFinalCapability_corres,relations,relations,relations,2026-12-25 14:05:35
+warm,c0248,checkVPAlignment_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0249,deleteASID_corres,lattice,lattice,lattice,2026-12-25 14:17:57
+warm,c0250,makeArchFaultMessage_corres,monad,monad,monad,2026-12-25 13:37:55
+warm,c0251,invalidateASIDEntry_corres,main,main,main,2026-12-25 13:25:33
+warm,c0252,handle_fault_reply_registers_corres,main,main,main,2026-12-25 15:02:18
+warm,c0253,deleteObjects_corres,main,lookup,lookup,2026-12-25 15:23:05
+warm,c0254,decodeReadRegisters_corres,calculus,calculus,calculus,2026-12-25 13:03:20
+warm,c0255,checkIRQ_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0256,storePTE_corres,lattice,lattice,lattice,2026-12-25 13:49:15
+warm,c0257,setObject_update_TCB_corres',main,main,main,2026-12-25 13:02:25
+warm,c0258,deletedIRQHandler_corres,calculus,calculus,calculus,2026-12-25 12:56:11
+warm,c0259,getReceiveSlots_corres,relations,relations,relations,2026-12-25 15:26:45
+warm,c0260,get_master_pde_corres',monad,monad,monad,2026-12-25 13:01:44
+warm,c0261,sendFaultIPC_corres,relations,relations,relations,2026-12-25 17:05:02
+warm,c0262,decodeSetPriority_corres,main,lookup,lookup,2026-12-25 13:35:24
+warm,c0263,decodeSetIPCBuffer_corres,main,lookup,lookup,2026-12-25 13:37:34
+warm,c0264,lookupSlotForThread_corres,calculus,calculus,calculus,2026-12-25 13:39:44
+warm,c0265,resetUntypedCap_corres,main,lookup,lookup,2026-12-25 15:34:24
+warm,c0266,lookupIPCBuffer_corres',monad,monad,monad,2026-12-25 13:18:37
+warm,c0267,user_mem_corres,calculus,calculus,calculus,2026-12-25 13:34:01
+warm,c0268,cap_delete_one_corres,monad,monad,monad,2026-12-25 15:53:28
+warm,c0269,getIRQState_corres,calculus,calculus,calculus,2026-12-25 12:53:20
+warm,c0270,setObject_other_corres,main,main,main,2026-12-25 15:28:05
+warm,c0271,decodeTCBConfigure_corres,main,lookup,lookup,2026-12-25 14:09:09
+warm,c0272,rescheduleRequired_corres,lattice,lattice,lattice,2026-12-25 13:41:59
+warm,c0273,load_word_corres,calculus,calculus,calculus,2026-12-25 12:56:11
+warm,c0274,receiveIPC_corres,relations,monad,monad,2026-12-25 23:52:26
+warm,c0275,bindNotification_corres,calculus,calculus,calculus,2026-12-25 13:22:20
+warm,c0276,get_cap_corres',monad,monad,monad,2026-12-25 13:07:39
+warm,c0277,arch_invokeIRQHandler_corres,calculus,calculus,calculus,2026-12-25 12:56:11
+warm,c0278,getSlotCap_corres,monad,monad,monad,2026-12-25 13:07:39
+warm,c0279,get_master_pde_corres,monad,monad,monad,2026-12-25 13:01:44
+warm,c0280,unmapPage_corres,lattice,lattice,lattice,2026-12-25 15:43:52
+warm,c0281,get_master_pte_corres,monad,monad,monad,2026-12-25 13:01:44
+warm,c0282,flushTable_corres,main,main,main,2026-12-25 14:10:11
+warm,c0283,handleRecv_isBlocking_corres',relations,relations,relations,2026-12-26 01:15:45
+warm,c0284,doReplyTransfer_corres',relations,relations,relations,2026-12-25 16:43:39
+warm,c0285,handleRecv_isBlocking_corres,lattice,relations,relations,2026-12-26 01:15:45
+warm,c0286,decodeSetMCPriority_corres,main,lookup,lookup,2026-12-25 13:35:24
+warm,c0287,nextDomain_corres,calculus,calculus,calculus,2026-12-25 12:55:09

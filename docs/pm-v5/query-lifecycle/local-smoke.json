@@ -1,0 +1,192 @@
+{
+  "description": "Offline local retrieval on frozen high_probe fragments with an isolated Isabelle Probe. Successful answers on open proofs carry no verification credit.",
+  "source": "reports/proofmason-refine-reuse-a6-auto-8h-20261226-001/log/cutoff/repo/Goal_c0132.thy",
+  "image": "sha256:8e7ee430544e004b57343636038d5ce155c128e5ee002a22821cbeaa6f66d324",
+  "environment": "Semantic_Base.Semantic_Root with Arch, no generated imports or extra prefixes. Only the listed fragment is replayed. The target ID labels each request.",
+  "scope": "Per request, relative to the initial Arch context. The reported names include aliases. The limit for facts, bindings and goals is 20 each.",
+  "method": "Use work/live_facts.lookup with the specified mode and target. Context is the given inclusive line range plus a trailing newline, or omitted for null. For mode fact, use the guard_mask_shift expression with attributes from line 16. For mode local, use the empty filter.",
+  "probe_ml_sha256": "0a3c21ebca902d1997afdc1aba4ad357c9139016c8a9a97bab86d8f280cfe2d3",
+  "live_facts_sha256": "769f194766d6f549c583bb13e37f8fb19b34cc4c2f7e093acc9451493ae9156f",
+  "source_sha256": "294e2d59cd595eebc533089579e72d85e8ad0b69df992becfa76b3cf593fca85",
+  "runs": [
+    {
+      "target": "c0132",
+      "fragment_lines": [
+        8,
+        15
+      ],
+      "mode": "local",
+      "probe_id": "c24a9bf26da74025b1b9f5b779a49a6e",
+      "request_hash": "d0035590f6cc6baec03d0251d5f575a49b1c5fd001df228e42f862ddc3b22d01",
+      "status": "finished",
+      "probe_status": "partial",
+      "error": null,
+      "scope_hash": "087b8a2bd0633440dc0720e4e119301db457526480ff5fe44fb9bcdf94e4a7ec",
+      "visible_goals": 1,
+      "bindings": [
+        "w",
+        "xs",
+        "ys",
+        "n",
+        "m"
+      ],
+      "fact_names": [
+        "a",
+        "assms",
+        "b",
+        "eq",
+        "k",
+        "le",
+        "this"
+      ],
+      "assumptions": [
+        "a",
+        "assms",
+        "b"
+      ],
+      "publishable": false
+    },
+    {
+      "target": "c0132",
+      "fragment_lines": [
+        8,
+        15
+      ],
+      "mode": "fact",
+      "probe_id": "15b1560651d0465eb795e280b4d91e72",
+      "request_hash": "60903b782b90c9351e6737df0a06a874d30879b825c51cbe26cb1ec15447aa57",
+      "status": "finished",
+      "probe_status": "partial",
+      "error": null,
+      "scope_hash": "087b8a2bd0633440dc0720e4e119301db457526480ff5fe44fb9bcdf94e4a7ec",
+      "visible_goals": null,
+      "bindings": [],
+      "fact_names": [
+        "guard_mask_shift"
+      ],
+      "assumptions": [],
+      "publishable": false
+    },
+    {
+      "target": "c0132",
+      "fragment_lines": null,
+      "mode": "fact",
+      "probe_id": "c6ba9ca972884daa8574d7e37c1f642f",
+      "request_hash": "290ac280bd5cf7f8e5ea7835139d6f647552a3370fd195c09ea1ad2e09f04cf4",
+      "status": "error",
+      "probe_status": "error",
+      "error": "PROBE_ERROR Undefined fact: \"eq\"",
+      "scope_hash": null,
+      "visible_goals": null,
+      "bindings": [],
+      "fact_names": [],
+      "assumptions": [],
+      "publishable": false
+    },
+    {
+      "target": "c0068",
+      "fragment_lines": null,
+      "mode": "fact",
+      "probe_id": "e488260cf0834659809ab5ff6518ed7b",
+      "request_hash": "290ac280bd5cf7f8e5ea7835139d6f647552a3370fd195c09ea1ad2e09f04cf4",
+      "status": "error",
+      "probe_status": "error",
+      "error": "PROBE_ERROR Undefined fact: \"eq\"",
+      "scope_hash": null,
+      "visible_goals": null,
+      "bindings": [],
+      "fact_names": [],
+      "assumptions": [],
+      "publishable": false
+    },
+    {
+      "target": "c0132",
+      "fragment_lines": [
+        35,
+        57
+      ],
+      "mode": "local",
+      "probe_id": "ebec915829db4ba3813eeb5cc24b35b7",
+      "request_hash": "91f413996519300b7d873bab46a7974959903d3a1a34b399f56f02605e52be2e",
+      "status": "finished",
+      "probe_status": "partial",
+      "error": null,
+      "scope_hash": "88b91a412f526b2a29d90d2578d027a440c0e2fe724a5979a3728504cdd7fdbf",
+      "visible_goals": 2,
+      "bindings": [
+        "cref'",
+        "bits",
+        "a",
+        "c'",
+        "c",
+        "ys"
+      ],
+      "fact_names": [
+        "False",
+        "a",
+        "ds",
+        "eq",
+        "ind",
+        "len",
+        "nc",
+        "rel",
+        "this",
+        "<unnamed>"
+      ],
+      "assumptions": [
+        "False",
+        "a",
+        "ind",
+        "<unnamed>"
+      ],
+      "publishable": false
+    },
+    {
+      "target": "c0132",
+      "fragment_lines": [
+        35,
+        67
+      ],
+      "mode": "local",
+      "probe_id": "cfdee30a01074b2b806295db565425a1",
+      "request_hash": "bed463216a47595be787f81cf483e8732b1b2683506fa0b000d9dfee40b42678",
+      "status": "finished",
+      "probe_status": "partial",
+      "error": null,
+      "scope_hash": "f1c5fe85ef78f2ed9eeba2a6222bb6cce1a2c88025de9509035ababdc6ed1012",
+      "visible_goals": 1,
+      "bindings": [
+        "cref'",
+        "bits",
+        "a",
+        "c'",
+        "c",
+        "ys",
+        "p",
+        "n",
+        "g"
+      ],
+      "fact_names": [
+        "True",
+        "a",
+        "c",
+        "c'",
+        "ds",
+        "ind",
+        "len",
+        "list",
+        "rel",
+        "this",
+        "<unnamed>"
+      ],
+      "assumptions": [
+        "True",
+        "a",
+        "c",
+        "ind",
+        "<unnamed>"
+      ],
+      "publishable": false
+    }
+  ]
+}

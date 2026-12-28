@@ -1,0 +1,1059 @@
+{
+  "counts": {
+    "auto_assumption_segments": 0,
+    "auto_prefix_verified": 1024,
+    "body": 14488,
+    "manual_prefix": 36,
+    "occurrences": 14524,
+    "probes": 4270,
+    "with_assumptions": 1637
+  },
+  "groups": {
+    "all": {
+      "active_publications": 630,
+      "alias_only_by_cutoff": 28,
+      "any_finished": 1273,
+      "any_reference": 1366,
+      "attribute_stripped": {
+        "same_body": 8
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 43,
+      "different_headers_by_cutoff": 3,
+      "display": 541,
+      "display_by_match": {
+        "changed": 40,
+        "malformed": 4,
+        "obtains": 33,
+        "same_body": 381,
+        "same_body_with_types": 67,
+        "unsupported": 7,
+        "variable_spelling": 9
+      },
+      "display_match_targets": 44,
+      "display_without_fixes": 375,
+      "displayed_same_body": 381,
+      "draft_same_name": 1,
+      "eventual_display_match": 385,
+      "eventual_match": 472,
+      "excluded_source": 0,
+      "final_citation": 692,
+      "final_source_class": {
+        "later": 261,
+        "no_source": 155,
+        "published": 630,
+        "self": 375
+      },
+      "first_finished": 416,
+      "first_name_display_match": 371,
+      "first_name_match": 446,
+      "first_status": {
+        "error": 1005,
+        "finished": 416
+      },
+      "formula_changed_after_match": 23,
+      "full_proof_same_body": 253,
+      "implicit_context_fixes": 69,
+      "kinds_same_body": {
+        "aux": 372,
+        "main": 85
+      },
+      "legacy_332": 332,
+      "legacy_at_first": 250,
+      "malformed": 27,
+      "match_targets": 47,
+      "matched_final_citation": 399,
+      "matches": {
+        "absent": 791,
+        "changed": 44,
+        "malformed": 5,
+        "obtains": 33,
+        "same_body": 457,
+        "same_body_with_types": 73,
+        "unsupported": 8,
+        "variable_spelling": 10
+      },
+      "multiple_by_cutoff": 2,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 1258,
+      "occurrences": 14524,
+      "prior_aliases": 3,
+      "probes": 330,
+      "referenced": 996,
+      "repeated_name_versions": 133,
+      "roles": {
+        "aux": 526,
+        "main": 104
+      },
+      "same_body": 457,
+      "same_body_without_fixes": 450,
+      "targets": 66,
+      "unique": 630,
+      "unique_spellings": 899,
+      "versions": 1421
+    },
+    "core": {
+      "active_publications": 253,
+      "alias_only_by_cutoff": 25,
+      "any_finished": 654,
+      "any_reference": 710,
+      "attribute_stripped": {
+        "same_body": 3
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 27,
+      "different_headers_by_cutoff": 1,
+      "display": 230,
+      "display_by_match": {
+        "changed": 17,
+        "malformed": 4,
+        "obtains": 11,
+        "same_body": 159,
+        "same_body_with_types": 32,
+        "unsupported": 2,
+        "variable_spelling": 5
+      },
+      "display_match_targets": 9,
+      "display_without_fixes": 154,
+      "displayed_same_body": 159,
+      "draft_same_name": 0,
+      "eventual_display_match": 161,
+      "eventual_match": 185,
+      "excluded_source": 0,
+      "final_citation": 280,
+      "final_source_class": {
+        "later": 100,
+        "no_source": 127,
+        "published": 253,
+        "self": 276
+      },
+      "first_finished": 219,
+      "first_name_display_match": 153,
+      "first_name_match": 171,
+      "first_status": {
+        "error": 537,
+        "finished": 219
+      },
+      "formula_changed_after_match": 7,
+      "full_proof_same_body": 105,
+      "implicit_context_fixes": 54,
+      "kinds_same_body": {
+        "aux": 165,
+        "main": 13
+      },
+      "legacy_332": 104,
+      "legacy_at_first": 71,
+      "malformed": 26,
+      "match_targets": 9,
+      "matched_final_citation": 175,
+      "matches": {
+        "absent": 503,
+        "changed": 19,
+        "malformed": 5,
+        "obtains": 11,
+        "same_body": 178,
+        "same_body_with_types": 32,
+        "unsupported": 3,
+        "variable_spelling": 5
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 629,
+      "occurrences": 8812,
+      "prior_aliases": 0,
+      "probes": 146,
+      "referenced": 511,
+      "repeated_name_versions": 99,
+      "roles": {
+        "aux": 236,
+        "main": 17
+      },
+      "same_body": 178,
+      "same_body_without_fixes": 173,
+      "targets": 9,
+      "unique": 253,
+      "unique_spellings": 509,
+      "versions": 756
+    },
+    "ever_used": {
+      "active_publications": 615,
+      "alias_only_by_cutoff": 28,
+      "any_finished": 1253,
+      "any_reference": 1366,
+      "attribute_stripped": {
+        "same_body": 8
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 42,
+      "different_headers_by_cutoff": 3,
+      "display": 527,
+      "display_by_match": {
+        "changed": 37,
+        "obtains": 32,
+        "same_body": 375,
+        "same_body_with_types": 67,
+        "unsupported": 7,
+        "variable_spelling": 9
+      },
+      "display_match_targets": 43,
+      "display_without_fixes": 369,
+      "displayed_same_body": 375,
+      "draft_same_name": 1,
+      "eventual_display_match": 379,
+      "eventual_match": 466,
+      "excluded_source": 0,
+      "final_citation": 678,
+      "final_source_class": {
+        "later": 248,
+        "no_source": 141,
+        "published": 615,
+        "self": 362
+      },
+      "first_finished": 413,
+      "first_name_display_match": 372,
+      "first_name_match": 448,
+      "first_status": {
+        "error": 953,
+        "finished": 413
+      },
+      "formula_changed_after_match": 21,
+      "full_proof_same_body": 247,
+      "implicit_context_fixes": 68,
+      "kinds_same_body": {
+        "aux": 367,
+        "main": 84
+      },
+      "legacy_332": 332,
+      "legacy_at_first": 250,
+      "malformed": 4,
+      "match_targets": 46,
+      "matched_final_citation": 395,
+      "matches": {
+        "absent": 751,
+        "changed": 41,
+        "obtains": 32,
+        "same_body": 451,
+        "same_body_with_types": 73,
+        "unsupported": 8,
+        "variable_spelling": 10
+      },
+      "multiple_by_cutoff": 2,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 1247,
+      "occurrences": 14215,
+      "prior_aliases": 3,
+      "probes": 325,
+      "referenced": 996,
+      "repeated_name_versions": 95,
+      "roles": {
+        "aux": 512,
+        "main": 103
+      },
+      "same_body": 451,
+      "same_body_without_fixes": 444,
+      "targets": 66,
+      "unique": 615,
+      "unique_spellings": 896,
+      "versions": 1366
+    },
+    "first_error": {
+      "active_publications": 433,
+      "alias_only_by_cutoff": 27,
+      "any_finished": 857,
+      "any_reference": 953,
+      "attribute_stripped": {
+        "same_body": 3
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 30,
+      "different_headers_by_cutoff": 3,
+      "display": 363,
+      "display_by_match": {
+        "changed": 28,
+        "malformed": 4,
+        "obtains": 25,
+        "same_body": 259,
+        "same_body_with_types": 39,
+        "unsupported": 3,
+        "variable_spelling": 5
+      },
+      "display_match_targets": 40,
+      "display_without_fixes": 254,
+      "displayed_same_body": 259,
+      "draft_same_name": 1,
+      "eventual_display_match": 261,
+      "eventual_match": 332,
+      "excluded_source": 0,
+      "final_citation": 484,
+      "final_source_class": {
+        "later": 189,
+        "no_source": 111,
+        "published": 433,
+        "self": 272
+      },
+      "first_finished": 0,
+      "first_name_display_match": 252,
+      "first_name_match": 311,
+      "first_status": {
+        "error": 1005
+      },
+      "formula_changed_after_match": 15,
+      "full_proof_same_body": 171,
+      "implicit_context_fixes": 30,
+      "kinds_same_body": {
+        "aux": 254,
+        "main": 65
+      },
+      "legacy_332": 228,
+      "legacy_at_first": 171,
+      "malformed": 27,
+      "match_targets": 43,
+      "matched_final_citation": 287,
+      "matches": {
+        "absent": 572,
+        "changed": 32,
+        "malformed": 5,
+        "obtains": 25,
+        "same_body": 319,
+        "same_body_with_types": 44,
+        "unsupported": 3,
+        "variable_spelling": 5
+      },
+      "multiple_by_cutoff": 2,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 880,
+      "occurrences": 10979,
+      "prior_aliases": 2,
+      "probes": 231,
+      "referenced": 669,
+      "repeated_name_versions": 97,
+      "roles": {
+        "aux": 354,
+        "main": 79
+      },
+      "same_body": 319,
+      "same_body_without_fixes": 313,
+      "targets": 55,
+      "unique": 433,
+      "unique_spellings": 691,
+      "versions": 1005
+    },
+    "first_finished": {
+      "active_publications": 197,
+      "alias_only_by_cutoff": 1,
+      "any_finished": 416,
+      "any_reference": 413,
+      "attribute_stripped": {
+        "same_body": 5
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 13,
+      "different_headers_by_cutoff": 0,
+      "display": 178,
+      "display_by_match": {
+        "changed": 12,
+        "obtains": 8,
+        "same_body": 122,
+        "same_body_with_types": 28,
+        "unsupported": 4,
+        "variable_spelling": 4
+      },
+      "display_match_targets": 21,
+      "display_without_fixes": 121,
+      "displayed_same_body": 122,
+      "draft_same_name": 0,
+      "eventual_display_match": 124,
+      "eventual_match": 140,
+      "excluded_source": 0,
+      "final_citation": 208,
+      "final_source_class": {
+        "later": 72,
+        "no_source": 44,
+        "published": 197,
+        "self": 103
+      },
+      "first_finished": 416,
+      "first_name_display_match": 122,
+      "first_name_match": 138,
+      "first_status": {
+        "finished": 416
+      },
+      "formula_changed_after_match": 0,
+      "full_proof_same_body": 82,
+      "implicit_context_fixes": 39,
+      "kinds_same_body": {
+        "aux": 118,
+        "main": 20
+      },
+      "legacy_332": 104,
+      "legacy_at_first": 79,
+      "malformed": 0,
+      "match_targets": 22,
+      "matched_final_citation": 112,
+      "matches": {
+        "absent": 219,
+        "changed": 12,
+        "obtains": 8,
+        "same_body": 138,
+        "same_body_with_types": 29,
+        "unsupported": 5,
+        "variable_spelling": 5
+      },
+      "multiple_by_cutoff": 0,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 414,
+      "occurrences": 3545,
+      "prior_aliases": 1,
+      "probes": 99,
+      "referenced": 327,
+      "repeated_name_versions": 2,
+      "roles": {
+        "aux": 172,
+        "main": 25
+      },
+      "same_body": 138,
+      "same_body_without_fixes": 137,
+      "targets": 34,
+      "unique": 197,
+      "unique_spellings": 360,
+      "versions": 416
+    },
+    "first_used": {
+      "active_publications": 449,
+      "alias_only_by_cutoff": 24,
+      "any_finished": 893,
+      "any_reference": 996,
+      "attribute_stripped": {
+        "same_body": 6
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 34,
+      "different_headers_by_cutoff": 2,
+      "display": 387,
+      "display_by_match": {
+        "changed": 29,
+        "obtains": 24,
+        "same_body": 262,
+        "same_body_with_types": 59,
+        "unsupported": 5,
+        "variable_spelling": 8
+      },
+      "display_match_targets": 35,
+      "display_without_fixes": 259,
+      "displayed_same_body": 262,
+      "draft_same_name": 0,
+      "eventual_display_match": 265,
+      "eventual_match": 323,
+      "excluded_source": 0,
+      "final_citation": 480,
+      "final_source_class": {
+        "later": 162,
+        "no_source": 124,
+        "published": 449,
+        "self": 261
+      },
+      "first_finished": 327,
+      "first_name_display_match": 260,
+      "first_name_match": 311,
+      "first_status": {
+        "error": 669,
+        "finished": 327
+      },
+      "formula_changed_after_match": 14,
+      "full_proof_same_body": 182,
+      "implicit_context_fixes": 49,
+      "kinds_same_body": {
+        "aux": 278,
+        "main": 35
+      },
+      "legacy_332": 250,
+      "legacy_at_first": 250,
+      "malformed": 4,
+      "match_targets": 37,
+      "matched_final_citation": 275,
+      "matches": {
+        "absent": 547,
+        "changed": 32,
+        "obtains": 24,
+        "same_body": 313,
+        "same_body_with_types": 65,
+        "unsupported": 6,
+        "variable_spelling": 9
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 907,
+      "occurrences": 6869,
+      "prior_aliases": 1,
+      "probes": 292,
+      "referenced": 996,
+      "repeated_name_versions": 67,
+      "roles": {
+        "aux": 402,
+        "main": 47
+      },
+      "same_body": 313,
+      "same_body_without_fixes": 310,
+      "targets": 59,
+      "unique": 449,
+      "unique_spellings": 681,
+      "versions": 996
+    },
+    "high": {
+      "active_publications": 451,
+      "alias_only_by_cutoff": 25,
+      "any_finished": 979,
+      "any_reference": 1044,
+      "attribute_stripped": {
+        "same_body": 6
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 36,
+      "different_headers_by_cutoff": 1,
+      "display": 401,
+      "display_by_match": {
+        "changed": 26,
+        "malformed": 4,
+        "obtains": 23,
+        "same_body": 282,
+        "same_body_with_types": 53,
+        "unsupported": 5,
+        "variable_spelling": 8
+      },
+      "display_match_targets": 20,
+      "display_without_fixes": 276,
+      "displayed_same_body": 282,
+      "draft_same_name": 0,
+      "eventual_display_match": 284,
+      "eventual_match": 333,
+      "excluded_source": 0,
+      "final_citation": 504,
+      "final_source_class": {
+        "later": 151,
+        "no_source": 137,
+        "published": 451,
+        "self": 356
+      },
+      "first_finished": 350,
+      "first_name_display_match": 275,
+      "first_name_match": 317,
+      "first_status": {
+        "error": 745,
+        "finished": 350
+      },
+      "formula_changed_after_match": 13,
+      "full_proof_same_body": 187,
+      "implicit_context_fixes": 65,
+      "kinds_same_body": {
+        "aux": 282,
+        "main": 43
+      },
+      "legacy_332": 257,
+      "legacy_at_first": 199,
+      "malformed": 27,
+      "match_targets": 20,
+      "matched_final_citation": 311,
+      "matches": {
+        "absent": 644,
+        "changed": 29,
+        "malformed": 5,
+        "obtains": 23,
+        "same_body": 325,
+        "same_body_with_types": 54,
+        "unsupported": 6,
+        "variable_spelling": 9
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 956,
+      "occurrences": 12045,
+      "prior_aliases": 0,
+      "probes": 227,
+      "referenced": 775,
+      "repeated_name_versions": 110,
+      "roles": {
+        "aux": 399,
+        "main": 52
+      },
+      "same_body": 325,
+      "same_body_without_fixes": 318,
+      "targets": 20,
+      "unique": 451,
+      "unique_spellings": 739,
+      "versions": 1095
+    },
+    "legacy": {
+      "active_publications": 262,
+      "alias_only_by_cutoff": 0,
+      "any_finished": 311,
+      "any_reference": 332,
+      "attribute_stripped": {},
+      "closure_same_body": 0,
+      "compacted_same_body": 21,
+      "different_headers_by_cutoff": 1,
+      "display": 223,
+      "display_by_match": {
+        "changed": 13,
+        "obtains": 24,
+        "same_body": 152,
+        "same_body_with_types": 29,
+        "variable_spelling": 5
+      },
+      "display_match_targets": 30,
+      "display_without_fixes": 152,
+      "displayed_same_body": 152,
+      "draft_same_name": 0,
+      "eventual_display_match": 153,
+      "eventual_match": 191,
+      "excluded_source": 0,
+      "final_citation": 332,
+      "final_source_class": {
+        "later": 70,
+        "published": 262
+      },
+      "first_finished": 104,
+      "first_name_display_match": 152,
+      "first_name_match": 189,
+      "first_status": {
+        "error": 228,
+        "finished": 104
+      },
+      "formula_changed_after_match": 0,
+      "full_proof_same_body": 104,
+      "implicit_context_fixes": 4,
+      "kinds_same_body": {
+        "aux": 189
+      },
+      "legacy_332": 332,
+      "legacy_at_first": 250,
+      "malformed": 0,
+      "match_targets": 32,
+      "matched_final_citation": 189,
+      "matches": {
+        "absent": 70,
+        "changed": 14,
+        "obtains": 24,
+        "same_body": 189,
+        "same_body_with_types": 30,
+        "variable_spelling": 5
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 332,
+      "occurrences": 4403,
+      "prior_aliases": 0,
+      "probes": 109,
+      "referenced": 250,
+      "repeated_name_versions": 0,
+      "roles": {
+        "aux": 262
+      },
+      "same_body": 189,
+      "same_body_without_fixes": 189,
+      "targets": 39,
+      "unique": 262,
+      "unique_spellings": 228,
+      "versions": 332
+    },
+    "never_finished": {
+      "active_publications": 44,
+      "alias_only_by_cutoff": 22,
+      "any_finished": 0,
+      "any_reference": 113,
+      "attribute_stripped": {},
+      "closure_same_body": 0,
+      "compacted_same_body": 1,
+      "different_headers_by_cutoff": 0,
+      "display": 37,
+      "display_by_match": {
+        "changed": 6,
+        "malformed": 4,
+        "obtains": 3,
+        "same_body": 22,
+        "same_body_with_types": 2
+      },
+      "display_match_targets": 13,
+      "display_without_fixes": 22,
+      "displayed_same_body": 22,
+      "draft_same_name": 0,
+      "eventual_display_match": 22,
+      "eventual_match": 28,
+      "excluded_source": 0,
+      "final_citation": 51,
+      "final_source_class": {
+        "later": 22,
+        "no_source": 46,
+        "published": 44,
+        "self": 36
+      },
+      "first_finished": 0,
+      "first_name_display_match": 21,
+      "first_name_match": 27,
+      "first_status": {
+        "error": 148
+      },
+      "formula_changed_after_match": 0,
+      "full_proof_same_body": 15,
+      "implicit_context_fixes": 1,
+      "kinds_same_body": {
+        "aux": 28
+      },
+      "legacy_332": 21,
+      "legacy_at_first": 18,
+      "malformed": 27,
+      "match_targets": 15,
+      "matched_final_citation": 25,
+      "matches": {
+        "absent": 104,
+        "changed": 6,
+        "malformed": 5,
+        "obtains": 3,
+        "same_body": 28,
+        "same_body_with_types": 2
+      },
+      "multiple_by_cutoff": 0,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 117,
+      "occurrences": 348,
+      "prior_aliases": 0,
+      "probes": 57,
+      "referenced": 103,
+      "repeated_name_versions": 9,
+      "roles": {
+        "aux": 43,
+        "main": 1
+      },
+      "same_body": 28,
+      "same_body_without_fixes": 28,
+      "targets": 29,
+      "unique": 44,
+      "unique_spellings": 107,
+      "versions": 148
+    },
+    "not_cited": {
+      "active_publications": 76,
+      "alias_only_by_cutoff": 28,
+      "any_finished": 632,
+      "any_reference": 688,
+      "attribute_stripped": {},
+      "closure_same_body": 0,
+      "compacted_same_body": 3,
+      "different_headers_by_cutoff": 1,
+      "display": 70,
+      "display_by_match": {
+        "changed": 4,
+        "obtains": 5,
+        "same_body": 53,
+        "same_body_with_types": 6,
+        "variable_spelling": 2
+      },
+      "display_match_targets": 12,
+      "display_without_fixes": 53,
+      "displayed_same_body": 53,
+      "draft_same_name": 0,
+      "eventual_display_match": 54,
+      "eventual_match": 65,
+      "excluded_source": 0,
+      "final_citation": 0,
+      "final_source_class": {
+        "later": 123,
+        "no_source": 155,
+        "published": 76,
+        "self": 375
+      },
+      "first_finished": 208,
+      "first_name_display_match": 53,
+      "first_name_match": 58,
+      "first_status": {
+        "error": 521,
+        "finished": 208
+      },
+      "formula_changed_after_match": 2,
+      "full_proof_same_body": 40,
+      "implicit_context_fixes": 44,
+      "kinds_same_body": {
+        "aux": 53,
+        "main": 5
+      },
+      "legacy_332": 0,
+      "legacy_at_first": 0,
+      "malformed": 20,
+      "match_targets": 13,
+      "matched_final_citation": 0,
+      "matches": {
+        "absent": 653,
+        "changed": 5,
+        "obtains": 5,
+        "same_body": 58,
+        "same_body_with_types": 6,
+        "variable_spelling": 2
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 616,
+      "occurrences": 7093,
+      "prior_aliases": 3,
+      "probes": 212,
+      "referenced": 516,
+      "repeated_name_versions": 85,
+      "roles": {
+        "aux": 68,
+        "main": 8
+      },
+      "same_body": 58,
+      "same_body_without_fixes": 58,
+      "targets": 37,
+      "unique": 76,
+      "unique_spellings": 541,
+      "versions": 729
+    },
+    "once_only": {
+      "active_publications": 113,
+      "alias_only_by_cutoff": 23,
+      "any_finished": 202,
+      "any_reference": 269,
+      "attribute_stripped": {
+        "same_body": 2
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 6,
+      "different_headers_by_cutoff": 0,
+      "display": 101,
+      "display_by_match": {
+        "changed": 11,
+        "malformed": 4,
+        "obtains": 6,
+        "same_body": 56,
+        "same_body_with_types": 20,
+        "unsupported": 1,
+        "variable_spelling": 3
+      },
+      "display_match_targets": 14,
+      "display_without_fixes": 55,
+      "displayed_same_body": 56,
+      "draft_same_name": 0,
+      "eventual_display_match": 56,
+      "eventual_match": 65,
+      "excluded_source": 0,
+      "final_citation": 128,
+      "final_source_class": {
+        "later": 43,
+        "no_source": 49,
+        "published": 113,
+        "self": 98
+      },
+      "first_finished": 202,
+      "first_name_display_match": 56,
+      "first_name_match": 65,
+      "first_status": {
+        "error": 101,
+        "finished": 202
+      },
+      "formula_changed_after_match": 1,
+      "full_proof_same_body": 35,
+      "implicit_context_fixes": 4,
+      "kinds_same_body": {
+        "aux": 58,
+        "main": 7
+      },
+      "legacy_332": 59,
+      "legacy_at_first": 59,
+      "malformed": 27,
+      "match_targets": 14,
+      "matched_final_citation": 59,
+      "matches": {
+        "absent": 190,
+        "changed": 11,
+        "malformed": 5,
+        "obtains": 6,
+        "same_body": 65,
+        "same_body_with_types": 20,
+        "unsupported": 2,
+        "variable_spelling": 4
+      },
+      "multiple_by_cutoff": 0,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 259,
+      "occurrences": 304,
+      "prior_aliases": 1,
+      "probes": 100,
+      "referenced": 269,
+      "repeated_name_versions": 22,
+      "roles": {
+        "aux": 104,
+        "main": 9
+      },
+      "same_body": 65,
+      "same_body_without_fixes": 64,
+      "targets": 30,
+      "unique": 113,
+      "unique_spellings": 237,
+      "versions": 303
+    },
+    "outside_legacy": {
+      "active_publications": 368,
+      "alias_only_by_cutoff": 28,
+      "any_finished": 962,
+      "any_reference": 1034,
+      "attribute_stripped": {
+        "same_body": 8
+      },
+      "closure_same_body": 0,
+      "compacted_same_body": 22,
+      "different_headers_by_cutoff": 2,
+      "display": 318,
+      "display_by_match": {
+        "changed": 27,
+        "malformed": 4,
+        "obtains": 9,
+        "same_body": 229,
+        "same_body_with_types": 38,
+        "unsupported": 7,
+        "variable_spelling": 4
+      },
+      "display_match_targets": 39,
+      "display_without_fixes": 223,
+      "displayed_same_body": 229,
+      "draft_same_name": 1,
+      "eventual_display_match": 232,
+      "eventual_match": 281,
+      "excluded_source": 0,
+      "final_citation": 360,
+      "final_source_class": {
+        "later": 191,
+        "no_source": 155,
+        "published": 368,
+        "self": 375
+      },
+      "first_finished": 312,
+      "first_name_display_match": 227,
+      "first_name_match": 266,
+      "first_status": {
+        "error": 777,
+        "finished": 312
+      },
+      "formula_changed_after_match": 12,
+      "full_proof_same_body": 149,
+      "implicit_context_fixes": 65,
+      "kinds_same_body": {
+        "aux": 183,
+        "main": 85
+      },
+      "legacy_332": 0,
+      "legacy_at_first": 0,
+      "malformed": 27,
+      "match_targets": 41,
+      "matched_final_citation": 210,
+      "matches": {
+        "absent": 721,
+        "changed": 30,
+        "malformed": 5,
+        "obtains": 9,
+        "same_body": 268,
+        "same_body_with_types": 43,
+        "unsupported": 8,
+        "variable_spelling": 5
+      },
+      "multiple_by_cutoff": 1,
+      "multiple_eligible": 0,
+      "multiple_published": 0,
+      "names": 957,
+      "occurrences": 10121,
+      "prior_aliases": 3,
+      "probes": 291,
+      "referenced": 746,
+      "repeated_name_versions": 104,
+      "roles": {
+        "aux": 264,
+        "main": 104
+      },
+      "same_body": 268,
+      "same_body_without_fixes": 261,
+      "targets": 64,
+      "unique": 368,
+      "unique_spellings": 767,
+      "versions": 1089
+    }
+  },
+  "occurrences": {
+    "ambiguous": 0,
+    "available": 6458,
+    "display_same_body": 4133,
+    "same_body": 4850,
+    "unique": 6458
+  },
+  "requests": {
+    "all": {
+      "display_same_body": {
+        "all": 112,
+        "all_targets": 17,
+        "any": 1062
+      },
+      "nonempty": 1637,
+      "probes": 4270,
+      "same_body": {
+        "all": 143,
+        "all_targets": 23,
+        "any": 1137
+      },
+      "unique": {
+        "all": 315,
+        "all_targets": 28,
+        "any": 1218
+      }
+    },
+    "core": {
+      "display_same_body": {
+        "all": 40,
+        "all_targets": 5,
+        "any": 470
+      },
+      "nonempty": 728,
+      "probes": 1301,
+      "same_body": {
+        "all": 43,
+        "all_targets": 6,
+        "any": 470
+      },
+      "unique": {
+        "all": 111,
+        "all_targets": 8,
+        "any": 505
+      }
+    },
+    "high": {
+      "display_same_body": {
+        "all": 70,
+        "all_targets": 10,
+        "any": 761
+      },
+      "nonempty": 1127,
+      "probes": 2205,
+      "same_body": {
+        "all": 80,
+        "all_targets": 12,
+        "any": 795
+      },
+      "unique": {
+        "all": 195,
+        "all_targets": 14,
+        "any": 854
+      }
+    }
+  },
+  "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+  "threads": 6,
+  "timeline_sha256": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+  "visible_outputs": 24274
+}

@@ -13,14 +13,15 @@ trap finish EXIT
 date -u +%FT%TZ >/log/started-at
 groupadd -g "$HARNESS_GID" harnessgroup || getent group "$HARNESS_GID"
 useradd -u "$HARNESS_UID" -g "$HARNESS_GID" -M -d /agent-home -s /bin/bash harnessagent
-chown -R harnessagent /work
+chown -hRP harnessagent /work
 groupadd nativegate
 usermod -aG nativegate harnessagent
 install -d -m 755 /run/native-gate
 install -m 660 -o root -g nativegate /dev/null /run/native-gate/admit.lock
 export PM_MAX_AGENTS=${PM_MAX_AGENTS-3}
 [[ "$PM_MAX_AGENTS" =~ ^[1-9][0-9]*$ ]] || exit 2
-export PM_NATIVE_SLOTS=${PM_NATIVE_SLOTS-4}
+PM_NATIVE_SLOTS=$(python3 -I -B /task/capacity.py)
+export PM_NATIVE_SLOTS
 [[ "$PM_NATIVE_SLOTS" =~ ^[1-9][0-9]*$ ]] || exit 2
 printf '%s\n' "$PM_NATIVE_SLOTS" >/run/native-gate/capacity
 for ((slot=1; slot<=PM_NATIVE_SLOTS; slot++)); do
@@ -45,4 +46,14 @@ runuser -u harnessagent -- /runtime/codex --version >>/log/toolchain.txt
 chown root:root /log
 chmod 755 /log
 export PYTHONPATH=/internal/tooling
+# A fresh campaign and a restore use the same frozen parent. Account for this
+# preparation separately from both the reconstruction and active model budgets.
+if [[ -f /semantic-base/ROOT ]] || compgen -G '/parent-heaps/*/Semantic_Base' >/dev/null; then
+    PM_AGENT=supervisor PM_SERVICE=probe-index runuser -u harnessagent -- \
+        python3 -B /work/prepare_facts.py >/log/foundation.json
+fi
+if [[ -f /log/resume.json && ${PM_CHECKER_POLICY-choice} == choice && ${PM_RECONSTRUCT-1} == 1 ]] &&
+   python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("/log/resume.json"))["verified_targets"] else 1)'; then
+    exec python3 -I -B /task/prewarm/start.py
+fi
 exec python3 -B /task/agent_harness_campaign.py

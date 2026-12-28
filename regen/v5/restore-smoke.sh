@@ -30,7 +30,7 @@ touch /tmp/verified
 sleep 60
 MOCK
 chmod +x /runtime/codex
-bash /task/launch.sh &
+PM_RECONSTRUCT=0 bash /task/launch.sh &
 pid=$!
 for i in $(seq 1 90); do
     if [ -f /tmp/verified ] && [ -f /log/status.json ]; then break; fi

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="644" viewBox="0 0 1320 644"><title>ProofMason v5 — demand-driven repository proof construction</title><rect width="1320" height="644" fill="white"/>
+<rect x="18" y="12" width="1284" height="57" rx="12" fill="#F0F4F8" stroke="none" stroke-width="2"/>
+<text x="1280" y="49" text-anchor="end" font-family="Liberation Sans" font-size="28" font-weight="700" fill="#182F48">ProofMason</text>
+<text x="890" y="48" text-anchor="middle" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#182F48">Fixed specifications</text>
+<path d="M760 40 L674 40" stroke="#42566B" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#42566B" transform="translate(674 40) rotate(180.0)"/>
+<text x="490" y="48" text-anchor="middle" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#182F48">Group by terms and load</text>
+<path d="M323 40 L273 40" stroke="#42566B" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#42566B" transform="translate(273 40) rotate(180.0)"/>
+<text x="155" y="48" text-anchor="middle" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#182F48">Assign targets</text>
+<rect x="18" y="96" width="324" height="225" rx="12" fill="#EDF4FF" stroke="#235CA1" stroke-width="2"/>
+<text x="180" y="136" text-anchor="middle" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#235CA1">01   Dynamic planning</text>
+<text x="180" y="170" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#235CA1">Task board</text>
+<rect x="40" y="186" width="280" height="1.5" rx="0" fill="#235CA1" stroke="none" stroke-width="2"/>
+<text x="180" y="221" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Prioritize requested targets</text>
+<text x="180" y="254" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Track ready dependencies</text>
+<text x="180" y="287" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Reassign open targets</text>
+<rect x="498" y="96" width="324" height="225" rx="12" fill="#F3F6FA" stroke="#182F48" stroke-width="2"/>
+<text x="660" y="136" text-anchor="middle" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#182F48">Proof agents</text>
+<text x="660" y="170" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Consumer and provider roles</text>
+<rect x="520" y="186" width="280" height="1.5" rx="0" fill="#182F48" stroke="none" stroke-width="2"/>
+<text x="660" y="221" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Identify missing facts</text>
+<text x="660" y="254" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Try a draft in context</text>
+<text x="660" y="287" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Import, adapt or prove locally</text>
+<rect x="978" y="96" width="324" height="225" rx="12" fill="#E7F7F3" stroke="#007367" stroke-width="2"/>
+<text x="1140" y="136" text-anchor="middle" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#007367">02   Lemma sharing</text>
+<text x="1140" y="170" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#007367">Versioned drafts</text>
+<rect x="1000" y="186" width="280" height="1.5" rx="0" fill="#007367" stroke="none" stroke-width="2"/>
+<text x="1140" y="221" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Publish helper lemmas</text>
+<text x="1140" y="254" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Search by statement terms</text>
+<text x="1140" y="287" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Retrieve a specific version</text>
+<path d="M180 69 L180 95" stroke="#235CA1" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#235CA1" transform="translate(180 95) rotate(90.0)"/>
+<path d="M343 174 L497 174" stroke="#235CA1" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#235CA1" transform="translate(497 174) rotate(0.0)"/>
+<text x="420.0" y="161" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#235CA1">Next task</text>
+<path d="M497 266 L343 266" stroke="#A34812" stroke-width="3" stroke-dasharray="8 5"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#A34812" transform="translate(343 266) rotate(180.0)"/>
+<text x="420.0" y="253" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#A34812">Need lemma</text>
+<path d="M823 174 L977 174" stroke="#007367" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#007367" transform="translate(977 174) rotate(0.0)"/>
+<text x="900.0" y="161" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#007367">Share / find</text>
+<path d="M977 266 L823 266" stroke="#007367" stroke-width="3" stroke-dasharray="8 5"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#007367" transform="translate(823 266) rotate(180.0)"/>
+<text x="900.0" y="253" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#007367">Draft version</text>
+<path d="M180 415 L180 322" stroke="#235CA1" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#235CA1" transform="translate(180 322) rotate(-90.0)"/>
+<text x="198" y="362" text-anchor="start" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#235CA1">Acceptance or invalidation</text>
+<text x="198" y="389" text-anchor="start" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#42566B">Update task readiness</text>
+<path d="M631 322 L631 415" stroke="#182F48" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#182F48" transform="translate(631 415) rotate(90.0)"/>
+<path d="M689 415 L689 322" stroke="#182F48" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#182F48" transform="translate(689 322) rotate(-90.0)"/>
+<text x="616" y="376" text-anchor="end" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#182F48">Candidates</text>
+<text x="704" y="376" text-anchor="start" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#182F48">Diagnostics</text>
+<path d="M948 368 L1008 368" stroke="#A34812" stroke-width="3" stroke-dasharray="8 5"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#A34812" transform="translate(1008 368) rotate(0.0)"/>
+<text x="1022" y="376" text-anchor="start" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#42566B">Tentative information</text>
+<rect x="18" y="416" width="1284" height="215" rx="12" fill="#F6F8FA" stroke="#98ABBE" stroke-width="2"/>
+<text x="42" y="454" text-anchor="start" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#182F48">03   Verification harness</text>
+<text x="1275" y="453" text-anchor="end" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#42566B">Isabelle   /   shared checker slots</text>
+<rect x="38" y="474" width="384" height="135" rx="8" fill="white" stroke="#CDD8E3" stroke-width="2"/>
+<text x="230" y="510" text-anchor="middle" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#182F48">Probe</text>
+<text x="230" y="548" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Test a fragment in context</text>
+<text x="230" y="581" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#42566B">Warm prefixes and cached states</text>
+<rect x="468" y="474" width="384" height="135" rx="8" fill="white" stroke="#CDD8E3" stroke-width="2"/>
+<text x="660" y="510" text-anchor="middle" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#182F48">Check and accept</text>
+<text x="660" y="548" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Verify the import closure</text>
+<text x="660" y="581" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#42566B">Recheck after replacement</text>
+<rect x="898" y="474" width="384" height="135" rx="8" fill="white" stroke="#CDD8E3" stroke-width="2"/>
+<text x="1090" y="510" text-anchor="middle" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#182F48">Repository build</text>
+<text x="1090" y="548" text-anchor="middle" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#182F48">Recheck the selected proofs</text>
+<text x="1090" y="581" text-anchor="middle" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#42566B">Produce a snapshot for audit</text>
+<path d="M853 541 L897 541" stroke="#182F48" stroke-width="3" stroke-dasharray="none"/><path d="M0 0 L-13 -7 L-13 7Z" fill="#182F48" transform="translate(897 541) rotate(0.0)"/>
+</svg>

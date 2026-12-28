@@ -397,11 +397,18 @@ class ResponseUsageCollector:
     def live_usage(self):
         # In-memory records only. A live invocation cannot certify its own end.
         rows = self.campaign_records.values()
+        latest = {}
+        for row in self.records.values():
+            thread = row.get("thread_id")
+            if thread and (thread not in latest or row["timestamp"] >= latest[thread]["timestamp"]):
+                usage = row.get("usage") or {}
+                latest[thread] = dict(timestamp=row["timestamp"], input_tokens=usage.get("input_tokens"),
+                                      cached_input_tokens=usage.get("cached_input_tokens"))
         return dict(campaign_id=self.log.run_id, invocation_id=self.invocation_id,
                     observed_at=timestamp(), provisional=True, usage_complete=False,
                     prior_issues=sorted(self.prior_issues), warnings=self.warnings,
                     turns_started=self.turns_started, turns_completed=self.turns_completed,
-                    **summarize(rows), by_thread=groups(rows, "thread_id"),
+                    latest_input=latest, **summarize(rows), by_thread=groups(rows, "thread_id"),
                     by_invocation=groups(rows, "invocation_id"))
 
     def finish(self, status):
