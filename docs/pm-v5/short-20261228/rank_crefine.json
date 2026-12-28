@@ -1,0 +1,414 @@
+{
+  "run": "proofmason-crefine-knowledge-a6-auto-8h-20261228-002",
+  "selected": 127,
+  "event_counts": {
+    "matched_requests": 446,
+    "max_gold_per_request": 4,
+    "ineligible_diagnostics": 25,
+    "checked_pools_probe": 26,
+    "max_scored_slots": 15,
+    "checked_pools_keyword": 204
+  },
+  "excluded_no_job": [
+    "c0260"
+  ],
+  "labels": 207,
+  "results": {
+    "all": {
+      "targets": 126,
+      "all": {
+        "lookups": 421,
+        "all": {
+          "available": 169,
+          "original": 116,
+          "actual": 120,
+          "oracle": 124,
+          "original_targets": 39,
+          "actual_targets": 39,
+          "oracle_targets": 39,
+          "oracle_increment": 8,
+          "room_above_actual": 4,
+          "actual_gains": [
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0302",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0138",
+              "c0262",
+              "gpd_cmap"
+            ],
+            [
+              "c0138",
+              "c0262",
+              "gpd_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_cmap"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_rel"
+            ],
+            [
+              "c0146",
+              "c0160",
+              "beta_loop_d"
+            ],
+            [
+              "c0146",
+              "c0160",
+              "beta_loop_h"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0302",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 89,
+          "original": 6,
+          "actual": 7,
+          "oracle": 11,
+          "original_targets": 6,
+          "actual_targets": 7,
+          "oracle_targets": 8,
+          "oracle_increment": 5,
+          "room_above_actual": 4,
+          "actual_gains": [
+            [
+              "c0173",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0138",
+              "c0262",
+              "gpd_cmap"
+            ],
+            [
+              "c0138",
+              "c0262",
+              "gpd_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_cmap"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_rel"
+            ],
+            [
+              "c0163",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_cmap"
+            ],
+            [
+              "c0163",
+              "c0195",
+              "beta_off_eq"
+            ],
+            [
+              "c0173",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0297",
+              "c0092",
+              "beta_getCTE"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0163",
+            "c0173"
+          ],
+          "targets_missed_by_actual": [
+            "c0163"
+          ]
+        }
+      },
+      "keyword": {
+        "lookups": 363,
+        "all": {
+          "available": 169,
+          "original": 115,
+          "actual": 119,
+          "oracle": 122,
+          "original_targets": 38,
+          "actual_targets": 38,
+          "oracle_targets": 38,
+          "oracle_increment": 7,
+          "room_above_actual": 3,
+          "actual_gains": [
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0302",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0044",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0146",
+              "c0160",
+              "beta_loop_d"
+            ],
+            [
+              "c0146",
+              "c0160",
+              "beta_loop_h"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0285",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb_at"
+            ],
+            [
+              "c0302",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 89,
+          "original": 5,
+          "actual": 6,
+          "oracle": 9,
+          "original_targets": 5,
+          "actual_targets": 6,
+          "oracle_targets": 7,
+          "oracle_increment": 4,
+          "room_above_actual": 3,
+          "actual_gains": [
+            [
+              "c0173",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0163",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_cmap"
+            ],
+            [
+              "c0163",
+              "c0195",
+              "beta_off_eq"
+            ],
+            [
+              "c0173",
+              "Library_f6c426517d2588467dc0f3091056ff07a1a81fa3262d215b5d1ec1e309df6dda",
+              "beta_tcb"
+            ],
+            [
+              "c0297",
+              "c0092",
+              "beta_getCTE"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0163",
+            "c0173"
+          ],
+          "targets_missed_by_actual": [
+            "c0163"
+          ]
+        }
+      },
+      "probe": {
+        "lookups": 58,
+        "all": {
+          "available": 7,
+          "original": 2,
+          "actual": 1,
+          "oracle": 3,
+          "original_targets": 2,
+          "actual_targets": 1,
+          "oracle_targets": 2,
+          "oracle_increment": 1,
+          "room_above_actual": 2,
+          "actual_gains": [],
+          "actual_losses": [
+            [
+              "c0112",
+              "Library_1938621f13a477139aa2d834f247f62b5922fa662a61b16893d16400526a311a",
+              "beta_tcb_update"
+            ]
+          ],
+          "possible_additions": [
+            [
+              "c0138",
+              "c0262",
+              "gpd_cmap"
+            ],
+            [
+              "c0138",
+              "c0262",
+              "gpd_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_cmap"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_rel"
+            ]
+          ],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": [
+            "c0112"
+          ]
+        },
+        "first": {
+          "available": 6,
+          "original": 1,
+          "actual": 1,
+          "oracle": 2,
+          "original_targets": 1,
+          "actual_targets": 1,
+          "oracle_targets": 1,
+          "oracle_increment": 1,
+          "room_above_actual": 1,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0138",
+              "c0262",
+              "gpd_cmap"
+            ],
+            [
+              "c0138",
+              "c0262",
+              "gpd_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_cmap"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_get"
+            ],
+            [
+              "c0138",
+              "c0265",
+              "gpt_rel"
+            ]
+          ],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      }
+    }
+  }
+}

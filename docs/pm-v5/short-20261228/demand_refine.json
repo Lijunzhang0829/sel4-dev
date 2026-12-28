@@ -1,0 +1,2229 @@
+{
+  "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+  "policy": "archived",
+  "validation": {
+    "retrieval_verified": 48
+  },
+  "triggers": {
+    "mapping": {
+      "records": 133,
+      "queries": 3,
+      "actionable": 45,
+      "queried_unique": 2
+    },
+    "memory": {
+      "records": 239,
+      "queries": 2,
+      "actionable": 171,
+      "queried_unique": 2
+    },
+    "caps": {
+      "records": 232,
+      "queries": 9,
+      "actionable": 161,
+      "queried_unique": 8
+    },
+    "refinement": {
+      "records": 269,
+      "queries": 18,
+      "actionable": 210,
+      "queried_unique": 14
+    },
+    "main": {
+      "records": 269,
+      "queries": 8,
+      "actionable": 201,
+      "queried_unique": 3
+    },
+    "invariants": {
+      "records": 183,
+      "queries": 8,
+      "actionable": 132,
+      "queried_unique": 8
+    }
+  },
+  "groups": {
+    "all": {
+      "requests": 920,
+      "targets": 142,
+      "observed": 37,
+      "nonempty": 907,
+      "returned": 3547,
+      "base_returned": 2813,
+      "has_next": 909,
+      "with_submission": 384,
+      "next_and_submission": 382,
+      "next": {
+        "actual": {
+          "queries": 7,
+          "targets": 6,
+          "base_targets": 6,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 60,
+          "targets": 43,
+          "base_targets": 42,
+          "generated_targets": 1
+        },
+        "replay": {
+          "queries": 61,
+          "targets": 43,
+          "base_targets": 42,
+          "generated_targets": 2
+        },
+        "base": {
+          "queries": 83,
+          "targets": 56,
+          "base_targets": 56,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 146,
+          "targets": 84,
+          "base_targets": 80,
+          "generated_targets": 10
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 5,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 21,
+          "targets": 17,
+          "base_targets": 16,
+          "generated_targets": 1
+        },
+        "replay": {
+          "queries": 21,
+          "targets": 17,
+          "base_targets": 16,
+          "generated_targets": 1
+        },
+        "base": {
+          "queries": 29,
+          "targets": 23,
+          "base_targets": 23,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 55,
+          "targets": 41,
+          "base_targets": 39,
+          "generated_targets": 3
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 5,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 76,
+          "targets": 28,
+          "base_targets": 25,
+          "generated_targets": 5
+        },
+        "replay": {
+          "queries": 72,
+          "targets": 28,
+          "base_targets": 25,
+          "generated_targets": 8
+        },
+        "base": {
+          "queries": 71,
+          "targets": 30,
+          "base_targets": 30,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 163,
+          "targets": 54,
+          "base_targets": 49,
+          "generated_targets": 16
+        }
+      }
+    },
+    "high_probe": {
+      "requests": 206,
+      "targets": 8,
+      "observed": 6,
+      "nonempty": 205,
+      "returned": 797,
+      "base_returned": 512,
+      "has_next": 203,
+      "with_submission": 41,
+      "next_and_submission": 41,
+      "next": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 7,
+          "targets": 5,
+          "base_targets": 5,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 7,
+          "targets": 5,
+          "base_targets": 5,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 8,
+          "targets": 6,
+          "base_targets": 6,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 14,
+          "targets": 7,
+          "base_targets": 7,
+          "generated_targets": 1
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 4,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 1
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 4,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 4,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 4,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 12,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 1
+        }
+      }
+    },
+    "both": {
+      "requests": 37,
+      "targets": 2,
+      "observed": 1,
+      "nonempty": 36,
+      "returned": 141,
+      "base_returned": 96,
+      "has_next": 36,
+      "with_submission": 0,
+      "next_and_submission": 0,
+      "next": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      }
+    },
+    "deadline_tail": {
+      "requests": 81,
+      "targets": 6,
+      "observed": 4,
+      "nonempty": 80,
+      "returned": 317,
+      "base_returned": 242,
+      "has_next": 80,
+      "with_submission": 0,
+      "next_and_submission": 0,
+      "next": {
+        "actual": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 4,
+          "targets": 3,
+          "base_targets": 3,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 4,
+          "targets": 3,
+          "base_targets": 3,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 5,
+          "targets": 3,
+          "base_targets": 3,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 9,
+          "targets": 5,
+          "base_targets": 5,
+          "generated_targets": 0
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      }
+    }
+  },
+  "kinds": {
+    "error": {
+      "requests": 758,
+      "targets": 130,
+      "observed": 25,
+      "nonempty": 757,
+      "returned": 2959,
+      "base_returned": 2366,
+      "has_next": 751,
+      "with_submission": 336,
+      "next_and_submission": 336,
+      "next": {
+        "actual": {
+          "queries": 5,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 43,
+          "targets": 33,
+          "base_targets": 32,
+          "generated_targets": 1
+        },
+        "replay": {
+          "queries": 43,
+          "targets": 33,
+          "base_targets": 32,
+          "generated_targets": 1
+        },
+        "base": {
+          "queries": 58,
+          "targets": 43,
+          "base_targets": 43,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 104,
+          "targets": 72,
+          "base_targets": 68,
+          "generated_targets": 7
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 3,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 17,
+          "targets": 13,
+          "base_targets": 12,
+          "generated_targets": 1
+        },
+        "replay": {
+          "queries": 17,
+          "targets": 13,
+          "base_targets": 12,
+          "generated_targets": 1
+        },
+        "base": {
+          "queries": 22,
+          "targets": 17,
+          "base_targets": 17,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 45,
+          "targets": 35,
+          "base_targets": 33,
+          "generated_targets": 3
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 3,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 61,
+          "targets": 21,
+          "base_targets": 18,
+          "generated_targets": 4
+        },
+        "replay": {
+          "queries": 57,
+          "targets": 21,
+          "base_targets": 18,
+          "generated_targets": 7
+        },
+        "base": {
+          "queries": 53,
+          "targets": 24,
+          "base_targets": 24,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 139,
+          "targets": 48,
+          "base_targets": 43,
+          "generated_targets": 14
+        }
+      }
+    },
+    "partial": {
+      "requests": 124,
+      "targets": 51,
+      "observed": 2,
+      "nonempty": 124,
+      "returned": 496,
+      "base_returned": 445,
+      "has_next": 120,
+      "with_submission": 34,
+      "next_and_submission": 32,
+      "next": {
+        "actual": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 16,
+          "targets": 11,
+          "base_targets": 11,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 17,
+          "targets": 12,
+          "base_targets": 11,
+          "generated_targets": 1
+        },
+        "base": {
+          "queries": 24,
+          "targets": 15,
+          "base_targets": 15,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 41,
+          "targets": 24,
+          "base_targets": 22,
+          "generated_targets": 3
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 4,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 4,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 7,
+          "targets": 7,
+          "base_targets": 7,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 10,
+          "targets": 9,
+          "base_targets": 9,
+          "generated_targets": 0
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 15,
+          "targets": 9,
+          "base_targets": 9,
+          "generated_targets": 1
+        },
+        "replay": {
+          "queries": 15,
+          "targets": 9,
+          "base_targets": 9,
+          "generated_targets": 1
+        },
+        "base": {
+          "queries": 18,
+          "targets": 10,
+          "base_targets": 10,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 24,
+          "targets": 14,
+          "base_targets": 14,
+          "generated_targets": 4
+        }
+      }
+    },
+    "undefined_fact": {
+      "requests": 38,
+      "targets": 28,
+      "observed": 10,
+      "nonempty": 26,
+      "returned": 92,
+      "base_returned": 2,
+      "has_next": 38,
+      "with_submission": 14,
+      "next_and_submission": 14,
+      "next": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        }
+      }
+    }
+  },
+  "targets": {
+    "next": {
+      "actual": [
+        "c0001",
+        "c0070",
+        "c0088",
+        "c0181",
+        "c0214",
+        "c0231"
+      ],
+      "plain": [
+        "c0001",
+        "c0007",
+        "c0014",
+        "c0021",
+        "c0026",
+        "c0040",
+        "c0043",
+        "c0053",
+        "c0069",
+        "c0070",
+        "c0088",
+        "c0092",
+        "c0099",
+        "c0105",
+        "c0112",
+        "c0115",
+        "c0122",
+        "c0128",
+        "c0132",
+        "c0142",
+        "c0145",
+        "c0147",
+        "c0160",
+        "c0168",
+        "c0170",
+        "c0181",
+        "c0195",
+        "c0198",
+        "c0210",
+        "c0211",
+        "c0214",
+        "c0216",
+        "c0231",
+        "c0233",
+        "c0239",
+        "c0243",
+        "c0246",
+        "c0247",
+        "c0255",
+        "c0259",
+        "c0260",
+        "c0262",
+        "c0271"
+      ],
+      "replay": [
+        "c0001",
+        "c0007",
+        "c0014",
+        "c0021",
+        "c0026",
+        "c0040",
+        "c0043",
+        "c0053",
+        "c0069",
+        "c0070",
+        "c0088",
+        "c0092",
+        "c0099",
+        "c0105",
+        "c0112",
+        "c0115",
+        "c0122",
+        "c0128",
+        "c0132",
+        "c0142",
+        "c0145",
+        "c0147",
+        "c0160",
+        "c0168",
+        "c0170",
+        "c0181",
+        "c0195",
+        "c0198",
+        "c0210",
+        "c0211",
+        "c0214",
+        "c0216",
+        "c0231",
+        "c0233",
+        "c0239",
+        "c0243",
+        "c0246",
+        "c0247",
+        "c0255",
+        "c0259",
+        "c0260",
+        "c0262",
+        "c0271"
+      ],
+      "base": [
+        "c0001",
+        "c0005",
+        "c0007",
+        "c0014",
+        "c0021",
+        "c0026",
+        "c0040",
+        "c0043",
+        "c0047",
+        "c0053",
+        "c0057",
+        "c0069",
+        "c0070",
+        "c0084",
+        "c0088",
+        "c0092",
+        "c0099",
+        "c0105",
+        "c0107",
+        "c0112",
+        "c0115",
+        "c0122",
+        "c0128",
+        "c0132",
+        "c0137",
+        "c0140",
+        "c0142",
+        "c0145",
+        "c0147",
+        "c0160",
+        "c0168",
+        "c0170",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0195",
+        "c0198",
+        "c0210",
+        "c0211",
+        "c0214",
+        "c0216",
+        "c0223",
+        "c0231",
+        "c0233",
+        "c0239",
+        "c0242",
+        "c0246",
+        "c0247",
+        "c0249",
+        "c0255",
+        "c0259",
+        "c0260",
+        "c0262",
+        "c0266",
+        "c0267",
+        "c0271"
+      ],
+      "oracle": [
+        "c0001",
+        "c0005",
+        "c0007",
+        "c0013",
+        "c0014",
+        "c0017",
+        "c0018",
+        "c0021",
+        "c0026",
+        "c0037",
+        "c0039",
+        "c0040",
+        "c0043",
+        "c0045",
+        "c0047",
+        "c0053",
+        "c0054",
+        "c0057",
+        "c0069",
+        "c0070",
+        "c0076",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0090",
+        "c0092",
+        "c0099",
+        "c0102",
+        "c0103",
+        "c0105",
+        "c0107",
+        "c0111",
+        "c0112",
+        "c0115",
+        "c0122",
+        "c0128",
+        "c0132",
+        "c0137",
+        "c0140",
+        "c0142",
+        "c0145",
+        "c0147",
+        "c0154",
+        "c0160",
+        "c0162",
+        "c0165",
+        "c0168",
+        "c0170",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0206",
+        "c0210",
+        "c0211",
+        "c0214",
+        "c0216",
+        "c0217",
+        "c0223",
+        "c0227",
+        "c0230",
+        "c0231",
+        "c0233",
+        "c0234",
+        "c0239",
+        "c0242",
+        "c0243",
+        "c0246",
+        "c0247",
+        "c0249",
+        "c0254",
+        "c0255",
+        "c0256",
+        "c0259",
+        "c0260",
+        "c0262",
+        "c0266",
+        "c0267",
+        "c0268",
+        "c0271",
+        "c0287"
+      ]
+    },
+    "retained": {
+      "actual": [
+        "c0001",
+        "c0070",
+        "c0088",
+        "c0214"
+      ],
+      "plain": [
+        "c0001",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0088",
+        "c0105",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0142",
+        "c0181",
+        "c0214",
+        "c0233",
+        "c0243",
+        "c0246",
+        "c0255",
+        "c0260"
+      ],
+      "replay": [
+        "c0001",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0088",
+        "c0105",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0142",
+        "c0181",
+        "c0214",
+        "c0233",
+        "c0243",
+        "c0246",
+        "c0255",
+        "c0260"
+      ],
+      "base": [
+        "c0001",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0084",
+        "c0088",
+        "c0105",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0140",
+        "c0142",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0214",
+        "c0233",
+        "c0242",
+        "c0246",
+        "c0255",
+        "c0260",
+        "c0266",
+        "c0267"
+      ],
+      "oracle": [
+        "c0001",
+        "c0017",
+        "c0039",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0090",
+        "c0103",
+        "c0105",
+        "c0111",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0140",
+        "c0142",
+        "c0154",
+        "c0165",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0194",
+        "c0206",
+        "c0211",
+        "c0214",
+        "c0227",
+        "c0230",
+        "c0233",
+        "c0234",
+        "c0242",
+        "c0243",
+        "c0246",
+        "c0254",
+        "c0255",
+        "c0256",
+        "c0260",
+        "c0266",
+        "c0267",
+        "c0287"
+      ]
+    },
+    "later": {
+      "actual": [
+        "c0001",
+        "c0070",
+        "c0088",
+        "c0214"
+      ],
+      "plain": [
+        "c0001",
+        "c0006",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0105",
+        "c0111",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0142",
+        "c0162",
+        "c0164",
+        "c0181",
+        "c0196",
+        "c0214",
+        "c0220",
+        "c0233",
+        "c0243",
+        "c0246",
+        "c0255",
+        "c0256",
+        "c0260",
+        "c0266",
+        "c0267"
+      ],
+      "replay": [
+        "c0001",
+        "c0006",
+        "c0040",
+        "c0043",
+        "c0049",
+        "c0070",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0105",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0142",
+        "c0162",
+        "c0164",
+        "c0181",
+        "c0196",
+        "c0214",
+        "c0220",
+        "c0233",
+        "c0243",
+        "c0246",
+        "c0255",
+        "c0256",
+        "c0260",
+        "c0266",
+        "c0267"
+      ],
+      "base": [
+        "c0001",
+        "c0006",
+        "c0040",
+        "c0043",
+        "c0070",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0105",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0140",
+        "c0142",
+        "c0153",
+        "c0164",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0196",
+        "c0214",
+        "c0220",
+        "c0233",
+        "c0242",
+        "c0246",
+        "c0255",
+        "c0256",
+        "c0260",
+        "c0266",
+        "c0267"
+      ],
+      "oracle": [
+        "c0001",
+        "c0006",
+        "c0017",
+        "c0027",
+        "c0039",
+        "c0040",
+        "c0043",
+        "c0049",
+        "c0070",
+        "c0073",
+        "c0084",
+        "c0086",
+        "c0088",
+        "c0090",
+        "c0103",
+        "c0105",
+        "c0111",
+        "c0112",
+        "c0122",
+        "c0132",
+        "c0140",
+        "c0142",
+        "c0153",
+        "c0154",
+        "c0155",
+        "c0156",
+        "c0162",
+        "c0164",
+        "c0165",
+        "c0176",
+        "c0181",
+        "c0185",
+        "c0194",
+        "c0196",
+        "c0206",
+        "c0207",
+        "c0210",
+        "c0211",
+        "c0214",
+        "c0220",
+        "c0227",
+        "c0230",
+        "c0233",
+        "c0234",
+        "c0242",
+        "c0243",
+        "c0246",
+        "c0254",
+        "c0255",
+        "c0256",
+        "c0260",
+        "c0266",
+        "c0267",
+        "c0287"
+      ]
+    }
+  },
+  "witnesses": [
+    {
+      "demand": "f3e52e13c3224ccda300c9cb9b69a5e6",
+      "t": "c0001",
+      "agent": "mapping",
+      "kind": "partial",
+      "actual": [
+        "local.wordBits_def"
+      ],
+      "plain": [
+        "local.wordBits_def"
+      ],
+      "replay": [
+        "local.wordBits_def"
+      ],
+      "base": [
+        "local.wordBits_def"
+      ],
+      "oracle": [
+        "local.wordBits_def"
+      ]
+    },
+    {
+      "demand": "089ed4ae98f84d63a0150db87ca03858",
+      "t": "c0214",
+      "agent": "caps",
+      "kind": "error",
+      "actual": [
+        "local.isASIDControlCap_def",
+        "local.isASIDPoolCap_def",
+        "local.isPageDirectoryCap_def",
+        "local.isPageTableCap_def"
+      ],
+      "plain": [
+        "local.isASIDControlCap_def",
+        "local.isASIDPoolCap_def",
+        "local.isPageDirectoryCap_def",
+        "local.isPageTableCap_def"
+      ],
+      "replay": [
+        "local.isASIDControlCap_def",
+        "local.isASIDPoolCap_def",
+        "local.isPageDirectoryCap_def",
+        "local.isPageTableCap_def"
+      ],
+      "base": [
+        "local.isASIDControlCap_def",
+        "local.isASIDPoolCap_def",
+        "local.isPageDirectoryCap_def",
+        "local.isPageTableCap_def"
+      ],
+      "oracle": [
+        "local.isASIDControlCap_def",
+        "local.isASIDPoolCap_def",
+        "local.isPageCap_def",
+        "local.isPageDirectoryCap_def",
+        "local.isPageTableCap_def"
+      ]
+    },
+    {
+      "demand": "e5c2b9d23c42455fb7339ca826fc7bbe",
+      "t": "c0214",
+      "agent": "caps",
+      "kind": "error",
+      "actual": [
+        "Structures_A.bits_of_def"
+      ],
+      "plain": [
+        "Structures_A.bits_of_def"
+      ],
+      "replay": [
+        "Structures_A.bits_of_def"
+      ],
+      "base": [
+        "Structures_A.bits_of_def"
+      ],
+      "oracle": [
+        "Structures_A.bits_of_def"
+      ]
+    },
+    {
+      "demand": "4bde36b33287459099eb3aa8c90215c4",
+      "t": "c0287",
+      "agent": "refinement",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Monad_Lib.swp_def",
+        "Structures_H.dschDomain_def",
+        "Structures_H.dschLength_def"
+      ]
+    },
+    {
+      "demand": "7777f45797f846e486b07d1147166db1",
+      "t": "c0017",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Monad_Lib.swp_def"
+      ]
+    },
+    {
+      "demand": "c275b03df2774e60972d9d3a6d2fcd0c",
+      "t": "c0255",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.unlessE_def"
+      ],
+      "replay": [
+        "Nondet_Monad.unlessE_def"
+      ],
+      "base": [
+        "Nondet_Monad.unlessE_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.unlessE_def"
+      ]
+    },
+    {
+      "demand": "f8e25727c37c408c8e5fdd37c9fee311",
+      "t": "c0233",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.dsb_def",
+        "local.setHardwareASID_def",
+        "local.writeTTBR0_def"
+      ],
+      "replay": [
+        "local.dsb_def",
+        "local.setHardwareASID_def",
+        "local.writeTTBR0_def"
+      ],
+      "base": [
+        "local.dsb_def",
+        "local.setHardwareASID_def",
+        "local.writeTTBR0_def"
+      ],
+      "oracle": [
+        "local.dsb_def",
+        "local.isb_def",
+        "local.setHardwareASID_def",
+        "local.writeTTBR0_def"
+      ]
+    },
+    {
+      "demand": "d25e7d531e6c40808394d6e7c2467d72",
+      "t": "c0227",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Monad_Lib.swp_def"
+      ]
+    },
+    {
+      "demand": "0deb8c57f83444bdae533b1ac2433f57",
+      "t": "c0242",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Decode_A.check_prio_def"
+      ],
+      "oracle": [
+        "Decode_A.check_prio_def"
+      ]
+    },
+    {
+      "demand": "e55459760e5d4b19a28bbf687ee65613",
+      "t": "c0112",
+      "agent": "caps",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Map.dom_def"
+      ],
+      "replay": [
+        "Map.dom_def"
+      ],
+      "base": [
+        "Map.dom_def"
+      ],
+      "oracle": [
+        "Map.dom_def"
+      ]
+    },
+    {
+      "demand": "40061ae85edb45fabee91c7434a940bd",
+      "t": "c0070",
+      "agent": "mapping",
+      "kind": "partial",
+      "actual": [
+        "Invariants_AI.is_ep_def"
+      ],
+      "plain": [
+        "Invariants_AI.is_ep_def"
+      ],
+      "replay": [
+        "Invariants_AI.is_ep_def"
+      ],
+      "base": [
+        "Invariants_AI.is_ep_def"
+      ],
+      "oracle": [
+        "Invariants_AI.is_ep_def"
+      ]
+    },
+    {
+      "demand": "215b01329d91436e9b0fc49524083673",
+      "t": "c0112",
+      "agent": "caps",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "local.asid_low_bits_def"
+      ],
+      "oracle": [
+        "local.asid_low_bits_def"
+      ]
+    },
+    {
+      "demand": "b5d432c020054504baf5a2b25037d3f7",
+      "t": "c0039",
+      "agent": "refinement",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "KernelStateData_H.doMachineOp_def",
+        "Monad_Lib.swp_def",
+        "Structures_A.do_machine_op_def"
+      ]
+    },
+    {
+      "demand": "9a34be527746498c830094e84d1bc6eb",
+      "t": "c0181",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.load_hw_asid_def"
+      ],
+      "replay": [
+        "local.load_hw_asid_def"
+      ],
+      "base": [
+        "local.load_hw_asid_def"
+      ],
+      "oracle": [
+        "local.load_hw_asid_def"
+      ]
+    },
+    {
+      "demand": "610645a229544cb6b4b8e2d2362c09b1",
+      "t": "c0112",
+      "agent": "caps",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.return_def"
+      ],
+      "replay": [
+        "Nondet_Monad.return_def"
+      ],
+      "base": [
+        "Nondet_Monad.return_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.return_def"
+      ]
+    },
+    {
+      "demand": "1af62c8db9ba42849c1fd87271696dce",
+      "t": "c0122",
+      "agent": "refinement",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "replay": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "base": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "oracle": [
+        "PSpaceFuns_H.getObject_def"
+      ]
+    },
+    {
+      "demand": "bdb86af4394e48178d2cb28eaf3ce9d6",
+      "t": "c0103",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Monad_Lib.swp_def"
+      ]
+    },
+    {
+      "demand": "8a09d84e9c0d4d429e4aa5f4d4311c45",
+      "t": "c0211",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Invariants_H.ko_wp_at'_def"
+      ]
+    },
+    {
+      "demand": "9e404c4e64034517a50faa8fdce6d813",
+      "t": "c0267",
+      "agent": "mapping",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "StateRelation.state_relation_def"
+      ],
+      "oracle": [
+        "StateRelation.state_relation_def"
+      ]
+    },
+    {
+      "demand": "b1a9f8cc7182451e8991f4886d84d11d",
+      "t": "c0266",
+      "agent": "mapping",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Invariants_AI.is_tcb_def"
+      ],
+      "oracle": [
+        "Invariants_AI.is_tcb_def"
+      ]
+    },
+    {
+      "demand": "0bb8af5d04064918abe09522debaa932",
+      "t": "c0266",
+      "agent": "mapping",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation.vmrights_map_def"
+      ]
+    },
+    {
+      "demand": "56a1045696de4052b5eefd1eb568ce19",
+      "t": "c0105",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.gets_def"
+      ],
+      "replay": [
+        "Nondet_Monad.gets_def"
+      ],
+      "base": [
+        "Nondet_Monad.gets_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.gets_def",
+        "Nondet_Monad.return_def"
+      ]
+    },
+    {
+      "demand": "a10ce0b278044b9fae4018df270ff3be",
+      "t": "c0260",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "replay": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "base": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "73c68a0f39d34174bf335a20ebcfadcc",
+      "t": "c0260",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.pageBits_def"
+      ],
+      "replay": [
+        "local.pageBits_def"
+      ],
+      "base": [
+        "local.pageBits_def"
+      ],
+      "oracle": [
+        "local.pageBits_def"
+      ]
+    },
+    {
+      "demand": "c9192dd0fa734d1a898ec51fbaebc07a",
+      "t": "c0206",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "mapping_cut"
+      ]
+    },
+    {
+      "demand": "4d47b400b4bc47109bf429bb420fefd7",
+      "t": "c0043",
+      "agent": "refinement",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "CNode_H.getCTE_def",
+        "HaskellLemmaBucket.stateAssert_def",
+        "Invariants_H.invs'_def"
+      ]
+    },
+    {
+      "demand": "72aa909653b54c5aba28c103fc16db88",
+      "t": "c0254",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.returnOk_def"
+      ]
+    },
+    {
+      "demand": "f291103cf25043309330994911e2dd76",
+      "t": "c0043",
+      "agent": "refinement",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.nullPointer_def"
+      ],
+      "replay": [
+        "local.nullPointer_def"
+      ],
+      "base": [
+        "local.nullPointer_def"
+      ],
+      "oracle": [
+        "local.nullPointer_def"
+      ]
+    },
+    {
+      "demand": "7a621d72eebd4f2a9be64e29f8c968b7",
+      "t": "c0154",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.returnOk_def"
+      ]
+    },
+    {
+      "demand": "fba18d13ee8a472fbca5bde3a47a327d",
+      "t": "c0256",
+      "agent": "mapping",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.a_type_def"
+      ]
+    },
+    {
+      "demand": "20e9b568a4d54c528e8a26b141579333",
+      "t": "c0243",
+      "agent": "memory",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "map_pte_cut"
+      ],
+      "replay": [
+        "map_pte_cut"
+      ],
+      "base": [],
+      "oracle": [
+        "map_pte_align",
+        "map_pte_cut",
+        "mapping_cut"
+      ]
+    },
+    {
+      "demand": "70a00e4de5a14dc59b29c254aad881bc",
+      "t": "c0230",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "HaskellLib_H.uncurry_def"
+      ]
+    },
+    {
+      "demand": "048e80067dea400097c8599f3f5261a3",
+      "t": "c0194",
+      "agent": "memory",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.get_pd_def",
+        "local.set_pd_def"
+      ]
+    },
+    {
+      "demand": "e4f02209588047459f405f30a5970235",
+      "t": "c0090",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Structures_A.cap_rights_def"
+      ]
+    },
+    {
+      "demand": "55ec8608313540e08e844f615a70b5e4",
+      "t": "c0165",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Invariants_H.cte_wp_at'_def"
+      ]
+    },
+    {
+      "demand": "5f5d8d0e1784478fbfd75f76ccbb2185",
+      "t": "c0111",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.valid_cap_def"
+      ]
+    },
+    {
+      "demand": "7f236388f9b2473093b43c1209ebd39c",
+      "t": "c0185",
+      "agent": "memory",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "PSpaceStorable_H.alignError_def"
+      ],
+      "oracle": [
+        "PSpaceStorable_H.alignError_def"
+      ]
+    },
+    {
+      "demand": "0fc2b970409a47b884850aa81968b930",
+      "t": "c0185",
+      "agent": "memory",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.asidHighBits_def",
+        "local.asidLowBits_def"
+      ]
+    },
+    {
+      "demand": "c9909eb703e34bf5ab300c4e1658103b",
+      "t": "c0176",
+      "agent": "memory",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "local.pd_bits_def"
+      ],
+      "oracle": [
+        "local.pd_bits_def"
+      ]
+    },
+    {
+      "demand": "1c80446bb61b4a9e9da10d9c17534930",
+      "t": "c0088",
+      "agent": "main",
+      "kind": "error",
+      "actual": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "plain": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "replay": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "base": [
+        "PSpaceFuns_H.getObject_def"
+      ],
+      "oracle": [
+        "PSpaceFuns_H.getObject_def"
+      ]
+    },
+    {
+      "demand": "d82eac0ca7d14bb3956df949aa5f7e90",
+      "t": "c0246",
+      "agent": "refinement",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "inv_pspace_cut"
+      ]
+    },
+    {
+      "demand": "92d8cbed75ce450ea58ab4fd123df51e",
+      "t": "c0132",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "State_H.wordSizeCase_def"
+      ],
+      "replay": [
+        "State_H.wordSizeCase_def"
+      ],
+      "base": [
+        "State_H.wordSizeCase_def"
+      ],
+      "oracle": [
+        "State_H.wordSizeCase_def"
+      ]
+    },
+    {
+      "demand": "7afb550a501d4028b86f8669d3e5d645",
+      "t": "c0142",
+      "agent": "invariants",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "CapRights_A.AllowRecv_def",
+        "CapRights_A.AllowSend_def"
+      ],
+      "replay": [
+        "CapRights_A.AllowRecv_def",
+        "CapRights_A.AllowSend_def"
+      ],
+      "base": [
+        "CapRights_A.AllowRecv_def",
+        "CapRights_A.AllowSend_def"
+      ],
+      "oracle": [
+        "CapRights_A.AllowRecv_def",
+        "CapRights_A.AllowSend_def"
+      ]
+    },
+    {
+      "demand": "7073db9e8b9d43238844174f465560c5",
+      "t": "c0132",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.returnOk_def"
+      ]
+    },
+    {
+      "demand": "27f0d5e9533546d9a117bb95b213ad43",
+      "t": "c0246",
+      "agent": "refinement",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "replay": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "3325f7339e434941811f4841c2f54e64",
+      "t": "c0086",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.returnOk_def",
+        "Nondet_Monad.throwError_def"
+      ]
+    },
+    {
+      "demand": "bdebba9bfcbc4cbd9dcd17b0120eb5e5",
+      "t": "c0142",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation.lookup_failure_map_def"
+      ]
+    },
+    {
+      "demand": "016ec6d4488a4ac1b2666376851cdcfd",
+      "t": "c0142",
+      "agent": "invariants",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.liftM_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.liftM_def"
+      ]
+    },
+    {
+      "demand": "ce796f9e99054fd7be83fc43abfffb1d",
+      "t": "c0084",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "local.table_cap_ref_def"
+      ],
+      "oracle": [
+        "local.table_cap_ref_def"
+      ]
+    },
+    {
+      "demand": "95ba7f8489ee47bfab47e3b096cb20c5",
+      "t": "c0084",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.throwError_def"
+      ]
+    },
+    {
+      "demand": "cb4cbd6c624e45d384bd76782c825fcd",
+      "t": "c0140",
+      "agent": "refinement",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Structures_H.endpoint.epQueue_def"
+      ],
+      "oracle": [
+        "Structures_H.endpoint.epQueue_def"
+      ]
+    },
+    {
+      "demand": "ecd9cf6d8cbf4298876406ce0d846337",
+      "t": "c0040",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.returnOk_def"
+      ],
+      "replay": [
+        "Nondet_Monad.returnOk_def"
+      ],
+      "base": [
+        "Nondet_Monad.returnOk_def",
+        "Nondet_Monad.throwError_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.returnOk_def",
+        "Nondet_Monad.return_def",
+        "Nondet_Monad.throwError_def"
+      ]
+    },
+    {
+      "demand": "6868320984724525a3ca7daa28c6c096",
+      "t": "c0040",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Lib.const_def"
+      ],
+      "replay": [
+        "Lib.const_def"
+      ],
+      "base": [
+        "Lib.const_def"
+      ],
+      "oracle": [
+        "Lib.const_def"
+      ]
+    },
+    {
+      "demand": "ae56a2c6abff4be3b47e8d75dac8dd30",
+      "t": "c0040",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.untyped_max_bits_def",
+        "local.untyped_min_bits_def"
+      ]
+    },
+    {
+      "demand": "0bdec3d2ec6e4d988b8a790bdb578f2f",
+      "t": "c0234",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.pageBits_def",
+        "local.ptBits_def"
+      ]
+    }
+  ]
+}

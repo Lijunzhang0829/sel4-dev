@@ -68,6 +68,26 @@ def theory(key):
     return "Goal_" + key
 
 
+def command_budget(operation, timeout):
+    """Hard wall time still covers the whole job, including non-proof work."""
+    if operation not in ('check', 'check-batch') or os.getenv('PM_AGENT') == 'reconstruction':
+        return 0
+    budget = int(os.getenv('PM_COMMAND_TIMEOUT', '90'))
+    require(0 <= budget <= 2147483647, 'Invalid PM_COMMAND_TIMEOUT')
+    return min(budget, timeout) if timeout else budget
+
+
+def command_timeout(line, run, roots):
+    match = re.fullmatch(rb'PM_COMMAND_TIMEOUT ([a-f0-9]+) (Goal_c\d+|Library_[a-f0-9]{64}) (\S+) (\d+) (\d+(?:\.\d+)?)',
+                         line.strip())
+    if match and match[1].decode() == run:
+        name = match[2].decode()
+        if name.startswith('Goal_') and name[5:] not in roots:
+            return None
+        return dict(target=name[5:] if name.startswith('Goal_') else None, theory=name,
+                    command=match[3].decode(errors='replace'), line=int(match[4]), seconds=float(match[5]))
+
+
 def read_file(name):
     if name == "-":
         return sys.stdin.read()
@@ -120,6 +140,7 @@ def verified_subset(work, row, inputs):
     good = sorted({by_name[n] for n in names if n in by_name})
     require(names == list(map(theory, good)) and 0 < len(good) < len(roots)
             and set(good) <= set(row["loaded"]), "invalid or stale subset")
+    timed_out = {detail['theory'] for detail in row.get('command_timeouts', [])}
     pending, seen = list(good), set()
     while pending:
         key = pending.pop()
@@ -129,7 +150,8 @@ def verified_subset(work, row, inputs):
                 "subset depends on an unverified target")
         seen.add(key)
         pending.extend(inputs[key]["imports"])
-        libraries(inputs[key])  # library imports must also be declared by their consumer
+        require(theory(key) not in timed_out and not timed_out.intersection(libraries(inputs[key])),
+                "subset contains a timed-out proof")
     return good
 
 
@@ -384,11 +406,13 @@ class Inventory:
                         dependencies={k:v["imports"] for k,v in filled.items()},
                         aux_versions={k:digest(v["aux"].encode()) for k,v in filled.items() if v["aux"]})
                 command = self.command(ordered)
-                if partial:
+                budget = command_budget(args.op, getattr(args, 'timeout', 0))
+                row.update(command_timeout_s=budget, command_timeouts=[])
+                if partial or budget:
                     width = 12 if len(ordered) >= 80 else len(ordered)
                     command[-1] = ("Runtime.toplevel_program (fn () => let " +
                         (ROOT / "batch.ML").read_text() +
-                        f'in check_batch "{run}" true {width} ' +
+                        f'in check_batch "{run}" {str(partial).lower()} {budget} {width} ' +
                         json.dumps(list(map(theory, roots))) + " " +
                         json.dumps(list(map(theory, ordered))) + " end)")
                 if save_recovery:
@@ -437,6 +461,10 @@ class Inventory:
                     pending = None
                     with diag.open("rb") as stream:
                         for line in stream:
+                            if line.startswith(b'PM_COMMAND_TIMEOUT '):
+                                detail = command_timeout(line, run, roots)
+                                if detail:
+                                    row['command_timeouts'].append(detail)
                             loading = re.fullmatch(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
                             if loading:
                                 loaded.append(loading[1].decode())
@@ -454,7 +482,7 @@ class Inventory:
                                dependency_seconds=sum(v for k,v in timings.items() if k not in roots))
                     if rc in (137, -9, 75):
                         row["infrastructure_error"] = "memory_pressure" if rc == 75 else "checker_killed"
-                    elif rc == 0 and complete and not error:
+                    elif rc == 0 and complete and not error and not row['command_timeouts']:
                         if args.op == "checkpoint":
                             row["heap_sha256"] = sha_file(image)
                             row["parent_identity"] = parent_identity()
@@ -468,11 +496,19 @@ class Inventory:
                         row.update(verified=good, unverified=sorted(set(roots)-set(good)),
                                    subset_ids=ids, subset_sha256=digest(encode(file_hashes(subset))))
                         status = "partial"
+                    elif row['command_timeouts']:
+                        status = "timeout"
                     elif error and rc >= 0:
                         status = "failed"
             except (subprocess.TimeoutExpired, TimeoutError):
                 status = "timeout"
+                row['timeout_stage'] = 'resident' if 'service' in row else 'wall'
                 out.write(b"\nTime limit exceeded\n")
+                out.flush()
+                with diag.open("rb") as stream:
+                    row['command_timeouts'] = [event for line in stream
+                        if line.startswith(b'PM_COMMAND_TIMEOUT ')
+                        and (event := command_timeout(line, run, roots))]
             except KeyboardInterrupt:
                 status = "interrupted"
             except health.CapacityWait as exc:
@@ -487,6 +523,8 @@ class Inventory:
                 os.fsync(out.fileno())
                 row.update(finished=now(), seconds=round(time.monotonic()-start, 3),
                            status=status, returncode=rc)
+                if row.get('command_timeouts') and 'timeout_stage' not in row:
+                    row['timeout_stage'] = 'command'
                 if 'service' in row:
                     row['request_returncode'] = row.pop('returncode')
                     row['returncode'] = None
@@ -534,6 +572,9 @@ class Inventory:
                         unused.unlink(missing_ok=True)
                 self.event(row)
                 tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
+                        infrastructure_error=row.get("infrastructure_error"), wait_reason=row.get("wait_reason"),
+                        timeout_stage=row.get('timeout_stage'), command_timeout_s=row.get('command_timeout_s'),
+                        command_timeouts=row.get('command_timeouts', []),
                         target_ids=roots, verified=row.get("verified"), unverified=row.get("unverified"),
                         subset_sha256=row.get("subset_sha256"), loaded=row.get("loaded"),
                         resident=bool(row.get("service")),
@@ -580,6 +621,78 @@ class Inventory:
         return 0
 
 
+@contextlib.contextmanager
+def _resident_children():
+    """Keep orphaned Isabelle descendants under their dedicated serve process."""
+    import ctypes
+
+    # bash_process starts a separate session for Poly/ML. A signal to the
+    # gate's process group alone can leave that session (and a slot) alive.
+    prctl = ctypes.CDLL(None, use_errno=True).prctl
+    set_subreaper, get_subreaper = 36, 37
+    previous = ctypes.c_int()
+    children = Path('/proc/thread-self/children')
+    prior = set(children.read_text().split())
+    if (prctl(get_subreaper, ctypes.byref(previous), 0, 0, 0) or
+            prctl(set_subreaper, 1, 0, 0, 0)):
+        raise OSError(ctypes.get_errno(), 'Cannot supervise resident descendants')
+    try:
+        yield
+    finally:
+        try:
+            # The gate has exited. Reparenting exposes the next layer even
+            # when the JVM exits before its independently running ML child.
+            deadline = time.monotonic() + 3
+            while remaining := set(children.read_text().split()) - prior:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('Resident descendants did not exit')
+                for pid in map(int, remaining):
+                    # waitpid confirms parentage. A live child retains its PID
+                    # until this single-threaded parent reaps it.
+                    with contextlib.suppress(ChildProcessError, ProcessLookupError):
+                        if not os.waitpid(pid, os.WNOHANG)[0]:
+                            os.kill(pid, signal.SIGKILL)
+                time.sleep(.025)
+        finally:
+            prctl(set_subreaper, previous.value, 0, 0, 0)
+
+
+def _run_resident(work, publish_ready, command, **options):
+    stop = work / 'stop'
+    with _resident_children():
+        # Popen.__exit__ waits without a timeout, including on cleanup errors.
+        proc = subprocess.Popen(command, **options)
+        try:
+            with (work/'diagnostic.log').open('rb') as stream:
+                deadline = time.monotonic() + 300
+                while proc.poll() is None and not stop.exists():
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError('Resident startup timed out')
+                    pos = stream.tell()
+                    line = stream.readline()
+                    if not line.endswith(b'\n'):
+                        stream.seek(pos)
+                        time.sleep(.1)
+                    elif line.strip() == b'RESIDENT_READY':
+                        publish_ready()
+                        break
+            while proc.poll() is None and not stop.exists():
+                time.sleep(.2)
+            # Idle ML observes stop in its own loop. A busy proof may never
+            # return there, so only allow a short cooperative shutdown.
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                proc.wait(timeout=2)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()  # native-gate forwards TERM to the JVM
+                try:
+                    proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=2)
+        return proc.returncode
+
+
 def native(work, command, out, timeout, heap, publish_ready=None):
     home = work / "home"
     etc = home / ".isabelle/etc"
@@ -601,25 +714,12 @@ def native(work, command, out, timeout, heap, publish_ready=None):
                          and Path("/run/native-gate/capacity").exists())
     if separate_wait:
         env["PM_ADMISSION_MARKER"] = str(marker)
-    with subprocess.Popen(command, cwd=work / "repo", env=env, stdout=out,
-                          stderr=subprocess.STDOUT, start_new_session=True) as proc:
+    options = dict(cwd=work / "repo", env=env, stdout=out,
+                   stderr=subprocess.STDOUT, start_new_session=True)
+    if publish_ready:
+        return _run_resident(work, publish_ready, command, **options)
+    with subprocess.Popen(command, **options) as proc:
         try:
-            if publish_ready:
-                with (work/"diagnostic.log").open("rb") as stream:
-                    startup_deadline = time.monotonic()+300
-                    while proc.poll() is None:
-                        if time.monotonic() >= startup_deadline:
-                            raise TimeoutError("Resident startup timed out")
-                        pos = stream.tell()
-                        line = stream.readline()
-                        if not line.endswith(b"\n"):
-                            stream.seek(pos)
-                            time.sleep(.1)
-                        elif line.strip() == b"RESIDENT_READY":
-                            publish_ready()
-                            break
-                        if (work/"stop").exists():
-                            raise TimeoutError("Cancelled resident startup")
             if separate_wait:
                 # Gate normally denies after 30s. Bound a broken wrapper separately.
                 gate_deadline = time.monotonic()+60
@@ -715,22 +815,37 @@ def serve(inv, lane, warm):
             atomic(service, dict(path=str(work), pid=os.getpid(), lane=lane, pinned=pinned, checkpoint=warm))
             schedule.notify(inv.home,'resident')
             tr.emit("resident_ready", checker_id=work.name, lane=lane, checkpoint_id=warm)
+        rc = None
         try:
             with (work / 'diagnostic.log').open('wb') as out:
                 rc = native(work, command, out, 0, 10500, publish_ready)
-            atomic(work / 'exit.json', dict(finished=now(), returncode=rc))
-            return rc
         finally:
+            stopped = (work / 'stop').exists()
             service.unlink(missing_ok=True)
+            atomic(work / 'exit.json', dict(finished=now(), returncode=rc,
+                                            stop_requested=stopped))
+            if rc == -signal.SIGKILL:
+                # A killed gate cannot post its own capacity notification.
+                schedule.notify(inv.home, 'gate')
+        # A deliberate drain must not trigger the CLI's OOM restart.
+        return 0 if stopped else rc
 
 
 def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest, choice, versions):
     endpoint,service,folder,state,started = choice
     log = folder / 'diagnostic.log'
     staged = folder / 'repo'
-    def wait(delay=.25):
+    def deadline():
         if timeout and time.monotonic() - started > timeout:
+            # Still holding this generation's client lease. Fence it before
+            # another client can see the abandoned pending request.
+            (folder/'stop').touch()
+            tr.emit("resident_timeout", checker_id=folder.name, target_ids=roots,
+                    timeout_s=timeout)
             raise subprocess.TimeoutExpired('resident', timeout)
+
+    def wait(delay=.25):
+        deadline()
         try:
             if (not health.locked(endpoint.with_suffix('.lock')) or (folder/'stop').exists()
                     or json.loads(endpoint.read_bytes()) != service):
@@ -755,7 +870,8 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
                 changed.append(name)
                 dest.write_bytes(data)
         policy = "partial" if row.get("allow_partial") else "atomic"
-        request = "\n".join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered)), policy])
+        request = "\n".join([work.name, ' '.join(map(theory, roots)), ' '.join(map(theory, ordered)),
+                             policy, str(row.get('command_timeout_s', 0))])
         row['service'] = str(folder)
         manifest.update(service=str(folder), request=request,
             replay_command=manifest['command'], command=json.loads((folder / 'command.json').read_bytes()))
@@ -776,6 +892,7 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
         observed = []
         timing = None
         while True:
+            deadline()
             pos = trace.tell()
             line = trace.readline()
             if not line.endswith(b'\n'):
@@ -912,7 +1029,7 @@ def accept(inv, args):
                 for k, v in proposals.items()}
             tx["helpers"] = {k:[dict(name=name, helper_id=k+"/"+name,
                                     aux_version=digest(v["aux"].encode())) for name in
-                                    re.findall(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)",v["aux"])]
+                                    re.findall(r"(?m)^\s*(?:lemma|theorem|corollary|lemmas)\s+([\w']+)",v["aux"])]
                              for k,v in proposals.items() if v["aux"]}
             require(schedule.remaining()>0, 'Acceptance deadline passed')
             atomic(inv.home / "selection.pending", tx)
@@ -974,7 +1091,9 @@ def main():
     lib.add_argument("--arch",action="store_true")
     sub.add_parser("list", help="list contract IDs and names")
     sub.add_parser("inspect", help="show result and verify snapshot hashes").add_argument("run")
-    sub.add_parser("show", help="show the fixed contract and selected proof").add_argument("id")
+    show = sub.add_parser("show", help="show the fixed contract and selected proof")
+    show.add_argument("id")
+    show.add_argument("--target", help="Consumer of this provider")
     sub.add_parser("status", help="checked selections and recent runs").add_argument("--limit", type=int, default=10)
     a = sub.add_parser("accept", help="select a successful check by run ID")
     a.add_argument("run")
@@ -1039,7 +1158,19 @@ def main():
         for key, contract in inv.by_id.items():
             print(key, contract["name"])
     elif args.op == "show":
-        print(inv.render(args.id, inv.selected().get(args.id)).decode(), end="")
+        if args.target:
+            inv.contract(args.target)
+        selected = inv.selected().get(args.id)
+        rendered = inv.render(args.id, selected)
+        if __package__:
+            from .knowledge_events import body_access
+        else:
+            from knowledge_events import body_access
+        tr.emit("provider_read" if selected else "contract_read",
+                target_ids=[args.target] if args.target else [], provider=args.id,
+                version=digest(encode(selected)) if selected else None, output_bytes=len(rendered),
+                access=body_access("show", selected["aux"] if selected else "", inv.contract(args.id)["name"]))
+        print(rendered.decode(), end="")
     elif args.op == "accept":
         accept(inv, args)
     elif args.op == "inspect":

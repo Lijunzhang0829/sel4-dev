@@ -10,7 +10,7 @@ else:
     from usage_examples import mask_syntax
 
 
-NAMED = re.compile(r"(?m)^[ \t]*(?:lemma|theorem|corollary)\s+([\w']+)")
+NAMED = re.compile(r"(?m)^[ \t]*(?:lemma|theorem|corollary|lemmas)\s+([\w']+)")
 PREFIX = re.compile(r"^\s*(?:lemma|theorem|corollary)\b(?:\s+[\w']+\s*(?:\[[^\]]*\]\s*)?:)?")
 END = re.compile(r"\b(?:apply|by|proof|using|unfolding|sorry|oops|done)\b|"
                  r"(?m:^[ \t]*(?:lemma|theorem|corollary|lemmas|definition|abbreviation|end|declare)\b)")

@@ -4,8 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from .work import foundation
-from .work.knowledge_demand import analyze, base_hits
+from regen.v5.work import foundation
+from legacy_demand import analyze, base_hits
 
 
 META = dict(probe_id="abc", probe_purpose="proof", body_started=True)

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
-from regen.v5.work.knowledge_graph import rerank
+from legacy_graph import rerank
 # queries imports the frozen lexical replay with its CSV writer disabled.
 from queries import Index, load, original
 from replay import REFS

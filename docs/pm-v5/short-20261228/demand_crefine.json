@@ -1,0 +1,2745 @@
+{
+  "run": "proofmason-crefine-knowledge-a6-auto-8h-20261228-002",
+  "policy": "archived",
+  "validation": {
+    "retrieval_verified": 86
+  },
+  "triggers": {
+    "gamma": {
+      "records": 231,
+      "queries": 36,
+      "actionable": 166,
+      "queried_unique": 26
+    },
+    "delta": {
+      "records": 159,
+      "queries": 26,
+      "actionable": 111,
+      "queried_unique": 23
+    },
+    "main": {
+      "records": 200,
+      "queries": 6,
+      "actionable": 160,
+      "queried_unique": 6
+    },
+    "alpha": {
+      "records": 146,
+      "queries": 6,
+      "actionable": 101,
+      "queried_unique": 3
+    },
+    "beta": {
+      "records": 179,
+      "queries": 11,
+      "actionable": 112,
+      "queried_unique": 1
+    },
+    "ipc": {
+      "records": 125,
+      "queries": 1,
+      "actionable": 78,
+      "queried_unique": 0
+    }
+  },
+  "groups": {
+    "all": {
+      "requests": 728,
+      "targets": 96,
+      "observed": 59,
+      "nonempty": 719,
+      "returned": 2843,
+      "base_returned": 2379,
+      "has_next": 712,
+      "with_submission": 623,
+      "next_and_submission": 611,
+      "next": {
+        "actual": {
+          "queries": 6,
+          "targets": 6,
+          "base_targets": 6,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 44,
+          "targets": 37,
+          "base_targets": 36,
+          "generated_targets": 3
+        },
+        "replay": {
+          "queries": 45,
+          "targets": 38,
+          "base_targets": 36,
+          "generated_targets": 3
+        },
+        "base": {
+          "queries": 64,
+          "targets": 51,
+          "base_targets": 51,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 122,
+          "targets": 66,
+          "base_targets": 65,
+          "generated_targets": 13
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 5,
+          "targets": 5,
+          "base_targets": 5,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 34,
+          "targets": 29,
+          "base_targets": 29,
+          "generated_targets": 2
+        },
+        "replay": {
+          "queries": 36,
+          "targets": 31,
+          "base_targets": 29,
+          "generated_targets": 3
+        },
+        "base": {
+          "queries": 51,
+          "targets": 42,
+          "base_targets": 42,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 101,
+          "targets": 56,
+          "base_targets": 55,
+          "generated_targets": 11
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 13,
+          "targets": 12,
+          "base_targets": 12,
+          "generated_targets": 1
+        },
+        "plain": {
+          "queries": 90,
+          "targets": 46,
+          "base_targets": 43,
+          "generated_targets": 7
+        },
+        "replay": {
+          "queries": 100,
+          "targets": 46,
+          "base_targets": 43,
+          "generated_targets": 8
+        },
+        "base": {
+          "queries": 114,
+          "targets": 52,
+          "base_targets": 52,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 272,
+          "targets": 66,
+          "base_targets": 65,
+          "generated_targets": 20
+        }
+      }
+    }
+  },
+  "kinds": {
+    "error": {
+      "requests": 552,
+      "targets": 86,
+      "observed": 37,
+      "nonempty": 551,
+      "returned": 2185,
+      "base_returned": 1779,
+      "has_next": 542,
+      "with_submission": 470,
+      "next_and_submission": 464,
+      "next": {
+        "actual": {
+          "queries": 4,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 34,
+          "targets": 28,
+          "base_targets": 27,
+          "generated_targets": 3
+        },
+        "replay": {
+          "queries": 35,
+          "targets": 29,
+          "base_targets": 27,
+          "generated_targets": 3
+        },
+        "base": {
+          "queries": 48,
+          "targets": 38,
+          "base_targets": 38,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 74,
+          "targets": 51,
+          "base_targets": 49,
+          "generated_targets": 8
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 3,
+          "targets": 3,
+          "base_targets": 3,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 25,
+          "targets": 20,
+          "base_targets": 20,
+          "generated_targets": 2
+        },
+        "replay": {
+          "queries": 27,
+          "targets": 22,
+          "base_targets": 20,
+          "generated_targets": 3
+        },
+        "base": {
+          "queries": 38,
+          "targets": 31,
+          "base_targets": 31,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 60,
+          "targets": 42,
+          "base_targets": 40,
+          "generated_targets": 7
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 8,
+          "targets": 8,
+          "base_targets": 8,
+          "generated_targets": 1
+        },
+        "plain": {
+          "queries": 67,
+          "targets": 34,
+          "base_targets": 31,
+          "generated_targets": 7
+        },
+        "replay": {
+          "queries": 77,
+          "targets": 34,
+          "base_targets": 31,
+          "generated_targets": 8
+        },
+        "base": {
+          "queries": 81,
+          "targets": 40,
+          "base_targets": 40,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 189,
+          "targets": 53,
+          "base_targets": 52,
+          "generated_targets": 17
+        }
+      }
+    },
+    "partial": {
+      "requests": 154,
+      "targets": 41,
+      "observed": 19,
+      "nonempty": 154,
+      "returned": 616,
+      "base_returned": 598,
+      "has_next": 148,
+      "with_submission": 133,
+      "next_and_submission": 127,
+      "next": {
+        "actual": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 9,
+          "targets": 9,
+          "base_targets": 9,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 9,
+          "targets": 9,
+          "base_targets": 9,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 15,
+          "targets": 14,
+          "base_targets": 14,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 47,
+          "targets": 28,
+          "base_targets": 26,
+          "generated_targets": 6
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 8,
+          "targets": 8,
+          "base_targets": 8,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 8,
+          "targets": 8,
+          "base_targets": 8,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 12,
+          "targets": 11,
+          "base_targets": 11,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 40,
+          "targets": 24,
+          "base_targets": 23,
+          "generated_targets": 5
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 5,
+          "targets": 4,
+          "base_targets": 4,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 21,
+          "targets": 14,
+          "base_targets": 14,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 21,
+          "targets": 14,
+          "base_targets": 14,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 31,
+          "targets": 20,
+          "base_targets": 20,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 81,
+          "targets": 33,
+          "base_targets": 32,
+          "generated_targets": 8
+        }
+      }
+    },
+    "undefined_fact": {
+      "requests": 22,
+      "targets": 20,
+      "observed": 3,
+      "nonempty": 14,
+      "returned": 42,
+      "base_returned": 2,
+      "has_next": 22,
+      "with_submission": 20,
+      "next_and_submission": 20,
+      "next": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        }
+      },
+      "retained": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 1,
+          "targets": 1,
+          "base_targets": 1,
+          "generated_targets": 0
+        }
+      },
+      "later": {
+        "actual": {
+          "queries": 0,
+          "targets": 0,
+          "base_targets": 0,
+          "generated_targets": 0
+        },
+        "plain": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "replay": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "base": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        },
+        "oracle": {
+          "queries": 2,
+          "targets": 2,
+          "base_targets": 2,
+          "generated_targets": 0
+        }
+      }
+    }
+  },
+  "targets": {
+    "next": {
+      "actual": [
+        "c0022",
+        "c0024",
+        "c0094",
+        "c0147",
+        "c0229",
+        "c0261"
+      ],
+      "plain": [
+        "c0022",
+        "c0024",
+        "c0033",
+        "c0052",
+        "c0060",
+        "c0078",
+        "c0086",
+        "c0094",
+        "c0111",
+        "c0114",
+        "c0122",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0184",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0243",
+        "c0259",
+        "c0260",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0281",
+        "c0285",
+        "c0287"
+      ],
+      "replay": [
+        "c0022",
+        "c0024",
+        "c0033",
+        "c0044",
+        "c0052",
+        "c0060",
+        "c0078",
+        "c0086",
+        "c0094",
+        "c0111",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0184",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0243",
+        "c0259",
+        "c0260",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0281",
+        "c0287"
+      ],
+      "base": [
+        "c0001",
+        "c0013",
+        "c0022",
+        "c0024",
+        "c0033",
+        "c0052",
+        "c0060",
+        "c0074",
+        "c0075",
+        "c0078",
+        "c0083",
+        "c0086",
+        "c0088",
+        "c0094",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0184",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0205",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0238",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0259",
+        "c0260",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0281",
+        "c0285",
+        "c0287"
+      ],
+      "oracle": [
+        "c0001",
+        "c0013",
+        "c0022",
+        "c0024",
+        "c0031",
+        "c0033",
+        "c0044",
+        "c0052",
+        "c0060",
+        "c0061",
+        "c0074",
+        "c0075",
+        "c0077",
+        "c0078",
+        "c0083",
+        "c0086",
+        "c0088",
+        "c0091",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0124",
+        "c0125",
+        "c0129",
+        "c0132",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0173",
+        "c0176",
+        "c0180",
+        "c0184",
+        "c0192",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0204",
+        "c0205",
+        "c0209",
+        "c0227",
+        "c0228",
+        "c0229",
+        "c0234",
+        "c0238",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0259",
+        "c0260",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0281",
+        "c0285",
+        "c0287"
+      ]
+    },
+    "retained": {
+      "actual": [
+        "c0022",
+        "c0094",
+        "c0147",
+        "c0229",
+        "c0261"
+      ],
+      "plain": [
+        "c0022",
+        "c0033",
+        "c0060",
+        "c0078",
+        "c0094",
+        "c0111",
+        "c0114",
+        "c0122",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0243",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0287"
+      ],
+      "replay": [
+        "c0022",
+        "c0033",
+        "c0044",
+        "c0060",
+        "c0078",
+        "c0094",
+        "c0111",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0243",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0287"
+      ],
+      "base": [
+        "c0001",
+        "c0013",
+        "c0022",
+        "c0024",
+        "c0033",
+        "c0060",
+        "c0074",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0094",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0205",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0287"
+      ],
+      "oracle": [
+        "c0001",
+        "c0013",
+        "c0022",
+        "c0024",
+        "c0031",
+        "c0033",
+        "c0044",
+        "c0060",
+        "c0061",
+        "c0074",
+        "c0077",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0091",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0132",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0173",
+        "c0176",
+        "c0180",
+        "c0192",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0204",
+        "c0205",
+        "c0209",
+        "c0227",
+        "c0228",
+        "c0229",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0261",
+        "c0265",
+        "c0271",
+        "c0278",
+        "c0285",
+        "c0287"
+      ]
+    },
+    "later": {
+      "actual": [
+        "c0001",
+        "c0021",
+        "c0022",
+        "c0088",
+        "c0094",
+        "c0138",
+        "c0147",
+        "c0180",
+        "c0229",
+        "c0236",
+        "c0261",
+        "c0272"
+      ],
+      "plain": [
+        "c0001",
+        "c0013",
+        "c0021",
+        "c0022",
+        "c0031",
+        "c0033",
+        "c0044",
+        "c0059",
+        "c0060",
+        "c0061",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0114",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0236",
+        "c0243",
+        "c0261",
+        "c0262",
+        "c0265",
+        "c0271",
+        "c0272",
+        "c0278",
+        "c0287",
+        "c0297"
+      ],
+      "replay": [
+        "c0001",
+        "c0013",
+        "c0021",
+        "c0022",
+        "c0033",
+        "c0044",
+        "c0059",
+        "c0060",
+        "c0061",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0198",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0236",
+        "c0243",
+        "c0261",
+        "c0262",
+        "c0265",
+        "c0271",
+        "c0272",
+        "c0278",
+        "c0287",
+        "c0297"
+      ],
+      "base": [
+        "c0001",
+        "c0013",
+        "c0021",
+        "c0022",
+        "c0024",
+        "c0033",
+        "c0059",
+        "c0060",
+        "c0061",
+        "c0074",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0173",
+        "c0176",
+        "c0180",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0205",
+        "c0209",
+        "c0228",
+        "c0229",
+        "c0236",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0261",
+        "c0262",
+        "c0265",
+        "c0271",
+        "c0272",
+        "c0278",
+        "c0287",
+        "c0297"
+      ],
+      "oracle": [
+        "c0001",
+        "c0013",
+        "c0021",
+        "c0022",
+        "c0024",
+        "c0031",
+        "c0033",
+        "c0044",
+        "c0059",
+        "c0060",
+        "c0061",
+        "c0074",
+        "c0077",
+        "c0078",
+        "c0083",
+        "c0088",
+        "c0091",
+        "c0094",
+        "c0107",
+        "c0111",
+        "c0112",
+        "c0114",
+        "c0117",
+        "c0122",
+        "c0125",
+        "c0129",
+        "c0132",
+        "c0134",
+        "c0138",
+        "c0140",
+        "c0145",
+        "c0146",
+        "c0147",
+        "c0160",
+        "c0162",
+        "c0173",
+        "c0176",
+        "c0180",
+        "c0192",
+        "c0194",
+        "c0195",
+        "c0197",
+        "c0198",
+        "c0204",
+        "c0205",
+        "c0209",
+        "c0226",
+        "c0227",
+        "c0228",
+        "c0229",
+        "c0236",
+        "c0241",
+        "c0243",
+        "c0256",
+        "c0261",
+        "c0262",
+        "c0265",
+        "c0271",
+        "c0272",
+        "c0278",
+        "c0285",
+        "c0287",
+        "c0297",
+        "c0302",
+        "c0303",
+        "c0305"
+      ]
+    }
+  },
+  "witnesses": [
+    {
+      "demand": "6ff571b347f34da091b69a8272b5281f",
+      "t": "c0194",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "CSpace_A.max_free_index_def"
+      ],
+      "replay": [
+        "CSpace_A.max_free_index_def"
+      ],
+      "base": [
+        "CSpace_A.max_free_index_def"
+      ],
+      "oracle": [
+        "CSpace_A.max_free_index_def"
+      ]
+    },
+    {
+      "demand": "544b40801cb9426dae1772685942a86a",
+      "t": "c0229",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [
+        "local.rf_sr_def"
+      ],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "bce8625c44ee4b47aead9ee9385336b8",
+      "t": "c0229",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.ctcb_relation_def"
+      ]
+    },
+    {
+      "demand": "b7e0dd09af1a49418f017d4cfe791b1e",
+      "t": "c0229",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "5765fefa2027433ea55f4a55bdddb057",
+      "t": "c0022",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [
+        "local.rf_sr_def"
+      ],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "f75cffb6b883486c85cf979bd2ed8f2e",
+      "t": "c0022",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "More_Word_Operations.to_bool_def"
+      ]
+    },
+    {
+      "demand": "1dbb094e6683462e992e1942fd2add2b",
+      "t": "c0094",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "plain": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "replay": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "19e5d53dee87451db63c8f877a918d9c",
+      "t": "c0180",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.catch_def"
+      ],
+      "replay": [
+        "Nondet_Monad.catch_def"
+      ],
+      "base": [
+        "Nondet_Monad.catch_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.catch_def"
+      ]
+    },
+    {
+      "demand": "d4a7a4cdf3cd4a57863178e42d221857",
+      "t": "c0001",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "3e8536e4ab8e42119561bd59ecca50ee",
+      "t": "c0001",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "KernelStateData_H.doMachineOp_def"
+      ],
+      "oracle": [
+        "KernelStateData_H.doMachineOp_def"
+      ]
+    },
+    {
+      "demand": "68b547539aac47d588749d2cb4aa4dea",
+      "t": "c0261",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ],
+      "plain": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ],
+      "replay": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ],
+      "base": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ],
+      "oracle": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ]
+    },
+    {
+      "demand": "2e87b387901147bcab13376b5d3fa4da",
+      "t": "c0204",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Hardware_H.ARM_H.fromPAddr_def"
+      ]
+    },
+    {
+      "demand": "374fabc3953f420599f30b73353d1171",
+      "t": "c0091",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.cmachine_state_relation_def",
+        "local.carch_state_relation_def"
+      ]
+    },
+    {
+      "demand": "6d91615e60c74bd5aebe84d73b45d52d",
+      "t": "c0192",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def",
+        "shared_types_defs.seL4_MessageInfo_lift_def"
+      ]
+    },
+    {
+      "demand": "2cfe20b767b34984b421cfcc56027b7a",
+      "t": "c0060",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "local.cstate_relation_def"
+      ],
+      "replay": [
+        "local.cstate_relation_def"
+      ],
+      "base": [
+        "local.cstate_relation_def"
+      ],
+      "oracle": [
+        "local.cstate_relation_def"
+      ]
+    },
+    {
+      "demand": "2e569cf096954724ae8bf89f059e35d1",
+      "t": "c0060",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.cmachine_state_relation_def"
+      ]
+    },
+    {
+      "demand": "bf0a295268c74327a3468823fc5010d3",
+      "t": "c0122",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "Corres_C.xfdc_def"
+      ],
+      "replay": [
+        "Corres_C.xfdc_def"
+      ],
+      "base": [
+        "Corres_C.xfdc_def"
+      ],
+      "oracle": [
+        "Corres_C.xfdc_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "feab991da2714e14b445ade664a1931b",
+      "t": "c0013",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "HeapRawState.hrs_mem_def"
+      ],
+      "oracle": [
+        "HeapRawState.hrs_mem_def",
+        "HeapRawState.hrs_mem_update_def"
+      ]
+    },
+    {
+      "demand": "5bf0e5b5cf7441c4a20f75a421f70950",
+      "t": "c0117",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [
+        "delta_bitmap_simps"
+      ],
+      "base": [],
+      "oracle": [
+        "delta_bitmap_l1",
+        "delta_bitmap_l2",
+        "delta_bitmap_simps",
+        "local.cstate_relation_def"
+      ]
+    },
+    {
+      "demand": "b9c0137591204a018a7ec87d19883ceb",
+      "t": "c0147",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [
+        "Invariants_H.valid_cap'_def"
+      ],
+      "plain": [
+        "Invariants_H.valid_cap'_def"
+      ],
+      "replay": [
+        "Invariants_H.valid_cap'_def"
+      ],
+      "base": [
+        "Invariants_H.valid_cap'_def"
+      ],
+      "oracle": [
+        "CSpace_A.max_free_index_def",
+        "Invariants_H.valid_cap'_def"
+      ]
+    },
+    {
+      "demand": "47d8883993a24574a26008049fc72a2d",
+      "t": "c0112",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.true_def"
+      ]
+    },
+    {
+      "demand": "01fb217f07b443af99e3cb91cd9f9c24",
+      "t": "c0111",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "aff5d3be2cc44e289314312813938a7a",
+      "t": "c0111",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.ctcb_relation_def"
+      ]
+    },
+    {
+      "demand": "39b9bb358be848f08d79e624445a89bd",
+      "t": "c0112",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "9ef6015312f242cd8bae5a2fb5bd9d70",
+      "t": "c0227",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "More_Word_Operations.from_bool_def"
+      ]
+    },
+    {
+      "demand": "a62f226665d745a3bec62d4bc94e1732",
+      "t": "c0083",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Wellformed_C.tcb_ptr_to_ctcb_ptr_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "09b343a132714767800545e09cbd6395",
+      "t": "c0285",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "a5f770f7082a49c08b8a66a6906168b1",
+      "t": "c0265",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Kernel_C.pte_pte_invalid_def",
+        "Kernel_C.pte_pte_large_def"
+      ],
+      "replay": [
+        "Kernel_C.pte_pte_invalid_def",
+        "Kernel_C.pte_pte_large_def"
+      ],
+      "base": [
+        "Kernel_C.pte_pte_invalid_def",
+        "Kernel_C.pte_pte_large_def",
+        "Kernel_C.pte_pte_small_def"
+      ],
+      "oracle": [
+        "Kernel_C.pte_pte_invalid_def",
+        "Kernel_C.pte_pte_large_def",
+        "Kernel_C.pte_pte_small_def"
+      ]
+    },
+    {
+      "demand": "e375a72d32854b22a307ba5731d71713",
+      "t": "c0083",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.return_def",
+        "Nondet_Monad.when_def"
+      ]
+    },
+    {
+      "demand": "8eeaff3cd58d434f975aa7ac6483e679",
+      "t": "c0044",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "beta_tcb",
+        "beta_tcb_at"
+      ]
+    },
+    {
+      "demand": "89742281767444dea683ade0cd31248e",
+      "t": "c0198",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "local.cstate_relation_def"
+      ],
+      "replay": [
+        "local.cstate_relation_def"
+      ],
+      "base": [
+        "local.cstate_relation_def"
+      ],
+      "oracle": [
+        "local.cstate_relation_def"
+      ]
+    },
+    {
+      "demand": "08a327ab5a534f8eae6844694fdefabd",
+      "t": "c0083",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "More_Word_Operations.to_bool_def"
+      ],
+      "oracle": [
+        "More_Word_Operations.to_bool_def"
+      ]
+    },
+    {
+      "demand": "7e21efa564a24c65869ec1bb8cfa05b4",
+      "t": "c0044",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.option_to_ctcb_ptr_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "18e65614493644e9a48fee303c5d00eb",
+      "t": "c0044",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [
+        "beta_prev"
+      ],
+      "base": [],
+      "oracle": [
+        "beta_next",
+        "beta_prev"
+      ]
+    },
+    {
+      "demand": "56706d22da1d4785b7cc36e678751cf4",
+      "t": "c0243",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "d0b253d4a7c74f19b89a548c3053afc2",
+      "t": "c0140",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "7c6f5b8b46e64e29841dc841bb4d90a2",
+      "t": "c0078",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "Kernel_C.EXCEPTION_NONE_def",
+        "Kernel_C.EXCEPTION_SYSCALL_ERROR_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "aba96b0950e741db9389f840882379c4",
+      "t": "c0024",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "ba6695cc50a4460089c706176a8da30e",
+      "t": "c0140",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "TcbAcc_R.weak_sch_act_wf_def"
+      ],
+      "oracle": [
+        "TcbAcc_R.weak_sch_act_wf_def"
+      ]
+    },
+    {
+      "demand": "83ca49fd9ed54a96bfcafce57e7dc904",
+      "t": "c0138",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Structures_H.objBitsKO_def"
+      ],
+      "replay": [
+        "Structures_H.objBitsKO_def"
+      ],
+      "base": [
+        "Structures_H.objBitsKO_def"
+      ],
+      "oracle": [
+        "Structures_H.objBitsKO_def"
+      ]
+    },
+    {
+      "demand": "f62c18c60be44176b29a1a682a2cd7d5",
+      "t": "c0140",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Invariants_H.st_tcb_at'_def"
+      ],
+      "oracle": [
+        "Invariants_H.st_tcb_at'_def"
+      ]
+    },
+    {
+      "demand": "d93776a1f01f4de39668429f4f2eb7ae",
+      "t": "c0033",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.rf_sr_def"
+      ],
+      "replay": [
+        "local.rf_sr_def"
+      ],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "Corres_C.liftxf_def",
+        "Kernel_C.EXCEPTION_NONE_def",
+        "Kernel_C.EXCEPTION_SYSCALL_ERROR_def",
+        "Kernel_C.seL4_RangeError_def",
+        "Nondet_Monad.throwError_def",
+        "StateRelation_C.syscall_error_rel_def",
+        "local.errstate_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "b1ddf215c313447794034e60976ef4e3",
+      "t": "c0024",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "cd32d317609d4030b39294e1eebb3963",
+      "t": "c0077",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.ARMDataAbort_def"
+      ]
+    },
+    {
+      "demand": "b4c78067d2104ab2b1df8b07da02e1bd",
+      "t": "c0138",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "gpd_cmap",
+        "gpd_get",
+        "gpt_cmap",
+        "gpt_get",
+        "gpt_rel"
+      ]
+    },
+    {
+      "demand": "d09a9879733e4ba2b481029c86cb54fa",
+      "t": "c0077",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.cmachine_state_relation_def",
+        "local.carch_state_relation_def"
+      ]
+    },
+    {
+      "demand": "a6be0a403e3a4972b04e1e22a392d07c",
+      "t": "c0138",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "local.lookup_pd_slot_def"
+      ],
+      "replay": [
+        "local.lookup_pd_slot_def"
+      ],
+      "base": [
+        "local.lookup_pd_slot_def"
+      ],
+      "oracle": [
+        "local.lookup_pd_slot_def"
+      ]
+    },
+    {
+      "demand": "367863ceca2a479e8b9675384e740e90",
+      "t": "c0077",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Corres_C.liftxf_def",
+        "Kernel_C.false_def"
+      ]
+    },
+    {
+      "demand": "d99eb6aaee8f41e2b22a42337e6bc755",
+      "t": "c0077",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.EXCEPTION_FAULT_def",
+        "Kernel_C.EXCEPTION_NONE_def"
+      ]
+    },
+    {
+      "demand": "aaf808a6e59b4eb594cd0d229df435db",
+      "t": "c0031",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "alpha_assoc",
+        "alpha_step"
+      ]
+    },
+    {
+      "demand": "bf435602648f4ec79bfeaa7048b91854",
+      "t": "c0180",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "StateRelation_C.option_to_ptr_def"
+      ],
+      "replay": [
+        "StateRelation_C.option_to_ptr_def"
+      ],
+      "base": [
+        "StateRelation_C.option_to_ptr_def"
+      ],
+      "oracle": [
+        "StateRelation_C.option_to_ptr_def"
+      ]
+    },
+    {
+      "demand": "da1855883a1c436f87ce7054697fba26",
+      "t": "c0180",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "ADT_AI.option_to_0_def"
+      ],
+      "replay": [
+        "ADT_AI.option_to_0_def"
+      ],
+      "base": [
+        "ADT_AI.option_to_0_def"
+      ],
+      "oracle": [
+        "ADT_AI.option_to_0_def"
+      ]
+    },
+    {
+      "demand": "962e80a5333842939084dd24d33036ba",
+      "t": "c0134",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.kernel_all_global_addresses.msgRegisters_def"
+      ]
+    },
+    {
+      "demand": "60d3423cefef44009ea2a830e767f584",
+      "t": "c0134",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Arrays.fupdate_def"
+      ],
+      "replay": [
+        "Arrays.fupdate_def"
+      ],
+      "base": [
+        "Arrays.fupdate_def"
+      ],
+      "oracle": [
+        "Arrays.fupdate_def"
+      ]
+    },
+    {
+      "demand": "6d0102f266064783afdb390b7b14237f",
+      "t": "c0134",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "beta_tcb_update"
+      ],
+      "replay": [
+        "gmu_set_reg"
+      ],
+      "base": [],
+      "oracle": [
+        "StateRelation_C.ctcb_relation_def",
+        "beta_tcb_update",
+        "gmu_reg_bound",
+        "gmu_reg_inj",
+        "gmu_set_arch",
+        "gmu_set_ctx",
+        "gmu_set_reg",
+        "local.atcbContextGet_def",
+        "local.atcbContextSet_def"
+      ]
+    },
+    {
+      "demand": "5afa316d500a484183e9c0610ddefb68",
+      "t": "c0088",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Map.dom_def"
+      ],
+      "oracle": [
+        "Map.dom_def"
+      ]
+    },
+    {
+      "demand": "ba867f258b3844b3bdd235c10a144b83",
+      "t": "c0205",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "1ca69f4c0a9a479baf234f0a6d45d444",
+      "t": "c0228",
+      "agent": "ipc",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Arrays.fupdate_def"
+      ],
+      "replay": [
+        "Arrays.fupdate_def"
+      ],
+      "base": [
+        "Arrays.fupdate_def"
+      ],
+      "oracle": [
+        "Arrays.fupdate_def"
+      ]
+    },
+    {
+      "demand": "a8b9858b7af245c490bd343288ae5e29",
+      "t": "c0228",
+      "agent": "ipc",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "ADT_AI.option_to_0_def"
+      ]
+    },
+    {
+      "demand": "a27ca6a877254265bdd4b465475fb924",
+      "t": "c0088",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.n_msgRegisters_def"
+      ]
+    },
+    {
+      "demand": "7446400965a041b99cacafd6d9923341",
+      "t": "c0278",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "PSpaceStorable_H.alignError_def"
+      ]
+    },
+    {
+      "demand": "3ac18fbe708048ecbdc83d247c0b3f5c",
+      "t": "c0278",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Map.dom_def"
+      ],
+      "replay": [
+        "Map.dom_def"
+      ],
+      "base": [
+        "Map.dom_def"
+      ],
+      "oracle": [
+        "Map.dom_def",
+        "beta_tcb",
+        "beta_tcb_at",
+        "beta_threadSet_res"
+      ]
+    },
+    {
+      "demand": "1352ab2a53474903b879f15a29d50610",
+      "t": "c0195",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "replay": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "base": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "04c3a6fda56c48c9a99a4545880bbef3",
+      "t": "c0129",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Structures_H.isWaitingNtfn_def",
+        "alpha_ntfn_update"
+      ],
+      "replay": [
+        "Structures_H.isWaitingNtfn_def"
+      ],
+      "base": [
+        "Structures_H.isWaitingNtfn_def"
+      ],
+      "oracle": [
+        "HeapRawState.hrs_mem_update_def",
+        "StateRelation_C.cnotification_relation_def",
+        "Structures_H.isWaitingNtfn_def",
+        "Word_Lib_Sumo.mask_def",
+        "alpha_ntfn_update"
+      ]
+    },
+    {
+      "demand": "2c501d707bea4b059aa57877f9a5ff05",
+      "t": "c0228",
+      "agent": "ipc",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "replay": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "base": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "oracle": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ]
+    },
+    {
+      "demand": "7edc3c21bfcf4545a55010fae6ec706c",
+      "t": "c0195",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "PSpaceStorable_H.koTypeOf_def"
+      ]
+    },
+    {
+      "demand": "7857f5ac99d8420195174334098d8cd3",
+      "t": "c0256",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.return_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.return_def"
+      ]
+    },
+    {
+      "demand": "0286ae56117a44d8b0a9b4dc56835097",
+      "t": "c0061",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "5a18302e317341e6b1a22c0961258494",
+      "t": "c0209",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "replay": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "098829496ebe4dbbaab3d2cac6845d6a",
+      "t": "c0241",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.K_bind_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.K_bind_def"
+      ]
+    },
+    {
+      "demand": "4ace058d09a14463b488b27509d8dda2",
+      "t": "c0132",
+      "agent": "beta",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.return_def",
+        "beta_user_word",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "fe749a6f6fed4b4d942cf522f8200348",
+      "t": "c0061",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.modify_def",
+        "local.invalidateHWASIDEntry_def"
+      ]
+    },
+    {
+      "demand": "edcb51ba8ac4474fb1a9c52e2bd1dc71",
+      "t": "c0074",
+      "agent": "beta",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "local.rf_sr_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.return_def",
+        "beta_user_word",
+        "local.cct_relation_def",
+        "local.rf_sr_def"
+      ]
+    },
+    {
+      "demand": "14924b58f35847daa3b3a5567fbc9e3c",
+      "t": "c0125",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ],
+      "oracle": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ]
+    },
+    {
+      "demand": "103941f5d94644c787d74a82935c9329",
+      "t": "c0125",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.lookup_fault_depth_mismatch_def",
+        "Kernel_C.lookup_fault_guard_mismatch_def",
+        "Kernel_C.lookup_fault_invalid_root_def",
+        "Kernel_C.lookup_fault_missing_capability_def"
+      ]
+    },
+    {
+      "demand": "ce2e5f4a9bbb4851a61f9ff13e0f9980",
+      "t": "c0241",
+      "agent": "delta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "More_Word_Operations.from_bool_def"
+      ]
+    },
+    {
+      "demand": "42987af2db734958bf472b37114f7e8c",
+      "t": "c0176",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "More_Word_Operations.to_bool_def"
+      ],
+      "replay": [
+        "More_Word_Operations.to_bool_def"
+      ],
+      "base": [
+        "More_Word_Operations.to_bool_def"
+      ],
+      "oracle": [
+        "More_Word_Operations.to_bool_def"
+      ]
+    },
+    {
+      "demand": "c59f083d860c4666b86db89a6d7bbbd1",
+      "t": "c0107",
+      "agent": "ipc",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Corres_C.return_C_def"
+      ]
+    },
+    {
+      "demand": "dfec62e0cbe8458ba94f91ab26cb8841",
+      "t": "c0114",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.return_def",
+        "local.invalidateHWASIDEntry_def"
+      ]
+    },
+    {
+      "demand": "e77b4a52f52e4fe99768e29b1b5b33a7",
+      "t": "c0114",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.asidInvalid_def",
+        "Nondet_Monad.K_bind_def",
+        "local.cstate_relation_def"
+      ]
+    },
+    {
+      "demand": "31d84ffcb6474d83b18e31c990638d23",
+      "t": "c0114",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "replay": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "base": [
+        "Word_Lib_Sumo.mask_def"
+      ],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "c0ecedd071614dbfac56bc5037c2b32f",
+      "t": "c0114",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "local.loadHWASID_def"
+      ]
+    },
+    {
+      "demand": "47f44692fff84b609638f2eeea3693cd",
+      "t": "c0145",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [
+        "Nondet_Monad.sequence_x_def"
+      ],
+      "replay": [
+        "Nondet_Monad.sequence_x_def"
+      ],
+      "base": [
+        "Nondet_Monad.sequence_x_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.sequence_x_def"
+      ]
+    },
+    {
+      "demand": "6451b2059d4a4c4c98f2d28f145ed0da",
+      "t": "c0145",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "local.PPtr_def"
+      ],
+      "oracle": [
+        "Machine_Word_32_Basics.word_size_def",
+        "Types_H.msgMaxLength_def",
+        "local.PPtr_def"
+      ]
+    },
+    {
+      "demand": "985d67d162c14559bea0680a0702a7ad",
+      "t": "c0160",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Word_Lib_Sumo.mask_def"
+      ]
+    },
+    {
+      "demand": "b36e64de91484808a34f2af99b008ade",
+      "t": "c0145",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "main_lf_zip"
+      ]
+    },
+    {
+      "demand": "8e1713afd63b4400bbd31fa28791d3b2",
+      "t": "c0162",
+      "agent": "gamma",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "replay": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "base": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ],
+      "oracle": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ]
+    },
+    {
+      "demand": "520f036c71424d298a96f8e20727c00b",
+      "t": "c0145",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "main_lf_name"
+      ]
+    },
+    {
+      "demand": "95f36d69973240afb0958e3dff7ae066",
+      "t": "c0145",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "main_lf_keep"
+      ]
+    },
+    {
+      "demand": "6c9694a6ad244f3d92495ae583ba2626",
+      "t": "c0160",
+      "agent": "beta",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "ArrayAssertion.ptr_add_assertion'_def"
+      ]
+    },
+    {
+      "demand": "2471166b3b2b46a0a453966d1369f5a3",
+      "t": "c0287",
+      "agent": "main",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ],
+      "replay": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ],
+      "base": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ],
+      "oracle": [
+        "Invariants_H.valid_ipc_buffer_ptr'_def"
+      ]
+    },
+    {
+      "demand": "eacceafa863e44d280a99e1e45b91a36",
+      "t": "c0173",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Monad.when_def"
+      ]
+    },
+    {
+      "demand": "bd3e10f0992f493784ceb225f3d11ef6",
+      "t": "c0197",
+      "agent": "alpha",
+      "kind": "error",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Nondet_Monad.modify_def"
+      ],
+      "oracle": [
+        "Nondet_Monad.modify_def"
+      ]
+    },
+    {
+      "demand": "88634fc7670a49a0869d5b69e3e2a1f8",
+      "t": "c0173",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Nondet_Empty_Fail.empty_fail_def"
+      ]
+    },
+    {
+      "demand": "2217d2725b0c404eac18ef4dcb9aed1a",
+      "t": "c0287",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.seL4_VMFault_Addr_def",
+        "Kernel_C.seL4_VMFault_FSR_def",
+        "Kernel_C.seL4_VMFault_IP_def",
+        "Kernel_C.seL4_VMFault_PrefetchFault_def",
+        "Nondet_Monad.return_def",
+        "StateRelation_C.option_to_ptr_def"
+      ]
+    },
+    {
+      "demand": "c6df5184f964428c91ee6ad7a0ad5e17",
+      "t": "c0173",
+      "agent": "gamma",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "KernelStateData_H.getCurThread_def"
+      ]
+    },
+    {
+      "demand": "de1c12987dbb4a7b870b3301e4066d15",
+      "t": "c0271",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "main_set_1"
+      ]
+    },
+    {
+      "demand": "f519d6f65db74f1aa306a698fbac6b6f",
+      "t": "c0271",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [],
+      "oracle": [
+        "Kernel_C.true_def",
+        "More_Word_Operations.from_bool_def"
+      ]
+    },
+    {
+      "demand": "3c649009b3e54cb7bd38bd6eb1bec3a0",
+      "t": "c0271",
+      "agent": "main",
+      "kind": "partial",
+      "actual": [],
+      "plain": [],
+      "replay": [],
+      "base": [
+        "Invariants_H.valid_tcb_state'_def"
+      ],
+      "oracle": [
+        "Corres_C.liftxf_def",
+        "Invariants_H.runnable'_def",
+        "Invariants_H.valid_tcb_state'_def",
+        "Kernel_C.EXCEPTION_NONE_def",
+        "Kernel_C.ThreadState_Running_def",
+        "Nondet_Monad.return_def",
+        "StateRelation_C.cthread_state_relation_lifted_def"
+      ]
+    },
+    {
+      "demand": "fede5db7236e4bb498e475c17a40f307",
+      "t": "c0271",
+      "agent": "main",
+      "kind": "undefined_fact",
+      "actual": [],
+      "plain": [
+        "Kernel_Config.physBase_def"
+      ],
+      "replay": [
+        "Kernel_Config.physBase_def"
+      ],
+      "base": [
+        "Kernel_Config.physBase_def"
+      ],
+      "oracle": [
+        "Kernel_Config.physBase_def"
+      ]
+    },
+    {
+      "demand": "ba5dc0348c9f4f3ebe0b652741c56aa5",
+      "t": "c0146",
+      "agent": "beta",
+      "kind": "error",
+      "actual": [],
+      "plain": [
+        "StateRelation_C.lookup_failure_rel_def"
+      ],
+      "replay": [
+        "StateRelation_C.lookup_failure_rel_def"
+      ],
+      "base": [
+        "StateRelation_C.lookup_failure_rel_def"
+      ],
+      "oracle": [
+        "StateRelation_C.lookup_failure_rel_def",
+        "local.errstate_def"
+      ]
+    }
+  ]
+}

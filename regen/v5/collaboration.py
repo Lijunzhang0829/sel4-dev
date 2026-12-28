@@ -156,9 +156,9 @@ def collaboration(events, selected):
         if d["superseded"]:
             bucket["superseded"] += 1
             continue
-        if "board_exchange" in d["sources"] and d["reference_hash"]:
+        if "board_exchange" in d["sources"] and d["reference_hashes"]:
             for seq, event in board_refs.items():
-                if hashlib.sha256(str(seq).encode()).hexdigest() != d["reference_hash"]:
+                if hashlib.sha256(str(seq).encode()).hexdigest() not in d["reference_hashes"]:
                     continue
                 for view in board_views[seq]:
                     if (d["thread_id"] and view["thread_id"] == d["thread_id"]

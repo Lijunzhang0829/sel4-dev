@@ -97,6 +97,28 @@ def hit(row, version, *, name=None, score=0):
                 preview=row["body"][:500], truncated=len(row["body"]) > 500, score=score)
 
 
+def namespace_alternatives(db, name):
+    """One exported spelling per possible binding in the frozen Arch context."""
+    if "." not in name or resolve(db, name):
+        return []
+    tail = name.rsplit(".", 1)[-1]
+    # Keep the owner of generated theorem families. The suffix "simps" alone
+    # would match hundreds of unrelated definitions.
+    suffix = tail
+    if tail in {"simps", "cases", "defs", "induct", "intros", "elims", "update_convs"}:
+        suffix = ".".join(name.split(".")[-2:])
+    # Canonical names are labels and need not themselves resolve. Only return
+    # spellings that the exporter checked against the exact same binding.
+    rows = db.execute("""
+        SELECT (SELECT a.name FROM aliases a
+                WHERE a.entry=e.id AND a.kind='fact'
+                ORDER BY length(a.name), a.name LIMIT 1) AS spelling
+        FROM entries e WHERE e.tail=? AND e.kind='fact'
+          AND (e.canonical=? OR substr(e.canonical,-length(?)-1)='.'||?)
+        ORDER BY length(spelling), spelling LIMIT 6""", (tail, suffix, suffix, suffix))
+    return [alias for alias, in rows if alias]
+
+
 def hints(db, name):
     """Names to investigate, never assert they solve the original obligation."""
     stem = re.sub(r"(?:_def|\.simps)$", "", name)
@@ -108,9 +130,13 @@ def hints(db, name):
                          ORDER BY length(e.canonical), e.canonical LIMIT 12""",
                       (name.rsplit(".", 1)[-1],))
     valid.extend(n for n, in rows if n.endswith("." + name))
-    return dict(symbol_kind=symbol["kind"] if symbol else None,
-                symbol=symbol["canonical"] if symbol else None,
-                alternatives=list(dict.fromkeys(valid))[:6])
+    result = dict(symbol_kind=symbol["kind"] if symbol else None,
+                  symbol=symbol["canonical"] if symbol else None,
+                  alternatives=list(dict.fromkeys(valid))[:6])
+    namespaces = namespace_alternatives(db, name)
+    if namespaces:
+        result.update(namespace_alternatives=namespaces, namespace_ambiguous=len(namespaces)>1)
+    return result
 
 
 def search(db, version, text, limit):

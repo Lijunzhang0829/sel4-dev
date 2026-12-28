@@ -22,7 +22,7 @@ from native import read_file
 from native import schedule, health, routing, libraries, tr, Inventory, ROOT, atomic, digest, encode, require
 
 WORD = re.compile(r"[a-zA-Z][a-zA-Z0-9']+")
-LEMMA = re.compile(r"(?m)^\s*(?:lemma|theorem|corollary)\s+([\w']+)")
+LEMMA = re.compile(r"(?m)^\s*(?:lemma|theorem|corollary|lemmas)\s+([\w']+)")
 
 
 def latest_input(path=Path("/log/usage-live.json")):
@@ -159,7 +159,7 @@ class Board:
                     self.inv.contract(provider)
                     require(provider != k, "Self demand")
                     data["needs"].setdefault(k, {})[provider] = text
-                    event.update(provider=provider, reason=text)
+                    event.update(provider=provider, provider_owner=owners.get(provider), reason=text)
                 elif action == "note":
                     event["text"] = text
                 else:
@@ -168,7 +168,10 @@ class Board:
                 assistance.transfer(data, event)
             data["events"].append(event)
             atomic(self.file, data)
-            tr.emit("board_"+action, target_ids=event["ids"], **{k:v for k,v in event.items() if k not in ("text","reason")})
+            trace = {k:v for k,v in event.items() if k not in ("text","reason")}
+            if action == "share":
+                trace["access"] = knowledge_events.body_access("share", text)
+            tr.emit("board_"+action, target_ids=event["ids"], **trace)
             return event
 
     def tasks(self, worker=None, snapshot=None):
@@ -300,13 +303,14 @@ class Board:
                 packet_bytes=len(encode(packet)), packet_hash=digest(encode(packet)),
                 assistance=[{k:t[k] for k in ("id","target","status","context_version")}
                             for t in assists.get("assists",[])],
-                hints=[dict(id=p["id"], version=p["version"]) for p in packet["providers"]]
+                access=knowledge_events.access("handoff"),
+                hints=[dict(id=p["id"], version=p["version"], name=p["name"], kind="main")
+                       for p in packet["providers"]]
                       + [dict(id=h["library"], version=h["library"][8:], name=h["lemma"]) for h in hints])
         return packet
 
     def find(self, query, target=None, limit=6, *, snapshot=None, verified=False,
-             statement=None, deps=(), library_ids=(), examples=0, exact_names=(), experiment=None,
-             intent="auto", signal=None):
+             statement=None, deps=(), library_ids=(), examples=0, exact_names=(), experiment=None):
         end = None
         if snapshot is None:
             with self.inv.lock():
@@ -318,12 +322,8 @@ class Board:
         local = LocalStatement(statement) if statement is not None else None
         explicit = terms(query)
         wanted = set(explicit)
-        missing = signal["missing"].split(".")[-1] if signal else ""
         if target:
             wanted.update(terms(self.inv.contract(target)["statement"]))
-        if signal:
-            focused = terms(signal["goal"] + " " + signal["local"]) | explicit
-            wanted.update(focused)
         require((exact_names or local or wanted) and 0 < limit <= 50, "Provide search terms, statement or target, limit 1..50")
         hits = []
         listing = named_statements if local else declarations
@@ -344,17 +344,13 @@ class Board:
             else:
                 head = re.split(r"(?m)^\s*(?:by|apply|proof)\b", text)[0]
             title, words = terms(name), terms(head)
-            if signal:
-                clues = explicit if missing else focused
-                if name != missing and not clues.intersection(title | words):
-                    return
             score = len(wanted & words) + 3 * len(wanted & title)
             query_score = len(explicit & words) + 3 * len(explicit & title)
             if (window and state == "selected" and
                     (key not in self.inv.by_id or name != self.inv.by_id[key]["name"]) and
                     not window.admit((key, name), score, query_score)):
                 return
-            if not exact_names and not score and not similarity and name != missing:
+            if not exact_names and not score and not similarity:
                 return
             hits.append(dict(id=key, name=name, state=state, version=version,
                              owner=data["owners"].get(key), score=score, query_score=query_score,
@@ -368,8 +364,7 @@ class Board:
             state = "selected" if item else "draft" if draft else "planned"
             version = digest(encode(item)) if item else draft and draft["version"]
             body = item["aux"] if item else draft["text"] if draft else ""
-            if not signal or c["name"] == missing:
-                add(k, c["name"], c["statement"], state, version)
+            add(k, c["name"], c["statement"], state, version)
             for name, text in listing(body):
                 add(k, name, text, state, version)
         catalog = {key:lib for item in selected.values() for key,lib in libraries(item).items()}
@@ -377,20 +372,10 @@ class Board:
             for name,text in listing(lib["aux"]):
                 add(key, name, text, "selected", key[8:], imports=lib["imports"])
 
-        if signal:
-            # A new feedback query may be made while replacing an existing target.
-            # Never recommend a provider that would depend on that target.
-            annotate_scope(self.inv, selected, catalog, hits, target, (), ())
-            hits = [h for h in hits if h["scope"] != "cycle"]
         # Preserve the combined lexical score for telemetry and as a tie-breaker.
         # Scope and accepted use sites describe results; they do not predict cost.
         hits.sort(key=lambda h: (h.get("statement_match") != "same_tokens", -h["query_score"],
                                  -h.get("similarity",0), -h["score"], h["state"]!="selected", h["id"]))
-        if missing:
-            hits.sort(key=lambda h: h["name"] != missing)
-        if experiment is not None and target and not (exact_names or local or deps or library_ids):
-            hits = knowledge_events.rerank(self.inv, selected, target, hits, limit,
-                                            intent, query, signal, experiment)
         if not exact_names:
             hits = hits[:limit]
         if exact_names or local or deps or library_ids:
@@ -766,8 +751,11 @@ def artifact(board, args):
         batch = json.loads(data)
         require(isinstance(batch, dict), "Expected a target-keyed batch")
         version = tr.fingerprint(batch[args.target])
-    return tr.emit("proof_file", target_ids=[args.target], action=args.mode,
+    access = knowledge_events.body_access("artifact_"+args.mode,
+                                          "" if args.candidate else data.decode(errors="replace"))
+    return tr.emit("proof_file", target_ids=[args.target], action=args.mode, access=access,
                    file_hash=digest(data), file_bytes=len(data), candidate_version=version,
+                   declaration_hashes=[d["block"] for d in access["declarations"]],
                    match="fragment" if args.batch else "candidate" if args.candidate else "unbound")
 
 
@@ -843,6 +831,8 @@ def main():
             p.add_argument("text")
     p = sub.add_parser("find")
     p.add_argument("query", nargs="?", default="")
+    p.add_argument("--receipt", action="store_true",
+                   help="Wrap the usual answer as {retrieval_id,result} for later decision attribution")
     p.add_argument("--target")
     p.add_argument("--limit", type=int, help="Hard result limit (default 6, plus up to 2 base previews for mixed lexical search)")
     p.add_argument("--statement", metavar="FILE", help="One local lemma or proposition, '-' for stdin")
@@ -858,8 +848,10 @@ def main():
     p.add_argument("--name")
     p.add_argument("--source", action="append", choices=[
         "board_exchange", "library_retrieval", "direct_message", "shared_file", "local_context", "isabelle_query"])
-    p.add_argument("--ref", help="Optional message/file/query reference, stored as a hash")
-    p.add_argument("--hit", help="Proof Library hit_id from the same target and attempt")
+    p.add_argument("--ref", action="append", help="Message, file, board or query reference (repeatable)")
+    p.add_argument("--hit", help="Proof Library hit_id")
+    p.add_argument("--from-target", help="Original target of a selected generated find --receipt")
+    p.add_argument("--retrieval", help="Exact find --receipt retrieval_id, including earlier attempts")
     p.add_argument("--version")
     p.add_argument("--reason", choices=["simple","context","available","pending","mismatch","unknown"], default="unknown")
     p = sub.add_parser("draft")
@@ -898,8 +890,8 @@ def main():
         if a.target:
             board.inv.contract(a.target)
         tr.emit("library_read", target_ids=[a.target] if a.target else [],
-                provider=a.name, version=a.name[8:])
-        knowledge_events.remember(board.inv.home, {(a.name, n, a.name[8:]) for n, _ in declarations(answer["aux"])})
+                provider=a.name, version=a.name[8:], output_bytes=len(encode(answer)),
+                access=knowledge_events.body_access("get-library", answer["aux"]))
     elif op == "advise":
         answer = board.advise()
     elif op == "report":
@@ -916,55 +908,54 @@ def main():
         start = time.monotonic()
         statement = read_file(a.statement) if a.statement is not None else None
         experiment = {}
-        try:
-            answer, hits, mode, observations = proof_library.find(board, a, statement, terms, experiment)
-        except (ValueError, KeyError, OSError, RuntimeError) as exc:
-            if a.from_probe is not None:
-                tr.emit("knowledge_unavailable", stage="lookup", reason=type(exc).__name__,
-                        probe_id=a.from_probe if re.fullmatch("[0-9a-f]{32}", a.from_probe) else None)
-            raise
+        answer, hits, mode, observations = proof_library.find(board, a, statement, terms, experiment)
         trace = []
         for h in hits:
             h["hit_id"] = tr.fingerprint([h["id"], h["name"], h["version"], h.get("scope_hash"),
                                           h.get("probe_id")])
             hit = {k:h[k] for k in ("id","name","version","state","score","query_score",
                                     "statement_match","similarity","scope","kind","origin","backend",
-                                    "scope_hash","probe_id","hit_id","canonical","reason") if k in h}
+                                    "scope_hash","probe_id","hit_id","canonical","reason",
+                                    "namespace_ambiguous") if k in h}
             if "examples" in h:
                 hit["examples"] = [{k:v for k,v in ex.items() if k in
                                     ("consumer","version","relation","field","line","evidence")}
                                    for ex in h["examples"]]
             trace.append(hit)
+        # pmtrace assigns a 32-character UUID at append time. Account for
+        # the envelope in output sizes without changing the legacy JSON.
+        if a.receipt:
+            answer = dict(retrieval_id="0"*32, result=answer)
         output_bytes = len(json.dumps(answer, ensure_ascii=False).encode())
         with (board.inv.home / "retrieval.jsonl").open("a") as log:
             print(json.dumps(dict(time=time.time(), seconds=time.monotonic()-start,
                                   target=a.target, hits=[h["id"] for h in hits],
                                   output_bytes=output_bytes)), file=log)
-        query_hash = (experiment["signal_hash"] if mode == "from_probe" else
-                      digest(a.query.encode()) if mode in ("query_first","local_statement")
+        query_hash = (digest(a.query.encode()) if mode in ("query_first","local_statement")
                       else tr.fingerprint([a.query,a.fact,a.pattern,a.term]))
-        ranking = experiment.pop("_ranking", None)
-        if ranking is not None:
-            knowledge_events.visible(ranking, trace)
-            links = {k:experiment[k] for k in ("demand_id","source_probe_id") if k in experiment}
-            rank_id = tr.emit("knowledge_ranked", target_ids=[a.target], query_hash=query_hash,
-                              returned=len(trace), limit=a.limit, origin_filter=a.origin,
-                              elapsed_ms=round((time.monotonic()-start)*1000, 3),
-                              output_bytes=output_bytes,
-                              **links, **ranking)
-            experiment.update(ranking_id=rank_id, policy=ranking["policy"], intent=ranking["intent"])
-        tr.emit("retrieved", target_ids=[a.target] if a.target else [], query_hash=query_hash,
-                hits=trace, ranking=mode, observations=observations, origin_filter=a.origin, **experiment,
-                statement_hash=digest(statement.encode()) if statement is not None else None,
-                dependencies=a.dep, library_ids=a.library, example_limit=a.examples)
-        knowledge_events.remember(board.inv.home, {(h["id"], h["name"], h["version"]) for h in hits
-                                  if h.get("origin") == "generated" and h["state"] == "selected"})
+        access = knowledge_events.search_access(a, statement, mode, trace)
+        event_id = tr.emit("retrieved", target_ids=[a.target] if a.target else [], query_hash=query_hash,
+                           access=access,
+                           hits=trace, ranking=mode, observations=observations, origin_filter=a.origin,
+                           statement_hash=digest(statement.encode()) if statement is not None else None,
+                           dependencies=a.dep, library_ids=a.library, example_limit=a.examples,
+                           receipt=a.receipt, limit=a.limit, output_bytes=output_bytes,
+                           elapsed_ms=round((time.monotonic()-start)*1000, 3), **experiment)
+        if a.receipt:
+            knowledge_events.save_receipt(board.inv.home, event_id, a.target, trace)
+            answer["retrieval_id"] = event_id
     elif op == "decision":
         board.inv.contract(a.target)
+        if a.from_target is not None:
+            board.inv.contract(a.from_target)
+            require(a.retrieval and a.provider != "-" and a.choice != "draft",
+                    "Use --from-target only with a selected provider and --retrieval")
         if a.source or a.hit:
             require(os.getenv("PM_ATTEMPT", "").strip(), "Set PM_ATTEMPT for the candidate and submission")
         if a.hit:
             require(re.fullmatch("[0-9a-f]{64}", a.hit) and a.name, "Use --hit HIT_ID with --name NAME")
+        if a.retrieval is not None:
+            require(a.hit, "Use --retrieval with --hit HIT_ID and --name NAME")
         selected = board.inv.selected()
         version = a.version
         if a.provider == "-":
@@ -977,16 +968,29 @@ def main():
             board.inv.contract(a.provider)
             if not version and a.provider in selected and a.choice != "draft":
                 version = digest(encode(selected[a.provider]))
+        if a.retrieval is not None:
+            if a.from_target is not None and not a.provider.startswith("Library_"):
+                require(a.provider in selected and version == digest(encode(selected[a.provider])),
+                        "Provider changed. Refresh find")
+            version = knowledge_events.receipt_version(board.inv.home, a.retrieval, a.target,
+                                                        a.provider, a.hit, a.name, version,
+                                                        source_target=a.from_target)
+            if a.choice == "import" and not a.provider.startswith("Library_") and version:
+                require(a.provider in selected and version == digest(encode(selected[a.provider])),
+                        "Provider changed. Refresh find")
+        references = list(dict.fromkeys(digest(r.encode()) for r in a.ref or [] if r))
         answer = tr.emit("helper_decision", target_ids=[a.target], provider=a.provider,
                          choice=a.choice, reason=a.reason, name=a.name, version=version, source="declared",
-                         knowledge_sources=sorted(set(a.source or [])), hit_id=a.hit,
-                         reference_hash=digest(a.ref.encode()) if a.ref else None)
+                         knowledge_sources=sorted(set(a.source or [])), hit_id=a.hit, retrieval_id=a.retrieval,
+                         retrieval_target=a.from_target,
+                         reference_hash=references[-1] if references else None, reference_hashes=references)
     elif op == "draft":
         draft = board.read()["drafts"][a.id]
         require(a.version == draft["version"], "Draft changed. Refresh find")
         if a.target:
             board.inv.contract(a.target)
         tr.emit("draft_read", provider=a.id, version=a.version, board_seq=draft["seq"],
+                access=knowledge_events.body_access("draft", draft["text"]),
                 target_ids=[a.target] if a.target else [])
         print(draft["text"], end="")
         return

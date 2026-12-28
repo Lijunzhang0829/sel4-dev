@@ -1,0 +1,218 @@
+{
+  "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+  "targets": 144,
+  "unknown_tail": true,
+  "provider_updates": 0,
+  "board": {
+    "notes": 271,
+    "notes_displayed_to_another_role": 235,
+    "long_notes": 33,
+    "distinct_need_pairs": 121,
+    "needs_before_submission_in_direct_imports": 37,
+    "needs_before_submission_in_direct_imports_targets": 31,
+    "shares": 49,
+    "draft_reads": 43,
+    "cross_role_draft_reads": 43,
+    "handoffs": 301
+  },
+  "library": {
+    "retrieved": 2034,
+    "library_reads": 20,
+    "unique_published": 13,
+    "multi_target": 8
+  },
+  "messages": {
+    "actions": {
+      "send": 95,
+      "receive": 97
+    },
+    "paired_send_ids": 91,
+    "same_target_send_ids": 33,
+    "cross_target_only": 58,
+    "paired_before_submission_targets": [
+      "c0006",
+      "c0008",
+      "c0041",
+      "c0043",
+      "c0098",
+      "c0142",
+      "c0156",
+      "c0164",
+      "c0178",
+      "c0185",
+      "c0194",
+      "c0198",
+      "c0200",
+      "c0210",
+      "c0214",
+      "c0260",
+      "c0278"
+    ],
+    "received_by_submitter_targets": [
+      "c0006",
+      "c0008",
+      "c0043",
+      "c0098",
+      "c0142",
+      "c0156",
+      "c0164",
+      "c0178",
+      "c0185",
+      "c0194",
+      "c0198",
+      "c0200",
+      "c0210",
+      "c0214",
+      "c0260",
+      "c0278"
+    ],
+    "native": {
+      "sessions": 6,
+      "send_calls": 186,
+      "inbox_records": 185,
+      "unreadable_destinations": 0
+    }
+  },
+  "files": {
+    "actions": {
+      "offer": 21,
+      "read": 34
+    },
+    "cross_role_reads": 14,
+    "cross_role_final_before_submission": [
+      "c0198",
+      "c0210"
+    ]
+  },
+  "assists": [
+    {
+      "id": "a104",
+      "target": "c0198",
+      "owner": "main",
+      "helper": "caps",
+      "status": "integrated",
+      "file_verified": true,
+      "bytes": 6922,
+      "probe": "finished",
+      "contained_in_library": [
+        "c0198"
+      ],
+      "seconds_after_complete": {
+        "file_offer_unbound": [
+          0.1
+        ],
+        "exchange_send": [
+          0.2,
+          392.0
+        ],
+        "exchange_receive": [
+          19.1,
+          404.0
+        ],
+        "file_read_unbound": [
+          19.3,
+          325.5
+        ],
+        "integrate": [
+          44.7
+        ],
+        "file_read_fragment": [
+          449.7
+        ],
+        "submit": [
+          456.0
+        ],
+        "select": [
+          841.3
+        ]
+      }
+    },
+    {
+      "id": "a164",
+      "target": "c0198",
+      "owner": "main",
+      "helper": "caps",
+      "status": "integrated",
+      "file_verified": true,
+      "bytes": 3234,
+      "probe": "finished",
+      "contained_in_library": [
+        "c0198"
+      ],
+      "seconds_after_complete": {
+        "file_offer_unbound": [
+          0.1
+        ],
+        "exchange_send": [
+          0.2
+        ],
+        "exchange_receive": [
+          12.2
+        ],
+        "file_read_unbound": [
+          12.3
+        ],
+        "integrate": [
+          22.2
+        ],
+        "file_read_fragment": [
+          58.0
+        ],
+        "submit": [
+          64.2
+        ],
+        "select": [
+          449.5
+        ]
+      }
+    },
+    {
+      "id": "a338",
+      "target": "c0210",
+      "owner": "main",
+      "helper": "memory",
+      "status": "integrated",
+      "file_verified": true,
+      "bytes": 9034,
+      "probe": "finished",
+      "contained_in_library": [
+        "c0210",
+        "c0282"
+      ],
+      "seconds_after_complete": {
+        "file_offer_unbound": [
+          0.3
+        ],
+        "exchange_send": [
+          0.4
+        ],
+        "exchange_receive": [
+          13.1
+        ],
+        "file_read_unbound": [
+          20.0,
+          218.5,
+          475.5
+        ],
+        "integrate": [
+          32.0
+        ],
+        "file_read_fragment": [
+          507.7
+        ],
+        "submit": [
+          507.9
+        ],
+        "select": [
+          655.6
+        ]
+      }
+    }
+  ],
+  "hard": {
+    "predefined": 10,
+    "accepted": [],
+    "received_by_submitter": [],
+    "paired_before_submission": []
+  }
+}

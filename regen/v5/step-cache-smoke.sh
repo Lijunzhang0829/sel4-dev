@@ -23,17 +23,17 @@ elif [[ $# -gt 1 ]]; then
     copy_input e "$2" eaccb1c2588848c791b03690eb7d79e1
     copy_input f "$2" 1e61c52ecf254f16a299a67d1b4b6898
 fi
-# Optional production predictor tests. Avoid a full Arch export for cache-only tests.
-prediction=()
-if [[ ${PM_TEST_PREDICTION:-0} == 1 ]]; then
-    prediction=(-e PM_TEST_PREDICTION=1 -e "PM_IMAGE_DIGEST=$(docker image inspect sel4-public:tuned --format '{{.Id}}')")
+# Optional indexed foundation lookup. Avoid a full Arch export for cache-only tests.
+foundation=()
+if [[ ${PM_TEST_FOUNDATION:-0} == 1 ]]; then
+    foundation=(-e PM_TEST_FOUNDATION=1 -e "PM_IMAGE_DIGEST=$(docker image inspect sel4-public:tuned --format '{{.Id}}')")
     if [[ -n ${PM_TEST_FOUNDATION_CACHE:-} ]]; then
-        prediction+=(-v "$(realpath -e "$PM_TEST_FOUNDATION_CACHE"):/foundation-cache:ro")
+        foundation+=(-v "$(realpath -e "$PM_TEST_FOUNDATION_CACHE"):/foundation-cache:ro")
     fi
 fi
 cd "$(dirname "$0")"
 docker run -i --rm --pull=never -e STEP_MODE="$mode" --network none --cpus 3 --memory 12g --memory-swap 12g \
-  "${prediction[@]}" -v "$PWD:/src:ro" -v "$samples:/samples:ro" \
+  "${foundation[@]}" -v "$PWD:/src:ro" -v "$samples:/samples:ro" \
   -v "$(realpath "$assets/isabelle"):/workspace/verification/isabelle:ro" \
   -v "$(realpath "$assets/l4v"):/sel4-project/verification/l4v:ro" \
   -v "$(realpath "$assets/semantic-base"):/semantic-base:ro" \
@@ -48,7 +48,7 @@ cat >/task/benchmark.json <<'JSON'
 {"benchmark_id":"smoke","base_import":"Semantic_Base.Semantic_Root","contracts":[
 {"id":"c0001","name":"pm_test","context":["context begin interpretation Arch ."],"statement":"lemma pm_test: \"True \\<and> True\""}]}
 JSON
-if [[ $STEP_MODE == smoke && ${PM_TEST_PREDICTION:-0} == 1 ]]; then
+if [[ $STEP_MODE == smoke && ${PM_TEST_FOUNDATION:-0} == 1 ]]; then
   HOME=/agent-home USER_HOME=/agent-home python3 prepare_facts.py
 fi
 ./pm probe-server &
@@ -65,8 +65,8 @@ if [[ $STEP_MODE == smoke ]]; then
   python3 -u /src/test_probe_feedback.py --native
   python3 -u /src/test_live_facts.py --native
   python3 -u /src/test_proof_library.py --native
-  if [[ ${PM_TEST_PREDICTION:-0} == 1 ]]; then
-    python3 -u /src/test_prediction_cli.py --native
+  if [[ ${PM_TEST_FOUNDATION:-0} == 1 ]]; then
+    python3 -u /src/test_retrieval_cli.py --native
   fi
 else
   python3 -u /src/step_benchmark.py --lane "$STEP_MODE"

@@ -1,4 +1,4 @@
-"""Replay the production base-only predictor on reuse-001 and print JSON.
+"""Replay the original pre-namespace base-only predictor on reuse-001 and print JSON.
 
 Run with python3 -B docs/pm-v5/prediction/check_demand.py. Predictions see
 only the current body and diagnostic. The frozen base_pairs.csv labels use
@@ -10,7 +10,7 @@ import csv
 import json
 
 import base_prediction as base
-from regen.v5.work import knowledge_demand
+import legacy_demand as knowledge_demand
 from substitution.history import read_probe, require
 
 

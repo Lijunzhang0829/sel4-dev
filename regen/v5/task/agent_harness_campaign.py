@@ -273,15 +273,14 @@ def main():
         if config["resources"]["native_slots"] != slots:
             raise ValueError("Resolved slot limit changed")
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
+    config["command_timeout_s"] = int(os.getenv("PM_COMMAND_TIMEOUT", "90"))
+    if not 0 <= config["command_timeout_s"] <= 2147483647:
+        raise ValueError("Invalid PM_COMMAND_TIMEOUT")
     config["retirement_policy"] = os.getenv("PM_RETIREMENT", "K0")
     if config["retirement_policy"] not in ("K0", "K1", "K2", "K3", "K4"):
         raise ValueError("Unknown PM_RETIREMENT policy")
-    config["knowledge_demand"] = os.getenv("PM_KNOWLEDGE_DEMAND", "on")
-    config["repository_ranking"] = os.getenv("PM_REPOSITORY_RANKING", "on")
-    if config["knowledge_demand"] not in ("off", "record", "on"):
-        raise ValueError("Unknown PM_KNOWLEDGE_DEMAND policy")
-    if config["repository_ranking"] not in ("off", "shadow", "on"):
-        raise ValueError("Unknown PM_REPOSITORY_RANKING policy")
+    checkpoint = LOG / "resume.json"
+    previous = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
     if config["checker_policy"] not in ("choice","fixed-cold"):
         raise ValueError("Unknown checker policy")
     drain_limit = int(os.getenv('PM_QUOTA_DRAIN_SECONDS','120'))
@@ -296,8 +295,6 @@ def main():
                   heap_strategy=os.getenv('PM_HEAP_STRATEGY','baseline'),
                   probe_policy=policy, step_cache=os.getenv("PM_STEP_CACHE", "1"),
                   quota_drain_seconds=drain_limit)
-    checkpoint = LOG / "resume.json"
-    previous = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else None
     config['ablations'] = {k:os.getenv(k,'0') for k in
                            ('PM_ORDER_BY_CONTEXT','PM_PROVIDER_UPDATES','PM_REUSE_ADVICE','PM_ELASTIC_PROBE')}
     if previous and any(config.get(k)!=v for k,v in previous.get('scheduling',{}).items()):
@@ -358,7 +355,8 @@ def main():
     if prewarm and prewarm.poll() is not None:
         raise RuntimeError('Reconstruction child exited before handoff')
     env = {key: value for key, value in os.environ.items() if key != 'PYTHONPATH'}
-    env.update(PM_ACTIVE_ORIGIN=str(until-BUDGET),PM_ACTIVE_UNTIL=str(until))
+    env.update(PM_ACTIVE_ORIGIN=str(until-BUDGET),PM_ACTIVE_UNTIL=str(until),
+               PM_MANAGED_PROBE="1" if config["checker_policy"]=="choice" else "0")
     try:
         while time.monotonic() < until and not received:
             number += 1
@@ -369,7 +367,7 @@ def main():
                      resume=bool(thread), previous_invocation=f'{RUN}:{number-1:04d}' if number>1 else None, event_id=f'start:{identity}', invocation_id=identity,
                      requested_model=MODEL, reasoning_effort=EFFORT, role='repository_agent',
                      accounting_exclusive_home=True)
-            if ((slots>1 or prewarm) and config["checker_policy"]=="choice"
+            if (config["checker_policy"]=="choice"
                     and (manager is None or manager.poll() is not None)):
                 manager = subprocess.Popen(
                     ["runuser","-u","harnessagent","--","python3","-B","/work/manager.py"],
@@ -391,6 +389,9 @@ def main():
                     (LOG / f'stderr-{number:04d}.log').open('wb') as stderr:
                 stdin.write((f"At most {agents} agents including main ({agents-1} subagents maximum). "
                              f"Shared Isabelle slots: {slots}. No dedicated Probe or build slots.\n").encode())
+                if config["checker_policy"] == "fixed-cold":
+                    stdin.write(b"Fixed-cold mode. Start ./pm probe-server manually for exploration "
+                                b"and release it with touch state/probe/stop before checks need its slot.\n")
                 stdin.write(prompt.read_bytes())
                 stdin.seek(0)
                 process = subprocess.Popen(cli_args(thread, agents), stdin=stdin, stdout=stdout, stderr=stderr,

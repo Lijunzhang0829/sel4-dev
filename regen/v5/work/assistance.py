@@ -94,7 +94,7 @@ def _probe(inv, selected, probe_id, task):
     raise ValueError("Helper probe result unavailable")
 
 
-def _record(board, data, task, mode, actor, note=""):
+def _record(board, data, task, mode, actor, note="", *, access=None):
     stamp = time.time()
     task.update(seq=len(data["events"]) + 1, updated=stamp)
     event = dict(action="assist_" + mode, worker=actor, ids=[task["target"]],
@@ -105,8 +105,12 @@ def _record(board, data, task, mode, actor, note=""):
         event["reason"] = task["reason"]
     if "artifact" in task:
         event.update(file_hash=task["artifact"]["sha256"], probe=task.get("probe"))
+        if mode == "complete":
+            event.update(file_bytes=task["file_bytes"], declaration_hashes=task["declaration_hashes"])
     data["events"].append(dict(event, text=note))
     atomic(board.file, data)
+    if access:
+        event["access"] = access
     tr.emit("board_" + event["action"], target_ids=event["ids"], **event)
     return task
 
@@ -227,6 +231,7 @@ def run(board, args):
                     target_ids=[task["target"]], view_hash=tr.fingerprint(task))
             return task
         require(actor in active and task["status"] in OPEN, "Inactive worker or closed subgoal")
+        access = None
         if mode != "complete":
             require(args.note.strip(), "Expected a nonempty note")
         if mode in ("progress", "complete", "handoff"):
@@ -240,7 +245,16 @@ def run(board, args):
                 if mode == "progress":
                     task.update(status="in_progress", progress=args.note)
                 else:
-                    task.update(status="completed", artifact=_file(args.file))
+                    if __package__:
+                        from .knowledge_events import body_access
+                    else:
+                        from knowledge_events import body_access
+                    artifact = _file(args.file)
+                    data_bytes = (ROOT/artifact["path"]).read_bytes()
+                    require(digest(data_bytes) == artifact["sha256"], "Delivery changed")
+                    access = body_access("assist_complete", data_bytes.decode(errors="replace"))
+                    task.update(status="completed", artifact=artifact, file_bytes=len(data_bytes),
+                                declaration_hashes=[d["block"] for d in access["declarations"]])
                     if args.probe:
                         task["probe"] = _probe(board.inv, selected, args.probe, task)
         elif mode == "integrate":
@@ -250,4 +264,4 @@ def run(board, args):
         elif mode == "cancel":
             require(actor in ("main", task["owner"]), "Coordinator or owner operation")
             task.update(status="cancelled", reason=args.note)
-        return _record(board, data, task, mode, actor, getattr(args, "note", ""))
+        return _record(board, data, task, mode, actor, getattr(args, "note", ""), access=access)

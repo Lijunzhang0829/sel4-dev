@@ -1,0 +1,274 @@
+[
+  {
+    "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+    "horizon": 7811,
+    "all": {
+      "targets": 144,
+      "direct_edges": 176,
+      "aux_named": {
+        "edges": 49,
+        "consumers": 42
+      },
+      "aux_prior_find": {
+        "edges": 16,
+        "consumers": 13
+      },
+      "same_attempt_named": {
+        "edges": 60,
+        "consumers": 35
+      },
+      "same_attempt_source": {
+        "fact": 44,
+        "query_first": 14,
+        "fact+query_first": 2
+      }
+    },
+    "milestones": {
+      "1800": 40,
+      "3600": 72,
+      "5400": 101,
+      "7200": 131,
+      "7811": 144
+    },
+    "groups": {
+      "both": {
+        "size": 10,
+        "explored": 2,
+        "submitted": [],
+        "selected": []
+      },
+      "deadline_tail": {
+        "size": 20,
+        "explored": 6,
+        "submitted": [],
+        "selected": []
+      },
+      "high_probe": {
+        "size": 29,
+        "explored": 11,
+        "submitted": [
+          "c0007",
+          "c0132",
+          "c0246",
+          "c0247"
+        ],
+        "selected": [
+          "c0132",
+          "c0246"
+        ]
+      },
+      "tail_probed": {
+        "size": 16,
+        "explored": 5,
+        "submitted": [],
+        "selected": []
+      },
+      "tail_submitted": {
+        "size": 8,
+        "explored": 3,
+        "submitted": [],
+        "selected": []
+      }
+    },
+    "pending_high_probe": {
+      "c0007": {
+        "resident_queue": 21,
+        "build_capacity": 17,
+        "resident_startup": 85
+      },
+      "c0247": {
+        "resident_startup": 71,
+        "build_capacity": 2
+      }
+    },
+    "commands": {
+      "parsed": 1418,
+      "hit": 567,
+      "skipped": 22224,
+      "total": 75206
+    },
+    "assists": [
+      {
+        "assist": "a104",
+        "target": "c0198",
+        "file_sha256": "c1669f9aab89f8dd24e0c6742cd933e11a66e649e9f776ac5903e6c25a0fa2e3",
+        "length": 6922,
+        "match": "library_aux",
+        "declarations": 9,
+        "library_consumers": [
+          "c0198"
+        ]
+      },
+      {
+        "assist": "a164",
+        "target": "c0198",
+        "file_sha256": "e53cab57257fb28a9ba9854cb30d3b16153117c76b876938f4a471c7d9b0499a",
+        "length": 3234,
+        "match": "library_aux",
+        "declarations": 3,
+        "library_consumers": [
+          "c0198"
+        ]
+      },
+      {
+        "assist": "a338",
+        "target": "c0210",
+        "file_sha256": "a24c5ba819b22fc425c7c0fd7cc78762156d3e644e7fb78c63ef77daa52fd824",
+        "length": 9034,
+        "match": "library_aux",
+        "declarations": 17,
+        "library_consumers": [
+          "c0210",
+          "c0282"
+        ]
+      }
+    ],
+    "common": {
+      "targets": 141,
+      "direct_edges": 172,
+      "aux_named": {
+        "edges": 48,
+        "consumers": 41
+      },
+      "aux_prior_find": {
+        "edges": 16,
+        "consumers": 13
+      },
+      "same_attempt_named": {
+        "edges": 60,
+        "consumers": 35
+      },
+      "same_attempt_source": {
+        "fact": 44,
+        "query_first": 14,
+        "fact+query_first": 2
+      }
+    }
+  },
+  {
+    "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+    "horizon": 7811,
+    "all": {
+      "targets": 224,
+      "direct_edges": 357,
+      "aux_named": {
+        "edges": 105,
+        "consumers": 81
+      },
+      "aux_prior_find": {
+        "edges": 8,
+        "consumers": 7
+      },
+      "same_attempt_named": {
+        "edges": 11,
+        "consumers": 9
+      },
+      "same_attempt_source": {
+        "legacy": 11
+      }
+    },
+    "milestones": {
+      "1800": 91,
+      "3600": 171,
+      "5400": 190,
+      "7200": 223,
+      "7811": 224
+    },
+    "groups": {
+      "both": {
+        "size": 10,
+        "explored": 2,
+        "submitted": [
+          "c0197"
+        ],
+        "selected": [
+          "c0197"
+        ]
+      },
+      "deadline_tail": {
+        "size": 20,
+        "explored": 5,
+        "submitted": [
+          "c0037",
+          "c0197"
+        ],
+        "selected": [
+          "c0037",
+          "c0197"
+        ]
+      },
+      "high_probe": {
+        "size": 29,
+        "explored": 13,
+        "submitted": [
+          "c0007",
+          "c0047",
+          "c0085",
+          "c0132",
+          "c0135",
+          "c0197",
+          "c0247"
+        ],
+        "selected": [
+          "c0007",
+          "c0047",
+          "c0085",
+          "c0132",
+          "c0135",
+          "c0197",
+          "c0247"
+        ]
+      },
+      "tail_probed": {
+        "size": 16,
+        "explored": 5,
+        "submitted": [
+          "c0037",
+          "c0197"
+        ],
+        "selected": [
+          "c0037",
+          "c0197"
+        ]
+      },
+      "tail_submitted": {
+        "size": 8,
+        "explored": 4,
+        "submitted": [
+          "c0037",
+          "c0197"
+        ],
+        "selected": [
+          "c0037",
+          "c0197"
+        ]
+      }
+    },
+    "pending_high_probe": {},
+    "commands": {
+      "parsed": 1550,
+      "hit": 830,
+      "skipped": 41502,
+      "total": 110049
+    },
+    "common": {
+      "targets": 141,
+      "direct_edges": 169,
+      "aux_named": {
+        "edges": 49,
+        "consumers": 44
+      },
+      "aux_prior_find": {
+        "edges": 4,
+        "consumers": 4
+      },
+      "same_attempt_named": {
+        "edges": 10,
+        "consumers": 8
+      },
+      "same_attempt_source": {
+        "legacy": 10
+      }
+    }
+  }
+]

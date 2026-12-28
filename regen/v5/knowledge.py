@@ -1,6 +1,7 @@
 """Read one campaign timeline in append order. No inference from temporal proximity."""
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 
 
@@ -10,7 +11,211 @@ def _actor(event):
 
 def key(event, target):
     who = _actor(event)
-    return (who, event.get("attempt_id"), target) if who and event.get("attempt_id") else None
+    if who and event.get("attempt_id"):
+        return (event.get("campaign_id"), bool(event.get("thread_id")), who, event["attempt_id"], target)
+
+
+def _same_hit(d, h):
+    expected = h["id"] if h.get("origin") == "generated" else "-"
+    return (expected == d["provider"] and h.get("hit_id") == d["hit_id"]
+            and h["name"] == d.get("name")
+            and (not d.get("version") or h["version"] == d["version"]))
+
+
+def _metadata(hit):
+    return {k:hit[k] for k in ("origin", "backend", "version", "kind", "scope_hash",
+                               "probe_id", "canonical") if k in hit}
+
+
+def _history(row, decision, index, seq):
+    """Explicit IDs disambiguate. Other sightings are history, never assignment."""
+    ref = decision.get("retrieval_id")
+    if ref:
+        row["declared_retrieval_id"] = ref
+        row["receipt_link"] = "same_attempt" if row["retrieval"] else "unmatched"
+    if not decision.get("thread_id") or not row["hit_id"]:
+        return
+    source = decision.get("retrieval_target")
+    if source is not None:
+        # Explicit, verifiable target transitions only. Never relax the default join.
+        scope = (decision.get("campaign_id"), decision["thread_id"], source)
+        if (not ref or not source or source == row["target"] or not row["agent_id"]
+                or not row["version"] or row["choice"] == "draft"):
+            return
+        for pos, request, hit in index.get((scope, row["hit_id"]), ()):
+            if (pos < seq and request["event_id"] == ref and request.get("receipt")
+                    and request.get("agent_id") == row["agent_id"] and request.get("thread_id") == row["thread_id"]
+                    and hit.get("origin") == "generated" and hit.get("state") == "selected"
+                    and _same_hit(decision, hit)):
+                row["receipt_link"] = "cross_target"
+                row["cross_target_retrieval"] = dict(_metadata(hit), target=source, attempt_id=request["attempt_id"])
+                row["evidence_events"].append(ref)
+                break
+        return
+    previous = {}
+    for pos, request, hit in index.get((_scope(decision), row["hit_id"]), ()):
+        if pos >= seq:
+            break
+        if (request["attempt_id"] != row["attempt_id"] and hit.get("version")
+                and _same_hit(decision, hit)):
+            previous[request["event_id"]] = (request, hit)
+    if not previous:
+        return
+    row["earlier_retrieval_ids"] = list(previous)
+    if ref in previous:
+        request, hit = previous[ref]
+        row["receipt_link"] = "cross_attempt"
+        row["earlier_retrieval"] = dict(_metadata(hit), attempt_id=request["attempt_id"])
+
+
+def _cross_attempt(events, rows):
+    """Keep these decisions separate from the historical same-attempt report."""
+    linked = [r for r in rows if r.get("receipt_link") == "cross_attempt"]
+    proxies = [dict(r, retrieval=r["earlier_retrieval"], evidence_events=[r["declared_retrieval_id"]])
+               for r in linked]
+    if proxies:
+        _prediction(events, proxies)
+        for row, proxy in zip(linked, proxies):
+            row["earlier_retrieval"]["prediction"] = proxy["prediction"]
+    verified, imports = defaultdict(set), set()
+    for row in linked:
+        if row["superseded"]:
+            continue
+        for result in row["outcomes"]:
+            if not result["current"] or result["verification"] not in ("passed", "verified"):
+                continue
+            verified[row["choice"]].add(row["target"])
+            if row["choice"] == "import" and result["version_match"]:
+                imports.add((row["target"],row["provider"]))
+    return dict(explicit_decisions=len(linked),
+                explicit_demand_decisions=sum(
+                    r["earlier_retrieval"]["prediction"].get("probe_link")=="linked" for r in linked),
+                current_targets_by_choice={k:sorted(v) for k,v in verified.items()},
+                current_verified_direct_imports=len(imports),
+                unmatched_receipts=sum(r.get("receipt_link")=="unmatched" for r in rows),
+                earlier_hit_observations=sum(bool(r.get("earlier_retrieval_ids")) for r in rows),
+                multiple_earlier_requests=sum(len(r.get("earlier_retrieval_ids",[]))>1 for r in rows))
+
+
+def _digest(value, suffix=""):
+    raw = json.dumps(value, ensure_ascii=False, sort_keys=True) + suffix
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _named_references(selected, current, versions, history, submitters, finished, linked_demands):
+    """Find pre-submission exposures to names in surviving proof commands.
+
+    This is independent of decisions and cannot establish kernel use, priority
+    or sole discovery. Indexed aliases use the binding and environment, and
+    providers must match the actual version in the consumer's import closure.
+    """
+    if __package__:
+        from .work import usage_examples as syntax
+    else:
+        from work import usage_examples as syntax
+    if current.keys() != selected.keys() or any(
+            _digest(v) != versions[t] for t,v in selected.items()):
+        raise ValueError("Selection does not match committed versions")
+    # Catalog versions of ordinary providers include native.encode's newline.
+    catalog = {t:_digest(v, "\n") for t,v in selected.items()}
+    visible = {}
+    for t in selected:
+        todo, deps = [t], {}
+        while todo:
+            v = selected[todo.pop()]
+            for p in v["imports"]:
+                if p not in deps:
+                    deps[p] = catalog[p]
+                    todo.append(p)
+            for lib in v.get("libraries", []):
+                version = _digest(lib)
+                deps["Library_"+version] = version
+        visible[t] = deps
+
+    hits = defaultdict(lambda: defaultdict(dict))
+    spellings = defaultdict(set)
+    for items in history.values():
+        for pos, req, hit in items:
+            t = req["target_ids"][0]
+            run = current.get(t)
+            if run not in submitters:
+                continue
+            start, actor = submitters[run]
+            if (pos >= start or t not in actor["target_ids"] or
+                    actor.get("campaign_id") != req.get("campaign_id") or
+                    actor.get("thread_id") != req["thread_id"] or not actor.get("attempt_id")):
+                continue
+            f = finished.get(run, {})
+            if not (f.get("status") == "passed" or
+                    f.get("status") == "partial" and t in (f.get("verified") or [])):
+                continue
+            provider, name, version = hit.get("id"), hit.get("name"), hit.get("version")
+            if not version or not name:
+                continue
+            if hit.get("origin") == "generated" and hit.get("state") == "selected":
+                if visible[t].get(provider) != version:
+                    continue
+            elif (hit.get("origin") == "base" and hit.get("backend") == "index"
+                    and hit.get("kind") == "fact"):
+                name = hit.get("canonical") or name
+            else:
+                # Local observations, stale drafts and live queries do not
+                # have a stable global binding in the submitted candidate.
+                continue
+            binding = hit["origin"], provider, name, version
+            hits[t][binding][req["event_id"]] = req
+            spellings[t, binding].add(hit["name"])
+
+    details, ambiguous = [], 0
+    for target, bindings in hits.items():
+        names = Counter(k[2].split(".")[-1] for k in bindings)
+        item = selected[target]
+        code = syntax.mask_syntax(item["aux"] + "\n" + item["proof"])[0]
+        mentioned = defaultdict(set)
+        for qualifier, n, _, _ in syntax._references(code, names, syntax._ASSUMPTION.findall(code)):
+            mentioned[n].add(qualifier)
+        local = set(syntax._DECL.findall(code))
+        run = current[target]
+        attempt = submitters[run][1]["attempt_id"]
+        qualified = defaultdict(set)
+        for binding in bindings:
+            origin, provider, name, version = binding
+            token = name.split(".")[-1]
+            for spelling in spellings[target, binding]:
+                if "." in spelling:
+                    qualified[spelling].add(binding)
+            namespace = name.rpartition(".")[0] if origin == "base" else (
+                provider if provider.startswith("Library_") else "Goal_"+provider)
+            for q in mentioned[token]:
+                if q and (q == namespace or namespace.endswith("."+q)):
+                    qualified[q+"."+token].add(binding)
+        for binding, records in bindings.items():
+            origin, provider, name, version = binding
+            token = name.split(".")[-1]
+            if not mentioned[token]:
+                continue
+            # A qualifier can resolve one of several same-tail suggestions.
+            # An unqualified spelling cannot disambiguate them, and Arch
+            # has no special meaning as a wildcard namespace.
+            exact = any(q and qualified[q+"."+token] == {binding} for q in mentioned[token])
+            bare = "" in mentioned[token] and names[token] == 1 and token not in local
+            if token in {"simps", "defs", "intros", "cases", "induct", "elims"}:
+                ambiguous += 1
+                continue
+            if not (bare or exact):
+                ambiguous += 1
+                continue
+            prior = [eid for eid,r in records.items() if r["attempt_id"] != attempt]
+            details.append(dict(target=target, run=run, submission_attempt=attempt,
+                origin=origin, provider=provider, name=name, version=version,
+                retrieval_ids=list(records), earlier_retrieval_ids=prior,
+                earlier_demand_retrieval_ids=[eid for eid in prior if eid in linked_demands]))
+    return dict(bindings=len(details), ambiguous_bindings_skipped=ambiguous,
+                targets=len({x["target"] for x in details}),
+                earlier_attempt_bindings=sum(bool(x["earlier_retrieval_ids"]) for x in details),
+                earlier_demand_bindings=sum(bool(x["earlier_demand_retrieval_ids"]) for x in details),
+                earlier_demand_targets=sorted({x["target"] for x in details if x["earlier_demand_retrieval_ids"]}),
+                details=details)
 
 
 def _link(records, ref, matches):
@@ -28,7 +233,7 @@ def _scope(event):
     return event.get("campaign_id"), _actor(event), target
 
 
-def _prediction(events, rows):
+def _prediction(events, rows, linked_demands=None):
     """Audit explicit references in append order, including searches with zero hits."""
     probes, demands, rankings, retrieved = {}, {}, {}, {}
     probe_links, demand_links, ranking_links = {}, {}, {}
@@ -58,6 +263,9 @@ def _prediction(events, rows):
                 and r.get("returned") == len(e.get("hits", [])))
             if ranking_links[eid] == "linked":
                 matched_rankings.add(ref)
+                if (linked_demands is not None and demand_links[ref] == "linked"
+                        and probe_links[e["demand_id"]] == "linked"):
+                    linked_demands.add(eid)
             retrieved[eid] = e
 
     ranked_choices, demand_choices, verifications = Counter(), Counter(), Counter()
@@ -144,11 +352,12 @@ def _prediction(events, rows):
                 ranked_verified_current_targets_by_choice={k:len(v) for k,v in current_targets.items()})
 
 
-def analyze(events):
+def analyze(events, *, selected=None):
     jobs, runs, finished, current, accepted = {}, {}, {}, {}, {}
     prior_libraries = {}
     evidence, submissions = defaultdict(list), defaultdict(dict)
     decisions, seen, prediction_events = [], set(), []
+    history, submitters, versions = defaultdict(list), {}, {}
     for i, e in enumerate(events):
         if e["event_id"] in seen:
             continue
@@ -157,9 +366,13 @@ def analyze(events):
         targets = e.get("target_ids") or []
         if kind in ("probe_finished", "knowledge_demand", "knowledge_ranked", "retrieved", "knowledge_unavailable"):
             prediction_events.append(e)
+        if kind == "retrieved" and e.get("thread_id") and e.get("attempt_id") and len(targets)==1:
+            for hit in e["hits"]:
+                if hit.get("hit_id"):
+                    history[_scope(e), hit["hit_id"]].append((i,e,hit))
         if kind == "helper_decision":
             decisions.append((i, e))
-        elif kind in ("retrieved", "library_read", "worker_handoff", "draft_read", "peer_exchange", "proof_file", "probe_finished"):
+        elif kind in ("retrieved", "provider_read", "library_read", "worker_handoff", "draft_read", "peer_exchange", "proof_file", "probe_finished"):
             if kind == "probe_finished":
                 targets = [e.get("logical_target")]
             for target in targets:
@@ -174,6 +387,7 @@ def analyze(events):
             if job and job not in jobs:
                 continue
             start, actor = jobs[job] if job else (i, e)
+            submitters[run] = start, actor
             for target in targets:
                 k = key(actor, target)
                 submissions[k][job or run] = start
@@ -187,6 +401,7 @@ def analyze(events):
                 current.pop(target, None)
             for target in e["added"] + e["replaced"]:
                 current[target] = run
+                versions[target] = e.get("versions", {}).get(target)
                 accepted[run, target] = e.get("direct_dependencies", {}).get(target)
 
     rows, latest = [], {}
@@ -194,11 +409,12 @@ def analyze(events):
         target, provider = d["target_ids"][0], d["provider"]
         k = key(d, target)
         sources = sorted(set(d.get("knowledge_sources", [])))
+        refs = d.get("reference_hashes") or ([d["reference_hash"]] if d.get("reference_hash") else [])
         row = dict(event_id=d["event_id"], target=target, provider=provider, name=d.get("name"),
                    version=d.get("version"), attempt_id=d.get("attempt_id"), sources=sources,
                    choice=d["choice"], reason=d.get("reason"), observed=[], outcomes=[],
                    thread_id=d.get("thread_id"), agent_id=d.get("agent_id"),
-                   reference_hash=d.get("reference_hash"), evidence_events=[],
+                   reference_hash=d.get("reference_hash"), reference_hashes=refs, evidence_events=[],
                    hit_id=d.get("hit_id"), retrieval=None,
                    link="missing_identity_or_attempt", superseded=False)
         rows.append(row)
@@ -214,22 +430,22 @@ def analyze(events):
                     row["evidence_events"].append(item["event_id"])
                 continue
             hits = item.get("hits", item.get("hints", []))
+            if kind == "retrieved" and d.get("retrieval_target") is not None:
+                continue
+            if kind == "retrieved" and d.get("retrieval_id") and (
+                    not d.get("hit_id") or item["event_id"] != d["retrieval_id"]):
+                continue
             if kind == "retrieved" and d.get("hit_id"):
                 for h in hits:
                     # Non-provider facts cannot be credited as declared imports.
-                    expected = h["id"] if h.get("origin") == "generated" else "-"
-                    if (expected == provider and h.get("hit_id") == d["hit_id"]
-                            and h["name"] == d.get("name")
-                            and (not d.get("version") or h["version"] == d["version"])):
+                    if _same_hit(d,h):
                         row["observed"].append(kind)
                         row["evidence_events"].append(item["event_id"])
-                        row["retrieval"] = {field:h[field] for field in
-                            ("origin","backend","version","kind","scope_hash","probe_id","canonical")
-                            if field in h}
+                        row["retrieval"] = _metadata(h)
+                        break
                 continue
             if kind == "peer_exchange":
-                if (item["action"] == "receive" and d.get("reference_hash")
-                        and d["reference_hash"] == item["reference_hash"]):
+                if item["action"] == "receive" and item["reference_hash"] in refs:
                     row["observed"].append("declared_receipt")
                     row["evidence_events"].append(item["event_id"])
                 continue
@@ -238,13 +454,19 @@ def analyze(events):
                     row["observed"].append("attempt_file_read")
                     row["evidence_events"].append(item["event_id"])
                 continue
-            if kind in ("library_read", "draft_read"):
+            if kind in ("library_read", "provider_read", "draft_read"):
+                access = item.get("access", {})
+                if d.get("name") and "declarations" in access and access.get("main") != d["name"]:
+                    name_hash = hashlib.sha256(d["name"].encode()).hexdigest()
+                    if not any(r["name_hash"] == name_hash for r in access["declarations"]):
+                        continue
                 hits = [dict(id=item["provider"], version=item["version"])]
             if any(h["id"] == provider and (not d.get("version") or d["version"] == h["version"])
                    and (not d.get("name") or not h.get("name") or d["name"] == h["name"]) for h in hits):
                 row["observed"].append(kind)
                 row["evidence_events"].append(item["event_id"])
         row["observed"] = sorted(set(row["observed"]))
+        _history(row, d, history, i)
         if not submissions[k]:
             row["link"] = "no_submission"
             continue
@@ -258,7 +480,7 @@ def analyze(events):
         if provider == "-" and row["hit_id"]:
             # A local label such as eq may have a different binding in every
             # branch. Repeated lookups in the same scope share a version.
-            hit = row["retrieval"]
+            hit = row["retrieval"] or row.get("earlier_retrieval")
             identity += ((hit["origin"], hit.get("scope_hash"), hit["version"])
                          if hit else ("unmatched", row["hit_id"]))
         if identity in latest:
@@ -312,26 +534,40 @@ def analyze(events):
         # separately. The hit itself is no proof-term or necessity evidence.
         if not row["superseded"] and any(o["current"] for o in row["outcomes"]):
             accepted_targets[category + "/" + row["choice"]].add(row["target"])
-    return dict(decisions=len(rows), declared_sources=sum(bool(r["sources"]) for r in rows),
-                prediction=_prediction(prediction_events, rows),
+    linked_demands = set()
+    report = dict(decisions=len(rows), declared_sources=sum(bool(r["sources"]) for r in rows),
+                prediction=_prediction(prediction_events, rows, linked_demands),
+                cross_attempt=_cross_attempt(prediction_events, rows),
                 decisions_by_matched_origin_backend=dict(matched),
                 current_targets_by_matched_origin_backend_choice={
                     category:sorted(ids) for category,ids in accepted_targets.items()},
-                unmatched_hit_references=sum(bool(r["hit_id"]) and not r["retrieval"] for r in rows),
+                cross_target_receipts=sum(bool(r.get("cross_target_retrieval")) for r in rows),
+                unmatched_hit_references=sum(bool(r["hit_id"]) and not r["retrieval"] and
+                    not r.get("earlier_retrieval") and not r.get("cross_target_retrieval") for r in rows),
                 links=dict(Counter(r["link"] for r in rows)), current_targets=len(current),
                 targets_without_edge_log=sum(accepted[r, t] is None for t, r in current.items()),
                 current_decisions_by_choice_and_source=dict(choices),
                 direct_edges_by_kind_and_source={k:dict(v) for k,v in by_kind.items()},
                 logged_direct_edges=len(edges), direct_edges_by_declared_source=dict(routes), rows=rows)
+    if selected is not None:
+        report["named_references"] = _named_references(
+            selected, current, versions, history, submitters, finished, linked_demands)
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("timeline")
+    parser.add_argument("--selected", help="Check pre-submission name exposures against cutoff/selected.json")
     parser.add_argument("--details", action="store_true")
     args = parser.parse_args()
+    selected = None
+    if args.selected:
+        with open(args.selected) as stream:
+            selected = json.load(stream)
     with open(args.timeline) as stream:
-        report = analyze(map(json.loads, stream))
+        report = analyze(map(json.loads, stream), selected=selected)
     if not args.details:
         report.pop("rows")
+        report.get("named_references", {}).pop("details", None)
     print(json.dumps(report, indent=2, sort_keys=True))

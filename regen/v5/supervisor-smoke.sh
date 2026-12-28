@@ -77,6 +77,9 @@ assert json.load(open('/log/reconciliation.json'))['invocations_scanned']==4
 assert 'accounting.jsonl' in json.load(open('/log/archive.json'))
 assert '/work/manager.py' in json.load(open('/log/environment-manifest.json'))['files']
 assert '/work/heaps.py' in json.load(open('/log/environment-manifest.json'))['files']
+manifest = json.load(open('/log/environment-manifest.json'))
+assert not {'repository_ranking','knowledge_demand'}.intersection(manifest['config'])
+assert not {'/work/knowledge_demand.py','/work/knowledge_graph.py'}.intersection(manifest['files'])
 assert json.load(open('/log/usage-live.json'))['provisional']
 usage=json.load(open('/log/usage-audit.json'))
 assert not usage['usage_complete'] and len(usage['invocations'])==4
@@ -104,12 +107,15 @@ import hashlib,json,pathlib,os
 def digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 json.dump(dict(agent_threads=int(os.environ["PM_MAX_AGENTS"]),native_slots=int(os.environ["PM_NATIVE_SLOTS"]),run_id="pm-v5-smoke", consumed_seconds=90, invocations=4,
+               scheduling=dict(step_cache="1"),
                thread_id="test-thread", original_started_at=json.load(open("/previous/start.json"))["started_at"],
                selected_sha256=digest("/work/state/refine/selected.json"),
                board_sha256=digest("/work/state/refine/board.json"),
                benchmark_sha256=digest("/task/benchmark.json")),open("/log/resume.json","w"))
 PY
 export CODEX_HOME=/agent-home/.codex PYTHONPATH=/internal/tooling CAMPAIGN_SECONDS=98
+if PM_STEP_CACHE=0 python3 -B /task/agent_harness_campaign.py 2>/tmp/policy-error; then exit 1; fi
+grep -q 'Exact restore scheduling mismatch' /tmp/policy-error
 echo '{"bad":true}' >/work/state/refine/selected.json
 if python3 -B /task/agent_harness_campaign.py 2>/tmp/checkpoint-error; then exit 1; fi
 grep -q 'Inconsistent campaign checkpoint' /tmp/checkpoint-error
@@ -120,6 +126,7 @@ python3 - <<'PY'
 import json
 r=json.load(open('/log/result.json'))
 assert r['segment_budget_seconds']==8 and r['consumed_seconds']==90 and r['invocations']>=5,r
+assert json.load(open('/log/environment-manifest.json'))['config']['step_cache']=='1'
 rows=list(map(json.loads,open('/log/accounting.jsonl')))
 assert any(x['kind']=='campaign_resumed' and x['thread_id']=='test-thread' for x in rows)
 assert any(x['kind']=='invocation_started' and x['invocation_id'].endswith(':0005')

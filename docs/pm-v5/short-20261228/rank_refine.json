@@ -1,0 +1,543 @@
+{
+  "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+  "selected": 144,
+  "event_counts": {
+    "matched_requests": 112,
+    "max_gold_per_request": 2,
+    "checked_pools_probe": 9,
+    "max_scored_slots": 11,
+    "ineligible_diagnostics": 7,
+    "checked_pools_keyword": 32
+  },
+  "excluded_no_job": [],
+  "labels": 246,
+  "results": {
+    "all": {
+      "targets": 144,
+      "all": {
+        "lookups": 105,
+        "all": {
+          "available": 42,
+          "original": 12,
+          "actual": 13,
+          "oracle": 15,
+          "original_targets": 5,
+          "actual_targets": 6,
+          "oracle_targets": 6,
+          "oracle_increment": 3,
+          "room_above_actual": 2,
+          "actual_gains": [
+            [
+              "c0088",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_cut"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0088",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_cut"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_err_corres"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_gen_invocation"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_ret_corres"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0088"
+          ],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 30,
+          "original": 3,
+          "actual": 3,
+          "oracle": 4,
+          "original_targets": 3,
+          "actual_targets": 3,
+          "oracle_targets": 4,
+          "oracle_increment": 1,
+          "room_above_actual": 1,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0164",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_getObject"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0164"
+          ],
+          "targets_missed_by_actual": [
+            "c0164"
+          ]
+        }
+      },
+      "keyword": {
+        "lookups": 90,
+        "all": {
+          "available": 42,
+          "original": 12,
+          "actual": 13,
+          "oracle": 13,
+          "original_targets": 5,
+          "actual_targets": 6,
+          "oracle_targets": 6,
+          "oracle_increment": 1,
+          "room_above_actual": 0,
+          "actual_gains": [
+            [
+              "c0088",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_cut"
+            ]
+          ],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0088",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_cut"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0088"
+          ],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 30,
+          "original": 3,
+          "actual": 3,
+          "oracle": 4,
+          "original_targets": 3,
+          "actual_targets": 3,
+          "oracle_targets": 4,
+          "oracle_increment": 1,
+          "room_above_actual": 1,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0164",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_getObject"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0164"
+          ],
+          "targets_missed_by_actual": [
+            "c0164"
+          ]
+        }
+      },
+      "probe": {
+        "lookups": 15,
+        "all": {
+          "available": 5,
+          "original": 0,
+          "actual": 0,
+          "oracle": 3,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 2,
+          "oracle_increment": 3,
+          "room_above_actual": 3,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [
+            [
+              "c0088",
+              "Library_fc705dd6feb816a9bba93bbb6b8abc955e0a42165b148d90b3aeefdf005d34ac",
+              "mapping_cut"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_err_corres"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_gen_invocation"
+            ],
+            [
+              "c0142",
+              "Library_e6f36046b94b6ad005ee172fb61a657d3c03ea1ba16d310ebe876e14db689c8e",
+              "inv_ret_corres"
+            ],
+            [
+              "c0142",
+              "c0162",
+              "m_inj"
+            ]
+          ],
+          "targets_missed_by_original": [
+            "c0088",
+            "c0142"
+          ],
+          "targets_missed_by_actual": [
+            "c0088",
+            "c0142"
+          ]
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      }
+    },
+    "high_probe": {
+      "targets": 2,
+      "all": {
+        "lookups": 1,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "keyword": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "probe": {
+        "lookups": 1,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      }
+    },
+    "deadline_tail": {
+      "targets": 0,
+      "all": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "keyword": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "probe": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      }
+    },
+    "both": {
+      "targets": 0,
+      "all": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "keyword": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      },
+      "probe": {
+        "lookups": 0,
+        "all": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        },
+        "first": {
+          "available": 0,
+          "original": 0,
+          "actual": 0,
+          "oracle": 0,
+          "original_targets": 0,
+          "actual_targets": 0,
+          "oracle_targets": 0,
+          "oracle_increment": 0,
+          "room_above_actual": 0,
+          "actual_gains": [],
+          "actual_losses": [],
+          "possible_additions": [],
+          "targets_missed_by_original": [],
+          "targets_missed_by_actual": []
+        }
+      }
+    }
+  }
+}

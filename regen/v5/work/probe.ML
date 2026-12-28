@@ -323,15 +323,22 @@ let
        val budget = if mode = #"L" then 140 else if mode = #"W" then 40 else 10
        val text = String.extract (raw, 33, NONE)
        val _ = writeln ("PROBE_START " ^ id)
-       val _ = File.rm req
        val (enter,plain,tracking,report) = progress id
        val result = Exn.capture (Timeout.apply (Time.fromSeconds budget)
          (evaluate id (mode = #"W") (Char.isLower flag) (enter,plain,tracking))) text
    in report (case result of Exn.Exn (Timeout.TIMEOUT _) => true | _ => false);
       (case result of Exn.Res st => if Toplevel.is_proof st then writeln (Toplevel.string_of_state st) else writeln "PROBE_FINISHED"
         | Exn.Exn e => writeln ("PROBE_ERROR " ^ Runtime.exn_message e));
+       (* Preserve in-flight evidence even if the waiting client exits. *)
+       File.rm req;
        writeln ("PROBE_DONE " ^ id); TextIO.flushOut TextIO.stdOut
    end
-  fun loop () = if File.exists (Path.explode "stop") then () else
+  val checker = getenv "PM_CHECKER"
+  val managed = File.exists (Path.explode "managed")
+  val stop = Path.explode "stop"
+  fun stopping () = File.exists stop andalso
+    (not managed orelse try File.read stop = SOME checker)
+  fun loop () = if stopping () then () else
     ((if File.exists req then job () else OS.Process.sleep (Time.fromMilliseconds 30)); loop ())
-in writeln "PROBE_READY"; loop () end
+in File.write (Path.explode "loaded") checker;
+   writeln "PROBE_READY"; loop () end

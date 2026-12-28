@@ -75,10 +75,10 @@ def sample(log, identity):
 
 
 def environment(folder, common):
-    tools = ['pm','manager.py','schedule.py','heaps.py','routing.py','health.py','pmtrace.py','native.py',
+    tools = ['pm','manager.py','probe_manager.py','schedule.py','heaps.py','routing.py','health.py','pmtrace.py','native.py',
              'board.py','assistance.py','statements.py','usage_examples.py','foundation.py','export_facts.ML',
              'prepare_facts.py','proof_library.py','live_facts.py','retirement.py',
-             'knowledge_events.py','knowledge_demand.py','knowledge_graph.py',
+             'knowledge_events.py',
              'probe','probe-server','probe.ML','batch.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]

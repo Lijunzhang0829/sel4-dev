@@ -10,14 +10,9 @@ import json
 from math import log, sqrt
 import re
 
-if __package__:
-    from .native import atomic, digest, encode, libraries, theory, tr
-    from .statements import named_statements, statement_body
-    from .usage_examples import _ASSUMPTION, _CARTOUCHE, _DECL, _references, mask_syntax
-else:
-    from native import atomic, digest, encode, libraries, theory, tr
-    from statements import named_statements, statement_body
-    from usage_examples import _ASSUMPTION, _CARTOUCHE, _DECL, _references, mask_syntax
+from regen.v5.work.native import atomic, digest, encode, libraries, theory, tr
+from regen.v5.work.statements import named_statements, statement_body
+from regen.v5.work.usage_examples import _ASSUMPTION, _CARTOUCHE, _DECL, _references, mask_syntax
 
 
 _TOKEN = re.compile(r"\\<[^>]*>|[a-zA-Z][a-zA-Z0-9_']*")

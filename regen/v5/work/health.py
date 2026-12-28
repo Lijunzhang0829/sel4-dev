@@ -25,11 +25,21 @@ def locked(path):
     return False
 
 
+def managed_probe(folder, generation):
+    try:
+        return bool(generation) and (folder/'managed').read_bytes().strip() == generation.encode()
+    except FileNotFoundError:
+        return False
+
+
 def live_probe(folder, generation):
     try:
-        return (bool(generation) and locked(folder/'server.lock') and
-                (folder/'generation').read_text().strip() == generation and
-                not (folder/'stop').exists())
+        if not (generation and locked(folder/'server.lock') and
+                (folder/'generation').read_text().strip() == generation):
+            return False
+        stop = folder/'stop'
+        return not stop.exists() or (managed_probe(folder, generation) and
+                                     stop.read_bytes() != generation.encode())
     except FileNotFoundError:
         return False
 
@@ -55,16 +65,21 @@ def admit(folder, slots, requested, group=Path('/sys/fs/cgroup')):
     used = int((group/'memory.current').read_text())
     stats = dict(s.split() for s in (group/'memory.stat').read_text().splitlines())
     used -= int(stats.get('inactive_file', 0))
-    active = 0
+    active = nonprobe = 0
     for i in range(1, slots+1):
         path = folder/f'slot-{i}.lock'
         if locked(path):
-            active += int(path.read_text().strip() or '18')
+            size = int(path.read_text().strip() or '18')
+            active += size
+            if size != reservation("probe", 0):
+                nonprobe += size
     # Charge the larger of outstanding predicted peaks and current working set.
     # A 2 GiB margin covers CLI, JVM overhead and sampling lag.
     room = cap - max(used, active*GIB) - 2*GIB
+    # Lower bound, even if every 7 GiB slot belonged to an idle Probe.
     return requested*GIB <= room, dict(working_bytes=used, reserved_gib=active,
-                                      requested_gib=requested, limit_bytes=cap)
+                                      requested_gib=requested, limit_bytes=cap,
+                                      probe_release_feasible=(nonprobe + requested + 2)*GIB <= cap)
 
 
 def capacity():
@@ -100,7 +115,8 @@ def release_excess_probe(root, slots, limit_bytes, requested):
                 fcntl.flock(guard,fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 continue
-            if live_probe(folder,generation) and not (folder/"request").exists():
+            if (live_probe(folder,generation) and not managed_probe(folder, generation)
+                    and not (folder/"request").exists()):
                 (folder/"stop").touch()
                 return folder.name
     return None

@@ -12,7 +12,7 @@ if op in {"list", "show", "check", "check-batch", "accept", "inspect", "build",
 if op in ("", "--help", "-h"):
     print("Native: checkpoint minimize library list show check check-batch accept inspect build generate status serve")
     print("Exploration: probe-server probe. Coordination: assist artifact exchange handoff brief join retire need unneed pool advise find get-library. Run pm COMMAND --help for options.")
-    print("Proof Library: find TERMS, --from-probe ID, --fact NAME, --pattern TERM, --term EXPR or --local --context FILE")
+    print("Proof Library: find TERMS, --fact NAME, --pattern TERM, --term EXPR or --local --context FILE")
 if op in {"probe", "probe-server"}:
     os.execv(str(Path(__file__).with_name(op)), args)
 from board import main

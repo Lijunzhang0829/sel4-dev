@@ -1,0 +1,77 @@
+{
+  "run": "proofmason-crefine-knowledge-a6-auto-8h-20261228-002",
+  "targets": 127,
+  "unknown_tail": true,
+  "provider_updates": 0,
+  "board": {
+    "notes": 223,
+    "notes_displayed_to_another_role": 193,
+    "long_notes": 39,
+    "distinct_need_pairs": 33,
+    "needs_before_submission_in_direct_imports": 21,
+    "needs_before_submission_in_direct_imports_targets": 16,
+    "shares": 6,
+    "draft_reads": 9,
+    "cross_role_draft_reads": 9,
+    "handoffs": 74
+  },
+  "library": {
+    "retrieved": 2267,
+    "library_reads": 6,
+    "unique_published": 2,
+    "multi_target": 2
+  },
+  "messages": {
+    "actions": {
+      "send": 21,
+      "receive": 24
+    },
+    "paired_send_ids": 20,
+    "same_target_send_ids": 5,
+    "cross_target_only": 15,
+    "paired_before_submission_targets": [
+      "c0013",
+      "c0014",
+      "c0074",
+      "c0112",
+      "c0132",
+      "c0160",
+      "c0163",
+      "c0180",
+      "c0194",
+      "c0205",
+      "c0228",
+      "c0236",
+      "c0241",
+      "c0305"
+    ],
+    "received_by_submitter_targets": [
+      "c0014",
+      "c0074",
+      "c0112",
+      "c0132",
+      "c0163",
+      "c0180",
+      "c0194",
+      "c0205",
+      "c0236",
+      "c0241",
+      "c0305"
+    ],
+    "native": {
+      "sessions": 6,
+      "send_calls": 120,
+      "inbox_records": 120,
+      "unreadable_destinations": 0
+    }
+  },
+  "files": {
+    "actions": {
+      "offer": 11,
+      "read": 17
+    },
+    "cross_role_reads": 0,
+    "cross_role_final_before_submission": []
+  },
+  "assists": []
+}

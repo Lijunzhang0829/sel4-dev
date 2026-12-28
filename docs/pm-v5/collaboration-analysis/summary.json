@@ -1,0 +1,832 @@
+{
+  "complete": {
+    "agents": {
+      "alpha": {
+        "accepted": 53,
+        "proof_probes": 275,
+        "provided_edges": 80
+      },
+      "beta": {
+        "accepted": 43,
+        "proof_probes": 748,
+        "provided_edges": 58
+      },
+      "cspace": {
+        "accepted": 32,
+        "proof_probes": 775,
+        "provided_edges": 26
+      },
+      "delta": {
+        "accepted": 58,
+        "proof_probes": 895,
+        "provided_edges": 54
+      },
+      "gamma": {
+        "accepted": 60,
+        "proof_probes": 771,
+        "provided_edges": 123
+      },
+      "main": {
+        "accepted": 41,
+        "proof_probes": 805,
+        "provided_edges": 63
+      }
+    },
+    "choices": {
+      "draft": {
+        "candidate_retained": 11,
+        "receipt_linked": 79,
+        "recorded": 118,
+        "version_bound_import": 0
+      },
+      "import": {
+        "candidate_retained": 1708,
+        "receipt_linked": 130,
+        "recorded": 2307,
+        "version_bound_import": 947
+      },
+      "local": {
+        "candidate_retained": 1682,
+        "receipt_linked": 23,
+        "recorded": 2294,
+        "version_bound_import": 0
+      },
+      "reject": {
+        "candidate_retained": 43,
+        "receipt_linked": 15,
+        "recorded": 63,
+        "version_bound_import": 0
+      },
+      "template": {
+        "candidate_retained": 790,
+        "receipt_linked": 569,
+        "recorded": 1248,
+        "version_bound_import": 0
+      }
+    },
+    "counts": {
+      "already_working": 15,
+      "cross_role_imports": 404,
+      "cross_role_requests": 74,
+      "decisions": 6030,
+      "delivered_files": 40,
+      "fulfilled": 71,
+      "fulfilled_after_view": 12,
+      "library_read": 142,
+      "message_sends": 261,
+      "named_after_read": 68,
+      "named_helper_edges": 165,
+      "named_helper_edges_after_library": 31,
+      "named_imports": 340,
+      "paired_only_across_targets": 59,
+      "paired_sends": 251,
+      "probe_execution_s": 16881.964,
+      "probe_wait_s": 17211.776,
+      "provider_read": 0,
+      "request_imports": 66,
+      "requests": 82,
+      "retained_files": 30,
+      "retrievals": 355,
+      "retrievals_with_bytes": 0,
+      "same_probe_multiple_roles": 0,
+      "unavailable_probes": 1,
+      "unknown_provider_owner": 0,
+      "version_bound_imports": 947,
+      "views": 13
+    },
+    "events": 47357,
+    "groups": {
+      "all": {
+        "accepted": 287,
+        "accepted_levels": {
+          "L1": 148,
+          "L2": 48,
+          "L3": 167,
+          "L4": 5
+        },
+        "channel_combinations": {
+          "board": 28,
+          "board+library": 5,
+          "board+library+message": 3,
+          "board+library+message+file": 1,
+          "board+message": 5,
+          "board+message+file": 1,
+          "library": 28,
+          "library+message": 5,
+          "library+message+file": 2,
+          "message": 18,
+          "message+file": 1,
+          "unobserved": 190
+        },
+        "coordinated_import": 43,
+        "cross_role_import": 151,
+        "joint_assist": 0,
+        "joint_file": 5,
+        "joint_text": 5,
+        "levels": {
+          "L1": 148,
+          "L2": 48,
+          "L3": 167,
+          "L4": 5
+        },
+        "median_first_probe_to_accepted_s": 350.942,
+        "message_before_submission": 36,
+        "named_after_library": 44,
+        "named_after_read": 44,
+        "named_helper": 84,
+        "named_helper_after_library": 24,
+        "named_import": 142,
+        "targets": 287,
+        "timed": 248
+      },
+      "both": {
+        "accepted": 10,
+        "accepted_levels": {
+          "L1": 0,
+          "L2": 4,
+          "L3": 10,
+          "L4": 4
+        },
+        "channel_combinations": {
+          "board": 1,
+          "board+library+message+file": 1,
+          "board+message": 1,
+          "board+message+file": 1,
+          "library": 1,
+          "library+message+file": 1,
+          "message": 2,
+          "message+file": 1,
+          "unobserved": 1
+        },
+        "coordinated_import": 4,
+        "cross_role_import": 9,
+        "joint_assist": 0,
+        "joint_file": 4,
+        "joint_text": 4,
+        "levels": {
+          "L1": 0,
+          "L2": 4,
+          "L3": 10,
+          "L4": 4
+        },
+        "median_first_probe_to_accepted_s": 3233.756,
+        "message_before_submission": 7,
+        "named_after_library": 3,
+        "named_after_read": 3,
+        "named_helper": 9,
+        "named_helper_after_library": 1,
+        "named_import": 9,
+        "targets": 10,
+        "timed": 10
+      },
+      "deadline_tail": {
+        "accepted": 20,
+        "accepted_levels": {
+          "L1": 4,
+          "L2": 10,
+          "L3": 17,
+          "L4": 4
+        },
+        "channel_combinations": {
+          "board": 5,
+          "board+library": 1,
+          "board+library+message+file": 1,
+          "board+message": 1,
+          "board+message+file": 1,
+          "library": 2,
+          "library+message+file": 1,
+          "message": 2,
+          "message+file": 1,
+          "unobserved": 5
+        },
+        "coordinated_import": 9,
+        "cross_role_import": 16,
+        "joint_assist": 0,
+        "joint_file": 4,
+        "joint_text": 4,
+        "levels": {
+          "L1": 4,
+          "L2": 10,
+          "L3": 17,
+          "L4": 4
+        },
+        "median_first_probe_to_accepted_s": 3633.176,
+        "message_before_submission": 7,
+        "named_after_library": 5,
+        "named_after_read": 5,
+        "named_helper": 11,
+        "named_helper_after_library": 3,
+        "named_import": 15,
+        "targets": 20,
+        "timed": 17
+      },
+      "high_probe": {
+        "accepted": 29,
+        "accepted_levels": {
+          "L1": 7,
+          "L2": 9,
+          "L3": 28,
+          "L4": 5
+        },
+        "channel_combinations": {
+          "board": 1,
+          "board+library+message+file": 1,
+          "board+message": 4,
+          "board+message+file": 1,
+          "library": 5,
+          "library+message": 1,
+          "library+message+file": 2,
+          "message": 6,
+          "message+file": 1,
+          "unobserved": 7
+        },
+        "coordinated_import": 7,
+        "cross_role_import": 27,
+        "joint_assist": 0,
+        "joint_file": 5,
+        "joint_text": 5,
+        "levels": {
+          "L1": 7,
+          "L2": 9,
+          "L3": 28,
+          "L4": 5
+        },
+        "median_first_probe_to_accepted_s": 2187.414,
+        "message_before_submission": 16,
+        "named_after_library": 9,
+        "named_after_read": 9,
+        "named_helper": 25,
+        "named_helper_after_library": 7,
+        "named_import": 26,
+        "targets": 29,
+        "timed": 28
+      },
+      "outside_both": {
+        "accepted": 277,
+        "accepted_levels": {
+          "L1": 148,
+          "L2": 44,
+          "L3": 157,
+          "L4": 1
+        },
+        "channel_combinations": {
+          "board": 27,
+          "board+library": 5,
+          "board+library+message": 3,
+          "board+message": 4,
+          "library": 27,
+          "library+message": 5,
+          "library+message+file": 1,
+          "message": 16,
+          "unobserved": 189
+        },
+        "coordinated_import": 39,
+        "cross_role_import": 142,
+        "joint_assist": 0,
+        "joint_file": 1,
+        "joint_text": 1,
+        "levels": {
+          "L1": 148,
+          "L2": 44,
+          "L3": 157,
+          "L4": 1
+        },
+        "median_first_probe_to_accepted_s": 344.248,
+        "message_before_submission": 29,
+        "named_after_library": 41,
+        "named_after_read": 41,
+        "named_helper": 75,
+        "named_helper_after_library": 23,
+        "named_import": 133,
+        "targets": 277,
+        "timed": 238
+      },
+      "tail_probed": {
+        "accepted": 16,
+        "accepted_levels": {
+          "L1": 4,
+          "L2": 10,
+          "L3": 15,
+          "L4": 2
+        },
+        "channel_combinations": {
+          "board": 5,
+          "board+library": 1,
+          "board+library+message+file": 1,
+          "board+message": 1,
+          "board+message+file": 1,
+          "library": 2,
+          "message": 2,
+          "unobserved": 3
+        },
+        "coordinated_import": 9,
+        "cross_role_import": 14,
+        "joint_assist": 0,
+        "joint_file": 2,
+        "joint_text": 2,
+        "levels": {
+          "L1": 4,
+          "L2": 10,
+          "L3": 15,
+          "L4": 2
+        },
+        "median_first_probe_to_accepted_s": 3633.176,
+        "message_before_submission": 5,
+        "named_after_library": 4,
+        "named_after_read": 4,
+        "named_helper": 9,
+        "named_helper_after_library": 3,
+        "named_import": 13,
+        "targets": 16,
+        "timed": 15
+      },
+      "tail_submitted": {
+        "accepted": 8,
+        "accepted_levels": {
+          "L1": 2,
+          "L2": 5,
+          "L3": 8,
+          "L4": 0
+        },
+        "channel_combinations": {
+          "board": 4,
+          "board+message": 1,
+          "library": 1,
+          "message": 1,
+          "unobserved": 1
+        },
+        "coordinated_import": 5,
+        "cross_role_import": 7,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 2,
+          "L2": 5,
+          "L3": 8,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": 3038.905,
+        "message_before_submission": 2,
+        "named_after_library": 1,
+        "named_after_read": 1,
+        "named_helper": 4,
+        "named_helper_after_library": 0,
+        "named_import": 6,
+        "targets": 8,
+        "timed": 8
+      }
+    },
+    "knowledge_access": {
+      "events": 1292,
+      "find_items": {
+        "known_name": 57,
+        "unknown": 5026
+      },
+      "helper_bindings": {
+        "artifact_read": 32,
+        "before_publication": 29,
+        "cross_target": 57,
+        "find": 36,
+        "get-library": 41,
+        "handoff": 11,
+        "known_name": 15,
+        "multi_target": 8,
+        "named": 384,
+        "observed": 91,
+        "same_target": 57,
+        "unknown": 23
+      },
+      "helper_targets": {
+        "artifact_read": 12,
+        "before_publication": 10,
+        "cross_target": 26,
+        "find": 21,
+        "get-library": 22,
+        "handoff": 10,
+        "known_name": 11,
+        "multi_target": 7,
+        "named": 84,
+        "observed": 40,
+        "same_target": 31,
+        "unknown": 15
+      },
+      "routes": {
+        "artifact_read": 188,
+        "find": 355,
+        "get-library": 142,
+        "handoff": 607
+      }
+    },
+    "provenance": {
+      "benchmark": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+      "observed_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1611437949,
+        "input_tokens": 1619726448,
+        "output_tokens": 2226852,
+        "reasoning_output_tokens": 242126,
+        "total_tokens": 1621953300,
+        "uncached_input_tokens": 8288499
+      },
+      "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+      "timeline": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+      "unknown_tail": false
+    },
+    "schema": 2
+  },
+  "paused": {
+    "agents": {
+      "caps": {
+        "accepted": 17,
+        "proof_probes": 330,
+        "provided_edges": 11
+      },
+      "invariants": {
+        "accepted": 32,
+        "proof_probes": 263,
+        "provided_edges": 30
+      },
+      "main": {
+        "accepted": 27,
+        "proof_probes": 343,
+        "provided_edges": 7
+      },
+      "mapping": {
+        "accepted": 31,
+        "proof_probes": 158,
+        "provided_edges": 26
+      },
+      "memory": {
+        "accepted": 14,
+        "proof_probes": 320
+      },
+      "refinement": {
+        "accepted": 23,
+        "proof_probes": 369,
+        "provided_edges": 5
+      }
+    },
+    "choices": {
+      "draft": {
+        "candidate_retained": 3,
+        "receipt_linked": 20,
+        "recorded": 137,
+        "version_bound_import": 0
+      },
+      "import": {
+        "candidate_retained": 219,
+        "receipt_linked": 145,
+        "recorded": 418,
+        "version_bound_import": 131
+      },
+      "local": {
+        "candidate_retained": 955,
+        "receipt_linked": 1764,
+        "recorded": 2447,
+        "version_bound_import": 0
+      },
+      "reject": {
+        "candidate_retained": 5,
+        "receipt_linked": 27,
+        "recorded": 34,
+        "version_bound_import": 0
+      },
+      "template": {
+        "candidate_retained": 9,
+        "receipt_linked": 15,
+        "recorded": 217,
+        "version_bound_import": 0
+      }
+    },
+    "counts": {
+      "already_working": 22,
+      "cross_role_imports": 79,
+      "cross_role_requests": 115,
+      "decisions": 3253,
+      "delivered_files": 4,
+      "fulfilled": 54,
+      "fulfilled_after_view": 15,
+      "library_read": 20,
+      "message_sends": 95,
+      "named_after_read": 55,
+      "named_helper_edges": 24,
+      "named_helper_edges_after_library": 17,
+      "named_imports": 77,
+      "paired_only_across_targets": 58,
+      "paired_sends": 91,
+      "probe_execution_s": 5693.561,
+      "probe_wait_s": 12545.733,
+      "provider_read": 0,
+      "request_imports": 34,
+      "requests": 123,
+      "retained_files": 3,
+      "retrievals": 2034,
+      "retrievals_with_bytes": 0,
+      "same_probe_multiple_roles": 0,
+      "unavailable_probes": 6,
+      "unknown_provider_owner": 0,
+      "version_bound_imports": 131,
+      "views": 33
+    },
+    "events": 38952,
+    "groups": {
+      "all": {
+        "accepted": 144,
+        "accepted_levels": {
+          "L1": 86,
+          "L2": 34,
+          "L3": 65,
+          "L4": 2
+        },
+        "channel_combinations": {
+          "board": 5,
+          "board+library": 15,
+          "board+library+message": 5,
+          "board+message": 3,
+          "library": 16,
+          "library+message": 4,
+          "library+message+file": 1,
+          "message": 2,
+          "message+file": 1,
+          "unobserved": 92
+        },
+        "coordinated_import": 28,
+        "cross_role_import": 56,
+        "joint_assist": 2,
+        "joint_file": 2,
+        "joint_text": 2,
+        "levels": {
+          "L1": 122,
+          "L2": 73,
+          "L3": 113,
+          "L4": 2
+        },
+        "median_first_probe_to_accepted_s": 1319.829,
+        "message_before_submission": 16,
+        "named_after_library": 41,
+        "named_after_read": 41,
+        "named_helper": 20,
+        "named_helper_after_library": 14,
+        "named_import": 55,
+        "targets": 287,
+        "timed": 131
+      },
+      "both": {
+        "accepted": 0,
+        "accepted_levels": {
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "L4": 0
+        },
+        "channel_combinations": {},
+        "coordinated_import": 0,
+        "cross_role_import": 0,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 0,
+          "L2": 1,
+          "L3": 2,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": null,
+        "message_before_submission": 0,
+        "named_after_library": 0,
+        "named_after_read": 0,
+        "named_helper": 0,
+        "named_helper_after_library": 0,
+        "named_import": 0,
+        "targets": 10,
+        "timed": 0
+      },
+      "deadline_tail": {
+        "accepted": 0,
+        "accepted_levels": {
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "L4": 0
+        },
+        "channel_combinations": {},
+        "coordinated_import": 0,
+        "cross_role_import": 0,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 3,
+          "L2": 3,
+          "L3": 4,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": null,
+        "message_before_submission": 0,
+        "named_after_library": 0,
+        "named_after_read": 0,
+        "named_helper": 0,
+        "named_helper_after_library": 0,
+        "named_import": 0,
+        "targets": 20,
+        "timed": 0
+      },
+      "high_probe": {
+        "accepted": 2,
+        "accepted_levels": {
+          "L1": 1,
+          "L2": 1,
+          "L3": 2,
+          "L4": 0
+        },
+        "channel_combinations": {
+          "board+library": 1,
+          "library": 1
+        },
+        "coordinated_import": 1,
+        "cross_role_import": 2,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 2,
+          "L2": 3,
+          "L3": 12,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": 1172.185,
+        "message_before_submission": 0,
+        "named_after_library": 2,
+        "named_after_read": 2,
+        "named_helper": 0,
+        "named_helper_after_library": 0,
+        "named_import": 2,
+        "targets": 29,
+        "timed": 2
+      },
+      "outside_both": {
+        "accepted": 144,
+        "accepted_levels": {
+          "L1": 86,
+          "L2": 34,
+          "L3": 65,
+          "L4": 2
+        },
+        "channel_combinations": {
+          "board": 5,
+          "board+library": 15,
+          "board+library+message": 5,
+          "board+message": 3,
+          "library": 16,
+          "library+message": 4,
+          "library+message+file": 1,
+          "message": 2,
+          "message+file": 1,
+          "unobserved": 92
+        },
+        "coordinated_import": 28,
+        "cross_role_import": 56,
+        "joint_assist": 2,
+        "joint_file": 2,
+        "joint_text": 2,
+        "levels": {
+          "L1": 122,
+          "L2": 72,
+          "L3": 111,
+          "L4": 2
+        },
+        "median_first_probe_to_accepted_s": 1319.829,
+        "message_before_submission": 16,
+        "named_after_library": 41,
+        "named_after_read": 41,
+        "named_helper": 20,
+        "named_helper_after_library": 14,
+        "named_import": 55,
+        "targets": 277,
+        "timed": 131
+      },
+      "tail_probed": {
+        "accepted": 0,
+        "accepted_levels": {
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "L4": 0
+        },
+        "channel_combinations": {},
+        "coordinated_import": 0,
+        "cross_role_import": 0,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 3,
+          "L2": 3,
+          "L3": 3,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": null,
+        "message_before_submission": 0,
+        "named_after_library": 0,
+        "named_after_read": 0,
+        "named_helper": 0,
+        "named_helper_after_library": 0,
+        "named_import": 0,
+        "targets": 16,
+        "timed": 0
+      },
+      "tail_submitted": {
+        "accepted": 0,
+        "accepted_levels": {
+          "L1": 0,
+          "L2": 0,
+          "L3": 0,
+          "L4": 0
+        },
+        "channel_combinations": {},
+        "coordinated_import": 0,
+        "cross_role_import": 0,
+        "joint_assist": 0,
+        "joint_file": 0,
+        "joint_text": 0,
+        "levels": {
+          "L1": 1,
+          "L2": 3,
+          "L3": 2,
+          "L4": 0
+        },
+        "median_first_probe_to_accepted_s": null,
+        "message_before_submission": 0,
+        "named_after_library": 0,
+        "named_after_read": 0,
+        "named_helper": 0,
+        "named_helper_after_library": 0,
+        "named_import": 0,
+        "targets": 8,
+        "timed": 0
+      }
+    },
+    "knowledge_access": {
+      "events": 2435,
+      "find_items": {
+        "known_name": 5103,
+        "unknown": 8782
+      },
+      "helper_bindings": {
+        "artifact_read": 2,
+        "before_publication": 11,
+        "cross_target": 14,
+        "draft": 9,
+        "find": 22,
+        "get-library": 5,
+        "handoff": 1,
+        "known_name": 18,
+        "multi_target": 1,
+        "named": 38,
+        "observed": 32,
+        "same_target": 24,
+        "unknown": 7
+      },
+      "helper_targets": {
+        "artifact_read": 1,
+        "before_publication": 6,
+        "cross_target": 10,
+        "draft": 5,
+        "find": 14,
+        "get-library": 4,
+        "handoff": 1,
+        "known_name": 13,
+        "multi_target": 1,
+        "named": 20,
+        "observed": 19,
+        "same_target": 15,
+        "unknown": 4
+      },
+      "routes": {
+        "artifact_read": 34,
+        "assist": 3,
+        "draft": 43,
+        "find": 2034,
+        "get-library": 20,
+        "handoff": 301
+      }
+    },
+    "provenance": {
+      "benchmark": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+      "observed_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 704114506,
+        "input_tokens": 707849528,
+        "output_tokens": 1033675,
+        "reasoning_output_tokens": 129020,
+        "total_tokens": 708883203,
+        "uncached_input_tokens": 3735022
+      },
+      "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+      "timeline": "4e448bafa864d0fda9c62ef4f07979c8302f009d6957aa1386697471997507a1",
+      "unknown_tail": true
+    },
+    "schema": 2
+  }
+}

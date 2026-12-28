@@ -1,12 +1,8 @@
 """Bounded hints from one completed proof probe and the read-only Arch index."""
 import re
 
-if __package__:
-    from . import foundation
-    from .usage_examples import mask_syntax
-else:
-    import foundation
-    from usage_examples import mask_syntax
+from regen.v5.work import foundation
+from regen.v5.work.usage_examples import mask_syntax
 
 
 _WORD = re.compile(r"(?<![\w'.?])[A-Za-z][\w']*(?:\.[A-Za-z][\w']*)*")
@@ -132,20 +128,26 @@ def analyze(meta, status, body, diagnostic):
 def _suggestions(signal, db):
     missing = signal["missing"]
     if missing:
-        yield missing, "undefined_fact", missing
-        for name in foundation.hints(db, missing)["alternatives"]:
-            yield name, "related_fact", missing
+        yield missing, "undefined_fact", missing, {}
+        hints = foundation.hints(db, missing)
+        for name in hints.get("namespace_alternatives", ()):
+            yield name, "namespace_alternative", missing, dict(
+                name=name, namespace_ambiguous=hints["namespace_ambiguous"], publishable=False)
+        for name in hints["alternatives"]:
+            yield name, "related_fact", missing, {}
     for stem in signal["symbols"]:
-        yield stem + "_def", "goal_definition", stem
+        yield stem + "_def", "goal_definition", stem, {}
 
 
-def base_hits(signal, db, version, limit):
+def base_hits(signal, db, version, limit, *, namespace_hints=False):
     """Resolve exact fact spellings, coalescing aliases by their indexed binding."""
     if db is None or limit <= 0 or not signal["actionable"]:
         return []
     seen = set(signal["seen"]) - {signal["missing"]}
     hits, visited = [], set()
-    for name, reason, symbol in _suggestions(signal, db):
+    for name, reason, symbol, extra in _suggestions(signal, db):
+        if reason == "namespace_alternative" and not namespace_hints:
+            continue
         row = foundation.resolve(db, name)
         if not row or row["id"] in visited or row["canonical"].startswith("HOL."):
             continue
@@ -153,7 +155,7 @@ def base_hits(signal, db, version, limit):
         aliases = db.execute("SELECT name FROM aliases WHERE entry=? AND kind='fact'", (row["id"],))
         if any(alias in seen for alias, in aliases):
             continue
-        hits.append(dict(foundation.hit(row, version), reason=reason, symbol=symbol))
+        hits.append(dict(foundation.hit(row, version), reason=reason, symbol=symbol, **extra))
         if len(hits) == limit:
             break
     return hits

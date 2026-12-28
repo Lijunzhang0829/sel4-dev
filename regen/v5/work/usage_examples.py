@@ -57,6 +57,28 @@ def mask_syntax(text, *, keep_cartouches=False):
     return "".join(code) + text[pos:], "".join(display) + text[pos:]
 
 
+_FRAGMENT = re.compile(r"(?m)^[ \t]*(?:lemma|theorem|corollary|lemmas|definition|abbreviation)\s+[\w']+")
+_BOUNDARY = re.compile(r"(?m)^[ \t]*(?:context|end|locale|declare|interpretation|notation)\b")
+
+
+def declaration_hashes(text):
+    """Keep the original block digest contract for existing artifact receipts."""
+    return [record["block"] for record in declaration_records(text)]
+
+
+def declaration_records(text):
+    """No raw draft text or private declaration names in the access log."""
+    code = mask_syntax(text)[0]
+    starts = [m.start() for m in _FRAGMENT.finditer(code)]
+    result = []
+    for start, stop in zip(starts, starts[1:] + [len(text)]):
+        boundary = _BOUNDARY.search(code, start, stop)
+        block = text[start:boundary.start() if boundary else stop].strip()
+        name = _FRAGMENT.match(code, start).group().split()[-1]
+        result.append(dict(name_hash=digest(name.encode()), block=digest(block.encode())))
+    return result
+
+
 def _references(code, wanted, assumptions):
     """Recognize proof commands across line breaks and skip local fact bindings."""
     command = None

@@ -43,10 +43,10 @@ def prepare(source, output):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp) / "stage"
         for folder, files in {
-            "work": ("pm manager.py schedule.py heaps.py routing.py health.py pmtrace.py native.py "
+            "work": ("pm manager.py probe_manager.py schedule.py heaps.py routing.py health.py pmtrace.py native.py "
                      "board.py assistance.py statements.py usage_examples.py foundation.py export_facts.ML "
                      "prepare_facts.py proof_library.py live_facts.py retirement.py "
-                     "knowledge_events.py knowledge_demand.py knowledge_graph.py probe probe-server probe.ML batch.ML resident.ML"),
+                     "knowledge_events.py probe probe-server probe.ML batch.ML resident.ML"),
             "task": "capacity.py agent_harness_campaign.py launch.sh bin/isabelle bin/native-gate PROMPT.md CONTINUE.txt",
             "tooling/vero/isabelle": "response_usage.py usage_audit.py telemetry.py campaign_log.py watchdog.py",
         }.items():

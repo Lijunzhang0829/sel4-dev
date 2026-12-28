@@ -1,4 +1,4 @@
-"""One demand-driven resident owned by the supervisor, independent of model turns."""
+"""Supervisor-owned checker services, independent of model turns."""
 import collections
 import fcntl
 import json
@@ -6,12 +6,13 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import threading
 import time
 
 if __package__:
-    from . import health, routing, schedule, pmtrace as tr
+    from . import health, probe_manager, routing, schedule, pmtrace as tr
 else:
-    import health, routing, schedule, pmtrace as tr
+    import health, probe_manager, routing, schedule, pmtrace as tr
 
 
 def recommend(samples, versions, parents, minimum):
@@ -156,7 +157,7 @@ def next_demand(home, running):
 
 
 class ElasticProbe:
-    # Only manage a child we created. Never evict a manual or prewarmed lane.
+    # Keep the standalone replay policy. Supervised retirement covers all lanes.
     def __init__(self):
         self.proc = None
         self.next_sample = self.consecutive = 0
@@ -175,6 +176,8 @@ class ElasticProbe:
                 continue
         if self.proc is not None:
             if self.proc.poll() is None:
+                if probe_manager.enabled():
+                    return
                 lane = self.lane
                 used = routing.load(lane/'forecast.json').get('last_request',0)
                 if not ages and time.time()-max(used,self.started)>120:
@@ -200,6 +203,8 @@ class ElasticProbe:
             return
         for i in range(2,pool['slots']+1):
             lane = root/f'probe-{i}'
+            if probe_manager.enabled() and not probe_manager.can_add_lane(lane):
+                continue
             if not health.locked(lane/'server.lock'):
                 self.lane = lane
                 self.started = time.time()
@@ -209,9 +214,18 @@ class ElasticProbe:
                 return
 
 
+def release_reconstructed_slot(home):
+    # A verified restore without prefix lanes can still leave a Resident in
+    # the only slot. There is no Resident manager in this configuration.
+    rec = routing.load(home/'reconstruction-clock.json')
+    if rec.get('verified') and any(ep.name == 'service.json' and d.name == rec.get('resident')
+                                   for ep, _, d in routing.residents(home)):
+        stop_idle(home)
+
+
 def manage(home):
     proc = None
-    autoscale = ElasticProbe() if os.getenv('PM_ELASTIC_PROBE')=='1' else None
+    autoscale = ElasticProbe() if os.getenv('PM_ELASTIC_PROBE')=='1' and not probe_manager.enabled() else None
     recovery = routing.load(home/'reconstruction-clock.json') if schedule.enabled() else {}
     adopted = recovery.get('resident') if recovery.get('verified') else None
     if adopted:
@@ -268,6 +282,15 @@ def manage(home):
 if __name__=='__main__':
     home = Path('state/refine')
     home.mkdir(parents=True,exist_ok=True)
+    if probe_manager.enabled():
+        probes = probe_manager.ProbeManager(home, ElasticProbe() if os.getenv('PM_ELASTIC_PROBE')=='1' else None)
+        if health.capacity() == 1:
+            # Do not advertise Resident routing on the only available slot.
+            release_reconstructed_slot(home)
+            probes.run()
+            sys.exit(0)
+        # A synchronous checkpoint in choose_heap must not block Probe recovery.
+        threading.Thread(target=probes.run, daemon=True).start()
     with (home/'manager.lock').open('a') as fd:
         fcntl.flock(fd,fcntl.LOCK_EX | fcntl.LOCK_NB)
         manage(home)

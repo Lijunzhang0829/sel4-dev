@@ -15,6 +15,9 @@ else:
     import pmtrace as tr
 
 
+RESIDENT_FALLBACK_S = 90
+
+
 def endpoint(home, lane):
     if not 1 <= lane <= health.capacity():
         raise ValueError("Resident lane outside slot budget")
@@ -70,13 +73,19 @@ def update(state, requested, roots, imports, loaded, passed):
         parents.update(imports)
 
 
-def prediction(state, requested, roots, now):
+def prediction(state, requested, roots, now, *, busy=None):
     missing = [k for k,v in requested.items() if k not in roots and state.get('versions',{}).get(k)!=v]
     # Time spent waiting is wall clock. Individual theory times are a heuristic
     # because independent theories may overlap inside one Isabelle process.
     cost = state.get('seconds', {})
     work = sum(cost.get(k, 10.0) for k in missing)
-    remaining = max(0.0, state.get('until', 0)-now)
+    delta = state.get('until', now)-now
+    if busy is None:
+        remaining = max(0., delta)  # Offline replay has no client locks.
+    else:
+        # Once the forecast expires, charge the overrun as a wait estimate.
+        # A released lane never inherits the previous client's wait.
+        remaining = max(1., abs(delta)) if busy else 0.
     return dict(misses=missing, wait_s=remaining, load_s=work, score=remaining+work)
 
 
@@ -92,20 +101,36 @@ def can_start_cold(count, gate=Path('/run/native-gate')):
             and health.admit(gate, slots, health.reservation("cold", heap))[0])
 
 
+def _save_demand(path, **fields):
+    path.parent.mkdir(exist_ok=True)
+    tmp = path.with_suffix('.'+uuid.uuid4().hex)
+    tmp.write_text(json.dumps(fields))
+    tmp.replace(path)
+
+
+def _wait_start(demand, now):
+    # The manager consumes *.json as soon as a compatible service exists,
+    # even if it is busy. Keep the job's age separate from startup demand.
+    waiting = demand.with_suffix('.wait')
+    first = load(waiting).get('first')
+    if first is None:
+        first = load(demand).get('first', now)
+        _save_demand(waiting, first=first)
+    return first
+
+
 def request_service(home, requested, roots, now):
     # Caller holds routing.lock. Preserve the age across claims and restarts.
     job = os.environ["PM_JOB"]
     path = demand_path(home, job)
-    path.parent.mkdir(exist_ok=True)
-    first = load(path).get('first', now)
-    if now-first >= 90 and can_start_cold(len(requested)):
+    first = _wait_start(path, now)
+    if now-first >= RESIDENT_FALLBACK_S and can_start_cold(len(requested)):
         path.unlink(missing_ok=True)
+        path.with_suffix('.wait').unlink(missing_ok=True)
         tr.emit('resident_fallback', target_ids=roots, waited_s=now-first)
         return
     providers = {k:v for k,v in requested.items() if k not in roots}
-    tmp = path.with_suffix('.'+uuid.uuid4().hex)
-    tmp.write_text(json.dumps(dict(job=job, providers=providers, roots=roots, first=first)))
-    tmp.replace(path)
+    _save_demand(path, job=job, providers=providers, roots=roots, first=first)
     raise health.CapacityWait("resident_startup")
 
 
@@ -118,6 +143,10 @@ def route(home, requested, roots, timeout, auto=False):
     start = time.monotonic()
     tr.emit("resident_queued", target_ids=roots, auto=auto)
     managed = bool(auto and os.getenv("PM_JOB") and health.locked(home/"manager.lock"))
+    first = None
+    if managed:
+        demand = demand_path(home, os.environ['PM_JOB'])
+        waiting = demand.with_suffix('.wait')
     queue = home/'routing.lock'
     while True:
         if managed and time.monotonic()-start > 30:
@@ -137,27 +166,41 @@ def route(home, requested, roots, timeout, auto=False):
             # Recheck on each claim. The gate still serializes actual admission.
             if building and not can_start_cold(len(requested)):
                 raise health.CapacityWait("build_capacity")
+            now = time.time()
             options = []
             for ep,service,folder in ([] if building else residents(home)):
                 pinned = service.get("pinned", {})
                 if any(k in pinned and (k in roots or pinned[k]!=v) for k,v in requested.items()):
                     continue
                 state = load(folder/'cost.json')
-                estimate = prediction(state,requested,roots,time.time())
-                if health.locked(folder/'client.lock'):
-                    estimate['score'] = estimate['load_s']+max(1,estimate['wait_s'])
+                estimate = prediction(state,requested,roots,now,
+                                      busy=health.locked(folder/'client.lock'))
                 options.append((estimate['score'],ep,service,folder,estimate))
-            if managed and not building and not options:
-                request_service(home, requested, roots, time.time())
+            best = min(options,default=None)
+            if managed and not building and not best:
+                request_service(home, requested, roots, now)
             elif managed:
-                demand_path(home, os.environ['PM_JOB']).unlink(missing_ok=True)
+                if best and best[-1]['wait_s'] and first is None:
+                    first = _wait_start(demand, now)
+                demand.unlink(missing_ok=True)
             if not options and not auto:
                 raise health.ServiceLost("Resident unavailable")
             cold = 12 + 10 * (len(requested)-len(roots))
-            best = min(options,default=None)
-            if auto and best and cold < best[0] and can_start_cold(len(requested)):
-                best = None
+            if auto and best:
+                waited = now-first if first is not None else time.monotonic()-start
+                expired = waited >= RESIDENT_FALLBACK_S
+                if expired:
+                    # Prefer a compatible idle generation to further queueing.
+                    best = min((o for o in options if not o[-1]['wait_s']), default=best)
+                fallback = expired and best[-1]['wait_s'] > 0
+                if (fallback or cold < best[0]) and can_start_cold(len(requested)):
+                    if fallback:
+                        tr.emit('resident_fallback', target_ids=roots, waited_s=waited,
+                                checker_id=best[3].name, reason='resident_queue')
+                    best = None
             if best is None:
+                if managed:
+                    waiting.unlink(missing_ok=True)
                 tr.emit('checker_route', route='cold', expected_s=cold, target_ids=roots)
                 break
             _,ep,service,folder,estimate = best
@@ -167,6 +210,8 @@ def route(home, requested, roots, timeout, auto=False):
             except BlockingIOError:
                 lock.close()
             else:
+                if managed:
+                    waiting.unlink(missing_ok=True)
                 chosen = ep,service,folder,lock
         if chosen:
             break

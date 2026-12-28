@@ -1,0 +1,5 @@
+# Local experiment infrastructure is excluded from release archives.
+/internal/pm_fork export-ignore
+/internal/pm_fork/** export-ignore
+/reports/pm-internal export-ignore
+/reports/pm-internal/** export-ignore

@@ -1,0 +1,876 @@
+{
+  "complete": {
+    "all": {
+      "edges": 165,
+      "evidence": {
+        "any_target_find": [
+          112,
+          50
+        ],
+        "declaration_in_output": [
+          147,
+          73
+        ],
+        "exact_before_exec_mention": [
+          127,
+          73
+        ],
+        "exact_line": [
+          146,
+          73
+        ],
+        "exact_name_query": [
+          8,
+          7
+        ],
+        "exact_render_prefix": [
+          77,
+          49
+        ],
+        "handoff_name": [
+          1,
+          1
+        ],
+        "handoff_provider": [
+          25,
+          25
+        ],
+        "in_window_find": [
+          105,
+          48
+        ],
+        "labelled_copy": [
+          28,
+          20
+        ],
+        "literal_and_prefix": [
+          30,
+          26
+        ],
+        "literal_show": [
+          105,
+          64
+        ],
+        "literal_show_and_name": [
+          92,
+          59
+        ],
+        "name_in_output": [
+          160,
+          81
+        ],
+        "other_query": [
+          8,
+          6
+        ],
+        "other_target": [
+          24,
+          19
+        ],
+        "paired_file": [
+          12,
+          11
+        ],
+        "paired_prepublication_file": [
+          10,
+          9
+        ],
+        "prefix_before_exec_mention": [
+          61,
+          44
+        ],
+        "prepublication_line": [
+          10,
+          9
+        ],
+        "render_and_exact_line": [
+          90,
+          53
+        ],
+        "show_and_exact_line": [
+          75,
+          52
+        ],
+        "strict": [
+          31,
+          24
+        ],
+        "target_find": [
+          15,
+          11
+        ],
+        "target_get": [
+          23,
+          20
+        ],
+        "target_provider_hit": [
+          33,
+          22
+        ]
+      },
+      "targets": 84
+    },
+    "calls": {
+      "empty_lexical_text": 0,
+      "lexical": 355,
+      "library_read": 142,
+      "retrieved": 355,
+      "worker_handoff": 607
+    },
+    "current_catalog_replay": {
+      "all": {
+        "goals": 84,
+        "known_name_catalog_goals": 84,
+        "known_name_catalog_pairs": 384,
+        "pairs": 384,
+        "statement_only_top6_goals": 5,
+        "statement_only_top6_pairs": 5
+      },
+      "with_strict": {
+        "goals": 24,
+        "known_name_catalog_goals": 24,
+        "known_name_catalog_pairs": 114,
+        "pairs": 114,
+        "statement_only_top6_goals": 2,
+        "statement_only_top6_pairs": 2
+      },
+      "without_strict": {
+        "goals": 60,
+        "known_name_catalog_goals": 60,
+        "known_name_catalog_pairs": 270,
+        "pairs": 270,
+        "statement_only_top6_goals": 3,
+        "statement_only_top6_pairs": 3
+      }
+    },
+    "edge_name_pairs": 384,
+    "helper_edges_by_kind": {
+      "library": {
+        "edges": 27,
+        "evidence": {
+          "any_target_find": [
+            18,
+            14
+          ],
+          "declaration_in_output": [
+            18,
+            14
+          ],
+          "exact_before_exec_mention": [
+            16,
+            14
+          ],
+          "exact_line": [
+            18,
+            14
+          ],
+          "exact_name_query": [
+            5,
+            5
+          ],
+          "handoff_name": [
+            1,
+            1
+          ],
+          "handoff_provider": [
+            3,
+            3
+          ],
+          "in_window_find": [
+            16,
+            12
+          ],
+          "name_in_output": [
+            25,
+            21
+          ],
+          "other_query": [
+            2,
+            2
+          ],
+          "other_target": [
+            14,
+            12
+          ],
+          "paired_file": [
+            2,
+            2
+          ],
+          "paired_prepublication_file": [
+            2,
+            2
+          ],
+          "prepublication_line": [
+            2,
+            2
+          ],
+          "strict": [
+            23,
+            20
+          ],
+          "target_find": [
+            7,
+            7
+          ],
+          "target_get": [
+            23,
+            20
+          ],
+          "target_provider_hit": [
+            8,
+            7
+          ]
+        },
+        "targets": 23
+      },
+      "provider": {
+        "edges": 138,
+        "evidence": {
+          "any_target_find": [
+            94,
+            44
+          ],
+          "declaration_in_output": [
+            129,
+            68
+          ],
+          "exact_before_exec_mention": [
+            111,
+            67
+          ],
+          "exact_line": [
+            128,
+            68
+          ],
+          "exact_name_query": [
+            3,
+            3
+          ],
+          "exact_render_prefix": [
+            77,
+            49
+          ],
+          "handoff_provider": [
+            22,
+            22
+          ],
+          "in_window_find": [
+            89,
+            43
+          ],
+          "labelled_copy": [
+            28,
+            20
+          ],
+          "literal_and_prefix": [
+            30,
+            26
+          ],
+          "literal_show": [
+            105,
+            64
+          ],
+          "literal_show_and_name": [
+            92,
+            59
+          ],
+          "name_in_output": [
+            135,
+            69
+          ],
+          "other_query": [
+            6,
+            4
+          ],
+          "other_target": [
+            10,
+            8
+          ],
+          "paired_file": [
+            10,
+            9
+          ],
+          "paired_prepublication_file": [
+            8,
+            7
+          ],
+          "prefix_before_exec_mention": [
+            61,
+            44
+          ],
+          "prepublication_line": [
+            8,
+            7
+          ],
+          "render_and_exact_line": [
+            90,
+            53
+          ],
+          "show_and_exact_line": [
+            75,
+            52
+          ],
+          "strict": [
+            8,
+            5
+          ],
+          "target_find": [
+            8,
+            5
+          ],
+          "target_provider_hit": [
+            25,
+            17
+          ]
+        },
+        "targets": 71
+      }
+    },
+    "missing_hard": {
+      "edges": 29,
+      "evidence": {
+        "any_target_find": [
+          18,
+          6
+        ],
+        "declaration_in_output": [
+          27,
+          8
+        ],
+        "exact_before_exec_mention": [
+          24,
+          8
+        ],
+        "exact_line": [
+          26,
+          8
+        ],
+        "exact_render_prefix": [
+          14,
+          7
+        ],
+        "handoff_provider": [
+          3,
+          3
+        ],
+        "in_window_find": [
+          17,
+          6
+        ],
+        "labelled_copy": [
+          6,
+          4
+        ],
+        "literal_and_prefix": [
+          6,
+          4
+        ],
+        "literal_show": [
+          26,
+          8
+        ],
+        "literal_show_and_name": [
+          21,
+          8
+        ],
+        "name_in_output": [
+          29,
+          8
+        ],
+        "other_target": [
+          3,
+          2
+        ],
+        "paired_file": [
+          3,
+          2
+        ],
+        "paired_prepublication_file": [
+          3,
+          2
+        ],
+        "prefix_before_exec_mention": [
+          12,
+          7
+        ],
+        "prepublication_line": [
+          3,
+          2
+        ],
+        "render_and_exact_line": [
+          17,
+          8
+        ],
+        "show_and_exact_line": [
+          18,
+          8
+        ],
+        "target_provider_hit": [
+          2,
+          2
+        ]
+      },
+      "targets": 8
+    },
+    "no_strict_search_funnel": {
+      "any_target_find": 2,
+      "in_window_find": 22,
+      "no_find": 26,
+      "target_provider_hit": 10
+    },
+    "pool": {
+      "libraries": 39,
+      "library_declarations": 503,
+      "ordinary_declarations": 2421,
+      "selected": 287,
+      "with_aux": 163,
+      "with_libraries": 75
+    },
+    "run": "proofmason-refine-reuse-a6-auto-8h-20261226-001",
+    "sessions": 6,
+    "stages": {
+      "exact_line": 3,
+      "exact_render_prefix": 34,
+      "labelled_copy": 1,
+      "other_target": 8,
+      "paired_prepublication_file": 3,
+      "show_and_exact_line": 11,
+      "target_find": 11,
+      "target_get": 13
+    },
+    "timeline": "0fe6c0e1498ec1f9b8985ec9b931b9fd6476501f7b409ac604073947d8a5d72c",
+    "unindexed_names": 0,
+    "without_strict": {
+      "edges": 101,
+      "evidence": {
+        "any_target_find": [
+          61,
+          34
+        ],
+        "declaration_in_output": [
+          91,
+          55
+        ],
+        "exact_before_exec_mention": [
+          81,
+          55
+        ],
+        "exact_line": [
+          90,
+          55
+        ],
+        "exact_render_prefix": [
+          52,
+          40
+        ],
+        "handoff_provider": [
+          18,
+          18
+        ],
+        "in_window_find": [
+          55,
+          32
+        ],
+        "labelled_copy": [
+          12,
+          10
+        ],
+        "literal_and_prefix": [
+          24,
+          20
+        ],
+        "literal_show": [
+          78,
+          51
+        ],
+        "literal_show_and_name": [
+          70,
+          49
+        ],
+        "name_in_output": [
+          97,
+          57
+        ],
+        "other_target": [
+          9,
+          8
+        ],
+        "paired_file": [
+          10,
+          9
+        ],
+        "paired_prepublication_file": [
+          8,
+          7
+        ],
+        "prefix_before_exec_mention": [
+          43,
+          36
+        ],
+        "prepublication_line": [
+          9,
+          8
+        ],
+        "render_and_exact_line": [
+          63,
+          43
+        ],
+        "show_and_exact_line": [
+          58,
+          43
+        ],
+        "target_provider_hit": [
+          10,
+          10
+        ]
+      },
+      "targets": 60
+    }
+  },
+  "paused": {
+    "all": {
+      "edges": 24,
+      "evidence": {
+        "any_target_find": [
+          21,
+          17
+        ],
+        "declaration_in_output": [
+          15,
+          12
+        ],
+        "exact_before_exec_mention": [
+          9,
+          9
+        ],
+        "exact_line": [
+          15,
+          12
+        ],
+        "exact_name_query": [
+          2,
+          2
+        ],
+        "exact_render_prefix": [
+          2,
+          2
+        ],
+        "handoff_name": [
+          1,
+          1
+        ],
+        "handoff_provider": [
+          9,
+          8
+        ],
+        "in_window_find": [
+          18,
+          14
+        ],
+        "literal_and_prefix": [
+          2,
+          2
+        ],
+        "literal_show": [
+          18,
+          15
+        ],
+        "literal_show_and_name": [
+          13,
+          11
+        ],
+        "name_in_output": [
+          22,
+          18
+        ],
+        "other_query": [
+          4,
+          3
+        ],
+        "other_target": [
+          6,
+          6
+        ],
+        "prefix_before_exec_mention": [
+          2,
+          2
+        ],
+        "prepublication_line": [
+          6,
+          6
+        ],
+        "render_and_exact_line": [
+          2,
+          2
+        ],
+        "show_and_exact_line": [
+          12,
+          10
+        ],
+        "strict": [
+          17,
+          14
+        ],
+        "target_find": [
+          17,
+          14
+        ],
+        "target_get": [
+          4,
+          4
+        ],
+        "target_provider_hit": [
+          17,
+          14
+        ]
+      },
+      "targets": 20
+    },
+    "calls": {
+      "draft_read": 43,
+      "empty_lexical_text": 0,
+      "lexical": 705,
+      "library_read": 20,
+      "retrieved": 2034,
+      "worker_handoff": 301
+    },
+    "current_catalog_replay": {
+      "all": {
+        "goals": 20,
+        "known_name_catalog_goals": 20,
+        "known_name_catalog_pairs": 38,
+        "pairs": 38,
+        "statement_only_top6_goals": 4,
+        "statement_only_top6_pairs": 4
+      },
+      "with_strict": {
+        "goals": 14,
+        "known_name_catalog_goals": 14,
+        "known_name_catalog_pairs": 25,
+        "pairs": 25,
+        "statement_only_top6_goals": 3,
+        "statement_only_top6_pairs": 3
+      },
+      "without_strict": {
+        "goals": 6,
+        "known_name_catalog_goals": 6,
+        "known_name_catalog_pairs": 13,
+        "pairs": 13,
+        "statement_only_top6_goals": 1,
+        "statement_only_top6_pairs": 1
+      }
+    },
+    "edge_name_pairs": 38,
+    "helper_edges_by_kind": {
+      "library": {
+        "edges": 4,
+        "evidence": {
+          "any_target_find": [
+            4,
+            4
+          ],
+          "declaration_in_output": [
+            2,
+            2
+          ],
+          "exact_before_exec_mention": [
+            1,
+            1
+          ],
+          "exact_line": [
+            2,
+            2
+          ],
+          "handoff_name": [
+            1,
+            1
+          ],
+          "handoff_provider": [
+            1,
+            1
+          ],
+          "in_window_find": [
+            4,
+            4
+          ],
+          "name_in_output": [
+            4,
+            4
+          ],
+          "other_query": [
+            2,
+            2
+          ],
+          "other_target": [
+            3,
+            3
+          ],
+          "prepublication_line": [
+            1,
+            1
+          ],
+          "strict": [
+            4,
+            4
+          ],
+          "target_find": [
+            4,
+            4
+          ],
+          "target_get": [
+            4,
+            4
+          ],
+          "target_provider_hit": [
+            4,
+            4
+          ]
+        },
+        "targets": 4
+      },
+      "provider": {
+        "edges": 20,
+        "evidence": {
+          "any_target_find": [
+            17,
+            14
+          ],
+          "declaration_in_output": [
+            13,
+            11
+          ],
+          "exact_before_exec_mention": [
+            8,
+            8
+          ],
+          "exact_line": [
+            13,
+            11
+          ],
+          "exact_name_query": [
+            2,
+            2
+          ],
+          "exact_render_prefix": [
+            2,
+            2
+          ],
+          "handoff_provider": [
+            8,
+            7
+          ],
+          "in_window_find": [
+            14,
+            11
+          ],
+          "literal_and_prefix": [
+            2,
+            2
+          ],
+          "literal_show": [
+            18,
+            15
+          ],
+          "literal_show_and_name": [
+            13,
+            11
+          ],
+          "name_in_output": [
+            18,
+            15
+          ],
+          "other_query": [
+            2,
+            1
+          ],
+          "other_target": [
+            3,
+            3
+          ],
+          "prefix_before_exec_mention": [
+            2,
+            2
+          ],
+          "prepublication_line": [
+            5,
+            5
+          ],
+          "render_and_exact_line": [
+            2,
+            2
+          ],
+          "show_and_exact_line": [
+            12,
+            10
+          ],
+          "strict": [
+            13,
+            11
+          ],
+          "target_find": [
+            13,
+            11
+          ],
+          "target_provider_hit": [
+            13,
+            11
+          ]
+        },
+        "targets": 17
+      }
+    },
+    "missing_hard": {
+      "edges": 0,
+      "evidence": {},
+      "targets": 0
+    },
+    "no_strict_search_funnel": {
+      "any_target_find": 3,
+      "no_find": 3
+    },
+    "pool": {
+      "libraries": 13,
+      "library_declarations": 98,
+      "ordinary_declarations": 276,
+      "selected": 144,
+      "with_aux": 55,
+      "with_libraries": 28
+    },
+    "run": "proofmason-refine-knowledge-a6-auto-8h-20261228-001",
+    "sessions": 6,
+    "stages": {
+      "name_in_output": 1,
+      "prepublication_line": 3,
+      "target_find": 14,
+      "unresolved": 2
+    },
+    "timeline": "4e448bafa864d0fda9c62ef4f07979c8302f009d6957aa1386697471997507a1",
+    "unindexed_names": 0,
+    "without_strict": {
+      "edges": 6,
+      "evidence": {
+        "any_target_find": [
+          3,
+          3
+        ],
+        "handoff_provider": [
+          2,
+          2
+        ],
+        "literal_show": [
+          4,
+          4
+        ],
+        "name_in_output": [
+          4,
+          4
+        ],
+        "prepublication_line": [
+          3,
+          3
+        ]
+      },
+      "targets": 6
+    }
+  }
+}

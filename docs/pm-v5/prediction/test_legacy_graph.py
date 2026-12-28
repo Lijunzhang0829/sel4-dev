@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from .work import knowledge_graph as graph
-from .work.native import digest, encode, library_name
+import legacy_graph as graph
+from regen.v5.work.native import digest, encode, library_name
 
 
 def item(*imports, aux="", proof="by simp", libraries=()):

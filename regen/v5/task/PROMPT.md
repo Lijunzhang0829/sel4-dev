@@ -37,8 +37,14 @@ ID, Library_HASH or - for no external provider. Give --name for the lemma.
 Report all discovery routes: board_exchange (notes, needs, drafts, board hints),
 library_retrieval (Proof Library search or read), direct_message, shared_file,
 local_context or isabelle_query (native query). Separate coordination from discovery.
-When using a find hit, add --hit HIT_ID --name NAME to the matching decision
-in the same target and PM_ATTEMPT. Use the returned name and hit_id. Use provider
+Use find --receipt --target TARGET for candidates. It returns retrieval_id and
+the usual result under result. When using a hit, add --retrieval RETRIEVAL_ID
+--hit HIT_ID --name NAME to the decision for the candidate you will submit.
+Keep the original receipt when a later attempt uses the same version. For
+a selected generated hit read for a different target on this same role and
+thread, add --from-target ORIGINAL_TARGET alongside --retrieval and --hit.
+Recheck scoped facts and changed versions in the new context. Distinguish
+learning a name from looking up a name you already knew. Use provider
 - for base or local observations. Only generated providers can be imports.
 Report the actual discovery channel even if the same fact was later confirmed.
 For substantive knowledge transfers use these metadata receipts:
@@ -51,7 +57,9 @@ or --batch BATCH.json to verify inclusion of a plain fragment in a candidate.
 Use the consuming attempt and --target TARGET for pm draft. Keep sharing files
 and messaging directly. Receipts give no proof credit.
 Do not label a peer suggestion as library retrieval just because it is published.
-For board events use --ref SEQ after viewing the event.
+For board events use --ref SEQ after viewing the event. Repeat --ref for each
+contributing receipt. Use ./pm show PROVIDER --target TARGET when reading a
+selected proof to help another target.
 Use --target TARGET on find, get-library and raw queries. Optional --ref stores
 a hash of a message ID, file reference or probe ID. Never send message bodies.
 Repeated decisions on the same target/provider/name in an attempt supersede
@@ -81,12 +89,6 @@ on recovery or when replacing a peer. Avoid repeating full event logs, unfiltere
 Record reusable progress in named files and summarize the next obligation in notes.
 Use ./pm show ID for the statement. Use ./pm find TERMS --target ID for both
 generated providers and frozen Arch facts. Check origin, state and scope.
-If a failed or unfinished proof or helper Probe leaves an unclear goal or missing
-fact, use ./pm find --from-probe PROBE_ID --target ID when PM_KNOWLEDGE_DEMAND
-is on (default). This reads your diagnostic and local indexes without running
-Isabelle. It returns at most four suggestions by default. Add --origin base for
-definitions. Use --intent discover to ignore prior retrievals or --intent reuse
-to favor previously returned helpers. Check names and imports before use.
 For known names use ./pm find --fact NAME [--fact OTHER] --target ID first.
 Each result can include an indexed fact, providers needing imports, or naming
 hints. --full shows complete indexed fact bodies. A miss can be context-specific.
@@ -112,9 +114,12 @@ providers, save the exact fragment and revisit when they are selected.
 Use ./pm draft PROVIDER VERSION to read an exact draft. A peer can immediately
 explore with that draft. Drafts, retrieval hits and probes carry no proof credit.
 
-Read ./pm pool before allocating checkers. With one slot, stop the probe
-(touch state/probe/stop) and wait for its release before cold checks, and restart
-it for exploration. For multiple slots, use submit --auto for context-aware
+Read ./pm pool to inspect shared capacity. In choice mode request exploration
+directly with ./pm probe. The supervisor starts and recovers Probe on demand,
+drains idle generations and frees slots for checks even with one slot.
+Never start, stop, kill or edit supervised services. For a suspected stale
+generation, request idle rotation with ./pm probe --rotate. For multiple slots,
+use submit --auto for context-aware
 routing. The supervisor manages the formal Resident for multi-slot auto jobs.
 A queued waiting_for field means resource backpressure. Keep that Job ID and
 poll it. Do not resubmit or rewrite a proof because admission is delayed.
@@ -124,9 +129,7 @@ prerequisites in imports. Use ./pm find and ./pm get-library NAME to reuse one.
 Only accepted consumers publish a library. The manager can checkpoint repeatedly reloaded
 dependencies. A checkpoint never counts as a successful goal.
 Choose the number of ./pm worker processes for queued checks based on demand and
-./pm pool. Use separate logs. Workers are not Codex agents. Start ./pm probe-server
-only for exploration. Each running server holds one shared slot until stopped.
-Release idle servers when formal checks need capacity. No service is mandatory. Use ./pm probe ID PROOF
+./pm pool. Use separate logs. Workers are not Codex agents. Use ./pm probe ID PROOF
 [--aux FILE] [--prefix DRAFT] [--dep SELECTED_ID] for disposable feedback or pipe
 a free fragment to ./pm probe. Probe dependencies are an approximation. Store
 auxiliary lemmas as independent reusable declarations. Avoid name collisions.
@@ -134,6 +137,9 @@ auxiliary lemmas as independent reusable declarations. Avoid name collisions.
 aux strings and imports (list of selected or same-batch IDs). ./pm poll JOB...
 --wait 5 waits for any terminal result. Check diagnostics, edit and resubmit.
 For independent batch targets use ./pm submit FILE --partial (also with --auto).
+When a formal proof times out, inspect command_timeouts and timeout_stage in
+the run result. Narrow the reported proof step or shared lemma. Check which
+independent targets were accepted before submitting a smaller retry.
 If poll returns partial, verified IDs were selected. Diagnose and resubmit only
 unverified IDs, including any blocked consumers. Use the default atomic mode
 when every proposal must pass together. For raw queries borrowing a context,
@@ -157,9 +163,8 @@ On timeout read the stage, last completed command, active command and available
 checkpoints. For a body timeout, narrow the slow step and preserve an unchanged
 prefix when possible. Missing goal counts are unknown. Probe has a 10s soft
 timeout. If a reusable prefix times out before the body,
-retry with --warm-prefix (40s total, 10s body), then resume normal probes. If slow retries impede other workers, start
-./pm probe-server --long as a separate service when capacity permits. Stop it with
-touch state/probe-long/stop before a build or resident service needs the slot. Use --long only for targeted retries. Group
+retry with --warm-prefix (40s total, 10s body), then resume normal probes.
+Use --long only for targeted retries. It can share a regular lane. Group
 consumers sharing imports into batches. For repeated expensive dependencies
 submit with --auto within the configured slot budget. Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
 Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
@@ -172,7 +177,7 @@ At recovery, prolonged queue waits or an ownership imbalance, the coordinator
 can run ./pm advise. Review open provider needs, queue age and possible transfers
 with peers. Use only supplied operations and record the decision via ./pm note.
 Do not change the harness or create schedulers. In fixed-cold mode use only cold
-formal checks. Stop idle services and free reserved memory before a large build.
+formal checks and follow the fixed-cold service instructions in the run header.
 
 At startup and after each batch or bounded peer wait, check thread_alerts in
 /log/status.json and compare with live peer status, jobs and notes. Keep a short

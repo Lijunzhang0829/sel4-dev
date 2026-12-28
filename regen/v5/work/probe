@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from native import libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
+from native import digest, libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
 
 
 def command_info(match, offset, lines):
@@ -75,6 +75,8 @@ def main():
     parser.add_argument("--prefix", action="append", default=[])
     parser.add_argument("--dep", action="append", default=[])
     parser.add_argument("--raw", action="store_true")
+    parser.add_argument("--rotate", action="store_true",
+                        help="Ask the supervisor to retire the current generation once idle")
     steps = parser.add_mutually_exclusive_group()
     steps.add_argument("--step-cache", dest="steps", action="store_true", default=None,
                        help="Reuse intermediate states of deterministic proof commands")
@@ -88,6 +90,13 @@ def main():
     parser.add_argument("--target", help="actual goal if borrowing another context")
     parser.add_argument("--purpose", choices=["proof","helper","query","diagnostic"])
     a = parser.parse_args()
+    managed = os.getenv("PM_MANAGED_PROBE") == "1"
+    if managed or a.rotate:
+        import probe_manager
+    if a.rotate:
+        require(set(sys.argv[1:]) <= {"--rotate", "--long"}, "Use --rotate alone or with --long")
+        probe_manager.request_rotation(ROOT/'state'/("probe-long" if a.long else "probe"))
+        return 0
     inv = Inventory()
     if a.target:
         inv.contract(a.target)
@@ -153,12 +162,22 @@ def main():
             segment_bytes=[len(p.encode()) for p in prefix])
     queued = time.time()
     enqueued = time.monotonic()
-    if os.getenv('PM_ELASTIC_PROBE')=='1' and mode=='S':
+    marker = None
+    if managed:
+        try:
+            d, borrowed, checker = probe_manager.acquire(
+                ROOT/'state', run, ctx, prefix, mode, d, borrowed)
+        except TimeoutError:
+            tr.emit("probe_finished", **meta, status="unavailable", seconds=0,
+                    wait_seconds=time.monotonic()-enqueued)
+            raise
+        if folder.parent != d:
+            folder = folder.rename(d/run)
+            meta.update(lane=d.name, diagnostic=f"state/{d.name}/{run}/diagnostic.log")
+    elif os.getenv('PM_ELASTIC_PROBE')=='1' and mode=='S':
         queued_request = d/('waiting-'+run)
         marker = queued_request.open('x')
         fcntl.flock(marker,fcntl.LOCK_EX)
-    else:
-        marker = None
     with (borrowed or (d/"lock").open("a")) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if marker:
@@ -166,8 +185,7 @@ def main():
             queued_request.unlink(missing_ok=True)
         start = time.monotonic()
         wait_seconds = start - enqueued
-        generation = d/"generation"
-        meta["checker_id"] = generation.read_text().strip() if generation.is_file() else None
+        meta["checker_id"] = checker if managed else routing.generation(d)
         forecast = routing.load(d/'forecast.json')
         if forecast.get('generation')!=meta['checker_id']:
             forecast = dict(generation=meta['checker_id'])
@@ -179,7 +197,7 @@ def main():
         aux_hit = None
         cache = []
         def event(status):
-            event_id = tr.emit("probe_started" if status=="running" else "probe_finished",
+            tr.emit("probe_started" if status=="running" else "probe_finished",
                     **meta, status=status, seconds=time.monotonic()-start, cache=cache, aux_hit=aux_hit)
             with (d/"probes.jsonl").open("a") as log:
                 print(json.dumps(dict({**tr.identity(), **meta}, run=run, target=a.id, argv=sys.argv, status=status,
@@ -188,7 +206,6 @@ def main():
                                       prefix_bytes=sum(len(p.encode()) for p in prefix),
                                       aux_segment=cache_aux, aux_hit=aux_hit,
                                       cache=cache, publishable=False)), file=log)
-            return event_id
         if not (d/"server.log").exists():
             event("service_lost")
             raise FileNotFoundError("No Probe service. Start ./pm probe-server")
@@ -271,6 +288,7 @@ def main():
             meta["timeout_stage"] = stage if meta["ml_timeout"] or marker not in result else None
             meta["timeout_segment"] = segment if meta["timeout_stage"] == "prefix" else None
             out.write(result)
+            meta.update(diagnostic_hash=digest(result), arch=ctx == "1")
             status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
                       else "finished" if b"PROBE_FINISHED\n" in result else "partial")
             # A failed body does not invalidate an already checked prefix.
@@ -299,7 +317,7 @@ def main():
                 prev = hints.get("keys",[]) if hints.get("generation")==meta["checker_id"] else []
                 keys = [tr.fingerprint([ctx,prefix[:i]]) for i in reversed(touched)]
                 atomic(d/"prefixes.json",dict(generation=meta["checker_id"],keys=list(dict.fromkeys(keys+prev))[:128]))
-            probe_event_id = event(status)
+            event(status)
             print(run, status, round(time.monotonic()-start, 2), flush=True)
             if status != "finished":
                 show_progress(meta)
@@ -312,17 +330,6 @@ def main():
                 if not line.startswith((b"PROBE_STORED ", b"PROBE_BODY ", b"PROBE_STEP ",
                                         b"PROBE_PROGRESS ", b"PROBE_COMMAND ", b"PROBE_DELTA ")):
                     sys.stdout.buffer.write(line)
-    # Do not hold an Isabelle lane while deriving optional retrieval evidence.
-    if (meta["logical_target"] and meta["probe_purpose"] in ("proof", "helper")
-            and status in ("error", "partial", "timeout")):
-        try:
-            import knowledge_events
-            if a.dep:
-                from native import digest, encode
-                meta["scope_versions"] = {k: digest(encode(entries[k])) for k in order}
-            knowledge_events.record(inv, meta, status, text, result, probe_event_id, ctx == "1")
-        except Exception as exc:
-            tr.emit("knowledge_unavailable", stage="demand", probe_id=run, reason=type(exc).__name__)
     return int(status != "finished")
 
 

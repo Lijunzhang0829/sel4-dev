@@ -1,6 +1,10 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
+if [[ ${PM_MANAGED_PROBE-} == 1 && ${PM_AGENT-} != checker-manager ]]; then
+    echo "Supervisor manages Probe. Use ./pm probe to request exploration." >&2
+    exit 2
+fi
 lane=probe
 case "${1:-}" in
     --long) lane=probe-long ;;
@@ -12,6 +16,12 @@ case "${1:-}" in
 esac
 mkdir -p "state/$lane"
 cd "state/$lane"
+# A replacement must not publish a generation or retire the request file
+# while a client of a crashed predecessor still owns dispatch.
+if [[ ${PM_MANAGED_PROBE-} == 1 ]]; then
+    exec 8>lock
+    flock 8
+fi
 exec 9>server.lock
 flock -n 9
 rm -f stop
@@ -20,16 +30,22 @@ export HOME="$PWD/home" USER_HOME="$PWD/home" TMPDIR="$PWD/tmp" L4V_ARCH=ARM
 printf '%s\n' 'source /agent-home/.isabelle/etc/settings' 'ML_OPTIONS="--minheap 3600"' 'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"' >home/.isabelle/etc/settings
 export PM_SERVICE="$lane"
 for attempt in 1 2 3; do
-    [ ! -e stop ] || exit 0
+    [[ ${PM_MANAGED_PROBE-} == 1 || ! -e stop ]] || exit 0
     # Never let a replacement loader consume an earlier generation's input.
-    rm -f generation
+    rm -f generation loaded managed
     if [ -f request ]; then mv request "abandoned.$(cat /proc/sys/kernel/random/uuid)"; fi
     export PM_CHECKER="$(cat /proc/sys/kernel/random/uuid)"
+    if [[ ${PM_MANAGED_PROBE-} == 1 || ( ${PM_AGENT-} == reconstruction && -n ${PM_RECOVERY_START-} ) ]]; then
+        printf '%s\n' "$PM_CHECKER" > managed
+    fi
     printf '%s\n' "$PM_CHECKER" > generation.tmp
     mv generation.tmp generation
+    if [[ ${PM_MANAGED_PROBE-} == 1 ]]; then exec 8>&-; fi
     code=0
     isabelle process -d /sel4-project/verification/l4v -d /semantic-base -l Semantic_Base -o threads=2 -o quick_and_dirty=false -o parallel_proofs=0 -e "$(cat ../../probe.ML)" >>server.log 2>&1 || code=$?
     rm -f generation
+    # A managed replacement requires live demand and a fresh capacity check.
+    [ "${PM_MANAGED_PROBE-}" != 1 ] || exit "$code"
     [ "$code" = 137 ] && [ "$attempt" -lt 3 ] && [ ! -e stop ] || exit "$code"
     python3 -c 'import sys; sys.path.insert(0,"../.."); import pmtrace; pmtrace.emit("service_restart", service=sys.argv[1], retry=int(sys.argv[2]), returncode=137)' "$lane" "$attempt"
     sleep "$attempt"

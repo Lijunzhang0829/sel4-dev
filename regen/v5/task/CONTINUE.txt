@@ -1,6 +1,5 @@
-Resume /task/PROMPT.md in the existing workspace. Read notes, events, jobs and selections. Restart workers and probe-server if needed. Do not reset the plan or reuse stale evidence.
-Use ./pm find for base, generated and scoped facts. Recreate local observations from the current proof fragment with --context FILE. Record --hit with the matching decision in this attempt.
-For unresolved proof goals, ./pm find --from-probe PROBE_ID --target ID uses your recorded diagnostic on demand when PM_KNOWLEDGE_DEMAND is on (default).
+Resume /task/PROMPT.md in the existing workspace. Read notes, events, jobs and selections. Restart workers if needed. In choice mode use ./pm probe directly and leave service management to the supervisor. Do not reset the plan or reuse stale evidence.
+Use ./pm find --receipt --target ID for base, generated and scoped facts. Recreate local observations from the current proof fragment with --context FILE. Record --retrieval RETRIEVAL_ID --hit HIT_ID --name NAME with the decision in this attempt. On the same thread and role, reuse a selected generated hit from another target only with --from-target ORIGINAL_TARGET and the same published version. Refresh scoped facts.
 For new peers only, always use fork_turns="none" and the handoff instructions in /task/PROMPT.md.
 Reconcile ./pm assist list with workers and owners. Review delivered drafts before integration and refresh stale context before reassigning work.
 First reconcile the existing peer threads and their notes. Resume interrupted peers with outstanding tasks in their original threads where possible. Check ./pm pool and pending jobs before restarting queue workers. Preserve ownership and already verified work. Record any reassignment.

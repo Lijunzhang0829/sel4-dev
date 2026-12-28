@@ -1,0 +1,145 @@
+{
+  "cross_attempt": {
+    "current_targets_by_choice": {},
+    "current_verified_direct_imports": 0,
+    "earlier_hit_observations": 856,
+    "explicit_decisions": 0,
+    "explicit_demand_decisions": 0,
+    "multiple_earlier_requests": 145,
+    "unmatched_receipts": 0
+  },
+  "empty_after": 4,
+  "empty_before": 7,
+  "later_matches": 4,
+  "named_references": {
+    "ambiguous_bindings_skipped": 50,
+    "bindings": 1112,
+    "earlier_attempt_bindings": 935,
+    "earlier_demand_bindings": 9,
+    "earlier_demand_targets": [
+      "c0001",
+      "c0070",
+      "c0088",
+      "c0214"
+    ],
+    "targets": 103
+  },
+  "namespace": [
+    {
+      "matched_later": [
+        "ARM_H.sameObjectAs_def"
+      ],
+      "missing": "Arch.sameObjectAs_def",
+      "new_count": 2,
+      "previous": [],
+      "suggested": [
+        "sameObjectAs_def",
+        "ARM_H.sameObjectAs_def"
+      ],
+      "target": "c0214"
+    },
+    {
+      "matched_later": [],
+      "missing": "PPtr_def",
+      "new_count": 0,
+      "previous": [],
+      "suggested": [],
+      "target": "c0091"
+    },
+    {
+      "matched_later": [
+        "badgeRegister_def"
+      ],
+      "missing": "Notification_H.badgeRegister_def",
+      "new_count": 3,
+      "previous": [],
+      "suggested": [
+        "badgeRegister_def",
+        "ARM.badgeRegister_def",
+        "ARM_H.badgeRegister_def"
+      ],
+      "target": "c0148"
+    },
+    {
+      "matched_later": [],
+      "missing": "sum_rel_def",
+      "new_count": 0,
+      "previous": [],
+      "suggested": [],
+      "target": "c0235"
+    },
+    {
+      "matched_later": [
+        "Retype_H.capUntypedPtr_def"
+      ],
+      "missing": "global.capUntypedPtr_def",
+      "new_count": 2,
+      "previous": [],
+      "suggested": [
+        "ARM_H.capUntypedPtr_def",
+        "Retype_H.capUntypedPtr_def"
+      ],
+      "target": "c0013"
+    },
+    {
+      "matched_later": [],
+      "missing": "copyregsets_map_def",
+      "new_count": 4,
+      "previous": [
+        "map_pte_align",
+        "map_pde_align",
+        "map_pte_split",
+        "map_pde_split"
+      ],
+      "suggested": [],
+      "target": "c0179"
+    },
+    {
+      "matched_later": [
+        "ARM_H.performIRQControl_def"
+      ],
+      "missing": "Arch.performIRQControl_def",
+      "new_count": 4,
+      "previous": [
+        "inv_arch_cut_range",
+        "caps_arch_map",
+        "caps_pool_at",
+        "caps_get_pool"
+      ],
+      "suggested": [
+        "performIRQControl_def",
+        "ARM_H.performIRQControl_def"
+      ],
+      "target": "c0102"
+    },
+    {
+      "matched_later": [],
+      "missing": "awaiting_reply'_def",
+      "new_count": 0,
+      "previous": [],
+      "suggested": [],
+      "target": "c0223"
+    },
+    {
+      "matched_later": [],
+      "missing": "upt_append",
+      "new_count": 0,
+      "previous": [],
+      "suggested": [],
+      "target": "c0197"
+    },
+    {
+      "matched_later": [],
+      "missing": "cte.update_convs",
+      "new_count": 4,
+      "previous": [
+        "m_set_cte",
+        "caps_update_step",
+        "inv_update_cap",
+        "m_update_pspace"
+      ],
+      "suggested": [],
+      "target": "c0014"
+    }
+  ]
+}

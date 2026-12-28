@@ -91,8 +91,10 @@ class Capacity(unittest.TestCase):
         with held(gate/'slot-1.lock'), held(gate/'slot-2.lock'):
             self.assertTrue(health.admit(gate,4,7,gate)[0])
             self.assertFalse(health.admit(gate,4,18,gate)[0])
+            self.assertFalse(health.admit(gate,4,18,gate)[1]['probe_release_feasible'])
             with held(gate/'slot-3.lock'):
                 self.assertFalse(health.admit(gate,4,7,gate)[0])
+                self.assertTrue(health.admit(gate,4,7,gate)[1]['probe_release_feasible'])
         self.assertTrue(health.admit(gate,4,18,gate)[0])
 
     def test_periodic_does_not_replace_final(self):

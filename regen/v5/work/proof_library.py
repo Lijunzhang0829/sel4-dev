@@ -3,11 +3,9 @@ from contextlib import ExitStack, closing
 import json
 from pathlib import Path
 import sqlite3
-import time
 from tempfile import TemporaryDirectory
 
 import foundation
-import knowledge_events
 import live_facts
 from native import libraries, require, tr
 from statements import annotate_scope, statement_body
@@ -19,9 +17,6 @@ def arguments(p):
     mode.add_argument("--pattern", help="Search by Isabelle term pattern")
     mode.add_argument("--term", help="Elaborate an Isabelle term")
     mode.add_argument("--local", action="store_true", help="List facts at the end of --context")
-    mode.add_argument("--from-probe", metavar="PROBE_ID", help="Use one recorded proof diagnostic, default 4 results")
-    p.add_argument("--intent", choices=("auto", "discover", "reuse"), default="auto",
-                   help="Rank selected helpers with --target. discover ignores earlier retrievals")
     p.add_argument("--context", metavar="FILE", help="Open Isar proof fragment in default Arch context")
     p.add_argument("--prefix", action="append", default=[], metavar="FILE", help="Reusable Isar prefix")
     p.add_argument("--full", action="store_true", help="Show full indexed propositions with --fact")
@@ -34,8 +29,7 @@ def lexical(board, a, statement, terms, db, version, explicit_limit, experiment)
     text = a.query or (statement_body(statement, single=True) if statement is not None else "")
     if a.origin != "base" and (statement or terms(a.query) or a.target or not text):
         generated = board.find(a.query, a.target, a.limit, statement=statement,
-                               deps=a.dep, library_ids=a.library, examples=a.examples, experiment=experiment,
-                               intent=a.intent)
+                               deps=a.dep, library_ids=a.library, examples=a.examples, experiment=experiment)
         for h in generated:
             h.update(origin="generated", backend="catalog")
     if a.origin != "generated" and db is not None and text.strip():
@@ -57,45 +51,6 @@ def lexical(board, a, statement, terms, db, version, explicit_limit, experiment)
         return generated
     n = min(len(base), max(int(bool(base[0].get("exact"))), a.limit // 2))
     return generated[:a.limit-n] + base[:n]
-
-
-def from_probe(board, a, stack, experiment):
-    """Local index queries only. Never launch a second Probe for a suggestion."""
-    import knowledge_demand
-    start = time.monotonic()
-    row, signal = knowledge_events.load(board.inv, a.from_probe, a.target)
-    a.target = row["logical_target"]
-    experiment.update(demand_id=row["demand_id"], source_probe_id=row["probe_id"],
-                      signal_hash=row["signal_hash"])
-    base, generated = [], []
-    status, version = "not_actionable", None
-    if signal["actionable"]:
-        status = "not_requested" if a.origin == "generated" else "outside_arch"
-        if a.origin != "generated" and row["arch"]:
-            db, version = foundation.active()
-            if db is not None:
-                status = "indexed"
-                stack.enter_context(closing(db))
-                base = knowledge_demand.base_hits(signal, db, version, a.limit)
-                for hit in base:
-                    if len(hit["preview"]) > 220:
-                        hit.update(preview=hit["preview"][:220], truncated=True)
-            else:
-                status = "index_unavailable"
-        if a.origin != "base":
-            generated = board.find(signal["missing"], a.target, a.limit, verified=True,
-                                   signal=signal, intent=a.intent, experiment=experiment)
-            for h in generated:
-                h.update(origin="generated", backend="catalog")
-    # A missing name with an exact provider wins over related definitions.
-    direct = bool(generated and generated[0]["name"] == signal["missing"].split(".")[-1])
-    n = min(len(base), max(int(not direct), a.limit // 2, a.limit - len(generated)))
-    hits = (generated[:a.limit-n] + base[:n] if direct else base[:n] + generated[:a.limit-n])
-    report = experiment.setdefault("_ranking", dict(policy=knowledge_events.rank_mode(), intent=a.intent,
-                                                     status=status, changed=False))
-    report.update(base_status=status, base_version=version, base_candidates=len(base),
-                  lookup_ms=round((time.monotonic()-start)*1000, 3))
-    return hits, hits, "from_probe", []
 
 
 def descriptors(snapshot, a, board, stack):
@@ -124,6 +79,9 @@ def _observation(result):
                                  "symbol_kind") if k in result}
     data.update(hits=len(result["hits"]), goals=len(result.get("goals", [])),
                 bindings=len(result.get("bindings", [])))
+    if result.get("namespace_alternatives"):
+        data["namespace_candidates"] = len(result["namespace_alternatives"])
+        data["namespace_ambiguous"] = result["namespace_ambiguous"]
     return data
 
 
@@ -136,12 +94,6 @@ def find(board, a, statement, terms, experiment=None):
 
 
 def _find(board, a, statement, terms, stack, experiment):
-    if a.from_probe is not None:
-        require(not (a.query or statement is not None or a.context is not None or a.dep or a.library
-                     or a.examples or a.prefix or a.full), "Use --from-probe with target, intent, origin or limit only")
-        a.limit = 4 if a.limit is None else a.limit
-        require(1 <= a.limit <= 50, "Limit must be 1..50")
-        return from_probe(board, a, stack, experiment if experiment is not None else {})
     mode = ("fact" if a.fact else "term" if a.term is not None else "pattern" if a.pattern is not None
             else "local" if a.local or a.context is not None else None)
     explicit_limit = a.limit is not None
@@ -149,9 +101,6 @@ def _find(board, a, statement, terms, stack, experiment):
     require(1 <= a.limit <= 50, "Limit must be 1..50")
     if a.target:
         board.inv.contract(a.target)
-    require(a.intent == "auto" or (a.target and not mode and statement is None and
-            not a.dep and not a.library and a.origin != "base"),
-            "--intent requires a targeted helper search or --from-probe")
     require(not a.full or mode == "fact", "--full requires --fact")
     require(not a.prefix or mode, "--prefix requires a scoped query")
     if mode:
@@ -212,9 +161,10 @@ def _find(board, a, statement, terms, stack, experiment):
                 result = dict(status="requires_import" if available else "not_indexed",
                               backend="catalog" if offered else "index", hits=[], **hints)
             else:
-                # A static miss can also be an alias the exporter did not enumerate.
+                # A new namespace hint must not suppress an exact live answer.
                 result = live(name)
-                result.update(hints)
+                if result["status"] != "finished":
+                    result.update(hints)
         if offered:
             result["providers"] = offered
         results.append(dict(name=name, **result))

@@ -1,13 +1,11 @@
 """Offline tests for explicit prediction receipts, independent of the prover."""
 import json
 import os
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from . import test_workflow as fixture
 from .knowledge import analyze
-from .work import knowledge_events, pmtrace
 
 
 def trace():
@@ -118,39 +116,15 @@ class PredictionAudit(unittest.TestCase):
         self.assertEqual(analyze(events)["prediction"]["ranked_verified_current_targets_by_choice"], {})
 
 
-class PredictionCLI(unittest.TestCase):
+class RetrievalCLI(unittest.TestCase):
     setUp = fixture.Workflow.setUp
     pm = fixture.Workflow.pm
     commit = fixture.Workflow.commit
     batch = fixture.Workflow.batch
 
-    @patch.dict(os.environ, CODEX_THREAD_ID="owner", PM_KNOWLEDGE_DEMAND="on", PM_REPOSITORY_RANKING="on")
-    def test_from_probe_across_attempts(self):
-        self.commit({"c0001":dict(fixture.candidate(), aux='lemma shared: "True" by simp')})
-        run, body = "a"*32, "by (rule shared)"
-        log = f'PROBE_ERROR Undefined fact: "shared"\nPROBE_DONE {run}\n'.encode()
-        folder = self.work / "state/probe" / run
-        folder.mkdir(parents=True)
-        (folder / "input").write_text(run + "S1" + body)
-        (folder / "diagnostic.log").write_bytes(log)
-        meta = dict(probe_id=run, probe_purpose="proof", attempt_id="first", logical_target="c0002",
-                    lane="probe", context_hash=pmtrace.fingerprint(["1", []]),
-                    request_hash=pmtrace.fingerprint(["1", [], body]))
-        with patch.object(pmtrace, "ROOT", self.work):
-            source = pmtrace.emit("probe_finished", status="error", **meta)
-            knowledge_events.record(SimpleNamespace(home=self.home), meta, "error", body, log, source, True)
-        with patch.dict(os.environ, PM_ATTEMPT="next"):
-            hits = json.loads(self.pm("find", "--from-probe", run, "--origin", "generated"))
-            hit = next(h for h in hits if h["name"] == "shared")
-            self.pm("decision", "c0002", "c0001", "reject", "--name", "shared", "--hit", hit["hit_id"])
-        with (self.work / "state/timeline.jsonl").open() as stream:
-            report = analyze(map(json.loads, stream))
-        self.assertEqual(report["prediction"]["demand_decisions_by_choice"], {"reject":1})
-        self.assertEqual(report["rows"][0]["prediction"]["probe_event_id"], source)
-
     def test_real_retrieval_receipt_and_synthetic_check(self):
         self.commit({"c0001":dict(fixture.candidate(), aux='lemma shared: "True" by simp')})
-        with patch.dict(os.environ, CODEX_THREAD_ID="owner", PM_ATTEMPT="revised", PM_REPOSITORY_RANKING="shadow"):
+        with patch.dict(os.environ, CODEX_THREAD_ID="owner", PM_ATTEMPT="revised"):
             results = json.loads(self.pm("find", "shared", "--target", "c0002"))
             hit = next(h for h in results if h["name"] == "shared")
             self.pm("decision", "c0002", "c0001", "import", "--name", "shared",
@@ -158,7 +132,6 @@ class PredictionCLI(unittest.TestCase):
             self.commit({"c0002":fixture.candidate("c0001")})
         with (self.work / "state/timeline.jsonl").open() as stream:
             report = analyze(map(json.loads, stream))
-        self.assertEqual(report["prediction"]["ranking_links"], {"linked":1})
-        self.assertEqual(report["prediction"]["ranked_verified_current_targets_by_choice"], {"import":1})
-        self.assertEqual(report["rows"][0]["prediction"]["policy"], "shadow")
+        self.assertEqual(report["prediction"]["ranking_links"], {"absent":1})
+        self.assertEqual(report["prediction"]["rankings"], 0)
         self.assertEqual(report["direct_edges_by_declared_source"], {"library_retrieval":1})

@@ -25,6 +25,7 @@ emit("gate_queued", **fields)
 folder = Path('/run/native-gate')
 requested = reservation(service, int(os.getenv("PM_HEAP_MB", "10500")))
 warned = False
+pressure = None
 wait_limit = 180
 if service == "cold" and os.getenv("PM_JOB"):
     # Rotate the queue instead of holding the only job worker indefinitely.
@@ -52,7 +53,25 @@ while True:
                 slot = None
             if slot:
                 break
-        if service in ("cold","resident") and requested >= 18:
+        if not stats.get('probe_release_feasible', True):
+            # E.g. an 18 GiB Resident and a new 18 GiB build cannot coexist
+            # under 34 GiB. Retiring Probe would only interrupt exploration.
+            if pressure is not None:
+                pressure.close()
+                pressure = None
+        elif service in ("cold","resident") and os.getenv("PM_MANAGED_PROBE") == "1":
+            # One live gate waiter suspends new Probe dispatch, including on
+            # a single slot. The supervisor drains an idle generation at a time.
+            if pressure is None:
+                pressure = Path("/work/state/refine/probe-pressure.lock").open("a")
+                try:
+                    fcntl.flock(pressure, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pressure.close()
+                    pressure = None
+                else:
+                    emit("probe_release_requested", **fields)
+        elif service in ("cold","resident") and requested >= 18:
             lane = release_excess_probe(Path("/work/state"), slots, stats.get("limit_bytes", 1<<60), requested)
             if lane:
                 emit("probe_release_requested", **fields, lane=lane)
@@ -61,6 +80,8 @@ while True:
              wait_s=time.monotonic()-start, wait_reason="memory" if not allowed else "slot")
         sys.exit(75)
     time.sleep(.25)
+if pressure is not None:
+    pressure.close()
 with lock:
     acquired = time.monotonic()
     fields["slot"] = slot

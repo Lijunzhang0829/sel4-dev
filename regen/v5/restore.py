@@ -96,7 +96,8 @@ def retire_checkers(root, invocation):
         if not re.fullmatch(r'probe(?:-long|-[1-9][0-9]*)?', lane.name):
             continue
         check(not lane.is_symlink() and lane.is_dir(), 'Unsafe probe lane')
-        for name in ('generation', 'generation.tmp', 'request', 'stop', 'server.log', 'prefixes.json'):
+        for name in ('generation', 'generation.tmp', 'request', 'stop', 'server.log', 'prefixes.json',
+                     'loaded', 'managed', 'rotate.json'):
             path = lane/name
             if path.exists() or path.is_symlink():
                 path.rename(lane/f'{name}.previous.{invocation}')
@@ -120,7 +121,21 @@ def exact_files(root, manifest):
     return files
 
 
-def stage_work(src, dst, recovery):
+def upgrade_lookup_prompt(text):
+    """Upgrade stale lookup instructions only on materialized current engines."""
+    text = text.replace("Reuse an earlier receipt only within the same thread, target and version.",
+                        "For a selected generated hit from another target use --from-target ORIGINAL_TARGET "
+                        "on the same thread, role and version. Refresh scoped facts.")
+    text = text.replace("Keep the original receipt if a later attempt on this thread and target uses",
+                        "For a selected generated hit across targets use --from-target ORIGINAL_TARGET on "
+                        "the same thread and role. Keep the receipt if a later attempt uses")
+    return re.sub(r"^If a failed or unfinished proof or helper Probe[^\n]*\n"
+                  r"fact, use \./pm find --from-probe [^\n]*\n"
+                  r"(?:[^\n]*\n){0,8}?(?=For known names use \./pm find --fact )",
+                  "", text, flags=re.M)
+
+
+def stage_work(src, dst, recovery, *, exact=False):
     # The archive authenticates the metadata. native.checkpoint checks actual
     # bytes under its lease before Isabelle loads them, on every restore.
     objects = {}
@@ -135,6 +150,8 @@ def stage_work(src, dst, recovery):
 
     def ignore(folder, names):
         skip = {'__pycache__'}
+        if not exact and Path(folder) == src/'work':
+            skip.update(('knowledge_demand.py', 'knowledge_graph.py'))
         if 'PM_Warm' in names and Path(folder).relative_to(src/'work')/'PM_Warm' in objects:
             skip.add('PM_Warm')
         return skip
@@ -216,7 +233,7 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
         current = recovery_index(src/'work/state/refine')
         recovery['objects'] = {k:v for k,v in current['objects'].items()
                                if current['heaps'][k]==recovery['heaps'].get(k)}
-    transfers = stage_work(src,dst,recovery)
+    transfers = stage_work(src,dst,recovery,exact=exact)
     for key in ('task','tooling'):
         shutil.copytree(src/key,dst/key,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
     home = dst/'agent-home'
@@ -267,18 +284,20 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
             shutil.copy2(code/'prewarm'/name,folder/name)
             files['task/prewarm/'+name] = sha(folder/name)
         prompt = dst/'task/PROMPT.md'
-        text = prompt.read_text().replace('7200-second cutoff',f'{budget}-second cumulative active cutoff')
+        text = upgrade_lookup_prompt(prompt.read_text()).replace('7200-second cutoff',f'{budget}-second cumulative active cutoff')
         text = text.replace(text.splitlines()[1], 'Keep the existing plan and ownership. Resume the existing agents within the configured limit. Do not run plan again.')
         text += '\nNever create new harnesses, schedulers, cache layers or proof automation. Use the supplied CLI only. '
-        text += 'Stop idle services before large checks or the final build. '
         if arm=='proofmason':
             text += 'Use ./pm advise on recovery or queue pressure. Record decisions with ./pm note. '
         if policy=='fixed-cold':
             text += 'Use cold formal checks only. Never start serve or request --resident. '
+            text += 'Stop idle services before large checks or the final build. '
         text = text.replace("Four gated native slots total.",f"{result['native_slots']} gated native slots total.")
-        text += " Use ./pm pool before allocating services. With one slot stop Probe before cold checks."
+        text += " Use ./pm pool to inspect capacity."
         if policy=="choice":
-            text += " Use submit --auto for context routing. Extra instances use serve --lane N and probe-server --lane N."
+            text += (" Use submit --auto for context routing. The supervisor now owns Probe lifecycle."
+                     " Disregard previous manual service instructions. Use ./pm probe directly and"
+                     " ./pm probe --rotate to request idle rotation. Never start or stop services yourself.")
             text += " For stable providers use ./pm checkpoint ID... --expected-reuse N (forecast checks, default minimum 3)."
         if arm == 'proofmason' and 'fork_turns="none"' not in text:
             current = (code/'task/PROMPT.md').read_text()
@@ -317,8 +336,9 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
         checkpoint['segments'].append([result['started_at'],result.get('consumed_seconds',0)])
     if exact:
         checkpoint['restore_mode'] = 'exact'
+        # Legacy exact runs still execute their original harness and policy checks.
         checkpoint['scheduling'] = {k:manifest['config'][k] for k in
-            ('scheduler','probe_policy','step_cache','heap_strategy','quota_drain_seconds','ablations',
+            ('scheduler','probe_policy','step_cache','heap_strategy','quota_drain_seconds','ablations','command_timeout_s',
              'recovery_heap','retirement_policy','knowledge_demand','repository_ranking')
             if k in manifest['config']}
     if result['status']=='quota_exhausted':
