@@ -247,8 +247,7 @@ def manage(home):
                 and not health.locked(d/'client.lock') for ep,_,d in routing.residents(home)):
             stop_idle(home)
         if schedule.admitted(home):
-            if proc and not schedule.enabled():
-                stop_idle(home)
+            # Only the builder holding the generation lease may drain a Resident.
             continue
         if health.paused():
             continue

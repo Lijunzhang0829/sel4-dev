@@ -250,9 +250,11 @@ def main():
                           resident_ready_s=round(resident_seconds,3))),flush=True)
     legacy = not Path('/work/schedule.py').is_file() or not schedule.enabled()
     if legacy:
+        # Frozen baseline versions before the common lease protocol still rely on this watcher.
+        lock_driven = not Path('/work/schedule.py').is_file() or not hasattr(schedule, 'blocked')
         while resident.poll() is None:
-            if health.locked(HOME/'build.lock') or ((service/'pending').exists() and
-                                                   not health.locked(service/'client.lock')):
+            legacy_build = lock_driven and health.locked(HOME/'build.lock')
+            if legacy_build or ((service/'pending').exists() and not health.locked(service/'client.lock')):
                 manager.stop_idle(HOME)
             time.sleep(.5)
     else:

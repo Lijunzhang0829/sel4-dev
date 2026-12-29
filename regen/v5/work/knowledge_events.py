@@ -85,3 +85,25 @@ def body_access(route, text, main=None):
     else:
         from usage_examples import declaration_records
     return access(route, declarations=declaration_records(text), main=main)
+
+
+def aux_excerpt(text, declaration, lines):
+    """Log only complete blocks in the original aux, never a truncated proof."""
+    if __package__:
+        from .usage_examples import declaration_spans, declaration_records
+    else:
+        from usage_examples import declaration_spans, declaration_records
+    if declaration is not None:
+        matches = [(a,b) for name,a,b in declaration_spans(text) if name == declaration]
+        require(len(matches) == 1, "Expected one auxiliary declaration, use --aux-lines to disambiguate")
+        lower, upper = matches[0]
+    else:
+        require(re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*",lines), "Expected --aux-lines FIRST:LAST")
+        first, last = map(int,lines.split(":"))
+        rows = text.splitlines(keepends=True)
+        require(first <= last <= len(rows), "Auxiliary range out of bounds")
+        lower = sum(map(len,rows[:first-1]))
+        upper = lower + sum(map(len,rows[first-1:last]))
+    shown = text[lower:upper]
+    return (shown if shown.endswith("\n") else shown+"\n").encode(), access(
+        "show", excerpt=True, main=None, declarations=declaration_records(text,lower=lower,upper=upper))

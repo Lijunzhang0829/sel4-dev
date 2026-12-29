@@ -565,7 +565,7 @@ class Board:
                 return (0,job['submitted'])
             entries = {**selected,**job['inputs']}
             try:
-                order = self.inv.sources(entries,sorted(job['inputs']))[1]
+                order = self.inv.dependency_order(entries,sorted(job['inputs']))
                 versions = routing.versions(order,entries)
             except (KeyError,ValueError):
                 return (2,job['submitted'])
@@ -590,6 +590,15 @@ class Board:
                     continue
                 if health.paused():
                     return None
+                blocked = schedule.blocked(self.inv.home,job)
+                if blocked:
+                    if blocked != job.get("waiting_for"):
+                        # A blocked queue scan is not an execution or a proof attempt.
+                        job.update(waiting_for=blocked, retry_at=time.time()+30)
+                        atomic(path,job)
+                        tr.emit("job_preflight_wait", job_id=job["id"], target_ids=sorted(job["inputs"]),
+                                reason=blocked, retry_at=job["retry_at"])
+                    continue
                 if (time.time() < job.get("retry_at", 0) and
                         not schedule.claim_ticket(self.inv.home,job)):
                     continue
@@ -643,8 +652,11 @@ class Board:
                         job.update(state="queued", attempts=job["attempts"]-1,
                                    waiting_for=checked.get("wait_reason","native_capacity"), admission_waits=waits,
                                    retry_at=time.time()+min(30,2**min(waits,5)))
-                        if schedule.enabled() and job["waiting_for"] in ("build", "build_capacity"):
-                            job["retry_at"] = time.time()+120
+                        if job["waiting_for"] == "build":
+                            job["retry_at"] = time.time()+30
+                        elif job["waiting_for"] in ("resident_queue", "resident_startup"):
+                            # The ready/release ticket normally wakes one compatible job.
+                            job["retry_at"] = time.time()+15
                         atomic(path,job)
                         tr.emit("job_deferred", **fields, native_run_id=run,
                                 reason=job["waiting_for"], retry_at=job["retry_at"])

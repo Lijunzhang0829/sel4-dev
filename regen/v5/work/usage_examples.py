@@ -66,17 +66,21 @@ def declaration_hashes(text):
     return [record["block"] for record in declaration_records(text)]
 
 
-def declaration_records(text):
-    """No raw draft text or private declaration names in the access log."""
+def declaration_spans(text):
+    """Offsets of complete lexical blocks, shared by excerpts and access receipts."""
     code = mask_syntax(text)[0]
     starts = [m.start() for m in _FRAGMENT.finditer(code)]
-    result = []
     for start, stop in zip(starts, starts[1:] + [len(text)]):
         boundary = _BOUNDARY.search(code, start, stop)
-        block = text[start:boundary.start() if boundary else stop].strip()
+        block = text[start:boundary.start() if boundary else stop].rstrip()
         name = _FRAGMENT.match(code, start).group().split()[-1]
-        result.append(dict(name_hash=digest(name.encode()), block=digest(block.encode())))
-    return result
+        yield name, start, start+len(block)
+
+
+def declaration_records(text, *, lower=0, upper=None):
+    """No raw draft text or private declaration names in the access log."""
+    return [dict(name_hash=digest(name.encode()), block=digest(text[a:b].strip().encode()))
+            for name, a, b in declaration_spans(text) if a >= lower and (upper is None or b <= upper)]
 
 
 def _references(code, wanted, assumptions):

@@ -41,6 +41,48 @@ class UnifiedLibrary(unittest.TestCase):
     def events(self):
         return [json.loads(x) for x in (self.work/"state/timeline.jsonl").read_text().splitlines()]
 
+    def test_shared_miss_only_for_confirmed_immutable_context(self):
+        from concurrent.futures import ThreadPoolExecutor
+        probe = self.work/'probe'
+        probe.write_text("""#!/usr/bin/env python3
+import sys,uuid
+from pathlib import Path
+q = sys.stdin.read()
+name = q.splitlines()[1]
+run = uuid.uuid4().hex
+folder = Path('state/probe')/run
+folder.mkdir()
+(folder/'input').write_text(run+'S1'+q)
+print(run,'error 0.1')
+print('PROBE_ERROR Undefined fact: "' + name + '"')
+if name != 'incomplete':
+    print('PROBE_DONE',run)
+sys.exit(1)
+""")
+        def ask(target, name='missing', *flags):
+            return self.find('--target',target,'--fact',name,*flags)['results'][0]
+        with patch.dict(os.environ,PM_NEGATIVE_FACT_CACHE='1'):
+            with ThreadPoolExecutor(2) as pool:
+                replies = list(pool.map(ask, ['c0001','c0002']))
+            self.assertEqual(sorted(r['negative_cache'] for r in replies),['hit','stored'])
+            hit = next(r for r in replies if r['negative_cache']=='hit')
+            self.assertNotIn('probe_id',hit)
+            self.assertEqual(hit['source_probe_id'],next(r['probe_id'] for r in replies if 'probe_id' in r))
+            self.assertEqual(self.events()[-1]['observations'][0]['negative_cache'] in ('hit','stored'),True)
+            self.assertEqual(ask('c0002')['backend'],'negative_cache')
+            with patch.dict(os.environ,PM_NEGATIVE_FACT_CACHE='0'):
+                self.assertEqual(ask('c0002')['backend'],'isabelle')
+            with patch.dict(os.environ,L4V_ARCH='another'):
+                self.assertEqual(ask('c0002')['negative_cache'],'stored')
+            self.assertNotIn('negative_cache',ask('c0002','incomplete'))
+            self.assertNotIn('negative_cache',ask('c0002','incomplete'))
+            prefix = self.base/'pre'
+            prefix.write_text('lemma helper: "True" by simp')
+            self.assertEqual(ask('c0002','missing','--prefix',str(prefix))['backend'],'isabelle')
+            fixture.Workflow.commit(self, {'c0001':dict(fixture.candidate(),
+                                    aux='lemma missing: "True" by simp')})
+            self.assertEqual(ask('c0002')['status'],'requires_import')
+
     def test_lanes_and_scoped_hints(self):
         fixture.Workflow.commit(self, {"c0001":dict(fixture.candidate(),
                                 aux='lemma shared: "tokenpair" by simp')})

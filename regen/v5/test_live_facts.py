@@ -37,6 +37,20 @@ class LiveFacts(unittest.TestCase):
                + f"proof (state)\nPROBE_DONE {self.run}\n")
         return subprocess.CompletedProcess(argv, int(self.status != "finished"), out, "")
 
+    def test_negative_fact_needs_unmodified_arch_request_and_complete_error(self):
+        self.status = 'error'
+        self.records = 'PROBE_ERROR Undefined fact: "x"\n'
+        def confirmed():
+            return self.live.lookup("fact","x").get("confirmed_undefined",False)
+        self.assertFalse(confirmed())  # nonempty prefix
+        self.prefix = b''
+        self.assertTrue(confirmed())
+        self.status = 'timeout'
+        self.assertFalse(confirmed())
+        self.status = 'error'
+        self.records = 'PROBE_ERROR Undefined fact: "different"\n'
+        self.assertFalse(confirmed())
+
     def test_partial_proof_observation_keeps_imports_and_state_local(self):
         result = self.live.lookup("local", context=self.context, target="c0001",
                                   deps=["c0023"], library_paths=["library"], prefix_paths=["aux"])

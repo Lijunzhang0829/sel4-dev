@@ -68,12 +68,13 @@ class ResidentQueue(unittest.TestCase):
         self.assertEqual(routing.prediction({'until':2000}, {}, [], 1000)['wait_s'], 1000)
 
     def test_busy_age_spans_claims_but_never_overrides_capacity(self):
+        self.requested = {'target':'x', **{str(i):'v' for i in range(20)}}
         gate = self.home/'gate'
         gate.mkdir()
         (gate/'slot-1.lock').write_text('18')
         (gate/'memory.current').write_text('0')
         (gate/'memory.stat').write_text('inactive_file 0')
-        (gate/'memory.max').write_text(str(34*health.GIB))
+        (gate/'memory.max').write_text(str(24*health.GIB))
         self.cold.side_effect = lambda size: self.can_start_cold(size, gate)
         admit = health.admit
         with held(self.folder/'client.lock'), held(gate/'slot-1.lock'), \
@@ -87,7 +88,7 @@ class ResidentQueue(unittest.TestCase):
             self.clock.now = 1090
             with held(gate/'slot-2.lock'):
                 self.deferred()
-            self.deferred()  # Free slot, but the 18 GiB cold reservation cannot fit.
+            self.deferred()  # Free slot, but even a 7 GiB cold reservation cannot fit.
             self.cold.assert_called_with(len(self.requested))
             (gate/'memory.max').write_text(str(40*health.GIB))
             before = self.clock.now
@@ -100,6 +101,7 @@ class ResidentQueue(unittest.TestCase):
             self.deferred()  # A dispatched job does not retain an old deadline.
 
     def test_startup_age_survives_manager_consuming_compatible_demand(self):
+        self.requested = {'target':'x', '0':'v'}
         (self.home/'jobs').mkdir()
         schedule.save(self.home/'jobs'/(self.job+'.json'), dict(state='queued'))
         self.publish(self.folder, target='x')
@@ -132,10 +134,14 @@ class ResidentQueue(unittest.TestCase):
         self.cold.assert_not_called()
 
     def test_missing_forecast_still_has_a_deadline(self):
+        self.requested = {'target':'x', '0':'v'}
         (self.folder/'cost.json').unlink()
         with held(self.folder/'client.lock'):
             self.deferred()
             self.clock.now = 1089
+            self.deferred()  # No worker sleep while queued.
+            self.assertEqual(self.clock.now, 1089)
+            self.clock.now = 1090
             with self.route() as choice:
                 self.assertIsNone(choice)
             self.assertAlmostEqual(self.clock.now, 1090, delta=.11)
@@ -160,5 +166,31 @@ class ResidentQueue(unittest.TestCase):
             with self.assertRaises(subprocess.TimeoutExpired), self.route(auto=False):
                 self.fail('explicit resident bypassed a busy lane')
             with held(self.home/'build.lock'):
-                self.deferred('build')
+                self.deferred()  # A mutex is not an eviction or waiting signal.
+                with patch.object(schedule, 'admitted', return_value={'release':True}):
+                    self.deferred('build')
         self.cold.assert_not_called()
+
+    def test_large_busy_never_competes_with_compatible_resident(self):
+        with held(self.folder/'client.lock'):
+            self.deferred()
+            self.clock.now += 3421
+            self.deferred()
+            self.assertEqual(self.clock.now, 4421)
+        self.cold.assert_not_called()
+        with self.route() as choice:
+            self.assertEqual(choice[2], self.folder)
+
+    def test_post_build_cold_grace_and_unavailable_resident(self):
+        self.publish(self.folder, target='incompatible')
+        self.deferred('resident_startup')
+        self.clock.now += 3421
+        schedule.save(self.home/'build-ended.json', dict(at=self.clock.now-5))
+        self.deferred('resident_startup')
+        self.clock.now += 294
+        self.deferred('resident_startup')
+        self.cold.assert_not_called()
+        self.clock.now += 1
+        with self.route() as choice:
+            self.assertIsNone(choice)
+        self.assertFalse(routing.demand_path(self.home, self.job).exists())

@@ -1,13 +1,16 @@
 """Route Proof Library requests without granting a hit any proof credit."""
 from contextlib import ExitStack, closing
+import fcntl
 import json
+import os
+import re
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
 import foundation
 import live_facts
-from native import libraries, require, tr
+from native import atomic, libraries, require, tr
 from statements import annotate_scope, statement_body
 
 
@@ -74,9 +77,45 @@ def descriptors(snapshot, a, board, stack):
     return paths
 
 
+def base_lookup(home, environment, name, limit, lookup):
+    """Share only negative hints for the immutable base. Never cache providers."""
+    if not environment or os.getenv("PM_NEGATIVE_FACT_CACHE", "1") != "1":
+        return lookup(name)
+    key = tr.fingerprint(["base-miss-v1", os.getenv("CAMPAIGN_ID"), environment,
+                          os.getenv("L4V_ARCH"), "S1", name, limit])
+    folder = home / "base-misses"
+    path = folder / (key + ".json")
+    # A per-query lock also coalesces simultaneous lookups in different workers.
+    with ExitStack() as stack:
+        try:
+            folder.mkdir(exist_ok=True)
+            lock = stack.enter_context(path.with_suffix(".lock").open("a"))
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        except OSError:
+            return lookup(name)
+        try:
+            record = json.loads(path.read_bytes())
+        except (ValueError, OSError):
+            record = None
+        if (isinstance(record, dict) and record.get("key") == key
+                and re.fullmatch("[0-9a-f]{32}", str(record.get("probe", "")))):
+            return dict(status="error", backend="negative_cache", hits=[], publishable=False,
+                        error=f'PROBE_ERROR Undefined fact: "{name}"', cache_key=key,
+                        source_probe_id=record["probe"], negative_cache="hit")
+        result = lookup(name)
+        if result.get("confirmed_undefined"):
+            result.update(cache_key=key, negative_cache="stored")
+            try:
+                atomic(path, dict(key=key, probe=result["probe_id"]))
+            except OSError:
+                result["negative_cache"] = "write_failed"
+        return result
+
+
 def _observation(result):
     data = {k:result[k] for k in ("status", "probe_status", "probe_id", "backend", "scope_hash",
-                                 "symbol_kind") if k in result}
+                                 "symbol_kind", "confirmed_undefined", "cache_key",
+                                 "source_probe_id", "negative_cache") if k in result}
     data.update(hits=len(result["hits"]), goals=len(result.get("goals", [])),
                 bindings=len(result.get("bindings", [])))
     if result.get("namespace_alternatives"):
@@ -162,7 +201,8 @@ def _find(board, a, statement, terms, stack, experiment):
                               backend="catalog" if offered else "index", hits=[], **hints)
             else:
                 # A new namespace hint must not suppress an exact live answer.
-                result = live(name)
+                # Check the current generated catalog and foundation index first.
+                result = base_lookup(board.inv.home, version, name, a.limit, live)
                 if result["status"] != "finished":
                     result.update(hints)
         if offered:

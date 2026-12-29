@@ -7,7 +7,7 @@ handoff file if needed, and this instruction with NAME replaced:
 "Work in /work as NAME on the fixed Isabelle contracts. First read /task/PROMPT.md
 as a worker, then run PM_AGENT=NAME ./pm handoff NAME. Preserve CODEX_THREAD_ID."
 If unsupported, report it and reclaim unstarted work before proceeding locally. Resume existing threads
-in place when possible. Only the coordinator plans, delegates and builds.
+in place when possible. Only the coordinator plans and delegates. The supervisor runs final validation.
 Workers set PM_AGENT on every command. On transfer or recovery refresh handoff.
 Use --target ID for one owned open task or ./pm tasks NAME for overflow.
 Check pending jobs before submission. Provider and library hints are suggestions.
@@ -87,7 +87,10 @@ Before a long investigation, save a short handoff with the exact failing goal,
 provider versions, failed approaches and one next check. Reuse the handoff
 on recovery or when replacing a peer. Avoid repeating full event logs, unfiltered poll or large auxiliary files.
 Record reusable progress in named files and summarize the next obligation in notes.
-Use ./pm show ID for the statement. Use ./pm find TERMS --target ID for both
+Use ./pm show ID --statement for the fixed goal. For a selected provider use
+./pm show PROVIDER --target ID --declaration NAME or --aux-lines FIRST:LAST
+(1-based inclusive lines of aux). Omit the filter when the full theory is needed.
+Use ./pm find TERMS --target ID for both
 generated providers and frozen Arch facts. Check origin, state and scope.
 For known names use ./pm find --fact NAME [--fact OTHER] --target ID first.
 Each result can include an indexed fact, providers needing imports, or naming
@@ -151,7 +154,7 @@ runs only. --replace invalidates transitive consumers. Recheck all affected IDs.
 Prefer submit --auto. Leave Resident startup and restart to the supervisor.
 Use the supplied gated isabelle on PATH and frozen semantic input only.
 No admissions, statement edits, raw source proofs or unverified dependencies.
-For partial snapshots use ./pm build --periodic in the background only at substantial milestones. A deferred build provides no new evidence.
+Partial builds are disabled by default. Only if PM_PERIODIC_BUILD=1 may the coordinator request ./pm build --periodic at substantial milestones. A deferred build provides no new evidence.
 Keep accepting new proofs during builds. A successful subset stays deliverable.
 Never stop peer work to freeze submissions for a partial build. Check worker
 liveness at each batch completion. Resume idle peers with open tasks or reassign
@@ -166,7 +169,7 @@ timeout. If a reusable prefix times out before the body,
 retry with --warm-prefix (40s total, 10s body), then resume normal probes.
 Use --long only for targeted retries. It can share a regular lane. Group
 consumers sharing imports into batches. For repeated expensive dependencies
-submit with --auto within the configured slot budget. Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.
+submit with --auto within the configured slot budget. Once all targets are selected, end the agent turn. Do not run the final build. The supervisor freezes that selection and validates it on a separate clock.
 Keep stable local helpers in --aux so repeated tactical edits reuse their prefix.
 For unproved prerequisites, explore a conditional lemma with explicit assumptions
 via ./pm probe --raw. Discharge all assumptions against checked dependencies

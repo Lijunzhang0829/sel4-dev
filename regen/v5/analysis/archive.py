@@ -51,7 +51,7 @@ def unique(events, run):
 class Clock:
     """Use charged segments. Never subtract two monotonic clocks."""
     def __init__(self, status):
-        self.limit = status["budget_seconds"] - status["remaining_seconds"]
+        self.limit = status.get("generation_seconds", status["budget_seconds"] - status["remaining_seconds"])
         start = [status["started_at"], status.get("consumed_seconds", 0)]
         parts = list(status.get("segments") or [])
         if not parts and start[1] and status.get("original_started_at"):

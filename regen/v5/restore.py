@@ -122,7 +122,16 @@ def exact_files(root, manifest):
 
 
 def upgrade_lookup_prompt(text):
-    """Upgrade stale lookup instructions only on materialized current engines."""
+    """Upgrade instructions only on materialized current engines."""
+    text = text.replace("Only the coordinator plans, delegates and builds.",
+                        "Only the coordinator plans and delegates. The supervisor runs final validation.")
+    text = text.replace("For partial snapshots use ./pm build --periodic in the background only at substantial milestones.",
+                        "Only if PM_PERIODIC_BUILD=1 may the coordinator request ./pm build --periodic at substantial milestones.")
+    text = text.replace("Schedule builds through the same pool. Once all targets are selected, run a fresh ./pm build and verify exact coverage.",
+                        "Once all targets are selected, end the agent turn. The supervisor validates the frozen selection.")
+    text = text.replace("then run ./pm build.", "then end the agent turn for supervisor validation.")
+    text = text.replace("Use ./pm show ID for the statement.",
+                        "Use ./pm show ID --statement for the goal and --declaration NAME to read an auxiliary lemma.")
     text = text.replace("Reuse an earlier receipt only within the same thread, target and version.",
                         "For a selected generated hit from another target use --from-target ORIGINAL_TARGET "
                         "on the same thread, role and version. Refresh scoped facts.")
@@ -291,7 +300,7 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
             text += 'Use ./pm advise on recovery or queue pressure. Record decisions with ./pm note. '
         if policy=='fixed-cold':
             text += 'Use cold formal checks only. Never start serve or request --resident. '
-            text += 'Stop idle services before large checks or the final build. '
+            text += 'Stop idle services before large checks. '
         text = text.replace("Four gated native slots total.",f"{result['native_slots']} gated native slots total.")
         text += " Use ./pm pool to inspect capacity."
         if policy=="choice":
@@ -310,7 +319,7 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
             'Resume this campaign. Read /task/PROMPT.md and /log/status.json for remaining_seconds. '
             'Previous processes and caches are gone. Check service and worker liveness before restarting them. '
             'Resume the original peer threads and relay the updated rules. Keep proofs, receipts and board. '
-            'Continue accepting until all contracts pass, then run ./pm build.\n')
+            'Continue accepting until all contracts pass, then end the agent turn for supervisor validation.\n')
     subprocess.run(['docker','run','--rm','--network','none','--read-only','--memory','512m',
                     '-v',str(old/'metrics')+':/previous:ro','-v',str(log)+':/new',
                     prior['Image'],'cp','-a','/previous','/new/metrics'],check=True)
@@ -339,7 +348,8 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
         # Legacy exact runs still execute their original harness and policy checks.
         checkpoint['scheduling'] = {k:manifest['config'][k] for k in
             ('scheduler','probe_policy','step_cache','heap_strategy','quota_drain_seconds','ablations','command_timeout_s',
-             'recovery_heap','retirement_policy','knowledge_demand','repository_ranking')
+             'recovery_heap','periodic_build','negative_fact_cache','final_validation_seconds',
+             'retirement_policy','knowledge_demand','repository_ranking')
             if k in manifest['config']}
     if result['status']=='quota_exhausted':
         checkpoint['phase'] = 'resumable'

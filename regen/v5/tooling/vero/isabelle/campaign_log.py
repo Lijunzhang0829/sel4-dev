@@ -424,6 +424,25 @@ def verify_archive(root):
                         or recovery['remaining_seconds']+result['consumed_seconds']!=result['budget_seconds']
                         or not 0<=recovery['charged_seconds']<=result['recovery_charged_seconds']):
                     errors.append('reconstruction')
+            if result.get('validation_status', 'not_started') != 'not_started':
+                validation = json.loads((root/'validation.json').read_bytes())
+                if ('validation.json' not in index or validation['status'] != result['validation_status']
+                        or validation['seconds'] != result['validation_seconds']):
+                    errors.append('validation')
+                if validation['status'] == 'passed':
+                    receipt = json.loads((root/'cutoff/result.json').read_bytes())
+                    if (not {'cutoff/result.json','cutoff/selected.json','cutoff/built-selection.json'} <= index.keys()
+                            or validation['selection_sha256'] != index['cutoff/selected.json']
+                            or receipt['run'] != validation['native_run_id']
+                            or receipt['status'] != 'passed' or receipt['operation'] != 'build'
+                            or result['built_targets'] != result['targets']
+                            or result['selected_targets'] != result['targets']
+                            or json.loads((root/'cutoff/selected.json').read_bytes()) !=
+                               json.loads((root/'cutoff/built-selection.json').read_bytes())):
+                        errors.append('validation-snapshot')
+            if ('validation_status' in result and result.get('status') == 'full_submission_ready_for_audit'
+                    and result['validation_status'] != 'passed'):
+                errors.append('validation-missing')
             if result.get('status')=='quota_exhausted':
                 checkpoint = json.loads((root/'quota-checkpoint.json').read_bytes())
                 if ('quota-checkpoint.json' not in index or checkpoint.get('phase')!='checkpointed'

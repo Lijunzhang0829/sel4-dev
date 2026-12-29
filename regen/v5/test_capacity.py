@@ -54,6 +54,45 @@ class Capacity(unittest.TestCase):
             self.assertEqual(routing.load(routing.demand_path(self.home,token))['roots'],['c0001'])
         self.assertEqual(self.claim(token)['state'],'accepted')
 
+    def test_deferral_does_not_render_or_publish_sources(self):
+        token = self.batch('--auto')
+        with held(self.home/'manager.lock'):
+            job = self.claim(token)
+            root = self.home/'runs'/job['run']
+            self.assertFalse((root/'repo').exists())
+            self.assertFalse((root/'manifest.json').exists())
+            self.assertFalse(routing.load(root/'result.json')['sources_prepared'])
+        self.assertEqual(self.claim(token)['state'],'accepted')
+
+    def test_preflight_blocks_once_without_claim_and_build_release_wakes(self):
+        from .work import schedule
+        token = self.batch()
+        path = self.home/'jobs'/(token+'.json')
+        lease = self.home/('build-'+'a'*32+'.lease')
+        with held(self.home/'build.lock'), held(lease):
+            native.atomic(self.home/'build_admitted.json',dict(generation='a'*32, release=True))
+            for _ in range(2):
+                self.pm('worker','--once','--floor-gib','0')
+            job = routing.load(path)
+            self.assertEqual(job["waiting_for"], "build")
+            self.assertEqual(job.get("claims",0),0)
+            self.assertFalse(list((self.home/'runs').glob('*/repo')))
+        schedule.notify(self.home,'build')
+        self.pm('worker','--once','--floor-gib','0')
+        self.assertEqual(routing.load(path)["state"], "accepted")
+        records = list(map(json.loads,(self.work/'state/timeline.jsonl').read_bytes().splitlines()))
+        self.assertEqual(sum(r['event_type']=='job_preflight_wait' for r in records),1)
+
+    def test_partial_build_disabled_by_default_and_manual_opt_in(self):
+        job = self.claim(self.batch())
+        self.assertEqual(job['state'],'accepted')
+        with patch.dict(os.environ,PM_BUILD_PHASE='generation',PM_PERIODIC_BUILD='0'):
+            self.assertIn('periodic_disabled',self.pm('build','--periodic'))
+            self.assertIn('supervisor_validation',self.pm('build'))
+            self.assertFalse((self.home/'built').exists())
+        with patch.dict(os.environ,PM_BUILD_PHASE='generation',PM_PERIODIC_BUILD='1'):
+            self.assertIn('passed',self.pm('build','--periodic'))
+
     def test_large_auto_check_waits_for_build(self):
         self.home.mkdir(parents=True,exist_ok=True)
         with patch.dict(os.environ,PM_JOB='check'), patch.object(routing.tr,'emit'), \

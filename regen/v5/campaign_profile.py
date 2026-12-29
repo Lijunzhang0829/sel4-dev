@@ -25,7 +25,7 @@ def summarize(root):
     start = datetime.fromisoformat(status['started_at']).timestamp()
     first = datetime.fromisoformat(status.get('original_started_at', status['started_at'])).timestamp()
     prior = status.get('consumed_seconds', 0)
-    duration = status['budget_seconds'] - status['remaining_seconds']
+    duration = status.get('generation_seconds', status['budget_seconds'] - status['remaining_seconds'])
     rows = [Counter() for _ in range(math.ceil(duration/1800))]
     data = defaultdict(list)
     threads = defaultdict(set)
@@ -129,6 +129,10 @@ def summarize(root):
             count['upstream_loaded'] += len(e['loaded'])
             count['upstream_missing_time'] += sum(key not in e['seconds'] for key in e['loaded'])
             loaded.add(e['native_run_id'])
+        elif k == 'retrieved':
+            for obs in e.get('observations', []):
+                if obs.get('negative_cache') in ('hit','stored','write_failed'):
+                    count['negative_cache_'+obs['negative_cache']] += 1
         elif k == 'build_published':
             r['published'] = e['count']
             count['published'] = e['count']
@@ -145,6 +149,8 @@ def summarize(root):
                     count['successful_cold_builds'] += 1
             else:
                 r['checks'] += 1
+                if e.get('sources_prepared') is False and e.get('infrastructure_error') == 'capacity_wait':
+                    count['deferred_without_sources'] += 1
                 if e.get('loaded') is not None:
                     checked.add(e.get('native_run_id'))
                 count['dependency_seconds'] += e.get('dependency_seconds') or 0
@@ -213,7 +219,7 @@ def summarize(root):
                 targets[key]['probe_'+str(e.get('probe_purpose'))] += 1
                 targets[key]['probe_errors'] += e.get('status') == 'error'
                 targets[key]['probe_timeouts'] += bool(e.get('ml_timeout'))
-        elif k in ('job_deferred','board_join','board_retire','board_need'):
+        elif k in ('job_preflight_wait','job_deferred','board_join','board_retire','board_need'):
             r[k] += 1
     # A killed wrapper may never release in the timeline. A fresh acquisition
     # of the same locked slot supersedes it. Discard the old segment on resume.
@@ -257,6 +263,9 @@ def summarize(root):
     distribution = {k:dict(p50=percentile(v,.5),p95=percentile(v,.95),maximum=max(v),total=sum(v))
                     for k,v in timings.items()}
     return dict(reconstruction=reconstruction,recovery_charged_seconds=status.get('recovery_charged_seconds'),
+                generation_seconds=duration, validation_seconds=status.get('validation_seconds'),
+                validation_status=status.get('validation_status'), end_to_end_seconds=status.get('end_to_end_seconds'),
+                final_built_targets=status.get('built_targets'),
                 measurements=count,probe=probe,timings=distribution,thread_usage=usage,
                 pressure=Counter(gate_pressure.values()),unresolved=unresolved, run=root.name, seconds=duration, selected=total, status_selected=status['selected_targets'],
                 agent_limit=status['agent_threads'], slots=status['native_slots'],

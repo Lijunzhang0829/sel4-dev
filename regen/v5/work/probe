@@ -305,8 +305,7 @@ def main():
             meta['new_prefix_segments'] = len(prefix)-offset if body_start is not None else None
             meta['new_prefix_bytes'] = sum(len(s.encode()) for s in prefix[offset:]) if body_start is not None else None
             if live and body_start is not None:
-                if len(prefix)>offset:
-                    forecast['segment'] = body_start/(len(prefix)-offset)
+                routing.observe_prefix(forecast,ctx,prefix,offset,body_start)
                 if mode=='S':
                     forecast['body'] = max(.01,time.monotonic()-start-body_start)
                 atomic(d/'forecast.json',forecast)

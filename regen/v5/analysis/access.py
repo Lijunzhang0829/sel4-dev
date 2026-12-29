@@ -130,10 +130,10 @@ class AccessHistory:
             if body is None:
                 body = self.catalog.get((p, version), [])
             main = meta.get("main")
-            if not main and route == "show" and p in self.model.contracts:
+            if not main and not meta.get("excerpt") and route == "show" and p in self.model.contracts:
                 main = self.model.contracts[p]["name"]
             items = [dict(provider=p, version=version, state="selected", **r) for r in body]
-            if main or not items:
+            if main or (not items and not meta.get("excerpt")):
                 items.append(dict(provider=p, version=version, state="selected", name_hash=name_id(main)))
             return route, items
         if kind == "board_share":

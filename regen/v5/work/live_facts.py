@@ -69,6 +69,18 @@ def _decode(response, mode, body, script, imported, limit):
     run, status = meta.groups()
     result.update(probe_id=run, probe_status=status)
     failure = next((line for line in lines if line.startswith("PROBE_ERROR")), None)
+    # Only an explicit terminal miss from this exact, unprefixed Arch request
+    # can be shared. Missing catalog rows and client errors prove nothing.
+    if (mode == "fact" and not imported and not script and status == "error"
+            and response.returncode == 1 and lines[-1] == "PROBE_DONE " + run
+            and failure == 'PROBE_ERROR Undefined fact: "' + body.split("\n")[1] + '"'
+            and sum(line.startswith("PROBE_ERROR") for line in lines) == 1):
+        try:
+            paths = list((ROOT / "state").glob("probe*/" + run + "/input"))
+            if len(paths) == 1 and paths[0].read_bytes() == run.encode() + b"S1" + body.encode():
+                result["confirmed_undefined"] = True
+        except OSError:
+            pass  # Missing evidence disables caching, not the original diagnostic.
     if (failure or status not in ("finished", "partial") or
             response.returncode != int(status == "partial")):
         if status in ("timeout", "service_lost", "dispatch_failed"):

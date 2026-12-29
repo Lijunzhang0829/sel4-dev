@@ -217,7 +217,8 @@ def rebuild_ledger(root, info):
 
 def scheduling(config, engine):
     keys = ('scheduler','probe_policy','step_cache','heap_strategy','quota_drain_seconds','ablations',
-            'command_timeout_s','recovery_heap','retirement_policy')
+            'command_timeout_s','recovery_heap','retirement_policy',
+            'periodic_build','negative_fact_cache','final_validation_seconds')
     if engine == 'frozen':
         keys += ('knowledge_demand','repository_ranking')
     return {k:config[k] for k in keys if k in config}

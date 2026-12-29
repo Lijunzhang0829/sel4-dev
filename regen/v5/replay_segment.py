@@ -299,7 +299,7 @@ def main():
     (dest/'output').mkdir()
     cmd=['docker','run','--rm','--network','none','--cpus','16','--memory','34g','--memory-swap','34g',
          '--pids-limit','4096','--shm-size','1g','-e','PM_NATIVE_SLOTS='+str(a.slots),'-e','REPLAY_MODE='+a.mode,
-         '-e','PM_RECOVERY_HEAP=0','-e','PM_SCHEDULER='+a.scheduler,'-e','STOP_AFTER='+(a.stop_after or '')]
+         '-e','PM_RECOVERY_HEAP=0','-e','PM_PERIODIC_BUILD=1','-e','PM_SCHEDULER='+a.scheduler,'-e','STOP_AFTER='+(a.stop_after or '')]
     for path in ['/workspace/verification/isabelle','/sel4-project/verification/l4v','/semantic-base','/parent-heaps']:
         cmd+=['-v',mounts[path]+':'+path+':ro']
     for name in ['code','inputs','output']:

@@ -104,11 +104,50 @@ class Scheduling(unittest.TestCase):
                     lock.close()
                 return lane
         with held(p/'server.lock'),held(q/'server.lock'),held(p/'lock'):
+            with patch.dict(os.environ):
+                os.environ.pop('PM_PROBE_POLICY',None)
+                self.assertEqual(routing.probe_policy(),'D')
+                self.assertEqual(routing.probe_dispatch(self.home,'1',prefix,False,False)[0],p)
             self.assertEqual([pick(k) for k in 'ABCD'],[p,q,p,p])
             (p/'generation').write_text('next')
             self.assertEqual(routing.probe_cost(p,'1',prefix)['hit'],0)
             schedule.save(q/'forecast.json',dict(generation='current',body=1,segment=1))
             self.assertEqual(pick('D'),q)
+
+    def test_probe_suffix_cost_survives_unrelated_queries_but_not_restart(self):
+        p, q = self.home/'probe', self.home/'probe-long'
+        for lane in p,q:
+            lane.mkdir()
+            (lane/'generation').write_text('one')
+        costs = dict(generation='one')
+        routing.observe_prefix(costs,'ctx',['big'],0,12)
+        routing.observe_prefix(costs,'ctx',['other'],0,1)
+        schedule.save(p/'forecast.json',costs)
+        self.assertEqual(routing.probe_cost(p,'ctx',['big'])['missing'],12)
+        self.assertEqual(routing.probe_cost(q,'ctx',['big'],reference=p)['missing'],12)
+        self.assertEqual(routing.probe_cost(q,'else',['big'],reference=p)['missing'],1)
+        (p/'generation').write_text('two')
+        self.assertEqual(routing.probe_cost(q,'ctx',['big'],reference=p)['missing'],1)
+        for i in range(75):
+            routing.observe_prefix(costs,'ctx',[str(i)],0,1)
+        self.assertEqual(len(costs['suffixes']),64)
+
+    def test_avoid_reclaiming_busy_large_job_and_pending_startup(self):
+        job = dict(id='job', state='queued', auto=True, closure_count=80, waiting_for='resident_startup')
+        with held(self.home/'manager.lock'):
+            demand = routing.demand_path(self.home,job['id'])
+            demand.parent.mkdir()
+            schedule.save(demand,dict(first=time.time()-100))
+            self.assertTrue(schedule.blocked(self.home,job))
+            schedule.save(demand,dict(first=time.time()-301))
+            self.assertFalse(schedule.blocked(self.home,job))
+            schedule.save(self.home/'service.json',dict(path=str(self.home)))
+            job['waiting_for'] = 'resident_queue'
+            with held(self.home/'service.lock'):
+                with held(self.home/'client.lock'):
+                    self.assertTrue(schedule.blocked(self.home,job))
+                    self.assertFalse(schedule.blocked(self.home,dict(job,closure_count=2)))
+                self.assertFalse(schedule.blocked(self.home,job))
 
     def test_elastic_guard(self):
         home = self.home/'refine'
@@ -149,6 +188,50 @@ class Scheduling(unittest.TestCase):
             row['generation']='one'
         schedule.save(self.home/'reload-observations.json',dict(recent=rows))
         self.assertEqual(pick(5000),[])
+
+    def test_supervised_validation_needs_new_exact_receipt_and_frozen_selection(self):
+        with patch.dict(os.environ,CAMPAIGN_ID='test',CAMPAIGN_SECONDS='30'), \
+                patch.object(sys,'path',[str(Path(__file__).parent/'tooling'),*sys.path]):
+            from .task import agent_harness_campaign as app
+        state = self.home
+        expected = {'c0001'}
+        old = state/'old/repo'
+        (state/'built').symlink_to(old)
+        with patch.multiple(app,STATE=state,LOG=state), \
+                patch.object(app,'verified_snapshot') as verify, \
+                patch.object(app,'stop_agent_processes') as stop, \
+                patch.object(app.subprocess,'Popen') as spawn:
+            path = state/'selected.json'
+            path.write_text('{"c0001":{}}')
+            self.assertIsNone(app.completed_selection(expected,time.monotonic()-1))
+            self.assertIsNone(app.completed_selection({'c0002'},time.monotonic()+5))
+            selection = app.completed_selection(expected,time.monotonic()+5)
+            def run(limit=60,signals=()):
+                return app.validate_selection(expected,selection,dict(PM_JOB='x'),limit,signals)['status']
+            self.assertEqual(run(signals=[1]),'interrupted')
+            spawn.assert_not_called()
+            proc = spawn.return_value
+            proc.returncode = proc.poll.return_value = 0
+            verify.return_value = old, set()
+            self.assertEqual(run(),'validation_failed')
+            verify.assert_called_with(expected,exact=True)
+            verify.return_value = state/'fresh/repo', set()
+            self.assertEqual(run(),'passed')
+            env = spawn.call_args.kwargs['env']
+            self.assertNotIn('PM_JOB',env)
+            self.assertEqual(env['PM_BUILD_PHASE'],'validation')
+            proc.poll.return_value = None
+            self.assertEqual(run(0),'validation_timeout')
+            stop.assert_called_once()
+            proc.kill.assert_called_once()
+            def change():
+                path.write_text('{"c0001":{"changed":true}}')
+                return 0
+            proc.poll.side_effect = change
+            self.assertEqual(run(),'snapshot_invalid')
+            spawn.reset_mock()
+            self.assertEqual(run(),'snapshot_invalid')
+            spawn.assert_not_called()
 
     def test_quota_recoverable_only_for_complete_error(self):
         with patch.dict(os.environ,CAMPAIGN_ID='test',CAMPAIGN_SECONDS='30'), \

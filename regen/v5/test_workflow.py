@@ -53,6 +53,18 @@ class Workflow(unittest.TestCase):
     def commit(self, data):
         self.pm("accept", self.batch(data))
 
+    def test_load_telemetry_preserves_explicit_target_requirement(self):
+        self.commit({"c0001": candidate()})
+        (self.base/"isabelle").write_text(
+            '#!/bin/sh\n'
+            'echo \'Loading theory "Refine_Proofs.Goal_c0001" (required by "Refine_Proofs.Goal_c0002")\'\n'
+            'echo \'Loading theory "Refine_Proofs.Goal_c0002" (required by "Refine_Proofs.Goal_c0003")\'\n'
+            'echo \'Loading theory "Refine_Proofs.Goal_c0003"\'\n'
+            'echo HARNESS_COMPLETE\n')
+        run = self.batch({"c0002": candidate("c0001"), "c0003": candidate("c0002")})
+        result = json.loads((self.home/"runs"/run/"result.json").read_bytes())
+        self.assertEqual(result["loaded"], ["c0001","c0003"])
+
     def test_restore_independent_batch_target_and_ignore_synthetic(self):
         from regen.v5.restore import verify
         native = self.work/"native.py"

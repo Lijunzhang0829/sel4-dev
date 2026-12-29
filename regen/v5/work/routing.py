@@ -112,11 +112,20 @@ def _wait_start(demand, now):
     # The manager consumes *.json as soon as a compatible service exists,
     # even if it is busy. Keep the job's age separate from startup demand.
     waiting = demand.with_suffix('.wait')
-    first = load(waiting).get('first')
+    saved = first = load(waiting).get('first')
     if first is None:
         first = load(demand).get('first', now)
+    # A service can disappear during a build. Give its replacement a fresh
+    # startup budget even if this job was never claimed during that interval.
+    ended = load(demand.parent.parent/'build-ended.json').get('at', 0)
+    first = min(now, max(first, ended))
+    if first != saved:
         _save_demand(waiting, first=first)
     return first
+
+
+def fallback_delay(count):
+    return 300 if count >= 30 else RESIDENT_FALLBACK_S
 
 
 def request_service(home, requested, roots, now):
@@ -124,7 +133,10 @@ def request_service(home, requested, roots, now):
     job = os.environ["PM_JOB"]
     path = demand_path(home, job)
     first = _wait_start(path, now)
-    if now-first >= RESIDENT_FALLBACK_S and can_start_cold(len(requested)):
+    # Large closures reserve the same memory as a Resident. Only use them
+    # as a last resort when there is no compatible generation.
+    grace = fallback_delay(len(requested))
+    if now-first >= grace and can_start_cold(len(requested)):
         path.unlink(missing_ok=True)
         path.with_suffix('.wait').unlink(missing_ok=True)
         tr.emit('resident_fallback', target_ids=roots, waited_s=now-first)
@@ -149,8 +161,6 @@ def route(home, requested, roots, timeout, auto=False):
         waiting = demand.with_suffix('.wait')
     queue = home/'routing.lock'
     while True:
-        if managed and time.monotonic()-start > 30:
-            raise health.CapacityWait("resident_queue")
         if not managed and timeout and time.monotonic()-start > timeout:
             raise subprocess.TimeoutExpired("resident queue", timeout)
         chosen = None
@@ -193,7 +203,7 @@ def route(home, requested, roots, timeout, auto=False):
                     # Prefer a compatible idle generation to further queueing.
                     best = min((o for o in options if not o[-1]['wait_s']), default=best)
                 fallback = expired and best[-1]['wait_s'] > 0
-                if (fallback or cold < best[0]) and can_start_cold(len(requested)):
+                if len(requested) < 30 and (fallback or cold < best[0]) and can_start_cold(len(requested)):
                     if fallback:
                         tr.emit('resident_fallback', target_ids=roots, waited_s=waited,
                                 checker_id=best[3].name, reason='resident_queue')
@@ -215,6 +225,10 @@ def route(home, requested, roots, timeout, auto=False):
                 chosen = ep,service,folder,lock
         if chosen:
             break
+        if managed:
+            # Don't tie up a worker polling a busy client lock. The owner
+            # posts a coalescing wake ticket on release.
+            raise health.CapacityWait("resident_queue")
         time.sleep(.1)
     if not chosen:
         yield None
@@ -231,7 +245,7 @@ def route(home, requested, roots, timeout, auto=False):
 
 
 def probe_policy():
-    return os.getenv('PM_PROBE_POLICY','D' if os.getenv('PM_SCHEDULER')=='adaptive' else 'B')
+    return os.getenv('PM_PROBE_POLICY','D')
 
 
 def probe_lane(root, ctx, prefix, slow):
@@ -256,7 +270,20 @@ def probe_lane(root, ctx, prefix, slow):
     return min(choices)[2] if choices else primary
 
 
-def probe_cost(path, ctx, prefix, reserved=False):
+def observe_prefix(forecast, ctx, prefix, offset, seconds):
+    """Remember a bounded set of measured suffixes in this service generation."""
+    if len(prefix) <= offset:
+        return
+    forecast['segment'] = seconds/(len(prefix)-offset)
+    key = tr.fingerprint([ctx, prefix, offset])
+    costs = forecast.setdefault('suffixes', {})
+    costs.pop(key, None)
+    costs[key] = seconds
+    if len(costs) > 64:
+        del costs[next(iter(costs))]
+
+
+def probe_cost(path, ctx, prefix, reserved=False, reference=None):
     gen = generation(path)
     hints = load(path/'prefixes.json')
     keys = hints.get('keys',[]) if hints.get('generation')==gen else []
@@ -266,7 +293,16 @@ def probe_cost(path, ctx, prefix, reserved=False):
     if costs.get('generation')!=gen:
         costs = {}
     body = costs.get('body',1.)
-    missing = (len(prefix)-hit)*costs.get('segment',1.)
+    missing = 0.
+    if hit < len(prefix):
+        key = tr.fingerprint([ctx, prefix, hit])
+        measured = costs.get('suffixes', {}).get(key)
+        # A lane with no history can borrow a cost, never a cache hit.
+        if measured is None and reference is not None:
+            prior = load(reference/'forecast.json')
+            if prior.get('generation') == generation(reference):
+                measured = prior.get('suffixes', {}).get(key)
+        missing = measured if measured is not None else (len(prefix)-hit)*costs.get('segment',1.)
     wait = max(.1,costs.get('until',time.monotonic()+4)-time.monotonic()) if not reserved and health.locked(path/'lock') else 0
     return dict(hit=hit,wait=wait,missing=missing,body=body,finish=wait+missing+body)
 
@@ -306,7 +342,7 @@ def probe_dispatch(root, ctx, prefix, slow, warm):
         if (health.live_probe(extra, gen) and not (extra/'request').exists()
                 and load(extra/'ready.json').get('generation') == gen):
             first = probe_cost(primary,ctx,prefix)
-            second = probe_cost(extra,ctx,prefix,reserved=True)
+            second = probe_cost(extra,ctx,prefix,reserved=True,reference=primary)
             borrow = prefer_alternate(policy,first,second)
             tr.emit('probe_decision',policy=policy,primary=first,alternate=second,borrow=borrow)
             if borrow:

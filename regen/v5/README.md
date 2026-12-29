@@ -78,7 +78,26 @@ bash regen/v5/supervisor-smoke.sh
 - 直接路径为 `./pm check ID PROOF --aux FILE --dep PROVIDER` 或 `./pm check-batch batch.json`，随后 `./pm accept RUN`。可选常驻服务 `./pm serve` 供 --resident 使用。所有正式候选均按依赖闭包渲染，拒绝循环、缺少依赖、提交字节变化以及冲突覆盖。
 - `./pm accept RUN --replace` 显式替换已选择证明，撤销未一起重新验证的传递消费者，将待修复输入存入 state/refine/invalidated/RUN.json。替换后必须重新检查，不能将旧结果直接恢复为通过。冻结规约本身改变必须另起实验。
 - `./pm report` 汇总 Probe、检查与构建耗时、队列、辅助引理声明数和跨责任组导入。声明按源码匹配统计，导入边不能解释为 Isabelle 实际使用的事实。阶段总时间包含并行区间，不等于墙钟时间。
-- `./pm build` 在全新进程检查当前选择并发布一致快照。先检查目标数量，再验证 /log/cutoff 中的文件。结束状态 full_submission_ready_for_audit 表示提交就绪。工作区中的结果和 CLI 由同一用户写入，仍需独立可信评估器在干净环境中对照固定规约冷重放。缺文件、失效快照和哈希错误均不能认定为通过。
+- 主管在生成预算内观察到完整选集且队列检查收尾后，记录选集 SHA-256，停止模型与服务。随后主管以普通检查用户从 Semantic_Base 启动一次完整冷构建。只有新回执、构建清单、源码和冻结选集逐项一致时，才报告 `full_submission_ready_for_audit`。该状态仍需独立可信评估器在干净环境中对照固定规约冷重放。工作区内手工运行 `./pm build` 仍可发布当前选集的兼容快照。
+
+### 生成与最终验证分开计时
+
+| 设置 | 新实验默认值 | 行为 |
+|---|---|---|
+| `PM_PERIODIC_BUILD` | `0` | 生成期关闭中间整库构建。设为 `1` 允许协调者申请部分周期构建，成本计入生成预算。 |
+| `PM_RECOVERY_HEAP` | `1` | 只在已有的 Refine 部分构建中附带保存镜像，不会为了备份单独发起构建。 |
+| `PM_FINAL_VALIDATION_SECONDS` | `7200` | 完整选集的冷构建单独限时，必须为正整数。验证阶段无模型请求。 |
+| `PM_NEGATIVE_FACT_CACHE` | `1` | 共享固定 Arch 上下文中已确认不存在的简单事实名。设为 `0` 可做对照。 |
+| `PM_PROBE_POLICY` | `D` | 按预计等待、缺少的前缀加载和正文执行时间选通道，可显式指定 A、B、C。 |
+
+- `CAMPAIGN_SECONDS` 限制累计生成时间，含计费的重建和模型额度耗尽后的有界排空。主管从运行中切换到 `validating` 时冻结剩余生成预算。外部运行时限需另留终验与收尾时间。未完成全部目标时仍保存截止选集、任务、回执和恢复索引，未启动终验时 `validation_status=not_started`。
+- `log/result.json` 的 `generation_seconds`、`validation_seconds` 和 `end_to_end_seconds` 分别报告累计生成、最后一次终验、含停止服务和冻结快照在内的累计运行秒数。端到端统计截至冻结完成，排除停机、容器准备和后续独立审计。`consumed_total_seconds` 为续跑使用的整秒生成预算消耗。`log/validation.json` 记录终验时限、选集摘要和成功时的构建 ID。失败、超时、取消、选集变化或旧构建都不能获得新的通过凭据。
+- `campaign_profile.py` 的半小时统计只覆盖生成阶段。`final_built_targets` 单列归档的构建覆盖率，旧报告没有独立终验时沿用旧预算口径。严格对照应固定同一版主管和同一组策略，旧代码的 `baseline` 与当前同名配置行为不同。
+
+### 按需读取知识
+
+- `./pm show ID --statement` 仅返回固定上下文和目标陈述。`./pm show PROVIDER --target ID --declaration NAME` 读取已采纳证明的一个辅助声明。`--aux-lines FIRST:LAST` 按 aux 的行号截取，从 1 开始且包含两端。未指定范围时保留完整 Theory。声明边界采用词法分析，重名时可用行号。归因日志只记录完整展示的声明块，陈述读取不记为 Provider 正文读取。
+- `./pm find --fact NAME` 先核对当前 Provider 和基础索引。固定环境中同一简单名字只有收到原始无前缀请求的完整 `Undefined fact` 错误才会共享。带依赖、局部上下文、Library 或前缀的查询仍走实时检查。超时、服务错误和索引未命中不会写入。`retrieved.observations` 中 `negative_cache` 区分 `stored`、`hit`、`write_failed`，命中带 `source_probe_id`，不产生新 Probe 或证明通过记录。
 
 ## 部分验收和前缀复用
 
@@ -90,7 +109,7 @@ bash regen/v5/supervisor-smoke.sh
 - 直接调用 `./pm check-batch batch.json --partial` 时，退出码 0 表示全部通过，3 表示部分通过，1 表示失败，2 表示超时、冲突或其他错误。部分通过需显式 `./pm accept RUN --partial`，不能同时替换已入选证明。单条命令超时可以保留已复核的独立子集。整批失败、进程中断和作业整体超时不提供部分验收凭证。
 - Isabelle 在加载前清除本批根节点，异常后只对已加载的目标再次调用理论加载器并查询结果。仅当复核顺利结束才写入本次运行专属的文件。Harness 核对加载记录、导入闭包和源码哈希，接受时在锁内重新渲染子集，沿用选择事务。恢复审计只认可事件与凭证共同确认的子集。大批次在一组报错后可能尚有未执行的目标。正式交付仍需独立冷构建和审计。
 - Resident 作业触发外层超时后，客户端在释放租约前标记本代服务停止。独立的 `serve` 进程先等待 2 秒，再向 Gate 请求终止，必要时在 2 秒后强制回收。Linux 子进程收管依赖 `prctl` 和 `/proc/thread-self/children`，会回收脱离原进程组的后代。下一批有需要时主管重建服务。可查阅 `resident_timeout`、服务目录内的 `exit.json` 和后续 `resident_ready`。
-- `--auto` 针对仍持锁且超过预计结束时间的 Resident，用超出时长估计等待成本。等待年龄跨 Worker 领取保留。达到 90 秒时优先使用空闲兼容实例，否则按槽位和内存准入尝试独立冷检查。资源不足时继续排队，显式 `--resident` 保持原有语义。
+- 受管 `--auto` 以包含目标在内的传递闭包规模判断冷回退。少于 30 项时可按预测成本分流，等待 90 秒后可尝试独立冷检查。至少 30 项时优先保留兼容 Resident，即使它正忙也不同时启动大冷检查。无兼容服务且已等待 300 秒时才允许大任务冷回退，两者均须满足空闲槽和内存准入。构建关闭后重新计算回退等待，显式 `--resident` 和 `fixed-cold` 仍可指定检查路径。
 - 用 `bash regen/v5/command-smoke.sh CHECKER_ASSETS` 在断网容器验证命令超时、部分验收、受阻依赖、共享库失败、同代重试、超时回收和单槽冷构建。用 `bash regen/v5/probe-manager-smoke.sh CHECKER_ASSETS` 检查受管 Probe。
 - Probe 从上下文与分段字节完全匹配的最长缓存前缀恢复。只把已验证的前缀发布为路由提示，最终片段失败也保留已完成前缀。正文可复用下述证明中间状态，最后一条命令始终重新执行，Probe 结果不能发布。查询借用其他上下文时用 `./pm probe --raw --target c0002 --purpose query`，用途可选 `proof`、`query`、`helper`、`diagnostic`。
 - `context_target` 记录位置参数，`logical_target` 表示实际目标，原始片段未明确目标时留空。终态事件记录 `prefix_segments`、`resumed_segments`、`stored_segments`。`body_started` 表示 ML 已进入最终片段，`prefix_seconds` 记录进入时的前缀准备耗时，未进入时留空。`pm report` 按发生阶段汇总 ML 超时。命中一个快照可能恢复多段，跨版本比较时按恢复段数和实际耗时统计。`pm report` 的 verified 和 unverified 是检查次数，当前成功数以 selected 为准。
@@ -240,7 +259,7 @@ invocations 的时间为主管墙钟秒，elapsed_seconds 不填补未观测到�
 - 新准备的 choice 实验在多槽下使用 `./pm submit FILE --auto`。管理器在非特权用户下独立运行，模型重试时保留该进程树。服务在 Isabelle 输出 RESIDENT_READY 后发布。单槽 choice 只管理 Probe，正式检查走冷检查。固定冷检查模式不启动管理器。原实验目录中的脚本保持冻结，直接恢复旧副本不会自动使用新版实现。
 - 正式队列 Job 的冷准入每 30 秒让出 Worker，资源不足保留原 Job 并写 job_deferred，poll 的 waiting_for 指示等待原因。退避上限 30 秒。claims 是领取次数，attempts 排除资源退回。等待本身不占用原生证明执行时限，整个 Campaign 的截止仍有效。独立 Build 和手动服务的 Gate 等待上限仍为 180 秒。若 Probe 数量本身阻止大任务准入，优先释放具有空闲客户端锁且没有请求文件的额外通道。
 - 管理器按需求检查已有 Warm Heap，新建前取最近 12 次至少加载了 30 个依赖的批检查记录。依赖版本至少出现 3 次且满足 PM_HEAP_MIN_REUSE，候选保留依赖闭合部分。至少 30 个稳定节点、剩余时间至少 1800 秒且每节点至少预留 40 秒时才尝试自动构建。每个版本集合自动尝试一次。这是保守启发式，正式验证依旧使用原生检查。
-- `./pm build --periodic` 在最近 90 分钟已发布兼容的部分构建时跳过重复构建，输出 Deferred 并记录 build_deferred，不产生新的验证凭据。显式 `./pm build` 和全量终验仍正常执行。并发 Build 由互斥锁保护。
+- `./pm build --periodic` 默认对未完成选集返回 `periodic_disabled`。生成阶段手工构建和完整选集请求返回 `supervisor_validation`，两者都不产生新凭据。打开周期构建后基线保留最近 90 分钟兼容快照保护，自适应模式还考虑重建、排队和预算。离线历史回放显式开启周期构建。
 - 复现方法及结果见 [Refine 资源回放](../../docs/pm-v5/CAPACITY-REPLAY-20261225.md)。离线步骤只恢复归档的证明输入及其依赖，不产生新的 Campaign 证明进度。
 
 
@@ -256,8 +275,9 @@ invocations 的时间为主管墙钟秒，elapsed_seconds 不填补未观测到�
 
 策略均通过环境变量传给容器。A、B、C 分别设置 `PM_MAX_AGENTS=3/4/6`，固定 `PM_NATIVE_SLOTS=4`，使用 `PM_SCHEDULER=baseline`、`PM_HEAP_STRATEGY=baseline`。D 与 C 相同，改用 `PM_SCHEDULER=adaptive`。E 在 D 上再设置 `PM_HEAP_STRATEGY=net`。日常运行仍可设置 `PM_NATIVE_SLOTS=auto`。精确续跑要保持原配置，启动时会核对记录的调度选项。
 
-- 基线沿用构建锁驱逐和原来的长通道借用。自适应模式下，构建锁只负责互斥。有代次租约的构建者在取得客户端锁后才可释放对应服务。预热进程保留子进程，主管管理器接管孤儿检查清理。周期评估依据活跃时钟、兼容版本、排队和预算估算。显式构建和最终全量构建绕过周期延后。每次释放发布一个可合并的唤醒通知，等待构建的任务保留 120 秒兜底。
-- `PM_PROBE_POLICY=A/B/C/D` 依次代表单普通通道、空闲借用、前缀优先和预计完成时间优先。默认基线用 B，自适应用 D。普通请求始终保留原 ML 超时标记。预测只读取当前代次提示。可独立启用 `PM_ELASTIC_PROBE=1`，每 10 秒观察一次，连续两次有至少两项等待且最久超过 8 秒、无正式任务积压并有可用资源时，尝试增加一个普通通道。空闲 120 秒后请求回收。该开关不用于 A–E。
+- 两种调度模式都只用 `build.lock` 做互斥。构建者持有有效代次租约、确实需要释放容量并拿到客户端锁后才能请求释放对应服务。队列按阻塞原因预检，状态变化时记录 `job_preflight_wait`，实际领取后因路由延后则记录 `job_deferred`。路由前不生成候选 Theory 文件或 manifest。资源释放时发布可合并的唤醒通知，Resident 等待保留 15 秒兜底重试，Build 等待为 30 秒。`native_finished.sources_prepared` 区分是否已经生成源码。
+- 依赖加载记录识别直接加载和带 `(required by ...)` 的间接加载。`reload_sample` 排除批次根目标，`context_cost` 按服务代次和递归依赖版本统计。间接加载标记不替代显式目标加载或部分验收凭据。
+- `PM_PROBE_POLICY=A/B/C/D` 依次代表单普通通道、空闲借用、前缀优先和预计完成时间优先。两种调度模式默认都用 D。每个服务代次保留至多 64 个按上下文、完整前缀和恢复位置区分的加载耗时样本。借用长通道时可参考主通道的相同加载样本，缓存命中只认各自的当前代次。普通请求始终保留原 ML 超时标记。预测只读取当前代次提示。可独立启用 `PM_ELASTIC_PROBE=1`，每 10 秒观察一次，连续两次有至少两项等待且最久超过 8 秒、无正式任务积压并有可用资源时，尝试增加一个普通通道。空闲 120 秒后请求回收。该开关不用于 A–E。
 - `net` 按最近 64 次发生依赖重载的记录，取成功样本、传递版本和独立服务代次。首次需求按同一服务代次计算，历史重复需求按一半权重估计。构建代价下限为每项 10 秒，每次切换估计 30 秒。只在净收益为正且剩余预算足够时新建。这些系数是待校准的启发式估计。旧镜像仍须通过版本和原生验证。
 - `PM_ORDER_BY_CONTEXT=1` 开启就绪任务排序，等待满 300 秒或临近截止时按提交时间优先。`PM_PROVIDER_UPDATES=1` 让 `pm brief NAME` 按角色返回最多 6 项尚未读过的草稿或采纳版本，通用事件仍使用 `--since`。`PM_REUSE_ADVICE=1` 让 `pm advise` 显示相同上下文的重复声明和高成本候选。这三项分别消融，默认关闭。建议不自动改写证明或分工。
 - 明确的模型额度错误会停止重试并冻结新领取。`PM_QUOTA_DRAIN_SECONDS` 默认 120，实际排空不能超过剩余预算，记录在 `log/quota-drain.json`。额度停止仍需通过归档、会话和选集校验才能续跑。缺失用量不会补零。
@@ -269,6 +289,7 @@ python3 -B -m unittest discover -s regen/v5 -t .
 bash regen/v5/gate-smoke.sh
 bash regen/v5/supervisor-smoke.sh
 PM_SCHEDULER=adaptive PM_SMOKE_QUOTA=1 bash regen/v5/supervisor-smoke.sh
+bash regen/v5/validation-smoke.sh CHECKER_ASSETS FOUNDATION_CACHE
 run=reports/proofmason-refine-adaptive-a6-auto-8h-20261225-warm-002
 python3 -B -m regen.v5.campaign_profile "$run"
 python3 -B -m regen.v5.replay_probe "$run"

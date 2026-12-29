@@ -33,8 +33,6 @@ def save(path, data):
 
 
 def admitted(home):
-    if not enabled():
-        return {'release':True} if health.locked(home/'build.lock') else {}
     # The mutex alone never authorizes eviction. The unique second lease
     # expires on exit, including SIGKILL before the finally block.
     record = routing.load(home/'build_admitted.json')
@@ -86,7 +84,7 @@ def evaluate(inv, periodic):
     if servers:
         rec = routing.load(home/'reconstruction-clock.json')
         _,_,d = next((s for s in servers if s[2].name==rec.get('resident')),servers[0])
-        order = inv.sources(selected,sorted(selected))[1] if selected else []
+        order = inv.dependency_order(selected,sorted(selected)) if selected else []
         versions = routing.versions(order,selected)
         costs = routing.load(d/'cost.json')
         cached = costs.get('versions',{})
@@ -101,8 +99,13 @@ def evaluate(inv, periodic):
     per_target = duration/len(prior) if prior and duration else 10
     estimate = per_target*(len(selected)+len(inv.by_id))
     reason = None
-    if periodic and len(selected)<len(inv.by_id):
-        if enabled():
+    if os.getenv('PM_BUILD_PHASE') == 'generation' and (
+            not periodic or len(selected) == len(inv.by_id)):
+        reason = 'supervisor_validation'
+    elif periodic and len(selected)<len(inv.by_id):
+        if os.getenv('PM_PERIODIC_BUILD','0') != '1':
+            reason = 'periodic_disabled'
+        elif enabled():
             reason = decision(selected,len(inv.by_id),prior,at,recovery,live,now,remaining(),estimate)
             if not reason and prior and (busy or expected_reload>duration) and not routing.can_start_cold(len(selected)):
                 reason = 'resident_busy' if busy else 'pending_reuse'
@@ -135,7 +138,8 @@ def build(inv, periodic, full=False):
             reason,fields = evaluate(inv,periodic)
         if reason:
             tr.emit('build_deferred',reason=reason,count=fields['published_build_coverage'],
-                    reevaluate='selection, service or budget changed', **fields)
+                    reevaluate=('campaign policy' if reason in ('periodic_disabled', 'supervisor_validation')
+                                else 'selection, service or budget changed'), **fields)
             print('Deferred partial build:',reason)
             yield False
             return
@@ -152,7 +156,7 @@ def build(inv, periodic, full=False):
                                   services=[d.name for _,_,d in servers], **fields)
                     save(path,record)
                 tr.emit('build_admitted',**record)
-                if enabled() and release:
+                if release:
                     # Only the live builder drains its authorized generations.
                     # The prewarm watcher and manager no longer race to evict.
                     for ep,service,d in servers:
@@ -172,10 +176,46 @@ def build(inv, periodic, full=False):
                 inv.admitted_selection = fields['selection_hash']
                 yield True
         finally:
+            # Do not let an exclusive Build age a queued job into cold fallback.
+            # Write before removing the generation record, even on exceptions.
+            if routing.load(path).get('generation') == token:
+                try:
+                    save(home/'build-ended.json', dict(at=time.time(), generation=token))
+                except OSError:
+                    pass
             path.unlink(missing_ok=True)
             lease.unlink(missing_ok=True)
             notify(home,'build')
             tr.emit('build_closed',generation=token)
+
+
+def blocked(home, job):
+    """Cheap preflight for queued requests. The routing lease is still authoritative."""
+    if job.get('state') != 'queued':
+        return False
+    intent = admitted(home)
+    if intent and (intent['release'] or not list(routing.residents(home))):
+        count = job.get('closure_count', 30)
+        if not job.get('auto') or count >= 30:
+            return 'build'
+        return 'build_capacity' if not routing.can_start_cold(count) else False
+    reason = job.get('waiting_for')
+    if (not job.get('auto') or reason not in ('resident_startup','resident_queue')
+            or not health.locked(home/'manager.lock')):
+        return False
+    count = job.get('closure_count', 0)
+    services = list(routing.residents(home))
+    if services:
+        # Only an unpinned service is compatible without inspecting inputs.
+        # Leave all ambiguous cases to route(), including small cold escapes.
+        busy = (count >= 30 and any(not s.get('pinned') for _,s,_ in services)
+                and all(health.locked(d/'client.lock') for _,_,d in services))
+        return 'resident_queue' if busy else False
+    demand = routing.load(routing.demand_path(home,job['id']))
+    if not demand:
+        return False
+    started = max(demand.get('first',0), routing.load(home/'build-ended.json').get('at',0))
+    return 'resident_startup' if time.time()-started < routing.fallback_delay(count) else False
 
 
 def wake_key(reason):
@@ -188,7 +228,7 @@ def wake_key(reason):
 
 def notify(home, channel):
     """One coalescing ticket per resource. Periodic retries cover missed events."""
-    if home.is_dir() and enabled():
+    if home.is_dir():
         try:
             save(home/('wake-'+channel+'.json'),dict(ticket=uuid.uuid4().hex, at=time.time()))
         except OSError:
@@ -198,7 +238,7 @@ def notify(home, channel):
 
 def claim_ticket(home, job):
     reason = job.get('waiting_for')
-    if not enabled() or not reason:
+    if not reason:
         return False
     channel = wake_key(reason)
     path = home/('wake-'+channel+'.json')

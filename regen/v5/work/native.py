@@ -29,6 +29,11 @@ L4V = "/sel4-project/verification/l4v"
 SESSION = "Refine_Proofs"
 
 
+# Thy_Info adds the import chain on indirect loads. This marker is telemetry,
+# never a replacement for the exact root / verification markers below.
+LOADING = re.compile(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"( \(required by [^\r\n]+\))?')
+
+
 def now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
 
@@ -261,8 +266,8 @@ class Inventory:
         lines += ["end"] * len(c["context"]) + ["", "end", ""]
         return "\n".join(lines).encode()
 
-    def sources(self, entries, roots):
-        files, visiting, ordered = {}, set(), []
+    def dependency_order(self, entries, roots):
+        visiting, ordered = set(), []
 
         def visit(key):
             self.contract(key)
@@ -275,6 +280,23 @@ class Inventory:
                 for dep in item["imports"]:
                     require(dep in entries, f"missing selected dependency {dep}")
                     visit(dep)
+            ordered.append(key)
+            visiting.remove(key)
+
+        for key in roots:
+            visit(key)
+        require(ordered, "no selected proofs (use --full for unfilled slots)")
+        return ordered
+
+    def sources(self, entries, roots):
+        ordered = self.dependency_order(entries, roots)
+        return self.render_sources(entries, ordered), ordered
+
+    def render_sources(self, entries, ordered):
+        files = {}
+        for key in ordered:
+            item = entries.get(key)
+            if item:
                 for name,lib in libraries(item).items():
                     lines = ["theory "+name, 'imports "' + self.spec["base_import"] + '"']
                     lines += ["  "+theory(dep) for dep in lib["imports"]]
@@ -284,15 +306,9 @@ class Inventory:
                     lines += [lib["aux"]] + ["end"]*(1+int(lib["arch"])) + [""]
                     files[name+".thy"] = "\n".join(lines).encode()
             files[theory(key) + ".thy"] = self.render(key, item)
-            ordered.append(key)
-            visiting.remove(key)
-
-        for key in roots:
-            visit(key)
-        require(ordered, "no selected proofs (use --full for unfilled slots)")
         header = f"session {SESSION} = Semantic_Base +\n  options [quick_and_dirty = false]\n  theories\n"
         files["ROOT"] = (header + "".join("    " + name[:-4] + "\n" for name in files)).encode()
-        return files, ordered
+        return files
 
     def command(self, ordered):
         # Release intermediate loader results periodically. All theories stay
@@ -364,7 +380,7 @@ class Inventory:
         os.environ.setdefault("PM_ATTEMPT", run)
         work = self.runs / run
         repo = work / "repo"
-        repo.mkdir(parents=True)
+        work.mkdir(parents=True)
         diag = work / "diagnostic.log"
         start = time.monotonic()
         row = dict(run=run, scope=self.scope, benchmark_id=self.spec["benchmark_id"],
@@ -392,7 +408,20 @@ class Inventory:
                 if args.op == "checkpoint":
                     locks.enter_context(heaps.builder(self.home/"heap-build.lock", start + timeout))
                     acquired = time.monotonic()
-                files, ordered = self.sources(entries, roots)
+                ordered = self.dependency_order(entries, roots)
+                auto = getattr(args, 'auto', False)
+                choice = None
+                if auto or getattr(args, 'resident', False):
+                    versions = routing.versions(ordered, entries)
+                    # Take the routing lease before rendering or persisting any Theory.
+                    choice = locks.enter_context(routing.route(self.home, versions, roots, args.timeout, auto))
+                    if os.getenv('PM_JOB'):
+                        with self.lock():
+                            current = self.selected()
+                        if any(current.get(k) != entries[k] for k in ordered if k not in roots):
+                            raise health.CapacityWait('selection_changed')
+                files = self.render_sources(entries, ordered)
+                repo.mkdir()
                 for name, data in files.items():
                     (repo / name).write_bytes(data)
                 hashes = file_hashes(files)
@@ -439,21 +468,15 @@ class Inventory:
                 if args.op == "generate":
                     status = "generated"
                 else:
-                    auto = getattr(args, 'auto', False)
-                    route = contextlib.nullcontext(None)
-                    if auto or getattr(args, 'resident', False):
-                        versions = routing.versions(ordered, filled)
-                        route = routing.route(self.home, versions, roots, args.timeout, auto)
-                    with route as choice:
-                        if choice:
-                            rc = resident_check(self, work, out, args.timeout, files, ordered, roots, row, manifest, choice, versions)
-                        else:
-                            remaining = args.timeout
-                            if args.op == "checkpoint":
-                                remaining = start + timeout - time.monotonic()
-                                if remaining <= 0:
-                                    raise subprocess.TimeoutExpired(command, timeout)
-                            rc = native(work, command, out, remaining, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
+                    if choice:
+                        rc = resident_check(self, work, out, args.timeout, files, ordered, roots, row, manifest, choice, versions)
+                    else:
+                        remaining = args.timeout
+                        if args.op == "checkpoint":
+                            remaining = start + timeout - time.monotonic()
+                            if remaining <= 0:
+                                raise subprocess.TimeoutExpired(command, timeout)
+                        rc = native(work, command, out, remaining, 10500 if len(ordered) >= 80 else 5600 if len(ordered) >= 30 else 3000)
                     out.flush()
                     complete, error, saved = False, False, False
                     timings = {}
@@ -465,8 +488,9 @@ class Inventory:
                                 detail = command_timeout(line, run, roots)
                                 if detail:
                                     row['command_timeouts'].append(detail)
-                            loading = re.fullmatch(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
-                            if loading:
+                            loading = LOADING.fullmatch(line.strip())
+                            # Partial acceptance still requires an explicit root load.
+                            if loading and (not loading[2] or loading[1].decode() not in roots):
                                 loaded.append(loading[1].decode())
                             name = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
                             if name:
@@ -512,7 +536,8 @@ class Inventory:
             except KeyboardInterrupt:
                 status = "interrupted"
             except health.CapacityWait as exc:
-                row.update(infrastructure_error="capacity_wait", wait_reason=str(exc))
+                row.update(infrastructure_error="capacity_wait", wait_reason=str(exc),
+                           sources_prepared='source_sha256' in row)
             except health.ServiceLost as exc:
                 row["infrastructure_error"] = "resident_lost"
                 out.write((str(exc) + "\n").encode())
@@ -573,6 +598,7 @@ class Inventory:
                 self.event(row)
                 tr.emit("native_finished", operation=args.op, status=status, seconds=row["seconds"],
                         infrastructure_error=row.get("infrastructure_error"), wait_reason=row.get("wait_reason"),
+                        sources_prepared='source_sha256' in row,
                         timeout_stage=row.get('timeout_stage'), command_timeout_s=row.get('command_timeout_s'),
                         command_timeouts=row.get('command_timeouts', []),
                         target_ids=roots, verified=row.get("verified"), unverified=row.get("unverified"),
@@ -909,7 +935,7 @@ def resident_check(inv, work, out, timeout, files, ordered, roots, row, manifest
                 complete |= line.strip() == b'HARNESS_COMPLETE'
                 error |= line.startswith(b'***')
                 loading.discard(line.strip())
-                match = re.fullmatch(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
+                match = LOADING.fullmatch(line.strip())
                 if match:
                     observed.append(match[1].decode())
                 match = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"',line.strip())
@@ -1094,6 +1120,10 @@ def main():
     show = sub.add_parser("show", help="show the fixed contract and selected proof")
     show.add_argument("id")
     show.add_argument("--target", help="Consumer of this provider")
+    view = show.add_mutually_exclusive_group()
+    view.add_argument("--statement", action="store_true", help="Fixed context and statement only")
+    view.add_argument("--declaration", help="One selected auxiliary declaration by name")
+    view.add_argument("--aux-lines", help="Inclusive 1-based FIRST:LAST in the selected aux")
     sub.add_parser("status", help="checked selections and recent runs").add_argument("--limit", type=int, default=10)
     a = sub.add_parser("accept", help="select a successful check by run ID")
     a.add_argument("run")
@@ -1160,16 +1190,25 @@ def main():
     elif args.op == "show":
         if args.target:
             inv.contract(args.target)
-        selected = inv.selected().get(args.id)
-        rendered = inv.render(args.id, selected)
         if __package__:
-            from .knowledge_events import body_access
+            from .knowledge_events import aux_excerpt, body_access
         else:
-            from knowledge_events import body_access
+            from knowledge_events import aux_excerpt, body_access
+        contract = inv.contract(args.id)
+        selected = None if args.statement else inv.selected().get(args.id)
+        if args.declaration is not None or args.aux_lines is not None:
+            require(selected, "No selected proof available")
+            rendered, access = aux_excerpt(selected["aux"], args.declaration, args.aux_lines)
+            view = "declaration" if args.declaration is not None else "aux_lines"
+        else:
+            view = "statement" if args.statement else "full"
+            rendered = (("\n".join([*contract["context"], contract["statement"]])+"\n").encode()
+                        if args.statement else inv.render(args.id, selected))
+            access = body_access("show", selected["aux"] if selected else "", contract["name"])
         tr.emit("provider_read" if selected else "contract_read",
-                target_ids=[args.target] if args.target else [], provider=args.id,
+                target_ids=[args.target] if args.target else [], provider=args.id, view=view,
                 version=digest(encode(selected)) if selected else None, output_bytes=len(rendered),
-                access=body_access("show", selected["aux"] if selected else "", inv.contract(args.id)["name"]))
+                access=access)
         print(rendered.decode(), end="")
     elif args.op == "accept":
         accept(inv, args)

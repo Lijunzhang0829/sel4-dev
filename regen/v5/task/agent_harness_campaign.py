@@ -254,6 +254,76 @@ def drain_quota(process, until, received, log, identity, common, number, limit):
     log.emit('quota_drain_finished',**report)
 
 
+def completed_selection(expected, until):
+    """Capture a complete selection while generation is still on the clock."""
+    path = STATE / 'selected.json'
+    if path.is_symlink() or not path.is_file():
+        return None
+    raw = path.read_bytes()
+    if set(json.loads(raw)) != expected or not no_running_checks():
+        return None
+    now = time.monotonic()
+    if now >= until:
+        return None
+    return dict(sha256=hashlib.sha256(raw).hexdigest(), monotonic=now,
+                finished_at=utc_now().isoformat())
+
+
+def validate_selection(expected, selection, env, limit, received):
+    """Run one cold Build as the unprivileged checker, with all model workers stopped."""
+    started = time.monotonic()
+    stop = started + limit
+    info = dict(status='validation_failed', started_at=utc_now().isoformat(),
+                timeout_seconds=limit, selection_sha256=selection['sha256'])
+    path = STATE/'selected.json'
+    def unchanged():
+        return not path.is_symlink() and path.is_file() and audit.sha(path)==selection['sha256']
+    try:
+        if received:
+            info['status'] = 'interrupted'
+            return info
+        if not unchanged():
+            info['status'] = 'snapshot_invalid'
+            return info
+        old = (STATE/'built').resolve()
+        validation = dict(env, PM_AGENT='validator', PM_BUILD_PHASE='validation',
+                          PM_ACTIVE_UNTIL=str(stop), PM_MANAGED_PROBE='0')
+        validation.pop('PM_JOB', None)
+        validation.pop('PM_INVOCATION', None)
+        with (LOG/'validation.log').open('wb') as output:
+            proc = subprocess.Popen(
+                ['runuser','-u','harnessagent','--','python3','-B','/work/native.py',
+                 'build','--timeout',str(limit)], cwd='/work', env=validation,
+                stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
+                start_new_session=True)
+            while proc.poll() is None:
+                if received or time.monotonic() >= stop:
+                    info['status'] = 'interrupted' if received else 'validation_timeout'
+                    stop_agent_processes()
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.wait()
+                    return info
+                time.sleep(min(.25, max(0,stop-time.monotonic())))
+        info['returncode'] = proc.returncode
+        if received:
+            info['status'] = 'interrupted'
+        elif time.monotonic() >= stop:
+            info['status'] = 'validation_timeout'
+        elif not unchanged():
+            info['status'] = 'snapshot_invalid'
+        elif proc.returncode == 0:
+            verified = verified_snapshot(expected, exact=True)
+            if verified and verified[0] != old:
+                info.update(status='passed', native_run_id=verified[0].parent.name)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        info['error'] = type(exc).__name__
+    finally:
+        info.update(seconds=round(time.monotonic()-started,3), finished_at=utc_now().isoformat())
+        write_json(LOG/'validation.json',info)
+    return info
+
+
 def main():
     if not Path('/.dockerenv').exists() or os.getuid() != 0 or int(os.environ['HARNESS_UID']) <= 0:
         raise RuntimeError('Dedicated campaign container required')
@@ -287,7 +357,13 @@ def main():
     if drain_limit < 0:
         raise ValueError('Negative quota drain limit')
     scheduler = os.getenv('PM_SCHEDULER','baseline')
-    policy = os.getenv('PM_PROBE_POLICY','D' if scheduler=='adaptive' else 'B')
+    policy = os.getenv('PM_PROBE_POLICY','D')
+    validation_limit = int(os.getenv('PM_FINAL_VALIDATION_SECONDS','7200'))
+    config.update(periodic_build=os.getenv('PM_PERIODIC_BUILD','0'),
+                  negative_fact_cache=os.getenv('PM_NEGATIVE_FACT_CACHE','1'),
+                  final_validation_seconds=validation_limit)
+    if validation_limit <= 0 or any(config[k] not in ('0','1') for k in ('periodic_build','negative_fact_cache')):
+        raise ValueError('Invalid build or fact cache policy')
     if (scheduler not in ('adaptive','baseline') or policy not in ('A','B','C','D')
             or os.getenv('PM_HEAP_STRATEGY','baseline') not in ('net','baseline')):
         raise ValueError('Unknown scheduling policy')
@@ -347,6 +423,7 @@ def main():
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1):
         signal.signal(sig, lambda signum, frame: received.append(signum))
     action = None
+    selection = validation = None
     failures = 0
     reason = 'supervisor_error'
     manager = None
@@ -355,7 +432,7 @@ def main():
     if prewarm and prewarm.poll() is not None:
         raise RuntimeError('Reconstruction child exited before handoff')
     env = {key: value for key, value in os.environ.items() if key != 'PYTHONPATH'}
-    env.update(PM_ACTIVE_ORIGIN=str(until-BUDGET),PM_ACTIVE_UNTIL=str(until),
+    env.update(PM_BUILD_PHASE='generation', PM_ACTIVE_ORIGIN=str(until-BUDGET),PM_ACTIVE_UNTIL=str(until),
                PM_MANAGED_PROBE="1" if config["checker_policy"]=="choice" else "0")
     try:
         while time.monotonic() < until and not received:
@@ -392,6 +469,7 @@ def main():
                 if config["checker_policy"] == "fixed-cold":
                     stdin.write(b"Fixed-cold mode. Start ./pm probe-server manually for exploration "
                                 b"and release it with touch state/probe/stop before checks need its slot.\n")
+                stdin.write(f"PM_PERIODIC_BUILD={config['periodic_build']}. Final validation is supervisor-owned.\n".encode())
                 stdin.write(prompt.read_bytes())
                 stdin.seek(0)
                 process = subprocess.Popen(cli_args(thread, agents), stdin=stdin, stdout=stdout, stderr=stderr,
@@ -406,6 +484,10 @@ def main():
                     if exhausted:
                         break
                     audit.sample(log, identity)
+                    selection = completed_selection(expected, until)
+                    if selection:
+                        action = 'selection_complete'
+                        break
                     action = watchdog.poll(no_running_checks, roles=collector.thread_roles)
                     if action:
                         break
@@ -418,7 +500,21 @@ def main():
                                'selected_targets': len(expected & selected_contracts()),
                                'remaining_seconds': max(0, int(until - time.monotonic())),
                                'observed_at': utc_now().isoformat(), 'usage': {**collector.summary(missing=True), 'provisional': True}})
-                    time.sleep(min(5, max(0, until - time.monotonic())))
+                    # Poll only the atomic selection in the last five seconds.
+                    # Never backdate a selection observed after the deadline.
+                    wake = min(until, time.monotonic()+5)
+                    while not received and time.monotonic() < wake:
+                        delay = max(0, until-time.monotonic()-5)
+                        time.sleep(min(delay or .1, max(0, wake-time.monotonic())))
+                        if not delay:
+                            selection = completed_selection(expected, until)
+                            if selection:
+                                action = 'selection_complete'
+                                break
+                    if selection:
+                        break
+                if not selection and not received and not action and reason != 'storage_pressure':
+                    selection = completed_selection(expected, until)
                 exhausted = exhausted or quota_seen(events,quota_offset)[0]
                 if exhausted and not received and time.monotonic()<until:
                     action = 'quota_exhausted'
@@ -453,6 +549,9 @@ def main():
                 break
             if reason == 'storage_pressure':
                 break
+            if selection and not received:
+                reason = 'validation_pending'
+                break
             if received or time.monotonic() >= until:
                 reason = 'interrupted' if received else 'budget_exhausted'
                 break
@@ -468,9 +567,6 @@ def main():
                     break
                 time.sleep(min(2**failures, max(0, until-time.monotonic())))
                 continue
-            if expected <= selected_contracts() and verified_snapshot(expected, exact=True):
-                reason = 'full_submission_ready_for_audit'
-                break
             thread = thread or root_thread(events)
             if not thread:
                 reason = 'missing_session_identity'
@@ -485,6 +581,16 @@ def main():
             except subprocess.TimeoutExpired:
                 manager.kill()
                 manager.wait()
+        generation_end = time.monotonic()
+        if reason == 'validation_pending':
+            generation_end = selection['monotonic']
+            write_json(LOG/'status.json', {**common, 'status':'validating',
+                       'selected_targets':len(expected), 'generation_finished_at':selection['finished_at'],
+                       'remaining_seconds':max(0,int(until-generation_end)),
+                       'validation_timeout_seconds':validation_limit})
+            validation = validate_selection(expected,selection,env,validation_limit,received)
+            reason = ('full_submission_ready_for_audit' if validation['status']=='passed'
+                      else validation['status'])
         if signal.SIGUSR1 in received and reason == 'interrupted':
             reason = 'paused'
         built = freeze_snapshot(expected)
@@ -494,7 +600,13 @@ def main():
             reason = 'snapshot_invalid'
         final = {**common, 'status': reason, 'invocations': number, 'finished_at': utc_now().isoformat(),
                  'selected_targets': len(expected & selected_contracts()), 'frozen_built_snapshot': built, 'built_targets': built_count,
-                 'independent_audit': 'pending', 'remaining_seconds': max(0, int(until - time.monotonic()))}
+                 'independent_audit': 'pending', 'remaining_seconds': max(0, int(until - generation_end)),
+                 'generation_seconds': round(min(BUDGET, BUDGET - until + generation_end), 3),
+                 'validation_seconds': validation['seconds'] if validation else 0,
+                 'validation_status': validation['status'] if validation else 'not_started',
+                 'end_to_end_seconds': round(BUDGET - until + time.monotonic(), 3)}
+        if validation:
+            final['generation_finished_at'] = selection['finished_at']
         final["consumed_total_seconds"] = BUDGET - final["remaining_seconds"]
         if reason != "full_submission_ready_for_audit":
             jobs = [json.loads(p.read_bytes()) for p in (STATE/"jobs").glob("*.json")]

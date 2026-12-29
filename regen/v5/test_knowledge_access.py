@@ -162,6 +162,25 @@ class AccessCLI(unittest.TestCase):
         self.assertFalse(report["summary"]["knowledge_access"]["find_items"])
 
     @patch.dict(os.environ, PM_AGENT="main", CODEX_THREAD_ID="m", PM_ATTEMPT="a")
+    def test_scoped_show_only_attributes_exposed_declarations(self):
+        self.publish('lemma other: "True" by simp\nlemma reusable: "True"\n  by simp')
+        def show(*args, **kw):
+            return self.pm("show","c0001","--target","c0003",*args,**kw)
+        self.assertEqual(show("--statement"), 'lemma demo_1: "True"')
+        self.assertEqual(show("--declaration","other"),'lemma other: "True" by simp')
+        self.assertEqual(show("--aux-lines","2:2"),'lemma reusable: "True"')
+        show("--aux-lines","0:1",fail=True)
+        show("--declaration","missing",fail=True)
+        self.consume()
+        sh, decl, part = [e for e in self.events() if e.get("view") in ("statement","declaration","aux_lines")]
+        self.assertEqual(sh["event_type"],"contract_read")
+        self.assertEqual(len(decl["access"]["declarations"]),1)
+        self.assertEqual(part["access"]["declarations"],[])
+        self.assertFalse(self.report(self.events())["knowledge_paths"][0]["exposures"])
+        self.assertIn("by simp",show("--aux-lines","2:3"))
+        self.assertEqual(len(self.events()[-1]["access"]["declarations"]),1)
+
+    @patch.dict(os.environ, PM_AGENT="main", CODEX_THREAD_ID="m", PM_ATTEMPT="a")
     def test_statement_only_show_cannot_imply_provider_read(self):
         self.pm("show","c0001","--target","c0003")
         self.publish()

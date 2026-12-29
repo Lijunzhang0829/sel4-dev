@@ -12,6 +12,7 @@ import subprocess
 ASSETS = ("/parent-heaps", "/semantic-base", "/sel4-project/verification/l4v",
           "/workspace/verification/isabelle", "/runtime")
 POLICIES = {
+    "PM_PERIODIC_BUILD", "PM_FINAL_VALIDATION_SECONDS", "PM_NEGATIVE_FACT_CACHE",
     "PM_COMMAND_TIMEOUT", "PM_QUOTA_DRAIN_SECONDS", "PM_SCHEDULER", "PM_PROBE_POLICY",
     "PM_HEAP_STRATEGY", "PM_RECOVERY_HEAP", "PM_STEP_CACHE", "PM_RETIREMENT",
     "PM_KNOWLEDGE_DEMAND", "PM_REPOSITORY_RANKING", "PM_ORDER_BY_CONTEXT",
@@ -84,6 +85,8 @@ def plan(stage, cp, prior, name, *, prewarm=False, auth_file=None):
             "Staged Codex home owner mismatch")
     env = {k: original[k] for k in POLICIES if k in original}
     if cp.get("internal_engine") == "current":
+        if "probe_policy" in cp.get("scheduling", {}):
+            env.setdefault("PM_PROBE_POLICY", cp["scheduling"]["probe_policy"])
         for key in ("PM_KNOWLEDGE_DEMAND","PM_REPOSITORY_RANKING"):
             env.pop(key, None)
         require(not {"knowledge_demand","repository_ranking"}.intersection(cp.get("scheduling",{})),
