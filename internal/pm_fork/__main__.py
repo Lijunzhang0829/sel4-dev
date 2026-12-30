@@ -55,6 +55,8 @@ def run(args):
         def load(file):
             return json.loads((args.stage/file).read_bytes())
         cp = load('log/resume.json')
+        from .planning import verify
+        verify(args.stage,cp)
         with store(args.vault) as db:
             meta = read(db,cp['internal_snapshot'])['metadata']
         result = load('log/reconstruction.json')
@@ -72,27 +74,37 @@ def run(args):
         return dict(snapshot=cp['internal_snapshot'],verified=True,seconds=result['reconstruction_seconds'],
                     receipt=result['receipt'])
     if args.op=='project':
-        return history.project(args.source,args.at,include_selection=args.include_selection)
+        result = history.project(args.source,args.at,include_selection=args.include_selection)
+        if args.planning:
+            from .planning_screen import projection
+            ranking = projection(args.source, result['end_seconds'])
+            require(ranking.pop('selected_ids') == result['selected_ids'], 'Projection mismatch')
+            result['planning'] = ranking
+        return result
     if args.op=='compare':
         return history.compare(args.left,args.right,args.start,args.end)
     key = resolve(args)
     if args.op=='fork':
-        return fork(args.vault,key,args.destination,engine=args.engine,duration=args.duration,context=args.context,
-                    hot=args.hot,hot_cache=args.hot_cache)
+        return fork(args.vault,key,args.destination,engine=args.engine or ("current" if args.planning else "frozen"),duration=args.duration,context=args.context,
+                    hot=args.hot,hot_cache=args.hot_cache,planning=args.planning)
     require(not args.candidate_hot or args.hot, '--candidate-hot requires --hot for baseline')
     require(not args.destination.exists() and not args.destination.resolve().is_relative_to(args.vault.resolve()),
             'Use a fresh pair directory outside the vault')
     args.destination.mkdir(parents=True,mode=0o700)
     arms = []
-    for label, engine in [('baseline','frozen'),('candidate','current')]:
+    for label, engine in [('baseline','current' if args.planning else 'frozen'),('candidate','current')]:
         dest = args.destination/(args.destination.name+'-'+label)
         start = time.monotonic()
         image = args.hot if label=='baseline' else args.candidate_hot or args.hot
         report = fork(args.vault,key,dest,engine=engine,duration=args.duration,context=args.context,
-                      hot=image,hot_cache=args.hot_cache)
+                      hot=image,hot_cache=args.hot_cache,planning=args.planning and label=='candidate')
         report['stage_seconds'] = round(time.monotonic()-start,3)
         arms.append(report)
     pair = dict(snapshot=key,branches=arms)
+    if args.planning:
+        from .planning import compare
+        pair['planning_changes'] = compare(*(json.loads(
+            (args.destination / arm['branch'] / 'log/resume.json').read_bytes()) for arm in arms))
     (args.destination/'pair.json').write_text(json.dumps(pair,indent=2)+'\n')
     return pair
 
@@ -113,6 +125,8 @@ def main():
             c.add_argument('stage',type=Path)
         elif name in ('fork','pair'):
             c.add_argument('destination',type=Path)
+            c.add_argument('--planning',action='store_true',
+                           help='Current ProofMason with extra planning advice, candidate only in same-engine pairs')
             which = c.add_mutually_exclusive_group(required=True)
             which.add_argument('--snapshot')
             which.add_argument('--at',type=timestamp,help='Active seconds, HH:MM:SS or ISO timestamp with offset')
@@ -127,11 +141,12 @@ def main():
             if name=='pair':
                 c.add_argument('--candidate-hot',type=Path,help='Separate pack for a different checker version')
             if name=='fork':
-                c.add_argument('--engine',choices=['frozen','current'],default='frozen')
+                c.add_argument('--engine',choices=['frozen','current'])
     c = sub.add_parser('project')
     c.add_argument('source',type=Path)
     c.add_argument('--at',required=True)
     c.add_argument('--include-selection',action='store_true')
+    c.add_argument('--planning',action='store_true',help='Include offline task rankings at this active second')
     c = sub.add_parser('compare')
     c.add_argument('left',type=Path)
     c.add_argument('right',type=Path)

@@ -161,6 +161,8 @@ def launch(stage, *, source_container=None, name=None, live=False, auth_file=Non
     require(bool(auth_file) == live, "Only --live with --auth-file can use credentials")
     stage = Path(stage).resolve(strict=True)
     cp = json.loads((stage/"log/resume.json").read_bytes())
+    from .planning import verify
+    verify(stage, cp)
     source = source_container or cp["previous_container"]
     require(re.fullmatch("[a-f0-9]{64}", cp["previous_container"]) and
             re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]*", source), "Invalid source container")

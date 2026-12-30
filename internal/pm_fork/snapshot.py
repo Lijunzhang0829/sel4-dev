@@ -272,7 +272,7 @@ def engine_files(stage, manifest, engine):
     return files, sorted(k for k in files.keys() | frozen.keys() if files.get(k)!=frozen.get(k))
 
 
-def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None, hot_cache=None):
+def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None, hot_cache=None, planning=False):
     log = stage/'log'
     state = stage/'work/state/refine'
     manifest = restore.read(log/'environment-manifest.json')
@@ -321,6 +321,9 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
               recovery=recovery,scheduling=scheduling(config,engine),image_digest=info['image'],
               internal_snapshot=key,internal_engine=engine,internal_changes=changed,
               internal_state=digest(encode(audit.checkpoint_files(state,stage/'agent-home/.codex'))))
+    if planning:
+        from .planning import install as install_plan
+        install_plan(stage, cp)
     require(context in ('full','recorded'), 'Unknown warm-up scope')
     if context=='recorded':
         require(config['checker_policy']=='choice','Recorded mode needs choice policy')
@@ -339,6 +342,8 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
     (stage/'semantic.json').write_bytes(encode(info['semantic']))
     (log/'resume.json').write_text(json.dumps(cp,indent=2))
     report = summary(info)
+    if planning:
+        report['planning'] = cp['internal_planning']
     if context=='recorded':
         report['resident_goal_count'] = len(cp['internal_resident']['ids'])
         report['warnings'] = [w.replace('all selected targets', 'recorded Resident targets')
@@ -351,7 +356,7 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
                 remaining_seconds=budget-used,**report)
 
 
-def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, context='full', hot=None, hot_cache=None):
+def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, context='full', hot=None, hot_cache=None, planning=False):
     """Publish only a complete branch. Only --hot-cache misses need Docker."""
     dst = dst.absolute()
     require(dst.resolve()==dst and not dst.exists() and not dst.is_relative_to(vault.resolve())
@@ -363,7 +368,7 @@ def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, co
         with store(vault) as db:
             snapshot = read(db,key)
             materialize(db,snapshot,stage)
-        report = stage_checkpoint(stage,dst,key,snapshot['metadata'],engine,duration,context,hot,hot_cache)
+        report = stage_checkpoint(stage,dst,key,snapshot['metadata'],engine,duration,context,hot,hot_cache,planning)
         require(not dst.exists(), 'Branch already exists')
         stage.rename(dst)
     return report

@@ -22,6 +22,7 @@ def run(stage, driver, data, *, current=False):
     require(sha(stage/'task/benchmark.json')==cp['benchmark_sha256'], 'Changed benchmark')
     require(all((stage/p).resolve()==stage/p and sha(stage/p)==v for p,v in cp['tools'].items()),
             'Modified branch tools. Use --current to test workspace changes')
+    task = stage/'task' if cp.get('internal_planning') else data/'task'
     with tempfile.TemporaryDirectory() as tmp:
         src = stage
         if current:
@@ -32,7 +33,7 @@ def run(stage, driver, data, *, current=False):
                '--cap-drop=ALL','--security-opt=no-new-privileges','--user',f'{os.getuid()}:{os.getgid()}',
                '--cpus=1','--memory=1g','--pids-limit=64','--workdir=/work','--entrypoint=python3']
         for path, dest in [(src/'work','/work'), (data/'work/state','/work/state'),
-                           (data/'task','/task'), (data/'semantic.json','/semantic.json'),
+                           (task,'/task'), (data/'semantic.json','/semantic.json'),
                            (driver.resolve(),'/driver.py')]:
             require(path.exists() and ':' not in str(path), 'Missing or invalid input')
             cmd += ['-v',f'{path}:{dest}:ro']
@@ -52,6 +53,13 @@ def compare(pair, driver, current=False):
     # Mount the same baseline data even when comparing two engine directories.
     # The shipped driver only reads state, task/benchmark.json and semantic.json.
     require(sha(left/'semantic.json')==sha(right/'semantic.json'), 'Mismatched semantic contexts')
+    if description.get('planning_changes'):
+        from . import planning
+        require(not current, 'Use a fresh planning pair for changed code')
+        checkpoints = [json.loads((arm/'log/resume.json').read_bytes()) for arm in (left, right)]
+        planning.compare(*checkpoints)
+        for arm, cp in zip((left,right), checkpoints):
+            planning.verify(arm,cp)
     a = run(left,driver,left)
     b = run(right,driver,left,current=current)
     require(a['snapshot']==b['snapshot']==description['snapshot'] and a['driver']==b['driver'],
