@@ -44,11 +44,39 @@ def terms(text):
         "lemma", "theorem", "corres", "longrightarrow", "and", "top", "lambda", "def"}
 
 
-def plan(contracts, workers):
+def plan(contracts, workers, groups=None):
     """Group related targets greedily, using only names and frozen statements."""
     require(len(workers) == len(set(workers)) and all(
         re.fullmatch(r"[A-Za-z][\w-]{0,47}", w) for w in workers), "Invalid worker names")
     require(0 < len(workers) <= len(contracts), "Invalid worker count")
+    if groups is not None:
+        # Ownership can change later. Never promote proposed group members to imports.
+        batches = [tuple(g["contract_ids"]) for g in groups]
+        require(all(batches) and Counter(i for batch in batches for i in batch) ==
+                Counter(c["id"] for c in contracts), "Invalid Theory plan coverage")
+        while len(batches) < len(workers):
+            batch = max(batches, key=len)
+            batches.remove(batch)
+            mid = len(batch)//2
+            batches.extend([batch[:mid], batch[mid:]])
+        # Keep existing domain affinity when co-locating group members.
+        baseline = plan(contracts, workers)
+        loads = dict.fromkeys(workers, 0)
+        limit = (len(contracts) + len(workers) - 1) // len(workers)
+        result = {}
+        def priority(batch):
+            votes = Counter(baseline[i] for i in batch)
+            return -len(batch), -max(votes.values()), batch
+        for index, batch in enumerate(sorted(batches, key=priority)):
+            votes = Counter(baseline[i] for i in batch)
+            # Avoid creating an empty role when only a few batches remain.
+            vacant = [w for w in workers if not loads[w]]
+            candidates = vacant if len(vacant) == len(batches) - index else workers
+            worker = min(candidates, key=lambda w: (
+                max(0, loads[w] + len(batch) - limit), -votes[w], loads[w]))
+            loads[worker] += len(batch)
+            result.update(dict.fromkeys(batch, worker))
+        return result
     features = {c["id"]: terms(c["name"] + " " + c["statement"]) for c in contracts}
     freq = Counter(t for tokens in features.values() for t in tokens)
     groups = {w: Counter() for w in workers}
@@ -105,7 +133,16 @@ class Board:
             if action == "plan":
                 require(not owners, "Already planned. Use assign for transfers")
                 require(len(workers) <= int(os.getenv("PM_MAX_AGENTS", str(len(workers)))), "Agent limit")
-                data["owners"] = plan(self.inv.spec["contracts"], workers)
+                directory = ROOT/"synthetic" if self.inv.scope == "synthetic" else Path("/task")
+                path = directory/"theory-plan.json"
+                groups = None
+                if path.is_file():
+                    raw = path.read_bytes()
+                    proposal = json.loads(raw)
+                    groups = proposal["theories"]
+                    event.update(theory_plan_sha256=digest(raw), theory_count=len(groups))
+                    data["theory_of"] = {i: g["name"] for g in groups for i in g["contract_ids"]}
+                data["owners"] = plan(self.inv.spec["contracts"], workers, groups)
                 data["active_workers"] = list(workers)
                 event.update(workers=workers, plan_hash=tr.fingerprint(data["owners"]), scope=self.inv.scope)
             else:
@@ -132,6 +169,18 @@ class Board:
                             fallback[k] = provider
                     active.remove(worker)
                     event.update(ids=transfer, successor=provider)
+                elif action == "regroup":
+                    k, = ids
+                    groups = data.get("theory_of", {})
+                    require(os.getenv("PM_AGENT", "main") in ("main", worker)
+                            and owners[k] == worker and k not in selected, "Expected own open task")
+                    require(groups.get(k) == previous and previous and previous != provider,
+                            "Missing plan or group changed")
+                    require(provider in groups.values() and text.strip(), "Expected live group and reason")
+                    require(not any(k in j["targets"] for j in self.poll([], 0)
+                                    if j["state"] in ("queued", "running")), "Pending target")
+                    groups[k] = provider
+                    event.update(previous=previous, planned_theory=provider, reason=text)
                 elif action == "assign":
                     require(all(owners[k] == previous and k not in selected for k in ids),
                             "Owner changed or already selected")
@@ -189,6 +238,8 @@ class Board:
                 rows.append(dict(id=k, name=self.inv.contract(k)["name"], owner=owner,
                                  requested_by=priority[k], waiting=sorted(providers.keys()-selected.keys()),
                                  ready=sorted(providers.keys() & selected.keys())))
+                if "theory_of" in data:
+                    rows[-1]["planned_theory"] = data["theory_of"][k]
         return sorted(rows, key=lambda x: (-len(x["requested_by"]), -len(x["ready"]), x["id"]))
 
     def updates(self, data, selected, worker):
@@ -299,6 +350,9 @@ class Board:
                       providers=[dict(id=k, name=self.inv.contract(k)["name"][:80],
                                       version=digest(encode(selected[k]))) for k in providers],
                       library_hints=hints, **assists)
+        if "theory_of" in data:
+            for entry in packet["focus"]:
+                entry["planned_theory"] = data["theory_of"][entry["id"]]
         tr.emit("worker_handoff", target_ids=keys, worker=worker, board_seq=packet["board_seq"],
                 packet_bytes=len(encode(packet)), packet_hash=digest(encode(packet)),
                 assistance=[{k:t[k] for k in ("id","target","status","context_version")}
@@ -828,6 +882,12 @@ def main():
     sub.add_parser("plan").add_argument("workers", nargs="+")
     sub.add_parser("tasks").add_argument("worker", nargs="?")
     sub.add_parser("events").add_argument("--since", type=int, default=0)
+    p = sub.add_parser("regroup")
+    p.add_argument("worker")
+    p.add_argument("ids", nargs=1)
+    p.add_argument("provider", metavar="GROUP")
+    p.add_argument("--from", dest="previous", required=True)
+    p.add_argument("--reason", dest="text", required=True)
     for op in ("share", "need", "assign", "note"):
         p = sub.add_parser(op)
         p.add_argument("worker")

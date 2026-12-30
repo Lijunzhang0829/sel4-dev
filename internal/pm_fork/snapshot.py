@@ -228,6 +228,8 @@ def engine_files(stage, manifest, engine):
     """Overlay only the production allowlist. Never copy regen/v5/work/state."""
     frozen = restore.exact_files(stage, manifest)
     files = dict(frozen)
+    if 'task/verification-only' in frozen:
+        require(engine == 'frozen', 'Basic runs require the frozen verification tools')
     if engine == 'current':
         from regen.v5.__main__ import prepare
         with tempfile.TemporaryDirectory() as scratch:
@@ -308,7 +310,8 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
         segments.append([result['started_at'],result.get('consumed_seconds',0)])
     cp = dict(run_id=run,thread_id=thread,consumed_seconds=used,container=dst.name,
               original_started_at=info['original_started_at'],invocations=n,
-              selected_sha256=audit.sha(state/'selected.json'),board_sha256=audit.sha(state/'board.json'),
+              selected_sha256=audit.sha(state/'selected.json'),
+              board_sha256=None if (stage/'task/verification-only').is_file() else audit.sha(state/'board.json'),
               benchmark_sha256=audit.sha(stage/'task/benchmark.json'),verified_targets=verified,
               previous_archive_sha256=info['archive'],previous_container=info['container'],sessions=count,
               agent_threads=result['agent_threads'],native_slots=result['native_slots'],

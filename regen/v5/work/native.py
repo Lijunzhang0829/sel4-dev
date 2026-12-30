@@ -109,26 +109,25 @@ def validate(item):
             raise ValueError(f"forbidden token {match[0]} in {field}")
 
 
+# Optional product code is absent from verification-only distributions.
+reuse = None
+if (ROOT / "reuse_extension.py").is_file():
+    if __package__:
+        from . import reuse_extension as reuse
+    else:
+        import reuse_extension as reuse
+
+
 def library_name(lib):
-    require(isinstance(lib,dict) and set(lib)=={"aux","imports","arch"} and
-            isinstance(lib["arch"],bool) and isinstance(lib["aux"],str) and
-            isinstance(lib["imports"],list) and all(isinstance(k,str) for k in lib["imports"]),
-            "Expected a library with aux, imports and arch")
-    validate(dict(aux=lib["aux"],proof="by simp"))
-    require(re.search(r"(?m)^\s*(lemma|theorem|corollary)\s+",lib["aux"]), "Expected a named lemma")
-    require(not re.search(r"\[\s*(simp|intro|elim|dest)\b",lib["aux"]), "Use local automation rules")
-    return "Library_"+tr.fingerprint(lib)
+    require(reuse is not None, "Unsupported submission")
+    return reuse.library_name(lib, require, validate, tr)
 
 
 def libraries(item):
-    libs = item.get("libraries", [])
-    require(isinstance(libs,list), "Expected libraries array")
-    result = {}
-    for lib in libs:
-        name = library_name(lib)
-        require(set(lib["imports"]) <= set(item["imports"]), "Declare library prerequisites in imports")
-        result[name] = lib
-    return result
+    if reuse is None:
+        require("libraries" not in item, "Unsupported submission")
+        return {}
+    return reuse.libraries(item, library_name, require)
 
 
 def verified_subset(work, row, inputs):
@@ -297,14 +296,9 @@ class Inventory:
         for key in ordered:
             item = entries.get(key)
             if item:
-                for name,lib in libraries(item).items():
-                    lines = ["theory "+name, 'imports "' + self.spec["base_import"] + '"']
-                    lines += ["  "+theory(dep) for dep in lib["imports"]]
-                    lines += ["begin"]
-                    if lib["arch"]:
-                        lines += ["context begin interpretation Arch ."]
-                    lines += [lib["aux"]] + ["end"]*(1+int(lib["arch"])) + [""]
-                    files[name+".thy"] = "\n".join(lines).encode()
+                items = libraries(item)
+                if items:
+                    reuse.render(files, items, theory, self.spec["base_import"])
             files[theory(key) + ".thy"] = self.render(key, item)
         header = f"session {SESSION} = Semantic_Base +\n  options [quick_and_dirty = false]\n  theories\n"
         files["ROOT"] = (header + "".join("    " + name[:-4] + "\n" for name in files)).encode()
@@ -351,7 +345,7 @@ class Inventory:
             require(isinstance(proposals, dict) and proposals, "expected nonempty proposal object")
             for k, item in proposals.items():
                 self.contract(k)
-                require(isinstance(item, dict) and set(item)-{"libraries"} == {"proof", "aux", "imports"}
+                require(isinstance(item, dict) and set(item)-({"libraries"} if reuse else set()) == {"proof", "aux", "imports"}
                         and isinstance(item["proof"], str) and isinstance(item["aux"], str)
                         and isinstance(item["imports"], list)
                         and all(isinstance(dep, str) for dep in item["imports"]), "bad proposal for " + k)
@@ -1111,19 +1105,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--synthetic", action="store_true", help="use isolated smoke-test inventory")
     sub = p.add_subparsers(dest="op", required=True)
-    lib = sub.add_parser("library", help="Package a helper draft. Only checked consumers can publish it.")
-    lib.add_argument("file", type=Path)
-    lib.add_argument("--dep", action="append",default=[])
-    lib.add_argument("--arch",action="store_true")
     sub.add_parser("list", help="list contract IDs and names")
     sub.add_parser("inspect", help="show result and verify snapshot hashes").add_argument("run")
     show = sub.add_parser("show", help="show the fixed contract and selected proof")
     show.add_argument("id")
-    show.add_argument("--target", help="Consumer of this provider")
-    view = show.add_mutually_exclusive_group()
-    view.add_argument("--statement", action="store_true", help="Fixed context and statement only")
-    view.add_argument("--declaration", help="One selected auxiliary declaration by name")
-    view.add_argument("--aux-lines", help="Inclusive 1-based FIRST:LAST in the selected aux")
     sub.add_parser("status", help="checked selections and recent runs").add_argument("--limit", type=int, default=10)
     a = sub.add_parser("accept", help="select a successful check by run ID")
     a.add_argument("run")
@@ -1132,7 +1117,11 @@ def main():
     c = sub.add_parser("check", help="check a proof body or recheck a selection")
     c.add_argument("id")
     c.add_argument("file", nargs="?", help="UTF-8 proof body or - for stdin")
-    c.add_argument("--library", type=Path, action="append",default=[])
+    if reuse:
+        reuse.options(sub, show, c)
+    else:
+        show.add_argument("--statement", action="store_true")
+        c.set_defaults(library=[])
     c.add_argument("--aux", help="local helper declarations file")
     c.add_argument("--dep", action="append", default=[], help="selected ID to import (repeatable)")
     batch = sub.add_parser("check-batch", help="check an ID to submission JSON map together")
@@ -1180,36 +1169,19 @@ def main():
             tr.emit("service_restart", service="resident", returncode=code, retry=attempt+1)
             time.sleep(2**attempt)
     if args.op == "library":
-        lib = dict(aux=args.file.read_text(), imports=list(dict.fromkeys(args.dep)), arch=args.arch)
-        library_name(lib)
-        require(set(lib["imports"]) <= inv.selected().keys(), "Library requires selected imports")
-        print(json.dumps(lib))
+        reuse.package(args, inv, library_name, require)
     elif args.op == "list":
         for key, contract in inv.by_id.items():
             print(key, contract["name"])
     elif args.op == "show":
-        if args.target:
-            inv.contract(args.target)
-        if __package__:
-            from .knowledge_events import aux_excerpt, body_access
+        if reuse:
+            reuse.show(args, inv, require, tr, digest, encode)
         else:
-            from knowledge_events import aux_excerpt, body_access
-        contract = inv.contract(args.id)
-        selected = None if args.statement else inv.selected().get(args.id)
-        if args.declaration is not None or args.aux_lines is not None:
-            require(selected, "No selected proof available")
-            rendered, access = aux_excerpt(selected["aux"], args.declaration, args.aux_lines)
-            view = "declaration" if args.declaration is not None else "aux_lines"
-        else:
-            view = "statement" if args.statement else "full"
-            rendered = (("\n".join([*contract["context"], contract["statement"]])+"\n").encode()
-                        if args.statement else inv.render(args.id, selected))
-            access = body_access("show", selected["aux"] if selected else "", contract["name"])
-        tr.emit("provider_read" if selected else "contract_read",
-                target_ids=[args.target] if args.target else [], provider=args.id, view=view,
-                version=digest(encode(selected)) if selected else None, output_bytes=len(rendered),
-                access=access)
-        print(rendered.decode(), end="")
+            contract = inv.contract(args.id)
+            rendered = "\n".join([*contract["context"], contract["statement"]]) + "\n"
+            tr.emit("contract_read", target_ids=[args.id], provider=args.id, view="statement",
+                    output_bytes=len(rendered.encode()))
+            print(rendered, end="")
     elif args.op == "accept":
         accept(inv, args)
     elif args.op == "inspect":

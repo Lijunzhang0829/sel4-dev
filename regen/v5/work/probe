@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from native import digest, libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
+from native import reuse, digest, libraries, routing, atomic, health, tr, Inventory, ROOT, read_file, require
 
 
 def command_info(match, offset, lines):
@@ -70,7 +70,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("id", nargs="?")
     parser.add_argument("file", nargs="?", default="-")
-    parser.add_argument("--library", action="append", default=[])
+    parser.set_defaults(library=[])
+    if reuse:
+        parser.add_argument("--library", action="append", default=[])
     parser.add_argument("--aux")
     parser.add_argument("--prefix", action="append", default=[])
     parser.add_argument("--dep", action="append", default=[])

@@ -8,6 +8,18 @@ test -n "$CAMPAIGN_ID"
 test -x /runtime/codex
 test -f /task/benchmark.json
 test ! -e /log/start.json
+# The read-only task mount fixes the distribution before any services start.
+if [[ -f /task/verification-only ]]; then
+    export PM_ARM=${PM_ARM-codex}
+    [[ "$PM_ARM" == codex ]] || exit 2
+    for tool in board.py reuse_extension.py prepare_facts.py proof_library.py assistance.py; do
+        [[ ! -e /work/$tool ]] || { echo "Unexpected tool in basic workspace: $tool" >&2; exit 2; }
+    done
+    [[ ! -e /task/theory-plan.json && ! -e /task/initial-plan.json ]] || exit 2
+elif [[ ${PM_ARM-} == codex && ${PM_ALLOW_METHOD_TOOLS-0} != 1 ]]; then
+    echo "Codex requires the basic distribution. Explicitly opt into the tools control with PM_ALLOW_METHOD_TOOLS=1." >&2
+    exit 2
+fi
 finish() { code=$?; date -u +%FT%TZ >/log/finished-at; printf '%s\n' "$code" >/log/exit-code; }
 trap finish EXIT
 date -u +%FT%TZ >/log/started-at
@@ -48,7 +60,7 @@ chmod 755 /log
 export PYTHONPATH=/internal/tooling
 # A fresh campaign and a restore use the same frozen parent. Account for this
 # preparation separately from both the reconstruction and active model budgets.
-if [[ -f /semantic-base/ROOT ]] || compgen -G '/parent-heaps/*/Semantic_Base' >/dev/null; then
+if [[ ! -f /task/verification-only ]] && { [[ -f /semantic-base/ROOT ]] || compgen -G '/parent-heaps/*/Semantic_Base' >/dev/null; }; then
     PM_AGENT=supervisor PM_SERVICE=probe-index runuser -u harnessagent -- \
         python3 -B /work/prepare_facts.py >/log/foundation.json
 fi

@@ -10,7 +10,8 @@ def inspect_stage():
     from vero.isabelle.telemetry import EventLog, normalize_usage
     import sys
     sys.path.insert(0,'/work')
-    from board import Board, Inventory
+    from native import Inventory
+    basic = Path('/task/verification-only').is_file()
     root = Path('/log')
     cp = json.loads((root/'resume.json').read_bytes())
     run = cp['run_id']
@@ -22,7 +23,8 @@ def inspect_stage():
     assert next(x['thread_id'] for x in audit.lines(root/'events-0001.jsonl')
                 if x.get('type')=='thread.started') == cp['thread_id']
     assert audit.sha(Path('/task/benchmark.json'))==cp['benchmark_sha256']
-    for name in ('selected','board'):
+    assert basic == (cp['board_sha256'] is None)
+    for name in (('selected',) if basic else ('selected', 'board')):
         assert audit.sha(Path('/work/state/refine')/(name+'.json')) == cp[name+'_sha256']
     for rel,sha in cp['tools'].items():
         assert audit.sha((Path('/internal') if rel.startswith('tooling/') else Path('/'))/rel)==sha,rel
@@ -48,11 +50,16 @@ def inspect_stage():
     inv.index = inv.home/'selected.json'
     inv.spec = json.loads(Path('/task/benchmark.json').read_bytes())
     inv.by_id = {x['id']:x for x in inv.spec['contracts']}
-    board = Board(inv)
     assert len(inv.selected())==cp['verified_targets']
-    tasks = board.tasks()
+    if basic:
+        tasks = inv.by_id.keys() - inv.selected().keys()
+        jobs = []
+    else:
+        from board import Board
+        board = Board(inv)
+        tasks = board.tasks()
+        jobs = board.poll([],0)
     assert len(tasks)+len(inv.selected())==len(inv.by_id)
-    jobs = board.poll([],0)
     print(json.dumps(dict(verified=len(inv.selected()),open_targets=len(tasks),jobs=len(jobs),
         pending=sum(j['state'] in ('queued','running') for j in jobs),threads=len(threads),
         responses=len(raw),metrics=len(records),tool_files=len(cp['tools']),

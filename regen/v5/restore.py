@@ -52,7 +52,10 @@ def verify(root, source, run):
     timeline = root/'work/state/timeline.jsonl'
     check(sha(timeline) == sha(source/'log/timeline.jsonl'), 'Timeline changed since cutoff')
     events = list(lines(timeline))
-    check(not audit_timeline(events, selected, run, read(source/'log/result.json')['native_slots'])['issues'], 'Invalid selection timeline')
+    result = read(source/'log/result.json')
+    require_plan = not (source/'task/verification-only').is_file()
+    check(not audit_timeline(events, selected, run, result['native_slots'],
+                             require_plan=require_plan)['issues'], 'Invalid selection timeline')
     bench = read(root/'task/benchmark.json')
     proofs = set()
     for e in events:
@@ -205,6 +208,10 @@ def stage_work(src, dst, recovery, *, exact=False):
 
 def stage(src, dst, arm, budget, policy, *, exact=False):
     old = src/'log'
+    basic = '/task/verification-only' in read(old/'environment-manifest.json')['files']
+    check(basic == (src/'task/verification-only').is_file(), 'Changed harness distribution')
+    if basic:
+        check(exact and arm == 'codex', 'Verification-only runs require exact Codex restore')
     result = read(old/'result.json')
     run = result['run_id']
     consumed = result.get('consumed_total_seconds',result['budget_seconds']-result['remaining_seconds'])
@@ -266,7 +273,7 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
     original = manifest['files']
     heap_policy = manifest['config'].get('heap_policy', DEFAULT_HEAP_POLICY)
     check(result.get('heap_policy', heap_policy) == heap_policy, 'Heap policy mismatch')
-    for k in ('/task/benchmark.json','/task/initial-plan.json'):
+    for k in ('/task/benchmark.json','/task/initial-plan.json','/task/theory-plan.json'):
         if k in original:
             check(sha(dst/k[1:]) == original[k], 'Changed fixed input')
     if exact:
@@ -330,7 +337,7 @@ def stage(src, dst, arm, budget, policy, *, exact=False):
             producer='restore',producer_seq=1,agent_id='supervisor')),file=out)
     checkpoint = dict(run_id=run,thread_id=thread,consumed_seconds=consumed,container=dst.name,
         original_started_at=result.get('original_started_at',result['started_at']),invocations=result['invocations'],
-        selected_sha256=sha(state/'selected.json'),board_sha256=sha(state/'board.json'),
+        selected_sha256=sha(state/'selected.json'),board_sha256=None if basic else sha(state/'board.json'),
         benchmark_sha256=sha(dst/'task/benchmark.json'),verified_targets=verified,
         previous_archive_sha256=sha(old/'archive.json'),previous_container=prior['Id'],sessions=len(sessions),
         agent_threads=result.get("agent_threads",3),

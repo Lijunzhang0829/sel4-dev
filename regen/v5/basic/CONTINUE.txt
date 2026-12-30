@@ -1,0 +1,2 @@
+Resume the original task in /task/PROMPT.md. Verify current selections with ./pm status.
+Reconcile live threads and saved work before continuing. Keep all verification evidence.

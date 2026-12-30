@@ -78,7 +78,7 @@ def environment(folder, common):
     tools = ['pm','manager.py','probe_manager.py','schedule.py','heaps.py','routing.py','health.py','pmtrace.py','native.py',
              'board.py','assistance.py','statements.py','usage_examples.py','foundation.py','export_facts.ML',
              'prepare_facts.py','proof_library.py','live_facts.py','retirement.py',
-             'knowledge_events.py',
+             'knowledge_events.py','reuse_extension.py',
              'probe','probe-server','probe.ML','batch.ML','resident.ML']
     files = [Path('/work')/f for f in tools]
     files += [p for p in Path('/task').rglob('*') if p.is_file()]
@@ -141,7 +141,7 @@ def network_events(log, folder, number, identity):
         log.emit('transport_summary', invocation_id=identity, source_file=path.name, counts=counts)
 
 
-def audit_timeline(events, selection, campaign, native_slots=4):
+def audit_timeline(events, selection, campaign, native_slots=4, *, require_plan=True):
     issues = Counter()
     ids, committed, slots, active = set(),set(),{},set()
     state = {}
@@ -206,7 +206,7 @@ def audit_timeline(events, selection, campaign, native_slots=4):
             state.update(e['versions'])
     passed = [builds[e['native_run_id']] for e in events if e.get('event_type')=='native_finished'
               and e.get('status')=='passed' and builds.get(e.get('native_run_id')) is not None]
-    if len(plans)!=1:
+    if len(plans)!=int(require_plan):
         issues["initial_plan"]+=1
     if prepared:
         issues['pending_selection']+=len(prepared)
@@ -289,7 +289,8 @@ def finalize(log, folder, home, state, deadline):
             print(json.dumps({k:v for k,v in x.items() if k!='source'}),file=stream)
     selection=folder/'cutoff/selected.json'
     audit=audit_timeline(events,json.loads(selection.read_bytes()) if selection.exists() else {},log.run_id,
-                         int(os.environ.get("PM_NATIVE_SLOTS","4")))
+                         int(os.environ.get("PM_NATIVE_SLOTS","4")),
+                         require_plan=not Path("/task/verification-only").is_file())
     if not events:
         audit["issues"]["empty_timeline"]+=1
     if state.parent.is_symlink():
@@ -475,7 +476,9 @@ if __name__ == "__main__":
         errors["environment"] = pair_differences(*(json.loads((p/"environment-manifest.json").read_bytes())
                                                    for p in roots))
         plans = [json.loads((p/"integrity.json").read_bytes())["plan_hashes"] for p in roots]
-        if plans[0]!=plans[1] or len(plans[0])!=1:
+        expected = [int("/task/verification-only" not in
+                        json.loads((p/"environment-manifest.json").read_bytes())["files"]) for p in roots]
+        if plans[0]!=plans[1] or list(map(len, plans)) != expected:
             errors["plan"] = ["missing or different initial allocation"]
         for p in roots:
             result = json.loads((p/"result.json").read_bytes())

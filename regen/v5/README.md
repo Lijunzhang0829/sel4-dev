@@ -8,6 +8,28 @@
 
 [阶段性知识迁出研究](../../docs/pm-v5/retirement/README.md) 给出两轮回放和小规模 Isabelle 对照。默认 `PM_RETIREMENT=K0` 保留全量检索。K1 至 K4 只用于隔离试验，影响未指定依赖的关键词检索中的生成辅助引理。
 
+## 两种实验环境
+
+| 组别 | 准备入口 | 启动环境 |
+|---|---|---|
+| Codex Native | `python3 -m regen.v5.base INPUT STAGE` | `PM_ARM=codex` |
+| ProofMason | `python3 -m regen.v5 INPUT STAGE --harness proofmason` | `PM_ARM=proofmason` |
+| 历史工具共享对照 | 使用完整版并单独提供中性实验指令 | `PM_ARM=codex PM_ALLOW_METHOD_TOOLS=1` |
+
+[基础版](basic/README.md) 有独立无历史分支 `harness-basic-v5`。在当前分支使用
+`--harness basic` 与 `regen.v5.base` 入口等价。省略参数的旧入口仍生成完整版。
+公共组件由 base.py 的白名单构造。两版相同输入下的 checker、资源管理、监督器、
+日志和逐目标规约文件应逐字节一致。使用独立空目录和全新 HOME，不挂载工作树或历史实验。
+若要向外部提供基础代码，使用 `git archive harness-basic-v5` 导出单一树。
+只切换本地分支仍然可访问同一对象库。对照两个版本时保留各自的 manifest，
+原有相同工具的严格 pair 检查不适用于跨版本对照。
+
+基础版保留原生线程、消息、普通文件、直接检查、原始 Isabelle 查询和已采纳结果。
+show 只显示固定声明，允许 Agent 自行编写知识和协作工具。基础版不预装任务板、
+Provider 交接、Library、索引、联合证明工具、决策建议或预制 Theory 计划。
+基础实验只按冻结版本恢复，使用 `restore --exact --arm codex` 或 pm_fork 的 frozen 引擎。
+Agent 自己的文件随工作区保存。恢复时按选集和会话审计，不要求生成任务板。
+
 ## 证明知识检索与交接
 
 新实验使用显式查询。Probe 返回错误、未完成子目标或超时后，Agent 自行判断是否需要查库。查询生成引理时，关键词匹配优先于目标词项，仍可按声明相似度、可见范围、依赖和用例核对结果。保留基础事实索引、局部 Isabelle 查询和检索回执。
@@ -34,6 +56,8 @@ python3 -B regen/v5/collaboration.py RUN --details
 KDP 和仓库同分重排已从新实验及普通升级恢复中移除。旧环境变量不会重新启用它们。旧实验的 `--exact` 恢复仍使用归档工具和策略。仅历史日志含 `knowledge_demand` 和 `knowledge_ranked`，审计工具保留对这两类事件的解析。[历史预测与重排研究](../../docs/pm-v5/prediction/README.md)和[短测回放](../../docs/pm-v5/short-20261228/ceilings.md)用于复算。
 
 ## 生成实验目录
+
+可选的 [Repository-level Theory Planning](../../docs/pm-v5/THEORY-PLANNING.md) 提供初始 Theory 分组、原生声明预检、任务板分配和归档回放。默认保持原分工与逐目标检查。
 
 从 Git 工作树根目录执行，输入为冻结的、已去除目标证明的规划数据或相同结构的 Refine benchmark。请使用全新输出目录。
 

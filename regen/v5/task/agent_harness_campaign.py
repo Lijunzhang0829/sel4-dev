@@ -401,7 +401,7 @@ def main():
                 log.get(f"start:{RUN}:{number+1:04d}") or
                 (LOG / f"events-{number+1:04d}.jsonl").exists() or
                 audit.sha(STATE/"selected.json") != previous["selected_sha256"] or
-                audit.sha(STATE/"board.json") != previous["board_sha256"] or
+                (None if (TASK/"verification-only").is_file() else audit.sha(STATE/"board.json")) != previous["board_sha256"] or
                 audit.sha(TASK/"benchmark.json") != previous["benchmark_sha256"] or
                 not any(Path(os.environ["CODEX_HOME"]).glob(f"sessions/**/*{thread}.jsonl"))):
             raise ValueError("Inconsistent campaign checkpoint")

@@ -167,7 +167,8 @@ def main():
     inv = Inventory()
     selected = inv.selected()
     check(len(selected)==cp['verified_targets'] and selected, 'Missing verified targets')
-    for filename in ('selected','board'):
+    frozen = ('selected',) if Path('/task/verification-only').is_file() else ('selected', 'board')
+    for filename in frozen:
         check(hashlib.sha256((HOME/(filename+'.json')).read_bytes()).hexdigest()==cp[filename+'_sha256'],
               'Checkpoint changed before reconstruction')
     check(hashlib.sha256(Path('/task/benchmark.json').read_bytes()).hexdigest()==cp['benchmark_sha256'],
@@ -234,7 +235,7 @@ def main():
     check(any(d==service and ep.name=='service.json' for ep,_,d in routing.residents(HOME)),
           'Resident generation lost before handoff')
     check(all(health.live_probe(STATE/k,v['generation']) for k,v in lanes.items()),'Lost Probe')
-    for filename in ['selected','board']:
+    for filename in frozen:
         check(hashlib.sha256((HOME/(filename+'.json')).read_bytes()).hexdigest()==cp[filename+'_sha256'],
               'Checkpoint mutated during reconstruction')
     # A frozen legacy work tree has no scheduling module.
