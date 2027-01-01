@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 -I -B -c 'import runpy,sys;sys.path.insert(0,"/basic");runpy.run_path("/basic/basic_cli.py",run_name="__main__")' "$@"

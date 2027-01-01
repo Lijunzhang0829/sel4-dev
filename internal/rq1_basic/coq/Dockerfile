@@ -1,0 +1,3 @@
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN echo 'deb https://deb.debian.org/debian bookworm main' >/etc/apt/sources.list && rm /etc/apt/sources.list.d/debian.sources && apt-get -o Acquire::Retries=3 update && apt-get install -y --no-install-recommends make python3 libgmp10 && mkdir /pkgs && cd /pkgs && apt-get download coq libcoq-stdlib libcoq-core-ocaml libzarith-ocaml libfindlib-ocaml ocaml-base && for f in *.deb; do dpkg-deb -x "$f" /; done && coqc --version && apt-get clean
