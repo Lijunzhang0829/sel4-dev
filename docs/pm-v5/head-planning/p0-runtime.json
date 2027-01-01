@@ -1,0 +1,331 @@
+[
+  {
+    "run": "pm-p0-runtime-01",
+    "accepted": 87,
+    "selection_digest": "c8e7a6df1c17da0e2876ffe20d66675f7f3dac7b6bd6c0eef48b1a0256b133c7",
+    "five_minute_counts": [
+      27,
+      62,
+      87
+    ],
+    "first_seconds": 161.6,
+    "distinct_attempted": 108,
+    "distinct_submitted": 93,
+    "probes": {
+      "error": 329,
+      "finished": 103,
+      "partial": 57
+    },
+    "first_match": {
+      "refine": "complete",
+      "invariant": "other",
+      "main": "other",
+      "kernel": "other",
+      "memory": "explore",
+      "arch": "other"
+    },
+    "next_action": {
+      "complete": 21,
+      "other": 104,
+      "explore": 4
+    },
+    "hard_attempted": [],
+    "hard_accepted": [],
+    "distinct_complete_shown": 45,
+    "distinct_explore_shown": 31,
+    "events": {
+      "planning_recommendation": 175,
+      "job_submitted": 55,
+      "job_finished": 50,
+      "selection_committed": 48,
+      "queue_worker_ready": 0,
+      "queue_worker_exit": 0,
+      "probe_queued": 491
+    },
+    "role_target": {
+      "complete": {
+        "displays": 152,
+        "distinct": 45,
+        "acted": 25,
+        "submitted": 24,
+        "in_cutoff_after_submission": 23
+      },
+      "explore": {
+        "displays": 152,
+        "distinct": 31,
+        "acted": 11,
+        "submitted": 7,
+        "in_cutoff_after_submission": 6
+      }
+    },
+    "matches_cutoff": true,
+    "tokens": {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 66678886,
+      "input_tokens": 67288845,
+      "output_tokens": 126272,
+      "reasoning_output_tokens": 10869,
+      "total_tokens": 67415117
+    },
+    "integrity": {
+      "projection_ok": true,
+      "session_diff": {
+        "invalid_session_records": 0,
+        "mismatches": 0,
+        "only_ledger": 0,
+        "only_session": 0
+      },
+      "unfinished": {
+        "job_finished": 5,
+        "native_finished": 1,
+        "probe_finished": 2
+      },
+      "unknown_tail": true,
+      "peak_slots": 3
+    },
+    "usage_complete": false,
+    "initial_by_position": "5351be0d134e7f7ce18847dda89e7c781b50e78013b3e1b92316307218df3913",
+    "agent_count_initial": 6,
+    "needs": {
+      "unique": 26,
+      "withdrawn": 0,
+      "open_when_requested": 26,
+      "provider_selected": 14,
+      "consumer_selected": 11,
+      "prior_import": 7
+    },
+    "resources": {
+      "samples": 178,
+      "peak_GiB": 21.43,
+      "mean_cores": 3.21,
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "views": {
+      "personal": 152,
+      "has_metadata": 152,
+      "last_need": 41,
+      "cooling": 66
+    },
+    "repeats": {
+      "pairs": 146,
+      "complete": 85,
+      "explore": 115
+    },
+    "windows": [
+      {
+        "seconds": 300,
+        "accepted": 27,
+        "mean_selected": 5.84,
+        "prior_consumers": 0,
+        "prior_providers": 0,
+        "prior_edges": 0,
+        "same_tx_edges": 5,
+        "import_before_first_submit": 0,
+        "total": 9317720,
+        "cached": 9029348,
+        "uncached": 251054,
+        "output": 37318,
+        "uncached_per_goal": 9298,
+        "output_per_goal": 1382
+      },
+      {
+        "seconds": 600,
+        "accepted": 62,
+        "mean_selected": 25.59,
+        "prior_consumers": 9,
+        "prior_providers": 6,
+        "prior_edges": 10,
+        "same_tx_edges": 9,
+        "import_before_first_submit": 10,
+        "total": 32313913,
+        "cached": 31793109,
+        "uncached": 440633,
+        "output": 80171,
+        "uncached_per_goal": 7107,
+        "output_per_goal": 1293
+      },
+      {
+        "seconds": 900,
+        "accepted": 87,
+        "mean_selected": 42.27,
+        "prior_consumers": 19,
+        "prior_providers": 13,
+        "prior_edges": 22,
+        "same_tx_edges": 19,
+        "import_before_first_submit": 22,
+        "total": 67415117,
+        "cached": 66678886,
+        "uncached": 609959,
+        "output": 126272,
+        "uncached_per_goal": 7011,
+        "output_per_goal": 1451
+      }
+    ],
+    "unreported": 0,
+    "token_total_matches": true
+  },
+  {
+    "run": "pm-p0-runtime-02",
+    "accepted": 78,
+    "selection_digest": "55b18a8bfee0abe062158311839a85d8583fe17142bde70f9dfd57982afa1317",
+    "five_minute_counts": [
+      21,
+      54,
+      78
+    ],
+    "first_seconds": 123.2,
+    "distinct_attempted": 114,
+    "distinct_submitted": 89,
+    "probes": {
+      "finished": 184,
+      "error": 271,
+      "partial": 69
+    },
+    "first_match": {
+      "cedar": "explore",
+      "oak": "other",
+      "maple": "complete",
+      "main": "other",
+      "birch": "explore",
+      "elm": "other"
+    },
+    "next_action": {
+      "explore": 4,
+      "other": 106,
+      "complete": 24
+    },
+    "hard_attempted": [],
+    "hard_accepted": [],
+    "distinct_complete_shown": 38,
+    "distinct_explore_shown": 36,
+    "events": {
+      "planning_recommendation": 214,
+      "job_submitted": 42,
+      "job_finished": 34,
+      "selection_committed": 34,
+      "queue_worker_ready": 0,
+      "queue_worker_exit": 0,
+      "probe_queued": 524
+    },
+    "role_target": {
+      "complete": {
+        "displays": 191,
+        "distinct": 38,
+        "acted": 21,
+        "submitted": 20,
+        "in_cutoff_after_submission": 15
+      },
+      "explore": {
+        "displays": 191,
+        "distinct": 36,
+        "acted": 13,
+        "submitted": 9,
+        "in_cutoff_after_submission": 6
+      }
+    },
+    "matches_cutoff": true,
+    "tokens": {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 67564668,
+      "input_tokens": 68185204,
+      "output_tokens": 127460,
+      "reasoning_output_tokens": 11522,
+      "total_tokens": 68312664
+    },
+    "integrity": {
+      "projection_ok": true,
+      "session_diff": {
+        "invalid_session_records": 0,
+        "mismatches": 0,
+        "only_ledger": 0,
+        "only_session": 0
+      },
+      "unfinished": {
+        "job_finished": 8,
+        "native_finished": 1
+      },
+      "unknown_tail": true,
+      "peak_slots": 3
+    },
+    "usage_complete": false,
+    "initial_by_position": "5351be0d134e7f7ce18847dda89e7c781b50e78013b3e1b92316307218df3913",
+    "agent_count_initial": 6,
+    "needs": {
+      "unique": 24,
+      "withdrawn": 1,
+      "open_when_requested": 23,
+      "provider_selected": 11,
+      "consumer_selected": 6,
+      "prior_import": 6
+    },
+    "resources": {
+      "samples": 178,
+      "peak_GiB": 24.26,
+      "mean_cores": 3.7,
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "views": {
+      "personal": 191,
+      "has_metadata": 191,
+      "last_need": 78,
+      "cooling": 54
+    },
+    "repeats": {
+      "pairs": 185,
+      "complete": 131,
+      "explore": 151
+    },
+    "windows": [
+      {
+        "seconds": 300,
+        "accepted": 21,
+        "mean_selected": 7.29,
+        "prior_consumers": 0,
+        "prior_providers": 0,
+        "prior_edges": 0,
+        "same_tx_edges": 4,
+        "import_before_first_submit": 0,
+        "total": 10754822,
+        "cached": 10447976,
+        "uncached": 267460,
+        "output": 39386,
+        "uncached_per_goal": 12736,
+        "output_per_goal": 1876
+      },
+      {
+        "seconds": 600,
+        "accepted": 54,
+        "mean_selected": 22.05,
+        "prior_consumers": 3,
+        "prior_providers": 3,
+        "prior_edges": 3,
+        "same_tx_edges": 11,
+        "import_before_first_submit": 2,
+        "total": 33389696,
+        "cached": 32856502,
+        "uncached": 449844,
+        "output": 83350,
+        "uncached_per_goal": 8330,
+        "output_per_goal": 1544
+      },
+      {
+        "seconds": 900,
+        "accepted": 78,
+        "mean_selected": 36.55,
+        "prior_consumers": 10,
+        "prior_providers": 6,
+        "prior_edges": 10,
+        "same_tx_edges": 18,
+        "import_before_first_submit": 9,
+        "total": 68312664,
+        "cached": 67564668,
+        "uncached": 620536,
+        "output": 127460,
+        "uncached_per_goal": 7956,
+        "output_per_goal": 1634
+      }
+    ],
+    "unreported": 0,
+    "token_total_matches": true
+  }
+]
