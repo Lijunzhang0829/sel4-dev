@@ -1,0 +1,4 @@
+{"contracts":[
+  {"id":"c0001","name":"tiny_provider","context":[],"statement":"lemma tiny_provider: \"True\""},
+  {"id":"c0002","name":"tiny_consumer","context":[],"statement":"lemma tiny_consumer: \"True\""}
+]}
