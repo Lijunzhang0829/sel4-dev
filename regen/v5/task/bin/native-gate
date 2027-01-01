@@ -11,7 +11,7 @@ import uuid
 
 sys.path.insert(0, "/work")
 from pmtrace import emit
-from health import admit, reservation, release_excess_probe
+from health import admit, reservation, release_excess_probe, locked
 
 slots = int(sys.argv[1])
 capacity = Path('/run/native-gate/capacity')
@@ -60,17 +60,23 @@ while True:
                 pressure.close()
                 pressure = None
         elif service in ("cold","resident") and os.getenv("PM_MANAGED_PROBE") == "1":
-            # One live gate waiter suspends new Probe dispatch, including on
-            # a single slot. The supervisor drains an idle generation at a time.
+            # A speculative Cold Check can still run via the Resident on retry.
+            # Its admission race must not suspend clients or drain a loading lane.
+            # Keep exclusive handoff for single-slot and required native work.
             if pressure is None:
-                pressure = Path("/work/state/refine/probe-pressure.lock").open("a")
+                home = Path("/work/state/refine")
+                idle_only = (service == 'cold' and slots > 1 and requested == reservation('probe', 0)
+                             and bool(os.getenv('PM_JOB'))
+                             and any(locked(p) for p in home.glob('service*.lock')))
+                signal_name = 'probe-idle-pressure.lock' if idle_only else 'probe-pressure.lock'
+                pressure = (home/signal_name).open("a")
                 try:
                     fcntl.flock(pressure, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     pressure.close()
                     pressure = None
                 else:
-                    emit("probe_release_requested", **fields)
+                    emit("probe_release_requested", idle_only=idle_only, **fields)
         elif service in ("cold","resident") and requested >= 18:
             lane = release_excess_probe(Path("/work/state"), slots, stats.get("limit_bytes", 1<<60), requested)
             if lane:

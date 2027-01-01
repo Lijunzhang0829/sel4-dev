@@ -55,6 +55,17 @@ class ResidentQueue(unittest.TestCase):
         with self.assertRaisesRegex(health.CapacityWait, '^'+reason+'$'), self.route():
             self.fail('unexpected dispatch')
 
+    def test_overdue_small_job_can_ask_gate_for_idle_probe(self):
+        self.requested = {'target':'x'}
+        self.cold.return_value = False
+        with held(self.folder/'client.lock'), patch.object(routing,'reclaimable_probe',return_value=True) as idle:
+            self.deferred()
+            idle.assert_not_called()
+            self.clock.now += routing.RESIDENT_FALLBACK_S+1
+            with self.route() as choice:
+                self.assertIsNone(choice)
+            idle.assert_called_once_with(self.home)
+
     def test_overrun_costs_only_while_locked(self):
         self.requested = {'target':'x'}
         with held(self.folder/'client.lock'), self.route() as choice:

@@ -33,6 +33,43 @@ class Capacity(unittest.TestCase):
         self.pm('worker','--once','--floor-gib','0')
         return json.loads(path.read_bytes())
 
+    def test_supervised_worker_reclaims_stale_job_and_excludes_duplicate(self):
+        token = self.batch('--auto')
+        path = self.home/'jobs'/(token+'.json')
+        native.atomic(path,dict(json.loads(path.read_bytes()),state='running',execution_id='old'))
+        with patch.dict(os.environ, PM_QUEUE_WORKERS='2'):
+            self.pm('worker','--once',fail=True)
+            with patch.dict(os.environ, PM_QUEUE_INDEX='0'):
+                with held(self.home/'queue-worker-0.lock'):
+                    self.pm('worker','--once',fail=True)
+                self.assertEqual(self.claim(token)['state'],'accepted')
+        events = list(map(json.loads,(self.home.parent/'timeline.jsonl').read_text().splitlines()))
+        self.assertEqual(sum(e['event_type']=='job_abandoned' for e in events),1)
+        self.assertEqual(sum(e['event_type']=='queue_worker_ready' for e in events),1)
+
+    def test_supervised_worker_liveness(self):
+        from unittest.mock import Mock
+        import sys
+        with patch.dict(os.environ, CAMPAIGN_ID='test', CAMPAIGN_SECONDS='300'), patch.object(
+                sys, 'path', [str(self.stage/'tooling'), *sys.path]):
+            from regen.v5.task import agent_harness_campaign as app
+        env = dict(PM_ACTIVE_UNTIL='999999999999', PM_INVOCATION='run')
+        workers = [None,None,None]
+        log = Mock()
+        with patch.object(app.subprocess,'Popen',side_effect=lambda *a,**kw: Mock()) as spawn:
+            app.ensure_queue_workers(workers,env,log)
+            self.assertEqual([c.kwargs['env']['PM_QUEUE_INDEX'] for c in spawn.call_args_list],['0','1','2'])
+            for child in workers:
+                child.poll.return_value = None
+            app.ensure_queue_workers(workers,env,log)
+            self.assertEqual(spawn.call_count,3)
+            workers[1].poll.return_value = 1
+            app.ensure_queue_workers(workers,env,log)
+            self.assertEqual(spawn.call_count,4)
+            self.assertEqual(spawn.call_args.kwargs['env']['PM_QUEUE_INDEX'],'1')
+            app.ensure_queue_workers(workers,dict(env,PM_ACTIVE_UNTIL='0'),log)
+            self.assertEqual(spawn.call_count,4)
+
     def test_four_deferrals_then_one_real_attempt(self):
         token = self.batch()
         tool = self.base/'isabelle'

@@ -45,6 +45,27 @@ def selected_contracts():
     return set(json.loads(path.read_bytes()))
 
 
+def ensure_queue_workers(workers, env, log):
+    """Maintain identical queue consumers in controlled pairs, independent of model turns."""
+    if not workers or Path('/run/native-gate/model-paused').exists():
+        return
+    if time.monotonic() >= float(env['PM_ACTIVE_UNTIL']):
+        return
+    for i, child in enumerate(workers):
+        if child is not None and child.poll() is None:
+            continue
+        if child is not None:
+            log.emit('queue_worker_exit', worker_index=i, returncode=child.returncode,
+                     invocation_id=env['PM_INVOCATION'])
+        proc = subprocess.Popen(
+            ['runuser','-u','harnessagent','--','./pm','worker'], cwd='/work',
+            env=dict(env, PM_AGENT='checker-worker-'+str(i), PM_QUEUE_INDEX=str(i)),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, start_new_session=True)
+        workers[i] = proc
+        log.emit('queue_worker_start', worker_index=i, worker_pid=proc.pid,
+                 invocation_id=env['PM_INVOCATION'])
+
+
 def no_running_checks():
     for path in (STATE/"jobs").glob("*.json"):
         if json.loads(path.read_bytes())["state"] == "running":
@@ -343,6 +364,12 @@ def main():
         if config["resources"]["native_slots"] != slots:
             raise ValueError("Resolved slot limit changed")
     config["checker_policy"] = os.environ.get("PM_CHECKER_POLICY", "choice")
+    queue_workers = int(os.getenv('PM_QUEUE_WORKERS', '0'))
+    if queue_workers and (queue_workers != slots or config['checker_policy'] != 'choice'
+                          or os.getenv('PM_CONTROLLED_ROUTE') != 'auto-v4'):
+        raise ValueError('Invalid controlled queue worker policy')
+    if queue_workers:
+        config['queue_workers'] = queue_workers
     config["command_timeout_s"] = int(os.getenv("PM_COMMAND_TIMEOUT", "90"))
     if not 0 <= config["command_timeout_s"] <= 2147483647:
         raise ValueError("Invalid PM_COMMAND_TIMEOUT")
@@ -450,6 +477,10 @@ def main():
                     ["runuser","-u","harnessagent","--","python3","-B","/work/manager.py"],
                     cwd="/work",env=dict(env, PM_MANAGER_UNTIL=str(until),PM_AGENT="checker-manager"),
                     stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,start_new_session=True)
+            # Like model-started workers these processes are stopped by
+            # stop_agent_processes at invocation end and during quota drain.
+            workers = [None] * queue_workers
+            ensure_queue_workers(workers, env, log)
             collector = ResponseUsageCollector(log, codex_home=Path(env['CODEX_HOME']), cli_events=events,
                                                invocation_id=identity, model=MODEL, reasoning_effort=EFFORT,
                                                exclusive_home=True)
@@ -475,6 +506,7 @@ def main():
                 process = subprocess.Popen(cli_args(thread, agents), stdin=stdin, stdout=stdout, stderr=stderr,
                                            cwd='/work', env=env, start_new_session=True)
                 while process.poll() is None and time.monotonic() < until and not received:
+                    ensure_queue_workers(workers, env, log)
                     collector.poll()
                     if time.monotonic() >= next_usage:
                         write_json(LOG / "usage-live.json", collector.live_usage())

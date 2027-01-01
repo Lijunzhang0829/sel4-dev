@@ -15,11 +15,13 @@ def enabled():
     return os.getenv('PM_MANAGED_PROBE') == '1'
 
 
-def matches(lane, marker, generation):
+def first_dispatch(lane, generation):
+    """An exclusive handoff can wait briefly for a newly loaded lane's first client."""
     try:
-        return bool(generation) and (lane/marker).read_text().strip() == generation
+        fresh = time.time() - (lane/'loaded').stat().st_mtime < 2
     except FileNotFoundError:
         return False
+    return fresh and routing.load(lane/'forecast.json').get('generation') != generation
 
 
 def request_rotation(lane):
@@ -49,8 +51,9 @@ def acquire(root, run, ctx, prefix, mode, lane, borrowed):
                     pass
                 else:
                     generation = routing.generation(lane)
-                    if (health.live_probe(lane, generation) and matches(lane, 'loaded', generation)
-                            and not (lane/'request').exists() and not health.locked(pressure)):
+                    if (health.live_probe(lane, generation) and routing.probe_loaded(lane, generation)
+                            and not (lane/'request').exists()
+                            and (not health.locked(pressure) or first_dispatch(lane, generation))):
                         return lane, lock, generation
                 lock.close()
                 if time.monotonic() >= end or health.paused():
@@ -61,10 +64,7 @@ def acquire(root, run, ctx, prefix, mode, lane, borrowed):
             marker.unlink(missing_ok=True)
 
 
-def waiting(root):
-    # A SIGKILL leaves the file but releases its lease immediately.
-    return {kind for kind in ('waiting', 'warming', 'slow')
-            if any(health.locked(p) for p in (root/'probe').glob(kind+'-*'))}
+waiting = routing.probe_demand
 
 
 def can_add_lane(lane):
@@ -81,7 +81,7 @@ def can_add_lane(lane):
     return int(limit.read_text()) >= needed*health.GIB
 
 
-def stop(lane, generation, reason):
+def stop(lane, generation, reason, *, idle_only=False):
     """Only this generation may be drained, and never during execution."""
     with (lane/'lock').open('a') as lock:
         try:
@@ -91,8 +91,15 @@ def stop(lane, generation, reason):
         if (not health.live_probe(lane, generation) or not health.managed_probe(lane, generation)
                 or (lane/'request').exists() or (reason != 'capacity' and waiting(lane.parent))):
             return False
+        if reason == 'capacity':
+            if not routing.probe_loaded(lane, generation):
+                return False
+            if not idle_only and first_dispatch(lane, generation) and waiting(lane.parent):
+                return False
+            if idle_only and not routing.idle_for_cold(lane, generation):
+                return False
         (lane/'stop').write_text(generation)
-        tr.emit('managed_probe_stop', lane=lane.name, checker_id=generation, reason=reason)
+        tr.emit('managed_probe_stop', lane=lane.name, checker_id=generation, reason=reason, idle_only=idle_only)
         return True
 
 
@@ -123,6 +130,7 @@ class ProbeManager:
                 tr.emit('managed_probe_exit', lane=lane.name, returncode=child.returncode)
         demand = waiting(self.root)
         pressure = health.locked(self.home/'probe-pressure.lock')
+        idle_only = not pressure and health.locked(self.home/'probe-idle-pressure.lock')
         active = []
         for lane in sorted(self.root.glob('probe*'), reverse=True):
             generation = routing.generation(lane)
@@ -136,10 +144,10 @@ class ProbeManager:
                 self.seen[lane] = generation, time.time()
                 tr.emit('managed_probe_generation', lane=lane.name, checker_id=generation,
                         adopted=lane not in self.children)
-            if pressure:
+            if pressure or idle_only:
                 # Give the gate a chance to admit the waiting check before
                 # releasing another lane. Queued clients retain their leases.
-                if stop(lane, generation, 'capacity'):
+                if stop(lane, generation, 'capacity', idle_only=idle_only):
                     return
             elif not demand:
                 last = routing.load(lane/'forecast.json').get('last_request', 0)

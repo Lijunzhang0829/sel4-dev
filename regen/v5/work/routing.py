@@ -101,6 +101,72 @@ def can_start_cold(count, gate=Path('/run/native-gate')):
             and health.admit(gate, slots, health.reservation("cold", heap))[0])
 
 
+# Short gaps between edits should not force another full Isabelle startup.
+PROBE_IDLE_GRACE = 10
+PROBE_START_GRACE = 30
+
+
+def probe_demand(root):
+    # A killed client may leave a marker, but cannot retain its lease.
+    return {kind for kind in ('waiting', 'warming', 'slow')
+            if any(health.locked(p) for p in (root/'probe').glob(kind+'-*'))}
+
+
+def probe_loaded(lane, gen):
+    try:
+        return bool(gen) and (lane/'loaded').read_text().strip() == gen
+    except FileNotFoundError:
+        return False
+
+
+def idle_for_cold(lane, gen):
+    """Rechecked by the manager under the client lock. No permanent slot."""
+    if not probe_loaded(lane, gen):
+        return False
+    try:
+        ready = (lane/'loaded').stat().st_mtime
+    except FileNotFoundError:
+        return False
+    forecast = load(lane/'forecast.json')
+    last = forecast.get('last_request', 0) if forecast.get('generation') == gen else 0
+    now = time.time()
+    if now-ready < PROBE_START_GRACE or now-last < PROBE_IDLE_GRACE:
+        return False
+    demand = probe_demand(lane.parent)
+    if not demand:
+        return True
+    # A long-only lane cannot serve all ordinary/warm requests.
+    if lane.name == 'probe-long' and 'slow' in demand:
+        return False
+    if probe_policy() == 'A' and lane.name == 'probe':
+        return False
+    return any(other != lane and health.live_probe(other, g) and probe_loaded(other, g)
+               for other in [lane.parent/'probe', *lane.parent.glob('probe-[0-9]*')]
+               if (g := generation(other)))
+
+
+def reclaimable_probe(home, gate=Path('/run/native-gate')):
+    """Advisory only. The native gate still owns admission and retirement."""
+    if (os.getenv('PM_MANAGED_PROBE') != '1' or not gate.exists()
+            or health.locked(home/'probe-pressure.lock') or health.locked(home/'probe-idle-pressure.lock')):
+        return False
+    slots = health.capacity()
+    size = health.reservation('cold', 3000)
+    allowed, stats = health.admit(gate, slots, size)
+    if not allowed and (not stats.get('probe_release_feasible') or
+                        stats['reserved_gib']*health.GIB + 2*health.GIB > stats['limit_bytes']):
+        return False
+    for lane in home.parent.glob('probe*'):
+        if not lane.is_dir():
+            continue
+        gen = generation(lane)
+        if (health.live_probe(lane, gen) and health.managed_probe(lane, gen)
+                and not health.locked(lane/'lock') and not (lane/'request').exists()
+                and idle_for_cold(lane, gen)):
+            return True
+    return False
+
+
 def _save_demand(path, **fields):
     path.parent.mkdir(exist_ok=True)
     tmp = path.with_suffix('.'+uuid.uuid4().hex)
@@ -203,7 +269,12 @@ def route(home, requested, roots, timeout, auto=False):
                     # Prefer a compatible idle generation to further queueing.
                     best = min((o for o in options if not o[-1]['wait_s']), default=best)
                 fallback = expired and best[-1]['wait_s'] > 0
-                if len(requested) < 30 and (fallback or cold < best[0]) and can_start_cold(len(requested)):
+                small = len(requested) < 30
+                available = small and (fallback or cold < best[0]) and can_start_cold(len(requested))
+                reclaim = small and fallback and managed and not available and reclaimable_probe(home)
+                if reclaim:
+                    tr.emit('cold_reclaim_candidate', target_ids=roots, waited_s=waited)
+                if available or reclaim:
                     if fallback:
                         tr.emit('resident_fallback', target_ids=roots, waited_s=waited,
                                 checker_id=best[3].name, reason='resident_queue')

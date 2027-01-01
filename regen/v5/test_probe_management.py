@@ -29,6 +29,49 @@ class ProbeLeases(unittest.TestCase):
             context.start()
             self.addCleanup(context.stop)
 
+    def test_overdue_cold_only_reclaims_verified_idle_probe(self):
+        for name in ('generation','managed'):
+            (self.lane/name).write_text('g')
+        def eligible():
+            return routing.reclaimable_probe(self.home,self.state)
+        stats = dict(probe_release_feasible=True,reserved_gib=32,limit_bytes=34*health.GIB)
+        with held(self.lane/'server.lock'), patch.object(health,'capacity',return_value=4), \
+                patch.object(health,'admit',return_value=(False,stats)):
+            self.assertFalse(eligible())
+            loaded = self.lane/'loaded'
+            loaded.write_text('old')
+            self.assertFalse(eligible())
+            loaded.write_text('g')
+            self.assertFalse(eligible())
+            os.utime(loaded, (1,1))
+            with held(self.lane/'waiting-client'):
+                self.assertFalse(eligible())
+            self.assertTrue(eligible())
+            with held(self.lane/'lock'):
+                self.assertFalse(eligible())
+            with held(self.home/'probe-pressure.lock'):
+                self.assertFalse(eligible())
+            stats['probe_release_feasible'] = False
+            self.assertFalse(eligible())
+            self.assertFalse((self.lane/'stop').exists())
+
+    def test_reclaim_rechecks_demand_and_cooldown_under_lock(self):
+        lane = self.lane
+        for name in ('generation','managed','loaded'):
+            (lane/name).write_text('current')
+        os.utime(lane/'loaded', (1,1))
+        with held(lane/'server.lock'), held(self.home/'probe-idle-pressure.lock'):
+            for kind in ('waiting','warming','slow'):
+                with held(lane/(kind+'-client')):
+                    self.manager.sample()
+                    self.assertFalse((lane/'stop').exists())
+            schedule.save(lane/'forecast.json', dict(generation='current',last_request=time.time()))
+            self.manager.sample()
+            self.assertFalse((lane/'stop').exists())
+            with patch.object(time,'time',return_value=time.time()+31):
+                self.manager.sample()
+            self.assertEqual((lane/'stop').read_text(),'current')
+
     def test_managed_stop_requires_exact_generation_but_manual_touch_still_works(self):
         lane = self.lane
         (lane/'generation').write_text('current')
@@ -251,6 +294,26 @@ while not Path('stop').exists() or Path('stop').read_text() != os.environ['PM_CH
         self.assertEqual(len(self.events('managed_probe_start')), 3)
         self.assertEqual(len(self.events('probe_started')), 5)
         self.assertFalse((self.work/'state/probe-long').exists())
+
+    def test_cold_racing_probe_startup_does_not_block_dispatch(self):
+        (self.lane/'delayed').touch()
+        first = self.probe('first')
+        self.until(lambda: health.locked(self.gate/'slot-1.lock'))
+        with held(self.home/'service.lock'), held(self.gate/'slot-2.lock'):
+            with subprocess.Popen([self.gate_cmd,'2',sys.executable,'-c','pass'],
+                                  env=dict(self.env, PM_SERVICE='cold', PM_HEAP_MB='3000',
+                                           PM_JOB='a'*64), cwd=self.work) as cold:
+                try:
+                    self.until(lambda: health.locked(self.home/'probe-idle-pressure.lock'))
+                    time.sleep(.7)
+                    self.assertFalse((self.lane/'stop').exists())
+                    (self.lane/'delayed').unlink()
+                    self.success(first)
+                    self.success(self.probe('second'))
+                    self.assertFalse(self.events('managed_probe_stop'))
+                finally:
+                    cold.terminate()
+        self.assertFalse(health.locked(self.home/'probe-idle-pressure.lock'))
 
     def test_one_slot_cold_check_drains_after_inflight_and_waiter_recovers(self):
         (self.lane/'busy').touch()
