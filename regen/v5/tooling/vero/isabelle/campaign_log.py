@@ -76,7 +76,7 @@ def sample(log, identity):
 
 def environment(folder, common):
     tools = ['pm','manager.py','probe_manager.py','schedule.py','heaps.py','routing.py','health.py','pmtrace.py','native.py',
-             'board.py','assistance.py','statements.py','usage_examples.py','foundation.py','export_facts.ML',
+             'board.py','theory_graph.py','assistance.py','statements.py','usage_examples.py','foundation.py','export_facts.ML',
              'prepare_facts.py','proof_library.py','live_facts.py','retirement.py',
              'knowledge_events.py','reuse_extension.py',
              'probe','probe-server','probe.ML','batch.ML','resident.ML']

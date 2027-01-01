@@ -6,7 +6,7 @@ from .base import _stage, benchmark, prepare as prepare_base
 
 
 METHODS = {f"work/{name}": f"work/{name}" for name in (
-    "pm board.py assistance.py statements.py usage_examples.py foundation.py export_facts.ML "
+    "pm board.py head_order.py theory_graph.py assistance.py statements.py usage_examples.py foundation.py export_facts.ML "
     "prepare_facts.py proof_library.py live_facts.py retirement.py knowledge_events.py reuse_extension.py"
 ).split()}
 METHODS.update({f"task/{name}": f"task/{name}" for name in ("PROMPT.md", "CONTINUE.txt")})

@@ -13,6 +13,7 @@ import time
 import uuid
 
 import assistance
+import theory_graph
 import knowledge_events
 import proof_library
 import retirement
@@ -106,6 +107,8 @@ class Board:
     def __init__(self, inv):
         self.inv = inv
         self.file = inv.home / "board.json"
+        config = Path("/task/head-order.json")
+        self.head = json.loads(config.read_bytes()) if config.exists() and inv.scope == "refine" else None
         self.jobs = inv.home / "jobs"
         self.jobs.mkdir(exist_ok=True)
 
@@ -120,7 +123,19 @@ class Board:
             for k in list(fallback):
                 if k not in selected:
                     data["owners"][k] = fallback.pop(k)
+        if "theory_of" in data:
+            self.refresh_groups(data, self.inv.selected())
         return data
+
+    @staticmethod
+    def refresh_groups(data, selected):
+        edges = theory_graph.dependencies(selected, data["needs"])
+        groups, _, _, conflicts = theory_graph.reconcile(data["theory_of"], edges, total=True)
+        data["theory_of"] = groups
+        if conflicts:
+            data["theory_conflicts"] = conflicts
+        else:
+            data.pop("theory_conflicts", None)
 
     def update(self, action, worker, ids=(), *, text="", provider=None, previous=None, workers=()):
         with self.inv.lock():
@@ -179,6 +194,10 @@ class Board:
                     require(provider in groups.values() and text.strip(), "Expected live group and reason")
                     require(not any(k in j["targets"] for j in self.poll([], 0)
                                     if j["state"] in ("queued", "running")), "Pending target")
+                    edges, blocked, _ = theory_graph.isolate(theory_graph.dependencies(selected, data["needs"]))
+                    require(k not in blocked and all(groups.get(i) != provider for i in blocked),
+                            "Resolve cyclic demand before regrouping")
+                    theory_graph.validate({**groups, k: provider}, edges)
                     groups[k] = provider
                     event.update(previous=previous, planned_theory=provider, reason=text)
                 elif action == "assign":
@@ -215,6 +234,11 @@ class Board:
                     raise ValueError("Unknown board action")
             if action in ("assign", "retire"):
                 assistance.transfer(data, event)
+            if "theory_of" in data:
+                prior = data.get("theory_conflicts", [])
+                self.refresh_groups(data, selected)
+                if prior or data.get("theory_conflicts"):
+                    event["theory_conflicts"] = prior + data.get("theory_conflicts", [])
             data["events"].append(event)
             atomic(self.file, data)
             trace = {k:v for k,v in event.items() if k not in ("text","reason")}
@@ -240,7 +264,38 @@ class Board:
                                  ready=sorted(providers.keys() & selected.keys())))
                 if "theory_of" in data:
                     rows[-1]["planned_theory"] = data["theory_of"][k]
+        if getattr(self, "head", None) and rows:
+            import head_order
+            busy = {k for j in self.poll([], 0) if j["state"] in ("queued","running")
+                    for k in j["targets"]}
+            history = head_order.feedback(ROOT/"state/timeline.jsonl",
+                                          self.inv.home/"head-feedback.json", atomic,
+                                          self.head.get("explore_after",0))
+            return head_order.order(rows, data, selected, busy, self.head, history)
         return sorted(rows, key=lambda x: (-len(x["requested_by"]), -len(x["ready"]), x["id"]))
+
+    def record_order(self, op, worker, answer):
+        if not getattr(self, "head", None):
+            return
+        if op == "handoff":
+            pairs = [(worker, answer["complete"], answer.get("explore"))] if "complete" in answer else []
+        else:
+            rows = answer["suggested"] if op == "brief" else answer
+            pairs = [(r["owner"], r["id"], r.get("explore")) for r in rows if r.get("priority")]
+        if pairs:
+            extra = {}
+            if self.head.get("exploration"):
+                visible = [answer] if op=="handoff" else rows
+                extra = dict(exploration=self.head["exploration"],
+                             explore_after=self.head["explore_after"],
+                             explore_info={r["explore"]:r["explore_info"] for r in visible
+                                           if r.get("explore_info")})
+            if self.head.get("demand") or self.head.get("respond"):
+                visible = [answer] if op == "handoff" else rows
+                extra["plan_info"] = {r.get("complete", r.get("id")): r["plan_info"]
+                                      for r in visible if "plan_info" in r}
+            tr.emit("planning_recommendation", policy=self.head["policy"], interface=op,
+                    recommendations=pairs, target_ids=[p[1] for p in pairs], **extra)
 
     def updates(self, data, selected, worker):
         # A bounded per-role cursor, separate from the board event cursor.
@@ -295,7 +350,22 @@ class Board:
             choices.append(dict(id=k, owner=t["owner"], downstream=len(seen)-1,
                                 waiting=t["waiting"][:5], waiting_count=len(t["waiting"]),
                                 draft=k in data["drafts"]))
-        choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
+        if getattr(self, "head", None):
+            by_id = {t["id"]: t for t in tasks}
+            for choice in choices:
+                row = by_id[choice["id"]]
+                if row.get("priority"):
+                    choice["priority"] = "complete"
+                    if "plan_info" in row:
+                        choice["plan_info"] = row["plan_info"]
+                    if row.get("deferred_requests"):
+                        choice["deferred_requests"] = row["deferred_requests"]
+                    if row.get("explore") and row["explore"] not in busy:
+                        choice["explore"] = row["explore"]
+                        if row.get("explore_info"):
+                            choice["explore_info"] = row["explore_info"]
+        else:
+            choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
         events = data["events"]
         require(since is None or 0 <= since <= len(events), "Invalid event cursor")
         page = events[-4:] if since is None else events[since:since+4]
@@ -353,6 +423,16 @@ class Board:
         if "theory_of" in data:
             for entry in packet["focus"]:
                 entry["planned_theory"] = data["theory_of"][entry["id"]]
+        if getattr(self, "head", None) and not target and focus and focus[0].get("priority"):
+            packet["complete"] = focus[0]["id"]
+            if "plan_info" in focus[0]:
+                packet["plan_info"] = focus[0]["plan_info"]
+            if focus[0].get("deferred_requests"):
+                packet["deferred_requests"] = focus[0]["deferred_requests"]
+            if focus[0].get("explore") and focus[0]["explore"] not in pending:
+                packet["explore"] = focus[0]["explore"]
+                if focus[0].get("explore_info"):
+                    packet["explore_info"] = focus[0]["explore_info"]
         tr.emit("worker_handoff", target_ids=keys, worker=worker, board_seq=packet["board_seq"],
                 packet_bytes=len(encode(packet)), packet_hash=digest(encode(packet)),
                 assistance=[{k:t[k] for k in ("id","target","status","context_version")}
@@ -586,6 +666,9 @@ class Board:
         return dict(library_candidates=shared[:5],minimize_candidates=prune)
 
     def submit(self, targets, timeout, resident, auto=False, partial=False):
+        requested_route = 'resident' if resident else 'auto' if auto else 'cold'
+        if os.getenv('PM_CONTROLLED_ROUTE') == 'auto-v4' and os.getenv('PM_CHECKER_POLICY') == 'choice':
+            resident, auto = False, True
         require(not resident or os.getenv("PM_CHECKER_POLICY") != "fixed-cold", "Cold checks only")
         require(isinstance(targets, dict) and targets and timeout > 0, "Expected batch and timeout")
         for k in targets:
@@ -598,7 +681,8 @@ class Board:
         actor = tr.identity()
         attempt = actor["attempt_id"] or job
         tr.emit("job_submitted", job_id=job, attempt_id=attempt, target_ids=sorted(targets),
-                candidate=digest(encode(targets)), resident=resident, allow_partial=partial, owner_at_submit=tr.owners(self.inv.home,targets))
+                candidate=digest(encode(targets)), resident=resident, auto=auto, requested_route=requested_route,
+                allow_partial=partial, owner_at_submit=tr.owners(self.inv.home,targets))
         atomic(path, dict(id=job, closure_count=len(closure), submitter=actor, attempt_id=attempt, state="queued", inputs=targets, submitted=time.time(),
                           timeout=timeout, resident=resident, auto=auto, allow_partial=partial))
         return job
@@ -970,10 +1054,13 @@ def main():
         answer = board.report()
     elif op == "handoff":
         answer = board.handoff(a.worker, a.target)
+        board.record_order(op, a.worker, answer)
     elif op == "brief":
         answer = board.brief(a.worker, a.since)
+        board.record_order(op, a.worker, answer)
     elif op == "tasks":
         answer = board.tasks(a.worker)
+        board.record_order(op, a.worker, answer)
     elif op == "events":
         answer = board.read()["events"][a.since:]
     elif op == "find":
@@ -1069,7 +1156,17 @@ def main():
     elif op == "submit":
         answer = board.submit(json.loads(a.file.read_bytes()), a.timeout, a.resident, a.auto, a.partial)
     elif op == "worker":
+        if os.getenv('PM_QUEUE_WORKERS','0') != '0':
+            index = os.getenv('PM_QUEUE_INDEX','')
+            require(index.isdigit() and 0 <= int(index) < int(os.environ['PM_QUEUE_WORKERS']),
+                    'Queue workers are already managed by the supervisor')
+            # Kernel leases prevent duplicate consumers across supervisor retries.
+            lease = (board.inv.home/f'queue-worker-{int(index)}.lock').open('a')
+            fcntl.flock(lease,fcntl.LOCK_EX | fcntl.LOCK_NB)
+            tr.emit('queue_worker_ready', worker_index=int(index))
         while True:
+            if os.getenv('PM_QUEUE_INDEX') and schedule.remaining() <= 0:
+                return
             if shutil.disk_usage(ROOT).free < a.floor_gib*2**30 or os.statvfs(ROOT).f_favail < 10000:
                 raise RuntimeError("Low storage. Resume worker after recovery")
             job = board.run_one()

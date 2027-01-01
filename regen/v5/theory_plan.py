@@ -51,7 +51,10 @@ def validate(benchmark, proposal, upstream=()):
             raise ValueError("Initial groups carry no proof assumptions")
 
 
-def plan(benchmark, *, max_size=4, min_similarity=0.25):
+DEFAULT_SIMILARITY = 0.65
+
+
+def plan(benchmark, *, max_size=4, min_similarity=DEFAULT_SIMILARITY):
     """Bounded greedy groups. Each member must be similar to all earlier members."""
     if type(max_size) is not int or max_size < 1 or not 0 < min_similarity <= 1:
         raise ValueError("Invalid group bounds")
@@ -202,7 +205,7 @@ def main():
     parser.add_argument("benchmark", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--max-size", type=int, default=4)
-    parser.add_argument("--min-similarity", type=float, default=0.25)
+    parser.add_argument("--min-similarity", type=float, default=DEFAULT_SIMILARITY)
     parser.add_argument("--preflight-dataset", type=Path)
     parser.add_argument("--batch-size", type=int, default=12)
     parser.add_argument("--jobs", type=int, default=1)

@@ -45,6 +45,46 @@ class Workflow(unittest.TestCase):
         self.assertEqual(r.returncode != 0, fail, r.stdout+r.stderr)
         return r.stdout.strip()
 
+    def test_controlled_route_normalizes_new_submissions_only(self):
+        self.pm('plan','main')
+        f = self.work/'queued.json'
+        def submit(i,*flags):
+            f.write_text(json.dumps({'c%04d'%i:candidate()}))
+            return self.home/'jobs'/(self.pm('submit',f,*flags)+'.json')
+        with patch.dict(os.environ,PM_CONTROLLED_ROUTE='',PM_CHECKER_POLICY='choice'):
+            before = submit(1)
+            with patch.dict(os.environ,PM_CONTROLLED_ROUTE='auto-v4'):
+                for i,flags in enumerate([[],['--resident'],['--auto']],2):
+                    job = json.loads(submit(i,*flags).read_bytes())
+                    self.assertTrue(job['auto'])
+                    self.assertFalse(job['resident'])
+            self.assertFalse(json.loads(before.read_bytes())['auto'])
+
+    def test_open_group_reuse_and_regroup_rollback(self):
+        groups = [dict(name=name, contract_ids=ids) for name,ids in (
+            ('A',['c0001','c0005']),('B',['c0002']),('C',['c0003']),('D',['c0004']))]
+        (self.work/'synthetic/theory-plan.json').write_text(json.dumps(dict(theories=groups)))
+        self.pm('plan','main')
+        provider = candidate()
+        provider['aux'] = 'lemma shared_hint: "True" by simp'
+        self.commit({'c0001':provider})
+        hit = json.loads(self.pm('find','shared_hint'))[0]
+        self.assertEqual((hit['state'],hit['id']),('selected','c0001'))
+        self.commit({'c0002':candidate('c0001')})
+        self.assertNotIn('c0005',json.loads((self.home/'selected.json').read_bytes()))
+        self.pm('need','main','c0003','c0002','use verified')
+        self.pm('need','main','c0004','c0003','next')
+        board = self.home/'board.json'
+        prior = board.read_bytes()
+        self.pm('regroup','main','c0004','A','--from','D','--reason','unsafe',fail=True)
+        self.assertEqual(board.read_bytes(),prior)
+        self.pm('need','main','c0005','c0004','new dependency')
+        revised = json.loads(board.read_bytes())
+        self.assertNotEqual(revised['theory_of']['c0005'],revised['theory_of']['c0001'])
+        self.assertIn('theory_conflicts',revised['events'][-1])
+        self.assertIn('c0004',revised['needs']['c0005'])
+        self.assertEqual(json.loads(self.pm('find','shared_hint'))[0]['state'],'selected')
+
     def batch(self, data):
         f = self.work / "input.json"
         f.write_text(json.dumps(data))

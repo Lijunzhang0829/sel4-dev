@@ -25,27 +25,31 @@ def example():
 
 
 class Planning(unittest.TestCase):
+    def test_conservative_default(self):
+        self.assertEqual(plan(example()),plan(example(),min_similarity=0.65))
+        self.assertEqual(len(plan(example())["theories"]),4)
+
     def test_only_declarations(self):
         bench = example()
-        proposal = plan(bench, max_size=2)
+        proposal = plan(bench, max_size=2, min_similarity=0.25)
         self.assertEqual([t["contract_ids"] for t in proposal["theories"]],
                          [["c0001", "c0002"], ["c0003", "c0004"]])
         bench["contracts"].reverse()
         for r in bench["contracts"]:
             r.update(proof="other", imports=["hidden"], owner="other")
-        self.assertEqual(plan(bench, max_size=2), proposal)
+        self.assertEqual(plan(bench, max_size=2, min_similarity=0.25), proposal)
         self.assertNotIn("NEVER_INCLUDE", json.dumps(proposal))
         self.assertEqual(len(plan(bench, max_size=1)["theories"]), 4)
 
     def test_boundaries(self):
         bench = example()
-        proposal = plan(bench)
+        proposal = plan(bench,min_similarity=0.25)
         bench["contracts"][0]["context"] = ["context begin interpretation Arch ."]
         with self.assertRaises(ValueError):
             validate(bench, proposal)
-        self.assertEqual(len(plan(bench)["theories"]), 3)
+        self.assertEqual(len(plan(bench,min_similarity=0.25)["theories"]), 3)
         bench["contracts"][2]["name"] = bench["contracts"][3]["name"]
-        self.assertEqual(len(plan(bench)["theories"]), 4)
+        self.assertEqual(len(plan(bench,min_similarity=0.25)["theories"]), 4)
         bench["contracts"].append(bench["contracts"][0])
         with self.assertRaises(ValueError):
             plan(bench)
@@ -54,7 +58,7 @@ class Planning(unittest.TestCase):
         for edit in [dict(contract_ids=["c0001"]), dict(contract_ids=["c0001","c0003"]),
                      dict(name="Semantic_Root"), dict(suggested_imports=["unknown"])]:
             data = example()
-            proposal = plan(data)
+            proposal = plan(data,min_similarity=0.25)
             proposal["theories"][0].update(edit)
             with self.assertRaises(ValueError):
                 validate(data, proposal)
@@ -130,7 +134,7 @@ class Planning(unittest.TestCase):
             directory = root/"plan"
             import sys
             subprocess.run([sys.executable, "-B", "-m", "regen.v5.theory_plan",
-                            bench, directory], check=True, stdout=subprocess.PIPE)
+                            bench, directory, "--min-similarity", "0.25"], check=True, stdout=subprocess.PIPE)
             for n in (1, 2, 3):
                 stage = root/str(n)
                 prepare(src, stage, theory_plan=directory)
