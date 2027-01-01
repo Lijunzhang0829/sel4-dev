@@ -1,48 +1,114 @@
 % !TeX root = ../../main.tex
-\subsection{Consumer-driven Planning}
+\subsection{Plan-Then-Evolve Multi-Agent Coordination}
 \label{sec:planning}
 
-\noindent\textbf{Planning repository organization.}
-A fact established while proving one specification may also help prove
-another. Module boundaries shape how later proofs can draw on the growing
-proof library. Within a module, a later proof can use a checked fact as
-soon as it is in scope. Separate modules can develop independently and
-run in parallel when their dependencies permit. To reuse a newly
-established fact across modules, \system requires the provider to pass
-publication checks and the consumer to have a valid dependency path to
-that provider. These checks take time and can delay the consumer.
-
-The planner reads the fixed specifications in $S$ and consults relevant
-definitions in $M$ and permitted facts in $\Gamma_0$
-(Eq.~\eqref{eq:task-input}). Shared operations and invariants suggest which
-proofs may need a common intermediate property. The planner uses these
-anticipated needs to assign each specification to one module. When it
-expects cross-module reuse, it proposes where the property could be established
-given the provider's available premises and how the intended consumers
-could reach it. It may also suggest supporting lemmas and proof strategies
-for construction to explore.
+Multi-agent proof generation fails under both static partitioning and
+unstructured peer-to-peer coordination. Because specification-level syntax does
+not expose all proof-level dependencies, static groups routinely split goals
+that share intermediate lemmas or induce mutual import cycles when merged
+naively. Conversely, ad-hoc delegation without clear ownership or context
+bounds causes duplicate proof attempts and rapid context growth across long
+runs. \system resolves this tension by combining a lightweight static starting
+plan with feedback-driven runtime coordination and stateless peer isolation.
 
 \smallskip
-\noindent\textbf{Consumer-oriented plan review.}
-The review asks what a proposed interface would establish for its consumer
-and when the consumer could use it. In Figure~\ref{fig:repository-reuse}(a),
-the proposed object-creation adapter assumes the creation fact the
-consumer needs. Access to that adapter alone leaves the creation
-obligation open. Even a suitable interface can arrive late: under our
-module publication gate, an unrelated open obligation in the provider can
-delay its release to downstream consumers.
+\noindent\textbf{Semantic initial planning and single target ownership.}
+Before model execution begins, \system ingests only the stripped benchmark
+input $\mathcal{I}=(M,S,\Gamma_0)$ (Eq.~\eqref{eq:task-input})---specifically
+target identifiers, declaration text, and logical scopes, without consulting
+historical proofs, helper lemmas, or ground-truth imports. A deterministic
+semantic planner extracts whole and split identifier terms weighted by inverse
+document frequency and clusters goals using pairwise cosine similarity subject
+to identical logical scope, distinct short names, and a bounded group size
+(alternatively, \system accepts a verified external agent-generated grouping
+over the same stripped input). Optional prover preflight loads the grouped
+declarations as open stubs to validate structural well-formedness without
+granting proof coverage.
 
+At launch, the coordinator maps initial groups onto active peer roles to
+balance load while keeping related groups intact, establishing a core
+invariant: \emph{every fixed target specification $s_i \in S$ has exactly one
+owner at any time}. Single ownership prevents duplicate target-level proving
+and focuses local reuse within an owner's domain, while remaining an
+organizational boundary rather than a barrier to cross-agent assistance.
+
+\smallskip
+\noindent\textbf{Feedback-driven dual-head task board.}
+Static grouping sets an initial boundary, but actual proof dependencies and
+bottlenecks only become visible during proof search. To balance immediate
+throughput against early discovery of hidden dependencies and difficult
+obligations, the shared task board maintains two advisory recommendation heads
+for each peer:
+\begin{itemize}
+\item \emph{Completion head (\code{complete}).} Prioritizes open targets owned
+  by the peer that are explicitly requested by downstream consumers via
+  \code{need} or whose known dependencies are ready, maximizing steady proof
+  acceptance and unblocking waiting peers.
+\item \emph{Exploration head (\code{explore}).} Selects an untried,
+  unsubmitted, in-role target distinct from the completion head for proactive
+  exploration when the peer is waiting on asynchronous checks or stalled on a
+  completion target. Candidates are ordered first by unattempted status and
+  low prior exposure, and then primarily by remaining static fan-in; on a
+  periodic cadence, the head alternates toward deeper static-hierarchy
+  consumers and longer declarations as lightweight structural proxies for
+  dependency leverage and complexity. Static scores remain strictly advisory
+  and are never promoted into mandatory formal imports.
+\end{itemize}
+
+A critical failure mode of static ranking is \emph{head pinning}, where a peer
+repeatedly views the same unacted recommendation across dozens of board
+refreshes. \system therefore maintains a lightweight per-peer rotation state
+$(r_a, \mathcal{K}_a)$ driven strictly by observed proof decisions: after peer
+$a$ views its exploration head $g^{\mathrm{exp}}_a$, its next target-bearing
+probe or formal submission counts as one decision (deduplicated per batch).
+Acting on $g^{\mathrm{exp}}_a$ immediately advances the round
+$r_a \leftarrow r_a + 1$ and clears the skip set $\mathcal{K}_a \leftarrow \emptyset$.
+If peer $a$ instead acts on a distinct alternative target $g' \neq g^{\mathrm{exp}}_a$,
+$g'$ is added to $\mathcal{K}_a$; once $|\mathcal{K}_a|$ reaches a bounded
+threshold ($\kappa=3$), the board advances $r_a$ and rotates to the next
+candidate. Passive refreshes, actions by other peers, and repeated retries on
+an already-counted alternative do not accelerate rotation, and any change in
+the exploration head resets $\mathcal{K}_a$. On round $r_a$, candidates are
+ordered by remaining static fan-in by default, switching to deeper
+static-hierarchy consumers on rounds $r_a \equiv 5 \pmod{10}$ and to longer
+declarations on rounds $r_a \equiv 0 \pmod{10}$ (for $r_a > 0$). Each
+recommendation surfaces compact structural metadata (round, rationale, fan-in,
+depth, and up to three unverified dependency hints) so the peer can validate a
+dependency, post a \code{need}, or request an \code{assist} split early while
+retaining full autonomy.
+
+\smallskip
+\noindent\textbf{Online regrouping, ownership transfer, and elastic lifecycle.}
+When runtime proof search contradicts the initial partition---for example,
+when two statically clustered groups exhibit reciprocal dependencies or when
+one domain accumulates hard obligations while another finishes early---the
+coordinator and owners adapt the plan online without mutating frozen
+specifications:
 \begin{enumerate}
-\item \emph{Structural validation.} The framework checks that the plan assigns every fixed specification exactly once and that the dependency graph is acyclic. It then runs a native prover preflight that loads the specification declarations under their planned dependencies and contexts.
-
-\item \emph{Dependency impact analysis.} The framework follows the proposed dependencies transitively to identify each consumer's upstream providers and each provider's downstream modules and targets that may have to wait for its facts.
-
-\item \emph{Interface review.} A read-only LLM reviewer examines each consumer's anticipated needs and flags gaps in the supporting knowledge its proposed providers would supply. Where the plan identifies a candidate theorem, the reviewer compares its conclusion with the property the consumer needs and its premises with the consumer's available assumptions. It uses the dependency analysis to flag placements that could delay reuse. Each finding cites the relevant statements and
-explains the downstream consequence.
-
-\item \emph{Plan refinement.} For each finding, the planner revises the organization or dependencies, assigns supporting proof work to a module, or justifies retaining the plan. The framework checks the claimed changes, repeats structural validation after revisions, and requires follow-up review of each disposition. If any finding lacks an accepted disposition
-at the revision limit, the framework withholds approval.
+\item \emph{Non-blocking dependency signaling (\code{need}/\code{unneed}).} A
+  consumer registers a dependency request on an unaccepted provider, elevating
+  that provider on its owner's completion head without blocking the consumer
+  from exploring other work.
+\item \emph{Lock-protected online regrouping (\code{regroup}).} An owner or
+  coordinator may move an unaccepted, non-running target to another logical
+  group with a recorded rationale, updating task views and handoffs while
+  leaving frozen specification files intact.
+\item \emph{Atomic transfer and elastic peers (\code{assign}, \code{join},
+  \code{retire}).} Ownership transfers atomically via compare-and-swap on open
+  targets, and the coordinator dynamically spawns or retires peers within the
+  concurrency budget as the repository shifts from broad throughput to
+  hard-theorem convergence.
 \end{enumerate}
 
-These checks validate the structure of the plan, whereas the reviewer's assessment of interface adequacy remains a heuristic judgment: an accepted disposition can assign a missing property to a module while leaving its proof open.
-The approved plan fixes specification assignments and supplies initial module dependencies. Construction inherits the open interface obligations and can draw on the planner's suggestions as proof attempts reveal which supporting lemmas to develop (\S\ref{sec:construction}). Revising a dependency later during construction requires validating the new context, and affected proofs must pass fresh checks before their facts can be reused there (\S\ref{sec:management}).
+\smallskip
+\noindent\textbf{Stateless clean-context governance.}
+Multi-agent runs degrade rapidly when child threads inherit long coordinator
+transcripts or repeatedly ingest full board logs. \system enforces
+\emph{zero-history spawning}: every newly created or replacement peer starts
+with an empty conversation history rather than forking parent turns. Cross-turn
+and cross-peer continuity relies exclusively on compact, structured handoff
+cards (\code{handoff})---recording the failing goal, active provider versions,
+failed approaches, and next check---paired with paginated incremental board
+summaries (\code{brief}) that expose only recent events and pending jobs. This
+keeps per-thread context bounded and preserves high prompt-cache locality over
+multi-hour campaigns.

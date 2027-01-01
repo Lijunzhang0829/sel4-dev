@@ -1,57 +1,126 @@
 % !TeX root = ../../main.tex
-\subsection{Verification-governed Management}
+\subsection{Credit-Decoupled Joint Construction and Checker-Agnostic Verification}
 \label{sec:management}
 
-The proof library in $\Gamma_t$ grows as Modular Proof Construction establishes
-new facts. Local proof acceptance makes a fact available at subsequent
-proof entries within the same module where it is in scope.
-To make a locally proved fact available across modules, however, its provider module must pass publication checks, and each consuming module must establish a valid dependency and pass proof checking in its own local context.
-Verification-governed Management therefore separates three distinct states: local proof acceptance, certified publication of provider modules, and context-checked reuse in consumer proofs (Table~\ref{tab:runtime-gates}).
+Even with dynamic task coordination (\S\ref{sec:planning}) and scoped
+knowledge reuse (\S\ref{sec:construction}), complex theorems often stall
+single-agent search. Simple target-level parallelism cannot bring multiple
+agents to bear on one stubborn obligation, while unconstrained co-editing of
+the same proof breaks under a zero-tolerance kernel. Moreover, concurrent
+proving shifts the runtime bottleneck from LLM generation to stateful proof
+checking, where redundant cold loads and periodic full builds can starve
+checker slots. \system resolves both challenges by coupling
+\emph{obligation-scoped collaborative construction} with a
+\emph{two-layer, checker-agnostic verification runtime}.
 
-Before admitting a provider module's facts into the generated catalog as published
-exports, the manager enforces a \emph{provider publication gate}: every fixed
-target specification assigned to the provider must be resolved, the complete export artifact and its
-dependencies must pass auditing (verifying exact target bindings and the absence of hidden hypotheses, proof oracles, or skipped proofs), and an isolated module build must succeed.
-When a consumer adds or revises a dependency to cite a published fact from the generated catalog, the manager verifies
-that the provider's publication certificate still matches its current artifact and
-dependencies, while the proof checker validates the consumer proof in its
-revised context.
+\smallskip
+\noindent\textbf{Obligation-scoped intra-theorem collaboration (\code{assist}).}
+To enable multiple agents to jointly prove a single difficult theorem without
+violating single target ownership, \system separates \emph{target ownership}
+from \emph{helper obligation delegation}. When a target $s_i$ owned by agent
+$A$ stalls on a separable intermediate property, the coordinator or owner
+creates a scoped \code{assist} task assigned to an available collaborator $B$,
+explicitly binding: (i)~the target $s_i$, (ii)~the exact helper statement $H$,
+(iii)~the declared accepted dependencies $D$, and (iv)~an explicit context
+fragment file. Collaborator $B$ explores $H$ locally via incremental probes
+inside that identical declared context, records progress notes and versioned
+drafts (\code{share}/\code{draft}), and delivers the resulting fragment upon
+completion. Owner $A$ reviews the delivered fragment, integrates it into
+$s_i$'s candidate proof (or requests revision/reassignment if the interface
+mismatches), and submits the complete candidate for formal verification.
 
-In benchmarks with newly authored specifications where a target $s_i$ may turn out to be unprovable, a machine-checked \emph{refutation}---establishing $\lnot s_i$ under $s_i$'s original parameters, assumptions, and context as defined in Section~\ref{sec:task}---marks $s_i$ as resolved for the purpose of the publication gate. This prevents a faulty specification from blocking its module from publishing other verified positive lemmas, while the manager excludes the refutation itself from the generated catalog so that only positive theorems are ever exported for downstream reuse.
+\smallskip
+\noindent\textbf{Trust and credit decoupling invariant.}
+Across all collaboration channels---task board hints, shared drafts, direct
+messages, shared files, and \code{assist} deliveries---\system enforces a
+strict separation between \emph{tentative exploration} and \emph{formal proof
+credit} (Table~\ref{tab:credit-gates}). No probe result, draft version, or
+\code{assist} completion ever enters the accepted selection or exports facts
+to downstream consumers. Only a formal closure check verifies the integrated
+candidate under Eq.~\eqref{eq:legal-premises}; upon acceptance, the selection
+transaction atomically updates both the task board readiness
+(\S\ref{sec:planning}) and the generated proof library
+(\S\ref{sec:construction}). If an agent later replaces an accepted proof with
+a revised version, \system automatically computes and invalidates all
+transitively dependent consumers that were not re-verified together, queuing
+them for re-checking so the repository never drifts into an inconsistent state.
 
-\begin{table}[!t]
+\begin{table}[t]
 \centering
-\small
-\caption{Evidence required to accept local results, publish provider exports, and reuse them across modules.}
-\label{tab:runtime-gates}
-\vspace{2mm}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Transition & Check required to proceed \\
+Artifact / Stage & Formal Credit & Governing Check \\
 \midrule
-Candidate $\rightarrow L_j$ & Native receipt matches the submitted source and context. \\
-Revised dependencies $\rightarrow L_j'$ & Preserve fixed target meanings and recheck affected proofs. \\
-Local facts $\rightarrow$ published exports & Require resolved provider targets, complete export-artifact checking, dependency audits, and an isolated build. \\
-Published fact $\rightarrow \mathcal F_j$ & Verify provider publication and valid dependency; check applicability in the consumer proof. \\
+Probe, draft, \code{assist} delivery & None (tentative only) & Local context check; never published as a formal premise \\
+\addlinespace[3pt]
+Closure check \& partial accept & Accepted into live selection & Acyclic import closure, bounded per-command timeout, digest match \\
+\addlinespace[3pt]
+Proof replacement & Revokes stale dependents & Transitive invalidation of un-rechecked downstream consumers \\
+\addlinespace[3pt]
+Decoupled cold validation & Certifies final repository & Model-free full cold build from $\Gamma_0$ against frozen SHA-256 \\
 \bottomrule
 \end{tabularx}
+\caption{Trust and credit boundaries in \system. Tentative collaboration
+artifacts accelerate search without compromising repository soundness.}
+\label{tab:credit-gates}
 \end{table}
 
-Consumer-driven Planning anticipates dependencies among modules, and the manager schedules ready work according to verified availability.
-When a module waits for supporting knowledge from an unpublished upstream provider, the
-manager preserves its verified local prefix and dispatches independent ready modules. To prevent concurrent edits from invalidating an active check, at most one native check is permitted in flight per module while distinct modules execute in parallel. If provider
-publication times out after local checks pass, the manager retains the locally
-accepted proofs while withholding publication so independent modules can continue.
+\smallskip
+\noindent\textbf{Two-layer checker-agnostic verification runtime.}
+To prevent stateful proof checking from throttling multi-agent concurrency
+while keeping \system's collaboration mechanisms portable across interactive
+theorem provers, we split the underlying verification harness into two layers:
 
-For fault tolerance and auditable continuation, the manager maintains a hash-linked journal for each module recording accepted proofs, dependency revisions, and publication certificates. Before appending a record, the manager loads the last verified state $X_{k-1}$ and validates the proposed transition $e_k$ to $X_k$ against native checking evidence $\varepsilon_k$ under run and context binding $b$:
-\[
- \operatorname{Validate}_{e_k}(X_{k-1},X_k,\varepsilon_k;b)
- = \mathrm{true}.
-\]
-Upon validation, the manager appends the new state and evidence chained to the predecessor digest $h_{k-1}$:
-\[
- J_k = (k,h_{k-1},b,e_k,X_k,\varepsilon_k), \quad
- h_k = H(J_k),
-\]
-where $H$ hashes a canonical serialization of $J_k$.
-After an interruption or a timed-out prover worker restart, replaying the journal recomputes the digest chain, restores all locally accepted facts and publication certificates with valid evidence (Figure~\ref{fig:repository-reuse}(c)), leaves unconfirmed checks open, and rebuilds prover contexts so proof search resumes strictly on remaining obligations.
+\emph{1. Checker-agnostic verification core.}
+The upper runtime layer is independent of any specific proof assistant. It
+manages frozen contract manifests, versioned selection transactions,
+asynchronous job queues with unified slot and memory admission, per-command
+timeouts, \emph{partial batch acceptance} (allowing a multi-target submission
+to commit its independently verified subset rather than discarding the entire
+batch when one obligation fails or times out), transitive invalidation, and
+\emph{decoupled generation vs.\ cold validation}. Crucially, periodic full
+repository builds are disabled during generation so they do not contend with
+concurrent exploration; once all targets are accepted and pending queues
+drain, the supervisor stops all models and services, locks the selection
+SHA-256 digest, and launches a separately timed, model-free cold build to
+certify the complete repository.
+
+\emph{2. Checker-specific adapter (four standard primitives).}
+Adapting \system to a new proof assistant requires implementing only four
+lightweight primitives (Table~\ref{tab:checker-adapter}):
+\code{extract\_and\_index} (parsing declaration slices and building the
+foundation index), \code{incremental\_probe} (uncredited fast local
+exploration), \code{check\_closure} (formal dependency-closure verification),
+and \code{cold\_build} (clean end-to-end replay and axiom audit). In our
+primary Isabelle/HOL adapter, \code{incremental\_probe} caches warm
+dependency/auxiliary prefix segments and intermediate \code{Toplevel.state}
+checkpoints across consecutive proof edits (command-level Step Cache, halting
+caching on unsupported or side-effecting tactics), while \code{check\_closure}
+defers theory rendering until routing and retains compatible resident sessions
+for large dependency closures to avoid repeated cold reloads. The same
+four-primitive contract maps directly to Lean~4, Coq/Rocq, and Megalodon
+backends without modifying \system's multi-agent coordination, knowledge
+exchange, or \code{assist} protocols.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Adapter Primitive & Isabelle/HOL & Lean~4 / Coq Mapping \\
+\midrule
+\code{extract\_and\_index} & Lexical Isar slices; \code{Semantic\_Base} index & AST/vernacular slices; Mathlib or \code{coqdep} \\
+\addlinespace[3pt]
+\code{incremental\_probe} & Warm prefix segments; command Step Cache & Lean REPL / Pantograph or \code{coq-lsp} reuse \\
+\addlinespace[3pt]
+\code{check\_closure} & Deferred render; Resident reuse; timeout & Incremental \code{.olean} (\code{lake}) or \code{.vo} (\code{coqc}) \\
+\addlinespace[3pt]
+\code{cold\_build} & Cold replay from parent heap; SHA-256 check & Clean \code{lake}/\code{dune} build; axiom \& \code{sorry} audit \\
+\bottomrule
+\end{tabularx}
+\caption{Checker-specific adapter primitives beneath \system's
+checker-agnostic collaboration and verification core.}
+\label{tab:checker-adapter}
+\end{table}

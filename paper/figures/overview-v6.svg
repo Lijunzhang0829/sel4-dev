@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="606" viewBox="0 0 1360 606">
+  <title>ProofMason — Closed-Loop Multi-Agent Architecture &amp; Checker-Agnostic Verification Stack</title>
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#166534"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1360" height="606" fill="#FFFFFF"/>
+
+  <!-- ==================== HEADER & LEGEND ==================== -->
+  <text x="20" y="28" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A">ProofMason Overview</text>
+  <line x1="222" y1="13" x2="222" y2="31" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="236" y="28" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" fill="#64748B">Closed-Loop Multi-Agent Proving over a Checker-Agnostic Runtime</text>
+
+  <line x1="896" y1="22" x2="932" y2="22" stroke="#1E293B" stroke-width="2" marker-end="url(#arr-dark)"/>
+  <text x="940" y="26" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#334155">Verified / formal flow</text>
+
+  <line x1="1096" y1="22" x2="1132" y2="22" stroke="#B45309" stroke-width="2" stroke-dasharray="6 3.5" marker-end="url(#arr-amber)"/>
+  <text x="1140" y="26" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#334155">Tentative / uncredited</text>
+
+  <line x1="20" y1="40" x2="1340" y2="40" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- ==================== INPUT: FROZEN REPO (LEFT) ==================== -->
+  <rect x="26" y="130" width="140" height="162" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="20" y="124" width="140" height="162" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
+  <rect x="20" y="124" width="140" height="36" rx="6" fill="#F1F5F9" stroke="#334155" stroke-width="1.6"/>
+  <text x="90" y="147" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Frozen Repo</text>
+
+  <text x="90" y="188" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1E293B">Target Specs</text>
+  <text x="90" y="207" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="11.5" fill="#475569">T₁, T₂, …, T_hard</text>
+  <line x1="36" y1="222" x2="144" y2="222" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="90" y="244" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#334155">Base Context</text>
+  <text x="90" y="264" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#334155">Static Fact Index</text>
+
+  <!-- Arrow Input -> Module 1 -->
+  <line x1="166" y1="205" x2="212" y2="205" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arr-dark)"/>
+
+  <!-- ==================== GENERATION PHASE (CLOSED LOOP M1 -> M2 -> M3) ==================== -->
+  <rect x="200" y="54" width="932" height="304" rx="8" fill="#FAFBFD" stroke="#94A3B8" stroke-width="1.4"/>
+  <text x="216" y="77" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#334155">GENERATION PHASE — Closed-Loop Multi-Agent Collaboration (Checker-Agnostic)</text>
+  <text x="1116" y="77" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" font-style="italic" fill="#64748B">Periodic full builds off</text>
+
+  <!-- MODULE 1: Planning & Dynamic Management -->
+  <rect x="216" y="92" width="250" height="248" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="238" cy="115" r="11" fill="#1D4ED8"/>
+  <text x="238" y="120" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="257" y="120" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1E3A8A">Planning &amp; Mgmt</text>
+  <line x1="232" y1="138" x2="450" y2="138" stroke="#93C5FD" stroke-width="1.2"/>
+
+  <text x="232" y="165" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Semantic Initial Plan</text>
+  <text x="244" y="184" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Co-locate specs; single owner</text>
+
+  <text x="232" y="214" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Dynamic Task Board</text>
+  <text x="244" y="233" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Priority, regroup &amp; reassign</text>
+
+  <text x="232" y="263" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Clean Context Spawn</text>
+  <text x="244" y="282" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Zero history fork &amp; handoff</text>
+
+  <text x="341" y="324" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#1D4ED8">Who proves what &amp; clean ctx</text>
+
+  <!-- Causal Arrows: M1 <-> M2 -->
+  <line x1="466" y1="184" x2="537" y2="184" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="503" y="172" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">Owned goal</text>
+  <text x="503" y="200" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">hits gap →</text>
+
+  <line x1="541" y1="256" x2="470" y2="256" stroke="#B45309" stroke-width="2" stroke-dasharray="5.5 3.5" marker-end="url(#arr-amber)"/>
+  <text x="505" y="245" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#B45309">Missing dep?</text>
+  <text x="505" y="272" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">need / regroup</text>
+
+  <!-- MODULE 2: Scoped Knowledge Exchange (Middle in Causal Flow!) -->
+  <rect x="541" y="92" width="250" height="248" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+  <circle cx="563" cy="115" r="11" fill="#1D4ED8"/>
+  <text x="563" y="120" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="582" y="120" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1E3A8A">Knowledge Exchange</text>
+  <line x1="557" y1="138" x2="775" y2="138" stroke="#93C5FD" stroke-width="1.2"/>
+
+  <text x="557" y="165" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Unified Proof Library</text>
+  <text x="569" y="184" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.8" fill="#475569">Base, verified, drafts, local</text>
+
+  <text x="557" y="214" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Declaration-Slice Read</text>
+  <text x="569" y="233" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.8" fill="#475569">Pull lemma L; version receipt</text>
+
+  <text x="557" y="263" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Negative Fact Cache</text>
+  <text x="569" y="282" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Share verified Undefined fact</text>
+
+  <text x="666" y="324" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#1D4ED8">Reuse without context bloat</text>
+
+  <!-- Causal Arrows: M2 <-> M3 -->
+  <line x1="791" y1="184" x2="862" y2="184" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="828" y="172" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">Still hard?</text>
+  <text x="828" y="200" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">escalate →</text>
+
+  <line x1="866" y1="256" x2="795" y2="256" stroke="#B45309" stroke-width="2" stroke-dasharray="5.5 3.5" marker-end="url(#arr-amber)"/>
+  <text x="830" y="245" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#B45309">Share drafts</text>
+  <text x="830" y="272" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B">versioned</text>
+
+  <!-- MODULE 3: Collaborative Proof Construction -->
+  <rect x="866" y="92" width="250" height="248" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
+  <circle cx="888" cy="115" r="11" fill="#1D4ED8"/>
+  <text x="888" y="120" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="907" y="120" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Joint Construction</text>
+  <line x1="882" y1="138" x2="1100" y2="138" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <!-- Compact Owner <-> Collaborator visual -->
+  <rect x="880" y="152" width="96" height="44" rx="5" fill="#F8FAFC" stroke="#334155" stroke-width="1.3"/>
+  <text x="928" y="171" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Owner</text>
+  <text x="928" y="187" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">Goal T_hard</text>
+
+  <rect x="1006" y="152" width="96" height="44" rx="5" fill="#F8FAFC" stroke="#475569" stroke-width="1.3"/>
+  <text x="1054" y="171" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Collaborator</text>
+  <text x="1054" y="187" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">Helper H</text>
+
+  <line x1="976" y1="166" x2="1003" y2="166" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <line x1="1006" y1="184" x2="979" y2="184" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4 2.5" marker-end="url(#arr-amber)"/>
+
+  <text x="882" y="224" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Scoped Helper Assist</text>
+  <text x="894" y="243" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Bind statement, deps &amp; ctx</text>
+
+  <text x="882" y="273" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">• Credit-Decoupled Merge</text>
+  <text x="894" y="292" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Owner reviews; 0 draft credit</text>
+
+  <text x="991" y="324" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#1D4ED8">Jointly closes hard theorems</text>
+
+  <!-- ==================== TRUST & CREDIT BOUNDARY ==================== -->
+  <line x1="200" y1="390" x2="1132" y2="390" stroke="#64748B" stroke-width="1.4" stroke-dasharray="8 5"/>
+  <rect x="444" y="379" width="444" height="22" rx="3" fill="#FFFFFF"/>
+  <text x="666" y="394" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">TRUST &amp; CREDIT BOUNDARY (Exploration grants zero proof credit)</text>
+
+  <!-- Vertical Connectors across Boundary -->
+  <!-- Runtime -> M1 (Accept / invalidate updates readiness) -->
+  <line x1="341" y1="420" x2="341" y2="344" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="331" y="376" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">Accept / invalidate</text>
+
+  <!-- Runtime -> M2 (Verified lemmas & negative misses) -->
+  <line x1="666" y1="420" x2="666" y2="344" stroke="#1E293B" stroke-width="2" marker-end="url(#arr-dark)"/>
+  <text x="656" y="374" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E293B">Verified facts &amp; misses</text>
+
+  <!-- M3 <-> Runtime (Probes & candidates down, Diagnostics up) -->
+  <line x1="956" y1="340" x2="956" y2="416" stroke="#1E293B" stroke-width="2" marker-end="url(#arr-dark)"/>
+  <text x="946" y="374" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E293B">Probes &amp; candidates</text>
+
+  <line x1="1016" y1="420" x2="1016" y2="344" stroke="#B45309" stroke-width="2" stroke-dasharray="5.5 3.5" marker-end="url(#arr-amber)"/>
+  <text x="1026" y="374" text-anchor="start" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#B45309">Diagnostics</text>
+
+  <!-- ==================== TWO-LAYER SHARED VERIFICATION HARNESS ==================== -->
+  <!-- Layer A: Checker-Agnostic Verification Core -->
+  <rect x="200" y="420" width="932" height="74" rx="7" fill="#F1F5F9" stroke="#334155" stroke-width="1.6"/>
+  <text x="216" y="443" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Checker-Agnostic Verification Core</text>
+  <text x="1116" y="443" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Reusable across proof assistants</text>
+  <text x="216" y="468" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#334155">Async queue &amp; slot/memory gate  ·  Per-command timeout &amp; partial batch accept  ·  Selection transactions &amp; transitive invalidation</text>
+
+  <!-- Layer B: Checker-Specific Adapter (4 Standard Primitives) -->
+  <rect x="200" y="504" width="932" height="82" rx="7" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="216" y="526" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">Checker-Specific Adapter (4 Standard Primitives)</text>
+  <text x="1116" y="526" text-anchor="end" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">Isabelle/HOL  ·  Lean 4  ·  Coq/Rocq  ·  Megalodon</text>
+
+  <rect x="216" y="538" width="212" height="36" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="322" y="555" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="11.5" font-weight="700" fill="#0F172A">extract_and_index</text>
+  <text x="322" y="569" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Decl slices &amp; base facts</text>
+
+  <rect x="444" y="538" width="212" height="36" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="550" y="555" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="11.5" font-weight="700" fill="#0F172A">incremental_probe</text>
+  <text x="550" y="569" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Step Cache / REPL / coq-lsp</text>
+
+  <rect x="672" y="538" width="212" height="36" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="778" y="555" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="11.5" font-weight="700" fill="#0F172A">check_closure</text>
+  <text x="778" y="569" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#475569">Resident / .olean / .vo</text>
+
+  <rect x="900" y="538" width="216" height="36" rx="4" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.1"/>
+  <text x="1008" y="555" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="11.5" font-weight="700" fill="#166534">cold_build</text>
+  <text x="1008" y="569" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#166534">Clean full replay &amp; audit</text>
+
+  <!-- ==================== DECOUPLED COLD VALIDATION (RIGHT) ==================== -->
+  <line x1="1132" y1="458" x2="1176" y2="458" stroke="#166534" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="1154" y="448" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#166534">Freeze</text>
+
+  <rect x="1180" y="124" width="160" height="462" rx="7" fill="#F0FDF4" stroke="#166534" stroke-width="1.8"/>
+  <rect x="1180" y="124" width="160" height="46" rx="7" fill="#DCFCE7" stroke="#166534" stroke-width="1.8"/>
+  <text x="1260" y="144" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14532D">Decoupled</text>
+  <text x="1260" y="162" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14532D">Cold Validation</text>
+
+  <text x="1260" y="212" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">1. Freeze Selection</text>
+  <text x="1260" y="232" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Lock SHA-256 hash</text>
+
+  <line x1="1260" y1="250" x2="1260" y2="288" stroke="#166534" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <text x="1260" y="314" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F172A">2. Full Cold Build</text>
+  <text x="1260" y="334" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">Model-free replay</text>
+  <text x="1260" y="352" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">via cold_build</text>
+
+  <line x1="1260" y1="370" x2="1260" y2="408" stroke="#166534" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <rect x="1194" y="414" width="132" height="96" rx="6" fill="#166534" stroke="#14532D" stroke-width="1.4"/>
+  <text x="1260" y="446" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Verified</text>
+  <text x="1260" y="466" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Repository</text>
+  <text x="1260" y="492" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#DCFCE7">Audit-ready</text>
+
+  <text x="1260" y="544" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#166534">Timed separately</text>
+  <text x="1260" y="564" text-anchor="middle" font-family="Liberation Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#475569">from generation</text>
+</svg>

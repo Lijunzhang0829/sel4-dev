@@ -2,56 +2,90 @@
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=.9\textwidth]{figures/overview.pdf}
-  \caption{\system coordinates proof-library construction and reuse over
-fixed models and target specifications. The planning agent assigns targets to
-modules, proposes dependencies, and revises the plan in response to consumer-oriented
-review. When a proof needs a supporting fact, the construction agent queries the
-foundation and generated fact catalogs or develops a supporting lemma, optionally
-via a checked sketch. The proof checker validates lemmas, dependencies, and
-consumer proofs in their respective contexts. Checked provider exports enter the
-generated catalog for downstream reuse. Dashed arrows indicate coordination
-governed by hash-linked verification evidence.}
+  % Note: Replace figures/overview-v5.pdf with figures/overview-v6.pdf once exported from figures/overview-v6.svg.
+  \includegraphics[width=.94\textwidth]{figures/overview-v5.pdf}
+  \caption{Overview of \system. Starting from a frozen repository of target
+  contracts and base semantics, \system runs a closed-loop multi-agent
+  generation phase across three checker-agnostic modules: (1)~plan-then-evolve
+  coordination with a feedback-driven dual-head task board and clean-context
+  isolation (\S\ref{sec:planning}); (2)~scoped bidirectional knowledge exchange
+  combining a unified proof library, declaration-slice reading, and a shared
+  negative fact cache (\S\ref{sec:construction}); and (3)~credit-decoupled
+  collaborative proof construction via obligation-scoped \code{assist}
+  delegation (\S\ref{sec:management}). Below an explicit trust and credit
+  boundary, a two-layer verification runtime (checker-agnostic core plus a
+  four-primitive checker adapter) supports incremental exploration and closure
+  checking during generation, followed by a decoupled, model-free cold build
+  that certifies the final repository.}
   \label{fig:overview}
 \end{figure*}
 
 \section{The \system Method}
 \label{sec:method}
 
-Figure~\ref{fig:overview} shows how \system organizes the knowledge
-updates in Eq.~\eqref{eq:proof-development} across a repository.
-The supporting knowledge required to discharge fixed target obligations may not be fully known in advance, but instead emerges during proof development as proof attempts expose missing facts. Where these facts should be established and which proofs can reuse them depend on the organization of proof modules and their dependencies.
-Specifically, \textbf{consumer-driven planning} uses the fixed specifications and initial
-knowledge to assign targets to modules and review their proposed
-dependencies from the consumers' perspective (\S\ref{sec:planning});
-\textbf{modular proof construction} draws on $\Gamma_t$ to solve open
-obligations and adds checked results to $\Gamma_{t+1}$
-(\S\ref{sec:construction}); and \textbf{verification-governed management}
-tracks the evidence and dependencies that determine which results can
-support later proofs, using their availability to schedule work and support recovery
-(\S\ref{sec:management}). Figure~\ref{fig:repository-reuse} illustrates three concrete coordination episodes across these mechanisms.
+Repository-level proof generation is an evolving collaborative process:
+hidden cross-target dependencies, reusable helper lemmas, and opportunities
+for joint attack on difficult theorems emerge continuously during proof
+construction. Unlike multi-agent software engineering, however, formal proof
+knowledge is strictly scoped by imports, locales, and local assumptions, while
+proof checking is stateful, memory-intensive, and zero-tolerance. Naive
+multi-agent deployments therefore degrade under three proof-specific failure
+modes: static partitioning is broken by emergent dependencies and long-horizon
+context bloat; free-form sharing oscillates between context poisoning and
+redundant invalid kernel probes; and target-level parallelism stalls on
+difficult theorems while unconstrained co-editing breaks logical soundness.
+
+\system addresses these failure modes through a closed-loop multi-agent
+architecture that executes Eq.~\eqref{eq:proof-development} over a
+checker-agnostic verification stack (Figure~\ref{fig:overview}). Three tightly
+coupled mechanisms form a continuous escalation loop:
+\begin{enumerate}
+\item \textbf{Plan-then-evolve multi-agent coordination (\S\ref{sec:planning})}
+  combines semantic initial partitioning and single-target ownership with a
+  feedback-driven dual-head task board, online regrouping, and zero-history
+  context isolation.
+\item \textbf{Scoped bidirectional proof knowledge exchange (\S\ref{sec:construction})}
+  resolves cross-owner knowledge gaps through a unified proof library,
+  declaration-slice reading, a cross-agent negative fact cache, and
+  version-bound provenance receipts. When retrieval reveals an unproved
+  upstream dependency, it feeds back into coordination to reprioritize or
+  regroup work.
+\item \textbf{Credit-decoupled joint construction and checker-agnostic
+  verification (\S\ref{sec:management})} escalates difficult obligations into
+  scoped helper delegation (\code{assist}) and versioned drafts while
+  preserving single target ownership and enforcing a strict boundary between
+  uncredited exploration and kernel-verified proof credit. Accepted results
+  flow back to unblock the task board and enrich the proof library; once the
+  repository converges, a decoupled cold build certifies the frozen selection.
+\end{enumerate}
+
+Figure~\ref{fig:repository-reuse} illustrates three representative coordination
+episodes spanning these mechanisms.
 
 \begin{figure*}[t]
 \centering
 \begin{minipage}[t]{0.31\textwidth}
 \vspace{0pt}\small
-\textbf{(a) Organize useful interfaces.}\par
+\textbf{(a) Dual-head feedback planning.}\par
 \smallskip\footnotesize
-A planned provider offers an adapter whose premise is the fact its consumer needs.
+Static clustering places related goals together, while runtime dependencies
+may cross groups. The board exposes two heads per peer:
 \[
 \begin{array}{@{}l@{}}
-\texttt{createObjects\_corres'}:\\
-\quad C_{\mathrm{create}}\Rightarrow C_{\mathrm{adapted}}\\[3pt]
-\text{Consumer needs: } C_{\mathrm{create}}
+\text{\textbf{Complete}: } \text{ready / requested } s_i\\
+\text{\textbf{Explore}: } \text{untried high-fan-in / deep } s_j
 \end{array}
 \]
-\textbf{Review outcome:} assign explicit creation and placement obligations; review does not prove or discharge $C_{\mathrm{create}}$.
+\textbf{Feedback rotation:} bounded skips rotate \emph{Explore} without
+converting static hints into mandatory imports; emergent needs trigger
+\code{need} or \code{regroup}.
 \end{minipage}\hfill
 \begin{minipage}[t]{0.36\textwidth}
 \vspace{0pt}\small
-\textbf{(b) Gate shared knowledge.}\par
+\textbf{(b) Scoped reuse \& negative filtering.}\par
 \smallskip\footnotesize
-Thread-object and capability-lookup proofs need the same heap-relation step.
+A consumer pulls only the needed declaration slice rather than an entire
+provider theory:
 \begin{lstlisting}[style=proofexample,basicstyle=\fontsize{7.3}{8.5}\selectfont\ttfamily\color{proofcontext}]
 lemma heap_tcb_relation:
   assumes "pspace_relation a c"
@@ -59,31 +93,36 @@ lemma heap_tcb_relation:
   shows "$\exists$t'. c p = Some (KOTCB t') $\wedge$
                 tcb_relation t t'"
 \end{lstlisting}
-\textbf{Checked reuse:} local acceptance supports thread-object proofs.
-The capability-lookup proof uses the lemma through a checked dependency.
+\textbf{Bidirectional exchange:} positive hits return version-bound slices;
+confirmed \code{Undefined fact} misses populate a shared negative cache that
+intercepts duplicate live probes.
 \end{minipage}\hfill
 \begin{minipage}[t]{0.29\textwidth}
 \vspace{0pt}\small
-\textbf{(c) Recover reusable facts.}\par
+\textbf{(c) Credit-decoupled \code{assist}.}\par
 \smallskip\footnotesize
-An interruption can leave accepted proofs and unchecked drafts in the
-same workspace.
+For a hard goal $T_{\mathrm{hard}}$, its sole owner delegates a scoped helper
+obligation to a peer:
 \[
 \begin{gathered}
-\text{Saved proofs and evidence}\\
-\Downarrow\\
-\text{Reusable facts after restart}
+\text{Owner}(T_{\mathrm{hard}})
+\xrightarrow{\text{helper } H\ (\text{stmt}, \text{ctx})}
+\text{Peer}\\
+\text{Owner}(T_{\mathrm{hard}})
+\xleftarrow{\text{draft fragment (0 credit)}}
+\text{Peer}
 \end{gathered}
 \]
-\textbf{Checked recovery:} Replay restores accepted facts and identifies
-checks that remain unfinished.
+\textbf{Soundness invariant:} drafts and probes grant zero credit; only closure
+checking of the integrated candidate updates the selection.
 \end{minipage}
-\caption{Illustrative examples of proof coordination.
-In (a), planning review identifies a missing premise behind the proposed
-\texttt{createObjects\_corres'} interface and assigns the remaining proof
-work. In (b), a downstream consumer reuses a generated heap-relation lemma
-through a checked module dependency. In (c), recorded evidence lets a restarted
-run recover accepted facts while leaving unfinished checks open.}
+\caption{Representative multi-agent coordination episodes in \system.
+(a)~Feedback-driven dual-head scheduling balances steady completion against
+early dependency discovery.
+(b)~Scoped declaration-slice reading and cross-agent negative fact caching
+enable traceable reuse without context bloat.
+(c)~Obligation-scoped \code{assist} enables intra-theorem collaboration while
+preserving single ownership and credit decoupling.}
 \label{fig:repository-reuse}
 \end{figure*}
 
