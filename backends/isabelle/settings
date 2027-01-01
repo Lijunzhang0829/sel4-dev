@@ -1,0 +1,5 @@
+ML_OPTIONS="-H 256 --maxheap 8192 --stackspace 64 --gcthreads 4"
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms128m -Xmx2g -Xss8m"
+init_components "/root/.isabelle/contrib" "$ISABELLE_HOME/Admin/components/main"
+init_components "/root/.isabelle/contrib" "$ISABELLE_HOME/Admin/components/bundled"
+ISABELLE_HEAPS_SYSTEM="/parent-heaps"

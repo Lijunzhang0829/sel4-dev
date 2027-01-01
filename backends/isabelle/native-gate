@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Hold the slot through child exit. A killed wrapper leaves the child its lock."""
+import fcntl
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+import uuid
+
+sys.path.insert(0, "/work")
+from pmtrace import emit
+from health import admit, reservation
+
+slots = int(sys.argv[1])
+capacity = Path('/run/native-gate/capacity')
+if slots < 1 or (capacity.exists() and slots != int(capacity.read_text())):
+    sys.exit("Invalid slot count")
+attempt = uuid.uuid4().hex
+service = os.getenv("PM_SERVICE")
+fields = dict(native_slots=slots, gate_id=attempt, service=service, checker_id=os.getenv("PM_CHECKER"))
+start = time.monotonic()
+emit("gate_queued", **fields)
+folder = Path('/run/native-gate')
+requested = reservation(service, int(os.getenv("PM_HEAP_MB", "10500")))
+warned = False
+while True:
+    with (folder/"admit.lock").open("a") as queue:
+        fcntl.flock(queue, fcntl.LOCK_EX)
+        allowed, stats = admit(folder, slots, requested)
+        if not allowed and not warned:
+            emit("memory_pressure", **fields, **stats)
+            warned = True
+        if allowed:
+            for slot in range(1, slots+1):
+                lock = (folder/f"slot-{slot}.lock").open("a+")
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    lock.close()
+                    continue
+                lock.truncate(0)
+                lock.write(str(requested))
+                lock.flush()
+                break
+            else:
+                slot = None
+            if slot:
+                break
+        reason = "memory" if not allowed else "slot"
+        emit("gate_released", **fields, returncode=75, held_s=0, denied=True,
+             wait_s=time.monotonic()-start, wait_reason=reason)
+        print("Resource unavailable:", reason, "Check ./pm resources", file=sys.stderr)
+        sys.exit(75)
+with lock:
+    acquired = time.monotonic()
+    fields["slot"] = slot
+    emit("gate_acquired", wait_s=acquired-start, **fields)
+    if service == "cold" and os.getenv("PM_ADMISSION_MARKER"):
+        marker = Path(os.environ["PM_ADMISSION_MARKER"])
+        marker.with_suffix(".tmp").write_text(str(acquired))
+        marker.with_suffix(".tmp").replace(marker)
+    code = None
+    try:
+        with subprocess.Popen(sys.argv[2:], pass_fds=(lock.fileno(),)) as proc:
+            def forward(sig, frame):
+                proc.send_signal(sig)
+            for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                signal.signal(sig, forward)
+            code = proc.wait()
+    finally:
+        emit("gate_released", held_s=time.monotonic()-acquired, returncode=code, **fields)
+sys.exit(128-code if code < 0 else code)

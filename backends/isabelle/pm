@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Verification and exploration CLI."""
+import os
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parent
+args = sys.argv[1:]
+if args[:1] in (["probe"], ["probe-server"]):
+    os.execv(root / args[0], args)
+if args in ([], ["--help"], ["-h"]):
+    print("Exploration via ./pm probe or ./pm probe-server", flush=True)
+    args = ["--help"]
+os.execv(sys.executable, [sys.executable, str(root / "native.py"), *args])
