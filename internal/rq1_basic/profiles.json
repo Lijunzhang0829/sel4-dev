@@ -1,0 +1,61 @@
+{
+  "refine": {
+    "parent": "Semantic_Base",
+    "root": "Semantic_Root",
+    "l4v": true,
+    "format": "fixed",
+    "count": 287,
+    "default_context": [
+      "context begin interpretation Arch ."
+    ],
+    "source": "0041459ac815ae5a604a79659109c180af18bc62a200326efaf225b8b40184e6",
+    "heap": "bc75278fd2dbcd960986b714ab2b4da57f98ec7b3b14f18aed0d8049694af445",
+    "preload": [
+      [
+        "context begin interpretation Arch ."
+      ]
+    ]
+  },
+  "crefine": {
+    "parent": "CRefine_Semantic_Base",
+    "root": "Semantic_Root",
+    "l4v": true,
+    "format": "fixed",
+    "count": 309,
+    "default_context": [
+      "context kernel_m begin"
+    ],
+    "source": "a9ad3737fe8f0de9bb41b83921b20e8c9d344f39e4be966c04e5f6f11230fa5e",
+    "heap": "b58663312cbda87f66d6d182f20d745682507a1637e2f87053d7cd7f39216223",
+    "preload": [
+      [
+        "context kernel_m begin"
+      ],
+      [
+        "context kernel begin"
+      ]
+    ]
+  },
+  "cisc": {
+    "parent": "Semantic_Base",
+    "root": "Semantic_Root",
+    "l4v": false,
+    "format": "theory",
+    "count": 130,
+    "default_context": [],
+    "source": "bc6278648802b93f98808033ea12b3db457891c844235578439ca03bf3687ae2",
+    "heap": "3247c89cc56c76dbf342881747adb3580ebcee10d701506de5df4ea468e17264",
+    "preload": []
+  },
+  "echronos": {
+    "parent": "Semantic_Base",
+    "root": "Semantic_Root",
+    "l4v": false,
+    "format": "theory",
+    "count": 212,
+    "default_context": [],
+    "source": "5fd91443c05584a1a8f63f227e305b72e9edee2701584f3ed6575924e53d030d",
+    "heap": "2d4fca37a88ecfd74663bc5c85e08b9d44946e38de7cab36d747d8b9692d96c0",
+    "preload": []
+  }
+}

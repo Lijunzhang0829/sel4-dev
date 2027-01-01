@@ -1,0 +1,246 @@
+diff -ruN original/regen/v5/work/native.py adapter/regen/v5/work/native.py
+--- original/regen/v5/work/native.py	2026-12-30 03:37:48.000000000 -0500
++++ adapter/regen/v5/work/native.py	2026-12-30 10:06:12.789088943 -0500
+@@ -31,7 +31,7 @@
+ 
+ # Thy_Info adds the import chain on indirect loads. This marker is telemetry,
+ # never a replacement for the exact root / verification markers below.
+-LOADING = re.compile(rb'Loading theory "Refine_Proofs\.Goal_(c\d+)"( \(required by [^\r\n]+\))?')
++LOADING = re.compile(rb'Loading theory "Refine_Proofs\.Goal_([ct]\d+)"( \(required by [^\r\n]+\))?')
+ 
+ 
+ def now():
+@@ -83,7 +83,7 @@
+ 
+ 
+ def command_timeout(line, run, roots):
+-    match = re.fullmatch(rb'PM_COMMAND_TIMEOUT ([a-f0-9]+) (Goal_c\d+|Library_[a-f0-9]{64}) (\S+) (\d+) (\d+(?:\.\d+)?)',
++    match = re.fullmatch(rb'PM_COMMAND_TIMEOUT ([a-f0-9]+) (Goal_[ct]\d+|Library_[a-f0-9]{64}) (\S+) (\d+) (\d+(?:\.\d+)?)',
+                          line.strip())
+     if match and match[1].decode() == run:
+         name = match[2].decode()
+@@ -166,7 +166,7 @@
+         self.spec = json.loads(path.read_bytes())
+         self.by_id = {c["id"]: c for c in self.spec["contracts"]}
+         require(len(self.by_id) == len(self.spec["contracts"]) and self.by_id and
+-                all(re.fullmatch(r"c[0-9]{4,}", k) for k in self.by_id), "Invalid contract IDs")
++                all(re.fullmatch(r"[ct][0-9]{4,}", k) for k in self.by_id), "Invalid contract IDs")
+         self.home = ROOT / "state" / self.scope
+         self.runs = self.home / "runs"
+         self.runs.mkdir(parents=True, exist_ok=True)
+@@ -251,16 +251,22 @@
+ 
+     def render(self, key, item):
+         c = self.contract(key)
+-        lines = ["theory " + theory(key), 'imports "' + self.spec["base_import"] + '"']
++        lines = ["theory " + theory(key), 'imports "' + c.get("import", self.spec["base_import"]) + '"']
+         if item:
+             validate(item)
+             lines.extend("  " + theory(dep) for dep in item["imports"])
+             lines.extend("  "+name for name in libraries(item))
+         lines += ["begin", "", "(* " + key + " *)", *c["context"]]
++        if c.get("requires"):
++            if not item:
++                print(f"{key} deferred until {c['requires']} are selected", file=sys.stderr)
++                return ("\n".join(lines+["(* deferred interpretation *)","end",""])).encode()
++            require(set(c["requires"]) <= set(item["imports"]), f"{key} requires --dep {c['requires']}")
++            lines.append(c["after_proof"])
+         if item and item["aux"]:
+             lines += [item["aux"], ""]
+         lines += [c["statement"], item["proof"] if item else "oops"]
+-        if item:
++        if item and not c.get("anonymous"):
+             lines.append("thm " + c["name"])
+         lines += ["end"] * len(c["context"]) + ["", "end", ""]
+         return "\n".join(lines).encode()
+@@ -483,7 +489,7 @@
+                             # Partial acceptance still requires an explicit root load.
+                             if loading and (not loading[2] or loading[1].decode() not in roots):
+                                 loaded.append(loading[1].decode())
+-                            name = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"', line.strip())
++                            name = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_([ct]\d+)"', line.strip())
+                             if name:
+                                 pending = name[1].decode()
+                             elif pending and (elapsed := re.match(rb"### (\d+(?:\.\d+)?)s elapsed", line)):
+@@ -912,7 +918,7 @@
+                 match = LOADING.fullmatch(line.strip())
+                 if match:
+                     observed.append(match[1].decode())
+-                match = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_(c\d+)"',line.strip())
++                match = re.fullmatch(rb'### theory "Refine_Proofs\.Goal_([ct]\d+)"',line.strip())
+                 if match:
+                     timing = match[1].decode()
+                 elif timing and (elapsed := re.match(rb"### (\d+(?:\.\d+)?)s elapsed", line)):
+@@ -1162,6 +1168,8 @@
+             reuse.show(args, inv, require, tr, digest, encode)
+         else:
+             contract = inv.contract(args.id)
++            if contract.get("requires"):
++                print("Requires --dep", *contract["requires"], file=sys.stderr)
+             rendered = "\n".join([*contract["context"], contract["statement"]]) + "\n"
+             tr.emit("contract_read", target_ids=[args.id], provider=args.id, view="statement",
+                     output_bytes=len(rendered.encode()))
+diff -ruN original/regen/v5/work/probe adapter/regen/v5/work/probe
+--- original/regen/v5/work/probe	2026-12-30 03:37:48.000000000 -0500
++++ adapter/regen/v5/work/probe	2026-12-30 10:09:44.709835595 -0500
+@@ -95,40 +95,51 @@
+     inv = Inventory()
+     if a.target:
+         inv.contract(a.target)
+-    ctx = "0" if a.base else "1"
++    profile = inv.spec["profile"]
++    c = inv.contract(a.id) if a.id else None
++    goal = c if not a.raw else None
++    context = c["context"] if c else profile["default_context"]
++    if a.base and not goal:
++        context = []
++    parent = c["import"] if c else inv.spec["base_import"]
++    def normalize(lines):
++        return [" ".join(line.split()) for line in lines]
++    contexts = [normalize(context)]
++    entries = inv.selected() if a.dep else {}
++    order = []
++    if a.dep:
++        require(all(k in entries for k in a.dep), "Unselected import. Use --prefix for drafts")
++        _, order = inv.sources(entries, a.dep)
++        contexts.extend(normalize(inv.contract(k)["context"]) for k in order)
++    roots = profile["roots"]
++    preload = next((lines for lines in profile["preload"] if
++                    all(ctx[:len(lines)] == lines for ctx in contexts)), [])
++    parents = list(dict.fromkeys([parent]+[inv.contract(k)["import"] for k in order]))
++    ctx = "".join(chr(48 + roots.index([name,preload])) for name in parents)
++    context = context[len(preload):]
+     text = read_file(a.file)
+     body_offset, file_lines = 0, text.count("\n") + 1
+-    if a.id and not a.raw:
+-        c = inv.contract(a.id)
+-        ctx = str(int(bool(c["context"])))
+-        require(all(line.strip() == "context begin interpretation Arch ." for line in c["context"]),
+-                "Unsupported context for fast probe. Use pm check")
++    if goal:
+         text = c["statement"] + "\n" + text
+         body_offset += c["statement"].count("\n") + 1
++    prefix = []
++    for k in order:
++        dep = inv.contract(k)
++        opened = dep["context"][len(preload):]
++        block = [*opened,dep.get("after_proof",""),entries[k]["aux"],
++                 dep["statement"],entries[k]["proof"],*(["end"]*len(opened))]
++        prefix.append("\n".join(block)+"\n")
++    if context:
++        prefix.append("\n".join(context)+"\n")
++    if c and c.get("requires"):
++        require(set(c["requires"]) <= set(a.dep or []), "Missing required --dep")
++        prefix.append(c["after_proof"]+"\n")
++    prefix.extend(read_file(path)+"\n" for path in a.prefix)
+     aux = read_file(a.aux) if a.aux else ""
+-    # A nested context must open before its local declarations. Raw streams
+-    # can span unfinished commands, so retain their original parse boundary.
+-    cache_aux = bool(aux.strip() and a.id and not a.raw and len(c["context"]) <= 1)
++    cache_aux = bool(aux.strip() and goal)
+     if a.aux and not cache_aux:
+         text = aux + "\n" + text
+         body_offset += aux.count("\n") + 1
+-    if a.id and not a.raw and len(c["context"]) > 1:
+-        text = "\n".join([*c["context"][1:], text, *(["end"]*(len(c["context"])-1))])
+-        body_offset += len(c["context"]) - 1
+-    prefix = [read_file(path) + "\n" for path in a.prefix]
+-    if a.dep:
+-        entries = inv.selected()
+-        require(all(k in entries for k in a.dep), "Unselected import. Use --prefix for drafts")
+-        _, order = inv.sources(entries, a.dep)
+-        deps = []
+-        seen = set()
+-        for k in order:
+-            for name,lib in libraries(entries[k]).items():
+-                if name not in seen:
+-                    deps.append(lib["aux"]+"\n")
+-                    seen.add(name)
+-            deps.append(entries[k]["aux"]+"\n"+inv.contract(k)["statement"]+"\n"+entries[k]["proof"]+"\n")
+-        prefix = deps + prefix
+     for path in a.library:
+         prefix.append(json.loads(read_file(path))["aux"]+"\n")
+     if cache_aux:
+@@ -143,7 +154,7 @@
+     d = routing.probe_path(ROOT/"state", a.lane if a.lane is not None else 1, a.long)
+     folder = d / run
+     folder.mkdir(parents=True)
+-    (folder/"input").write_text(run + (mode.lower() if incremental else mode) + ctx + chr(1).join(prefix + [text]))
++    (folder/"input").write_text(run + (mode.lower() if incremental else mode) + ctx + chr(2) + chr(1).join(prefix + [text]))
+     meta = dict(probe_id=run, step_cache=incremental, target_ids=[a.id] if a.id else [],
+                 context_target=a.id, logical_target=a.target or (a.id if not a.raw else None),
+                 probe_purpose=a.purpose or ("proof" if a.id and not a.raw else "unknown"),
+@@ -264,7 +275,7 @@
+             meta["timeout_stage"] = stage if meta["ml_timeout"] or marker not in result else None
+             meta["timeout_segment"] = segment if meta["timeout_stage"] == "prefix" else None
+             out.write(result)
+-            meta.update(diagnostic_hash=digest(result), arch=ctx == "1")
++            meta.update(diagnostic_hash=digest(result), arch="context begin interpretation Arch ." in contexts[0])
+             status = ("timeout" if marker not in result else "error" if b"PROBE_ERROR" in result
+                       else "finished" if b"PROBE_FINISHED\n" in result else "partial")
+             # A failed body does not invalidate an already checked prefix.
+diff -ruN original/regen/v5/work/probe.ML adapter/regen/v5/work/probe.ML
+--- original/regen/v5/work/probe.ML	2026-12-30 03:37:48.000000000 -0500
++++ adapter/regen/v5/work/probe.ML	2026-12-30 10:09:44.710219850 -0500
+@@ -1,12 +1,21 @@
+ let
+-  val thy = Thy_Info.get_theory "Semantic_Base.Semantic_Root"
+-  val hdr = Thy_Header.make ("Refine_Proofs.Probe", Position.none) [("Semantic_Base.Semantic_Root", Position.none)] []
+-  fun init () = Resources.begin_theory Path.current hdr [thy]
++  val roots = map (space_explode " ") (split_lines (File.read (Path.explode "/task/probe-imports")))
++  fun begin_parents names =
++    let val imports = map (fn name => (name,Position.none)) names
++        val hdr = Thy_Header.make ("Refine_Proofs.Probe", Position.none) imports []
++    in Resources.begin_theory Path.current hdr (map Thy_Info.get_theory names) end
++  fun init () = begin_parents [hd (hd roots)]
+   fun run_commands step text st =
+     fold step (Outer_Syntax.parse_text (Toplevel.theory_of st) init (Position.file "input") text) st
+   val run = run_commands (Toplevel.command_exception false)
+-  val base = Toplevel.make_state (SOME (init ()))
+-  val arch = run "context begin interpretation Arch ." base
++  fun fresh names = Toplevel.make_state (SOME (begin_parents names))
++  fun prepare (name :: cmds) =
++        let val base = fresh [name]
++        in (if null cmds then base else run (space_implode " " cmds) base, Unsynchronized.ref ()) end
++    | prepare [] = error "Empty parent"
++  val starts = map (fn row => Lazy.lazy (fn () => prepare row)) roots
++  val _ = List.app (fn (row, st) => if length row > 1 then ignore (Lazy.force st) else ())
++                   (roots ~~ starts)
+   (* Keep just the last completed and in-flight transitions. Emit after both
+      timeout handlers and outside the cache's output observers. Never invoke
+      methods or pretty printers to obtain goal counts. *)
+@@ -86,8 +95,6 @@
+   (* Keep a sparse second window: an edit near the middle of a long
+      script should not lose every checkpoint to the unchanged tail. *)
+   val anchors = Unsynchronized.ref ([] : (unit Unsynchronized.ref * int * string list * Toplevel.state) list)
+-  val base_id = Unsynchronized.ref ()
+-  val arch_id = Unsynchronized.ref ()
+   fun forget token =
+     let fun live (owner,_,_,_) = owner <> token
+     in steps := filter live (!steps); anchors := filter live (!anchors) end
+@@ -269,16 +276,20 @@
+     let
+       val started = Time.now ()
+       val sep = Char.chr 1
+-      val pieces = String.fields (fn c => c = sep) (String.extract (text,1,NONE))
+-      val ctx = String.substring (text,0,1)
+-      val request_key = ctx ^ String.str sep ^ String.extract (text,1,NONE)
+-      val start = if ctx = "0" then base else arch
++      val (key,rest) = Substring.splitl (fn c => c <> Char.chr 2) (Substring.full text)
++      val ctx = Substring.string key
++      val body = Substring.string (Substring.triml 1 rest)
++      val pieces = String.fields (fn c => c = sep) body
++      val request_key = ctx ^ String.str sep ^ body
++      val ids = map (fn c => Char.ord c - 48) (String.explode ctx)
++      val (start,identity) = (case ids of [i] => Lazy.force (nth starts i)
++        | _ => (fresh (map (fn i => hd (nth roots i)) ids), Unsynchronized.ref ()))
+       val total = length pieces
+       fun best (key,(depth,st,owner)) (prev as (k,_,_,_)) =
+         if size key > size k andalso size key < size request_key andalso
+            String.sub (request_key,size key) = sep andalso String.isPrefix key request_key
+         then (key,depth,st,owner) else prev
+-      val root = (ctx,0,start,if ctx = "0" then base_id else arch_id)
++      val root = (ctx,0,start,identity)
+       val (prefix,depth,state,owner) = if total = 1 then root
+         else fold best (!cache) root
+       fun remember k d st token =
