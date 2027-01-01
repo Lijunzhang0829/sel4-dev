@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 import re
 import shutil
-import tempfile
+# Keep the historical direct-script entry point as well as python -m.
+if __package__ in (None, ""):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from basic.core.workspace import publish
 
 
 def benchmark(source):
@@ -64,12 +68,8 @@ def _stage(source, output, overlay, configure=None):
         raise ValueError("Cannot replace a common verifier")
     files.update(overlay)
     spec = benchmark(source)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    if output.exists():
-        raise FileExistsError(output)
     here = Path(__file__).parent
-    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        root = Path(tmp) / "stage"
+    with publish(output) as root:
         for dest, src in files.items():
             target = root / dest
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -81,10 +81,6 @@ def _stage(source, output, overlay, configure=None):
             configure(root / "task")
         (root / "work/state/probe").mkdir(parents=True)
         (root / "log").mkdir()
-        (root / "manifest.json").write_text(json.dumps({
-            str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(root.rglob("*")) if p.is_file()}, indent=2))
-        root.rename(output)
     return len(spec["contracts"])
 
 

@@ -1,0 +1,7 @@
+{
+ "imports":["Init","Std.Data.DHashMap.Lemmas","Std.Data.HashMap.AdditionalOperations","Std.Data.HashSet.Basic"],
+ "contracts":[
+ {"id":"map","name":"Std.HashMap.isEmpty_empty","source":"Std/Data/HashMap/Lemmas.lean","statement":"theorem Std.HashMap.isEmpty_empty {α : Type u} {β : Type v} [BEq α] [Hashable α] : (∅ : Std.HashMap α β).isEmpty"},
+ {"id":"set","name":"Std.HashSet.isEmpty_empty","source":"Std/Data/HashSet/Lemmas.lean","statement":"theorem Std.HashSet.isEmpty_empty {α : Type u} [BEq α] [Hashable α] : (∅ : Std.HashSet α).isEmpty"}
+ ]
+}

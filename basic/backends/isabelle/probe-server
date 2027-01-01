@@ -1,0 +1,38 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+unset PM_MANAGED_PROBE
+lane=probe
+case "${1:-}" in
+    --help|-h) echo "usage: pm probe-server [--lane N | --long]"; exit 0 ;;
+    --long) [[ $# == 1 ]] || exit 2; lane=probe-long ;;
+    --lane)
+        [[ $# == 2 ]] && [[ "$2" =~ ^[1-9][0-9]*$ ]] && (( $2 <= ${PM_NATIVE_SLOTS-4} )) || exit 2
+        if (( $2 > 1 )); then lane=probe-$2; fi ;;
+    "") ;;
+    *) exit 2 ;;
+esac
+mkdir -p "state/$lane"
+cd "state/$lane"
+# A replacement must not publish a generation or retire the request file
+# while a client of a crashed predecessor still owns dispatch.
+exec 8>lock
+flock 8
+exec 9>server.lock
+flock -n 9
+rm -f stop
+mkdir -p home/.isabelle/etc tmp
+export HOME="$PWD/home" USER_HOME="$PWD/home" TMPDIR="$PWD/tmp" L4V_ARCH=ARM
+printf '%s\n' 'source /agent-home/.isabelle/etc/settings' 'ML_OPTIONS="--minheap 3600"' 'ISABELLE_TMP_PREFIX="$TMPDIR/isabelle"' >home/.isabelle/etc/settings
+export PM_SERVICE="$lane"
+# Never let a replacement loader consume an earlier generation's input.
+rm -f generation loaded managed
+if [ -f request ]; then mv request "abandoned.$(cat /proc/sys/kernel/random/uuid)"; fi
+export PM_CHECKER="$(cat /proc/sys/kernel/random/uuid)"
+printf '%s\n' "$PM_CHECKER" > generation.tmp
+mv generation.tmp generation
+exec 8>&-
+code=0
+isabelle process -d /sel4-project/verification/l4v -d /semantic-base -l Semantic_Base -o threads=2 -o quick_and_dirty=false -o parallel_proofs=0 -e "$(cat ../../probe.ML)" >>server.log 2>&1 || code=$?
+rm -f generation
+exit "$code"
