@@ -97,7 +97,7 @@ def run(args):
         start = time.monotonic()
         image = args.hot if label=='baseline' else args.candidate_hot or args.hot
         report = fork(args.vault,key,dest,engine=engine,duration=args.duration,context=args.context,
-                      hot=image,hot_cache=args.hot_cache,planning=args.planning and label=='candidate')
+                      hot=image,hot_cache=args.hot_cache,planning=args.planning and label=='candidate', controlled=args.planning)
         report['stage_seconds'] = round(time.monotonic()-start,3)
         arms.append(report)
     pair = dict(snapshot=key,branches=arms)

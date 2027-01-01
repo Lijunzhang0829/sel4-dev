@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .history import _Clock, _apply, _events, _fingerprint, NS
 from regen.v5.theory_plan import plan, terms
+from regen.v5.work.theory_graph import dependencies
 
 
 def read(path):
@@ -36,7 +37,7 @@ def rankings(bench, groups, chosen, busy, needs, seen):
                 breadth=sorted(untouched,key=lambda k:(-breadth(k), *old(k))))
 
 
-def replay(root, width, times):
+def replay(root, width, times, policy=None, on_change=None):
     bench = read(root/'task/benchmark.json')
     proposal = plan(bench)
     groups = {k:g['name'] for g in proposal['theories'] for k in g['contract_ids']}
@@ -66,6 +67,7 @@ def replay(root, width, times):
     idx = 0
     chosen, jobs, checks, transactions = {}, {}, {}, {}
     seen = set()
+    attempted = set()
     needs = defaultdict(set)
     digest = _fingerprint({})
     windows = []
@@ -86,6 +88,7 @@ def replay(root, width, times):
                 transactions[tx] = digest = e['after']
             elif op=='job_submitted':
                 jobs[e['job_id']] = e['target_ids']
+                attempted.update(e["target_ids"])
                 seen.update(e['target_ids'])
             elif op=='job_finished':
                 jobs.pop(e['job_id'],None)
@@ -94,8 +97,12 @@ def replay(root, width, times):
             elif op in ('need','unneed'):
                 for key in e['ids']:
                     (needs[key].add if op=='need' else needs[key].discard)(e['provider'])
+            if on_change and op in ("selection_committed","need","unneed"):
+                on_change(chosen,needs,op)
         busy = set().union(*jobs.values())
         order = rankings(bench,groups,set(chosen),busy,needs,seen)
+        if policy:
+            order.update(policy(bench,set(chosen),busy,needs,attempted,len(jobs),dependencies(chosen,{})))
         windows.append((second,{k:_fingerprint(v) for k,v in chosen.items()},{k:v[:width] for k,v in order.items()}))
 
     return groups, pool, windows

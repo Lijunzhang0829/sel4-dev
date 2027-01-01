@@ -1,0 +1,246 @@
+--- board.py
++++ board.py
+@@ -13,6 +13,7 @@
+ import uuid
+ 
+ import assistance
++import theory_graph
+ import knowledge_events
+ import proof_library
+ import retirement
+@@ -44,11 +45,39 @@
+         "lemma", "theorem", "corres", "longrightarrow", "and", "top", "lambda", "def"}
+ 
+ 
+-def plan(contracts, workers):
++def plan(contracts, workers, groups=None):
+     """Group related targets greedily, using only names and frozen statements."""
+     require(len(workers) == len(set(workers)) and all(
+         re.fullmatch(r"[A-Za-z][\w-]{0,47}", w) for w in workers), "Invalid worker names")
+     require(0 < len(workers) <= len(contracts), "Invalid worker count")
++    if groups is not None:
++        # Ownership can change later. Never promote proposed group members to imports.
++        batches = [tuple(g["contract_ids"]) for g in groups]
++        require(all(batches) and Counter(i for batch in batches for i in batch) ==
++                Counter(c["id"] for c in contracts), "Invalid Theory plan coverage")
++        while len(batches) < len(workers):
++            batch = max(batches, key=len)
++            batches.remove(batch)
++            mid = len(batch)//2
++            batches.extend([batch[:mid], batch[mid:]])
++        # Keep existing domain affinity when co-locating group members.
++        baseline = plan(contracts, workers)
++        loads = dict.fromkeys(workers, 0)
++        limit = (len(contracts) + len(workers) - 1) // len(workers)
++        result = {}
++        def priority(batch):
++            votes = Counter(baseline[i] for i in batch)
++            return -len(batch), -max(votes.values()), batch
++        for index, batch in enumerate(sorted(batches, key=priority)):
++            votes = Counter(baseline[i] for i in batch)
++            # Avoid creating an empty role when only a few batches remain.
++            vacant = [w for w in workers if not loads[w]]
++            candidates = vacant if len(vacant) == len(batches) - index else workers
++            worker = min(candidates, key=lambda w: (
++                max(0, loads[w] + len(batch) - limit), -votes[w], loads[w]))
++            loads[worker] += len(batch)
++            result.update(dict.fromkeys(batch, worker))
++        return result
+     features = {c["id"]: terms(c["name"] + " " + c["statement"]) for c in contracts}
+     freq = Counter(t for tokens in features.values() for t in tokens)
+     groups = {w: Counter() for w in workers}
+@@ -78,6 +107,8 @@
+     def __init__(self, inv):
+         self.inv = inv
+         self.file = inv.home / "board.json"
++        config = Path("/task/head-order.json")
++        self.head = json.loads(config.read_bytes()) if config.exists() and inv.scope == "refine" else None
+         self.jobs = inv.home / "jobs"
+         self.jobs.mkdir(exist_ok=True)
+ 
+@@ -92,7 +123,19 @@
+             for k in list(fallback):
+                 if k not in selected:
+                     data["owners"][k] = fallback.pop(k)
++        if "theory_of" in data:
++            self.refresh_groups(data, self.inv.selected())
+         return data
++
++    @staticmethod
++    def refresh_groups(data, selected):
++        edges = theory_graph.dependencies(selected, data["needs"])
++        groups, _, _, conflicts = theory_graph.reconcile(data["theory_of"], edges, total=True)
++        data["theory_of"] = groups
++        if conflicts:
++            data["theory_conflicts"] = conflicts
++        else:
++            data.pop("theory_conflicts", None)
+ 
+     def update(self, action, worker, ids=(), *, text="", provider=None, previous=None, workers=()):
+         with self.inv.lock():
+@@ -105,7 +148,16 @@
+             if action == "plan":
+                 require(not owners, "Already planned. Use assign for transfers")
+                 require(len(workers) <= int(os.getenv("PM_MAX_AGENTS", str(len(workers)))), "Agent limit")
+-                data["owners"] = plan(self.inv.spec["contracts"], workers)
++                directory = ROOT/"synthetic" if self.inv.scope == "synthetic" else Path("/task")
++                path = directory/"theory-plan.json"
++                groups = None
++                if path.is_file():
++                    raw = path.read_bytes()
++                    proposal = json.loads(raw)
++                    groups = proposal["theories"]
++                    event.update(theory_plan_sha256=digest(raw), theory_count=len(groups))
++                    data["theory_of"] = {i: g["name"] for g in groups for i in g["contract_ids"]}
++                data["owners"] = plan(self.inv.spec["contracts"], workers, groups)
+                 data["active_workers"] = list(workers)
+                 event.update(workers=workers, plan_hash=tr.fingerprint(data["owners"]), scope=self.inv.scope)
+             else:
+@@ -132,6 +184,22 @@
+                             fallback[k] = provider
+                     active.remove(worker)
+                     event.update(ids=transfer, successor=provider)
++                elif action == "regroup":
++                    k, = ids
++                    groups = data.get("theory_of", {})
++                    require(os.getenv("PM_AGENT", "main") in ("main", worker)
++                            and owners[k] == worker and k not in selected, "Expected own open task")
++                    require(groups.get(k) == previous and previous and previous != provider,
++                            "Missing plan or group changed")
++                    require(provider in groups.values() and text.strip(), "Expected live group and reason")
++                    require(not any(k in j["targets"] for j in self.poll([], 0)
++                                    if j["state"] in ("queued", "running")), "Pending target")
++                    edges, blocked, _ = theory_graph.isolate(theory_graph.dependencies(selected, data["needs"]))
++                    require(k not in blocked and all(groups.get(i) != provider for i in blocked),
++                            "Resolve cyclic demand before regrouping")
++                    theory_graph.validate({**groups, k: provider}, edges)
++                    groups[k] = provider
++                    event.update(previous=previous, planned_theory=provider, reason=text)
+                 elif action == "assign":
+                     require(all(owners[k] == previous and k not in selected for k in ids),
+                             "Owner changed or already selected")
+@@ -166,6 +234,11 @@
+                     raise ValueError("Unknown board action")
+             if action in ("assign", "retire"):
+                 assistance.transfer(data, event)
++            if "theory_of" in data:
++                prior = data.get("theory_conflicts", [])
++                self.refresh_groups(data, selected)
++                if prior or data.get("theory_conflicts"):
++                    event["theory_conflicts"] = prior + data.get("theory_conflicts", [])
+             data["events"].append(event)
+             atomic(self.file, data)
+             trace = {k:v for k,v in event.items() if k not in ("text","reason")}
+@@ -189,8 +262,41 @@
+                 rows.append(dict(id=k, name=self.inv.contract(k)["name"], owner=owner,
+                                  requested_by=priority[k], waiting=sorted(providers.keys()-selected.keys()),
+                                  ready=sorted(providers.keys() & selected.keys())))
++                if "theory_of" in data:
++                    rows[-1]["planned_theory"] = data["theory_of"][k]
++        if getattr(self, "head", None) and rows:
++            import head_order
++            busy = {k for j in self.poll([], 0) if j["state"] in ("queued","running")
++                    for k in j["targets"]}
++            history = head_order.feedback(ROOT/"state/timeline.jsonl",
++                                          self.inv.home/"head-feedback.json", atomic,
++                                          self.head.get("explore_after",0))
++            return head_order.order(rows, data, selected, busy, self.head, history)
+         return sorted(rows, key=lambda x: (-len(x["requested_by"]), -len(x["ready"]), x["id"]))
+ 
++    def record_order(self, op, worker, answer):
++        if not getattr(self, "head", None):
++            return
++        if op == "handoff":
++            pairs = [(worker, answer["complete"], answer.get("explore"))] if "complete" in answer else []
++        else:
++            rows = answer["suggested"] if op == "brief" else answer
++            pairs = [(r["owner"], r["id"], r.get("explore")) for r in rows if r.get("priority")]
++        if pairs:
++            extra = {}
++            if self.head.get("exploration"):
++                visible = [answer] if op=="handoff" else rows
++                extra = dict(exploration=self.head["exploration"],
++                             explore_after=self.head["explore_after"],
++                             explore_info={r["explore"]:r["explore_info"] for r in visible
++                                           if r.get("explore_info")})
++            if self.head.get("demand") or self.head.get("respond"):
++                visible = [answer] if op == "handoff" else rows
++                extra["plan_info"] = {r.get("complete", r.get("id")): r["plan_info"]
++                                      for r in visible if "plan_info" in r}
++            tr.emit("planning_recommendation", policy=self.head["policy"], interface=op,
++                    recommendations=pairs, target_ids=[p[1] for p in pairs], **extra)
++
+     def updates(self, data, selected, worker):
+         # A bounded per-role cursor, separate from the board event cursor.
+         path = self.inv.home/('updates-'+worker+'.json')
+@@ -244,7 +350,22 @@
+             choices.append(dict(id=k, owner=t["owner"], downstream=len(seen)-1,
+                                 waiting=t["waiting"][:5], waiting_count=len(t["waiting"]),
+                                 draft=k in data["drafts"]))
+-        choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
++        if getattr(self, "head", None):
++            by_id = {t["id"]: t for t in tasks}
++            for choice in choices:
++                row = by_id[choice["id"]]
++                if row.get("priority"):
++                    choice["priority"] = "complete"
++                    if "plan_info" in row:
++                        choice["plan_info"] = row["plan_info"]
++                    if row.get("deferred_requests"):
++                        choice["deferred_requests"] = row["deferred_requests"]
++                    if row.get("explore") and row["explore"] not in busy:
++                        choice["explore"] = row["explore"]
++                        if row.get("explore_info"):
++                            choice["explore_info"] = row["explore_info"]
++        else:
++            choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
+         events = data["events"]
+         require(since is None or 0 <= since <= len(events), "Invalid event cursor")
+         page = events[-4:] if since is None else events[since:since+4]
+@@ -299,6 +420,19 @@
+                       providers=[dict(id=k, name=self.inv.contract(k)["name"][:80],
+                                       version=digest(encode(selected[k]))) for k in providers],
+                       library_hints=hints, **assists)
++        if "theory_of" in data:
++            for entry in packet["focus"]:
++                entry["planned_theory"] = data["theory_of"][entry["id"]]
++        if getattr(self, "head", None) and not target and focus and focus[0].get("priority"):
++            packet["complete"] = focus[0]["id"]
++            if "plan_info" in focus[0]:
++                packet["plan_info"] = focus[0]["plan_info"]
++            if focus[0].get("deferred_requests"):
++                packet["deferred_requests"] = focus[0]["deferred_requests"]
++            if focus[0].get("explore") and focus[0]["explore"] not in pending:
++                packet["explore"] = focus[0]["explore"]
++                if focus[0].get("explore_info"):
++                    packet["explore_info"] = focus[0]["explore_info"]
+         tr.emit("worker_handoff", target_ids=keys, worker=worker, board_seq=packet["board_seq"],
+                 packet_bytes=len(encode(packet)), packet_hash=digest(encode(packet)),
+                 assistance=[{k:t[k] for k in ("id","target","status","context_version")}
+@@ -828,6 +962,12 @@
+     sub.add_parser("plan").add_argument("workers", nargs="+")
+     sub.add_parser("tasks").add_argument("worker", nargs="?")
+     sub.add_parser("events").add_argument("--since", type=int, default=0)
++    p = sub.add_parser("regroup")
++    p.add_argument("worker")
++    p.add_argument("ids", nargs=1)
++    p.add_argument("provider", metavar="GROUP")
++    p.add_argument("--from", dest="previous", required=True)
++    p.add_argument("--reason", dest="text", required=True)
+     for op in ("share", "need", "assign", "note"):
+         p = sub.add_parser(op)
+         p.add_argument("worker")
+@@ -910,10 +1050,13 @@
+         answer = board.report()
+     elif op == "handoff":
+         answer = board.handoff(a.worker, a.target)
++        board.record_order(op, a.worker, answer)
+     elif op == "brief":
+         answer = board.brief(a.worker, a.since)
++        board.record_order(op, a.worker, answer)
+     elif op == "tasks":
+         answer = board.tasks(a.worker)
++        board.record_order(op, a.worker, answer)
+     elif op == "events":
+         answer = board.read()["events"][a.since:]
+     elif op == "find":

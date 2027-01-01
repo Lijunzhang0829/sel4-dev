@@ -272,7 +272,7 @@ def engine_files(stage, manifest, engine):
     return files, sorted(k for k in files.keys() | frozen.keys() if files.get(k)!=frozen.get(k))
 
 
-def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None, hot_cache=None, planning=False):
+def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None, hot_cache=None, planning=False, controlled=False):
     log = stage/'log'
     state = stage/'work/state/refine'
     manifest = restore.read(log/'environment-manifest.json')
@@ -321,6 +321,20 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
               recovery=recovery,scheduling=scheduling(config,engine),image_digest=info['image'],
               internal_snapshot=key,internal_engine=engine,internal_changes=changed,
               internal_state=digest(encode(audit.checkpoint_files(state,stage/'agent-home/.codex'))))
+    if controlled:
+        from .planning import check_slots
+        check_slots(cp)
+        require(engine=='current' and cp['checker_policy']=='choice', 'Controlled routing requires current choice engine')
+        cp['internal_route'] = 'auto-v4'
+        cp['internal_queue_workers'] = cp['native_slots']
+        prompt = stage/'task/CONTINUE.txt'
+        require(not prompt.is_symlink() and audit.sha(prompt)==files['task/CONTINUE.txt'], 'Unexpected prompt')
+        with prompt.open('a') as stream:
+            stream.write('\nAll new formal submissions use automatic routing, regardless of route flags. Use ./pm submit --auto.\n'
+                         'The supervisor starts and monitors all ./pm worker processes. Do not start or stop queue workers. This supersedes earlier worker launch instructions.\n')
+        files['task/CONTINUE.txt'] = audit.sha(prompt)
+        if 'task/CONTINUE.txt' not in changed:
+            changed.append('task/CONTINUE.txt')
     if planning:
         from .planning import install as install_plan
         install_plan(stage, cp)
@@ -356,7 +370,7 @@ def stage_checkpoint(stage, dst, key, info, engine, duration, context, hot=None,
                 remaining_seconds=budget-used,**report)
 
 
-def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, context='full', hot=None, hot_cache=None, planning=False):
+def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, context='full', hot=None, hot_cache=None, planning=False, controlled=False):
     """Publish only a complete branch. Only --hot-cache misses need Docker."""
     dst = dst.absolute()
     require(dst.resolve()==dst and not dst.exists() and not dst.is_relative_to(vault.resolve())
@@ -368,7 +382,7 @@ def fork(vault: Path, key: str, dst: Path, *, engine='frozen', duration=None, co
         with store(vault) as db:
             snapshot = read(db,key)
             materialize(db,snapshot,stage)
-        report = stage_checkpoint(stage,dst,key,snapshot['metadata'],engine,duration,context,hot,hot_cache,planning)
+        report = stage_checkpoint(stage,dst,key,snapshot['metadata'],engine,duration,context,hot,hot_cache,planning,controlled)
         require(not dst.exists(), 'Branch already exists')
         stage.rename(dst)
     return report

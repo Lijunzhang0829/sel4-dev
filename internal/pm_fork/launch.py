@@ -92,6 +92,11 @@ def plan(stage, cp, prior, name, *, prewarm=False, auth_file=None):
         require(not {"knowledge_demand","repository_ranking"}.intersection(cp.get("scheduling",{})),
                 "Restage this branch with the current supervisor")
     revision = hashlib.sha256(json.dumps(cp["tools"], sort_keys=True).encode()).hexdigest()
+    if cp.get('internal_route') == 'auto-v4':
+        env['PM_CONTROLLED_ROUTE'] = 'auto-v4'
+        if 'internal_queue_workers' in cp:
+            require(cp['internal_queue_workers'] == cp['native_slots'], 'Unexpected queue worker count')
+            env['PM_QUEUE_WORKERS'] = cp['internal_queue_workers']
     env.update(CAMPAIGN_ID=cp["run_id"], CAMPAIGN_SECONDS=cp["budget_seconds"],
                PM_MAX_AGENTS=cp["agent_threads"], PM_NATIVE_SLOTS=cp["native_slots"],
                PM_CHECKER_POLICY=cp["checker_policy"], PM_ARM=cp["arm"],
