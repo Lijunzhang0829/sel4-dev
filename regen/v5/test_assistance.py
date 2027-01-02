@@ -76,6 +76,52 @@ class Assistance(unittest.TestCase):
         self.assertIn("board_assist_complete", log)
         self.assertNotIn("private_", log)
 
+    def test_joint_target_is_not_a_routine_transfer(self):
+        key = self.create()
+        self.assertNotIn("joint_targets", json.loads(self.pm("advise")))
+        self.pm("join", "next")
+        for working in (1, 0):
+            advice = json.loads(self.pm("advise"))
+            self.assertNotIn("c0001", advice["transferable"])
+            self.assertEqual(advice["joint_targets"], [dict(target="c0001",
+                             owner="main", working=working, awaiting_review=1-working)])
+            if working:
+                self.assist("complete", key, self.draft, actor="peer")
+        self.assist("integrate", key, "reviewed")
+        advice = json.loads(self.pm("advise"))
+        self.assertIn("c0001", advice["transferable"])
+        self.assertNotIn("joint_targets", advice)
+
+    def test_factor_only_proposes_an_intact_versioned_delivery(self):
+        key = self.create()
+        path = self.work / "input.json"
+        original = self.draft.read_text().strip()
+        prefix = 'lemma prior: "True" by simp\n'
+        item = fixture.candidate()
+        def write(aux):
+            item["aux"] = aux
+            path.write_text(json.dumps({"c0001": item}))
+        write(prefix + original)
+        self.assist("factor", key, path, fail=True)
+        self.assist("complete", key, self.draft, actor="peer")
+        self.assist("factor", key, path, actor="peer", fail=True)
+        proposal = self.assist("factor", key, path)["c0001"]
+        self.assertEqual(proposal["aux"], prefix)
+        self.assertEqual(proposal["libraries"][0]["aux"], original)
+        self.assertEqual(proposal["proof"], item["proof"])
+        self.assist("integrate", key, "included")
+        split = self.assist("factor", key, path, "--prefix")["c0001"]
+        self.assertEqual(split["aux"], "")
+        self.assertEqual(split["libraries"][0]["aux"], prefix + original)
+        for invalid in (prefix, original+"\n"+original, "(* "+original+" *)"):
+            write(invalid)
+            self.assist("factor", key, path, fail=True)
+        write(original)
+        self.draft.write_text(original+"\nchanged")
+        self.assist("factor", key, path, fail=True)
+        self.assertFalse((self.home / "selected.json").exists())
+        self.assertEqual(list((self.home / "runs").iterdir()), [])
+
     def test_role_transfer_and_retirement(self):
         key = self.create()
         self.pm("join", "next")

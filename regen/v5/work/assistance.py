@@ -23,6 +23,10 @@ def parser(sub):
     p.add_argument("statement")
     p.add_argument("--dep", action="append", default=[], help="Selected import (repeatable)")
     p.add_argument("--context", type=Path, help="Additional local context file")
+    p = commands.add_parser("factor", help="Prepare an unverified single-target Library proposal on stdout")
+    p.add_argument("id")
+    p.add_argument("file", type=Path, help="Single-target batch JSON containing the intact delivery")
+    p.add_argument("--prefix", action="store_true", help="Include preceding aux and all target imports")
     p = commands.add_parser("list")
     p.add_argument("worker", nargs="?")
     p.add_argument("--all", action="store_true", help="Include closed subgoals")
@@ -166,6 +170,20 @@ def tasks(data, worker=None, include_closed=False):
             and worker in (None, t["helper"], t["owner"])]
 
 
+def transfer_advice(candidates, assists):
+    """Separate ready work with open subgoals from routine transfers."""
+    counts = {}
+    for task in assists:
+        if task["status"] not in OPEN:
+            continue
+        row = counts.setdefault(task["target"], dict(target=task["target"],
+                                owner=task["owner"], working=0, awaiting_review=0))
+        row["working" if task["status"] in WORKING else "awaiting_review"] += 1
+    transfer = [k for k in candidates if k not in counts]
+    joint = [counts[k] for k in candidates if k in counts]
+    return transfer, joint[:5]
+
+
 def summary(task):
     row = {k: task[k] for k in ("id", "target", "owner", "helper", "status", "seq",
                                 "context_version", "publishable")}
@@ -210,6 +228,77 @@ def _create(inv, data, selected, args, active):
     return task
 
 
+def factor_candidate(item, artifact, imports, arch, prefix=False):
+    """Produce a proposal only. The ordinary checker still validates both theories."""
+    if __package__:
+        from .native import libraries, library_name, validate
+    else:
+        from native import libraries, library_name, validate
+    require(isinstance(item, dict) and {"aux","imports","proof"} <= item.keys()
+            and not item.keys() - {"aux","imports","proof","libraries"}
+            and isinstance(item["aux"], str) and isinstance(item["proof"], str)
+            and isinstance(item["imports"], list)
+            and all(isinstance(k, str) for k in item["imports"]), "Invalid proposal")
+    validate(item)
+    aux = item["aux"]
+    block = artifact.strip()
+    require(block and aux.count(block) == 1, "Expected one intact delivery in target aux")
+    start = aux.index(block)
+    end = start + len(block)
+    require(not aux[aux.rfind("\n", 0, start)+1:start].strip()
+            and not aux[end:].split("\n", 1)[0].strip(), "Delivery must occupy complete lines")
+    if prefix:
+        start = 0
+        imports = item["imports"]
+    lib = dict(arch=arch, imports=list(imports), aux=aux[start:end])
+    name = library_name(lib)
+    require(name not in libraries(item), "Library already present")
+    proposal = dict(item, aux=aux[:start]+aux[end:], libraries=[*item.get("libraries", []), lib])
+    libraries(proposal)
+    return proposal, name
+
+
+def check_sibling_refs(proposal):
+    """Conservative typo guard only. Sibling libraries cannot import each other."""
+    *siblings, candidate = proposal["libraries"]
+    if not siblings:
+        return
+    names = set()
+    for lib in siblings:
+        for kind, name in re.findall(
+                r"(?m)^[ \t]*(lemma|lemmas|theorem|corollary|definition|abbreviation)\s+([\w']+)",
+                lib["aux"]):
+            names.add(name)
+            if kind == "definition":
+                names.add(name + "_def")
+    hits = sorted(names.intersection(re.findall(r"[\w']+", candidate["aux"])))
+    require(not hits, "Possible sibling Library reference. Try an earlier delivery: "+", ".join(hits[:4]))
+
+
+def _factor(board, data, selected, task, args, actor):
+    target = task["target"]
+    require(actor == data["owners"][target], "Only current owner may prepare the proposal")
+    require(task["status"] in ("completed", "integrated") and not _stale(task, selected),
+            "Expected current delivered draft and unchanged dependencies")
+    require(args.prefix or not task["context"], "Local context requires explicit prefix mode")
+    context = board.inv.contract(target)["context"]
+    require(context in ([], ["context begin interpretation Arch ."]), "Unsupported declaration context")
+    raw = (ROOT/task["artifact"]["path"]).read_bytes()
+    require(digest(raw) == task["artifact"]["sha256"], "Delivery changed")
+    proposal_path = args.file.resolve(strict=True)
+    require(ROOT in proposal_path.parents and proposal_path.is_file(), "Expected a batch file in /work")
+    batch = json.loads(proposal_path.read_bytes())
+    require(isinstance(batch, dict) and set(batch)=={target}, "Supply a single target proposal")
+    proposal, name = factor_candidate(batch[target], raw.decode(), task["imports"],
+                                      bool(context), args.prefix)
+    check_sibling_refs(proposal)
+    require(all(k in selected for k in proposal["imports"]), "Use only selected dependencies")
+    tr.emit("assist_factor", target_ids=[target], assist_id=task["id"], library=name,
+            candidate=tr.fingerprint(proposal), prefix=args.prefix, publishable=False,
+            moved_bytes=len(proposal["libraries"][-1]["aux"].encode()))
+    return {target: proposal}
+
+
 def run(board, args):
     with board.inv.lock():
         data, selected = snapshot(board)
@@ -226,6 +315,8 @@ def run(board, args):
             return _record(board, data, task, mode, actor)
         task = data.get("assistance", {}).get(args.id)
         require(task, "Unknown assistance ID")
+        if mode == "factor":
+            return _factor(board, data, selected, task, args, actor)
         if mode == "show":
             tr.emit("board_view", view="assist", event_seqs=[task["seq"]],
                     target_ids=[task["target"]], view_hash=tr.fingerprint(task))

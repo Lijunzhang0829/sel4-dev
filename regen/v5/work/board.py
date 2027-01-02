@@ -612,6 +612,8 @@ class Board:
         if idle and tasks:
             advice.append("consider_assistance")
         transfer = [t["id"] for t in tasks if not t["waiting"] and t["id"] not in busy] if idle else []
+        # Advisory only. Explicit assign/retire still transfer open subgoals.
+        transfer, joint = assistance.transfer_advice(transfer, assists)
         if transfer:
             advice.append("consider_transfer")
         pool = routing.pool(self.inv.home)
@@ -625,6 +627,8 @@ class Board:
                       providers=[t["id"] for t in demand[:5]], idle=idle,
                       worker_activity={w:sorted(v) or ["available"] for w,v in roles.items()},
                       transferable=transfer[:5], open_tasks=len(tasks))
+        if joint:
+            report["joint_targets"] = joint
         if assists:
             report.update(assist_count=len(assists), assists=[
                 {k: t[k] for k in ("id", "owner", "helper", "target", "status")} for t in assists[:5]])
