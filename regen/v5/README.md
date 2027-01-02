@@ -1,6 +1,8 @@
 # ProofMason v5
 
-本入口用于 Refine ARM 和 Isabelle Semantic_Base。旧版 `python3 -m regen` 的参数与恢复协议保持原样。v5 使用独立目录，不能接续 v4 的运行账本。
+[跨证明器 Basic 适配入口](portable/README.md)将 V5 协作命令挂载到 Coq、Lean 4 和 Isabelle 的独立验证包。
+
+以下原有入口用于 Refine ARM 和 Isabelle Semantic_Base。旧版 `python3 -m regen` 的参数与恢复协议保持原样。v5 使用独立目录，不能接续 v4 的运行账本。
 
 [P0 证明探索与复用](../../docs/pm-v5/P0-REUSE-20261227.md)介绍查询词优先排序、`find --statement` 和 `--examples`、`assist` 协作、Probe 超时定位及原生回归测试。
 

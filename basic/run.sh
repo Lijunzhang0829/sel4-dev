@@ -1,11 +1,16 @@
 #!/bin/bash
 # Run the staged verifier with explicit, read-only checker assets.
 set -euo pipefail
-here=$(dirname "$(realpath "$0")")
+# Sourced runners may add read-only tool mounts without touching the verifier.
+basic_run() {
+local here package key
+here=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 package=$(realpath -e "$1")
 python3 -B "$here/stage.py" verify "$package" >&2
 key=$(cat "$package/checker")
-args=(--rm -i --network none --pull never --cpus "${CPUS:-4}" --memory "${RAM:-22g}")
+local mode=$2
+shift 2
+args=("$@" --rm -i --network none --pull never --cpus "${CPUS:-4}" --memory "${RAM:-22g}")
 mount_ro() { args+=(-v "$(realpath -e "$1"):$2:ro"); }
 case "$key" in
   refine|crefine|echronos|cisc)
@@ -20,7 +25,7 @@ case "$key" in
       mount_ro "$L4V" /sel4-project/verification/l4v
     fi
     args+=(-e DATASET="$key")
-    if [[ ${2:-} == smoke ]]; then
+    if [[ $mode == smoke ]]; then
       mount_ro "$package/work" /seed
       exec docker run "${args[@]}" "$IMAGE" bash -se < "$here/tests/smoke.sh"
     fi
@@ -66,3 +71,8 @@ e0453d7bc7edbaaf3d4c72c89d688e001f376576a9b3ac9022b1002b39508d38  reference.json
     ;;
   *) exit 2 ;;
 esac
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  basic_run "$1" "${2:-}"
+fi

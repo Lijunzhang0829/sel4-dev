@@ -1,0 +1,38 @@
+#!/usr/bin/env -S python3 -IB
+"""Method commands share the checker state. All verification goes to stock ./pm."""
+import os
+from pathlib import Path
+import sys
+
+METHOD = Path("/method")
+COMMANDS = ("plan tasks brief events join retire assign share draft need unneed note "
+            "handoff assist exchange artifact find decision").split()
+args = sys.argv[1:]
+if not args or args[0] in ("--help", "-h"):
+    print("ProofMason:", *COMMANDS, flush=True)
+    print("Basic checker commands follow", flush=True)
+    args = ["--help"]
+if args[0] not in COMMANDS:
+    os.execv("/work/pm", ["/work/pm", *args])
+
+
+def validate(a):
+    if a.action not in COMMANDS or a.synthetic:
+        raise ValueError("Unsupported method command")
+    if a.action == "assist" and (a.mode == "factor" or getattr(a, "probe", None)):
+        raise ValueError("Requires the extended Isabelle checker")
+    if a.action == "find" and (a.fact or a.local or a.term is not None or a.pattern is not None
+                               or a.context is not None or a.prefix or a.library or a.origin == "base"):
+        raise ValueError("Use Basic probe for checker-specific queries")
+    if a.action == "find" and native.KEY in ("lean", "lowering", "coq") and (
+            a.statement is not None or a.dep or a.examples):
+        raise ValueError("Isabelle-specific scope or syntax")
+
+
+sys.path.insert(0, str(METHOD))
+try:
+    import native
+    import board
+    board.main(validate, allow_theory_plan=False)
+except (ValueError, KeyError, OSError, RuntimeError) as exc:
+    sys.exit(f"pm: {exc}")

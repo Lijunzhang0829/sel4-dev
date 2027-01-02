@@ -9,9 +9,9 @@ from graphlib import CycleError, TopologicalSorter
 import re
 
 if __package__:
-    from .native import digest, encode, libraries, theory
+    from .native import digest, encode, libraries
 else:
-    from native import digest, encode, libraries, theory
+    from native import digest, encode, libraries
 
 
 _HIDDEN = re.compile(r'\(\*|‹|\\<open>|"(?:[^"\\]|\\.)*"|\x60[^\x60]*\x60', re.S)
@@ -118,6 +118,10 @@ def _excerpt(text, pos, command, start, end):
 
 
 def _sites(body, pending, owners, scope, local_aux):
+    if __package__:
+        from .native import theory
+    else:
+        from native import theory
     code, display, heads, assumptions = body
     starts = [0, *(m.start() for m in heads if m.start()), len(code)]
     wanted = {name for _, name in pending}

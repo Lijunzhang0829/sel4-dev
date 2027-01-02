@@ -13,14 +13,14 @@ import time
 import uuid
 
 import assistance
-import theory_graph
 import knowledge_events
 import proof_library
 import retirement
 from statements import LocalStatement, annotate_scope, named_statements, statement_body
 from usage_examples import usage_examples
 from native import read_file
-from native import schedule, health, routing, libraries, tr, Inventory, ROOT, atomic, digest, encode, require
+import native
+from native import libraries, tr, Inventory, ROOT, atomic, digest, encode, require
 
 WORD = re.compile(r"[a-zA-Z][a-zA-Z0-9']+")
 LEMMA = re.compile(r"(?m)^\s*(?:lemma|theorem|corollary|lemmas)\s+([\w']+)")
@@ -104,7 +104,8 @@ def declarations(text):
 
 
 class Board:
-    def __init__(self, inv):
+    def __init__(self, inv, *, allow_theory_plan=True):
+        self.allow_theory_plan = allow_theory_plan
         self.inv = inv
         self.file = inv.home / "board.json"
         self.jobs = inv.home / "jobs"
@@ -127,6 +128,7 @@ class Board:
 
     @staticmethod
     def refresh_groups(data, selected):
+        import theory_graph
         edges = theory_graph.dependencies(selected, data["needs"])
         groups, _, _, conflicts = theory_graph.reconcile(data["theory_of"], edges, total=True)
         data["theory_of"] = groups
@@ -149,7 +151,7 @@ class Board:
                 directory = ROOT/"synthetic" if self.inv.scope == "synthetic" else Path("/task")
                 path = directory/"theory-plan.json"
                 groups = None
-                if path.is_file():
+                if self.allow_theory_plan and path.is_file():
                     raw = path.read_bytes()
                     proposal = json.loads(raw)
                     groups = proposal["theories"]
@@ -192,6 +194,7 @@ class Board:
                     require(provider in groups.values() and text.strip(), "Expected live group and reason")
                     require(not any(k in j["targets"] for j in self.poll([], 0)
                                     if j["state"] in ("queued", "running")), "Pending target")
+                    import theory_graph
                     edges, blocked, _ = theory_graph.isolate(theory_graph.dependencies(selected, data["needs"]))
                     require(k not in blocked and all(groups.get(i) != provider for i in blocked),
                             "Resolve cyclic demand before regrouping")
@@ -268,7 +271,7 @@ class Board:
         # A bounded per-role cursor, separate from the board event cursor.
         path = self.inv.home/('updates-'+worker+'.json')
         with self.inv.lock():
-            previous = routing.load(path)
+            previous = native.routing.load(path)
             current = {}
             page = []
             for consumer, needs in sorted(data['needs'].items()):
@@ -558,7 +561,7 @@ class Board:
         transfer, joint = assistance.transfer_advice(transfer, assists)
         if transfer:
             advice.append("consider_transfer")
-        pool = routing.pool(self.inv.home)
+        pool = native.routing.pool(self.inv.home)
         if pool["can_probe"] and pool["busy_probes"] and pool["busy_probes"]==pool["probes"]:
             advice.append("consider_probe_lane")
         if len(pending)>1 and pool["can_resident"] and os.getenv("PM_CHECKER_POLICY")!="fixed-cold":
@@ -593,8 +596,8 @@ class Board:
         shared = [dict(name=name,signature=sig,consumers=sorted(users)[:6])
                   for (name,sig),users in groups.items() if len(users)>1]
         costs = Counter()
-        versions = routing.versions(self.inv.sources(selected,sorted(selected))[1],selected) if selected else {}
-        for row in routing.load(self.inv.home/'reload-observations.json').get('recent',[]):
+        versions = native.routing.versions(self.inv.sources(selected,sorted(selected))[1],selected) if selected else {}
+        for row in native.routing.load(self.inv.home/'reload-observations.json').get('recent',[]):
             for root in row['roots']:
                 if root in selected and row['requested'].get(root)==versions.get(root):
                     costs[root] += sum(row['seconds'].get(k,0) for k in row['loaded'])
@@ -640,23 +643,23 @@ class Board:
         selected = self.inv.selected()
         needs = self.read()['needs']
         demand = Counter(k for c,ps in needs.items() if c not in selected for k in ps)
-        caches = [routing.load(d/'cost.json').get('versions',{}) for _,_,d in routing.residents(self.inv.home)]
+        caches = [native.routing.load(d/'cost.json').get('versions',{}) for _,_,d in native.routing.residents(self.inv.home)]
         now = time.time()
         def priority(pair):
             path,job = pair
             age = now-job['submitted']
-            if age>=300 or schedule.remaining()<60:
+            if age>=300 or native.schedule.remaining()<60:
                 return (0,job['submitted'])
             entries = {**selected,**job['inputs']}
             try:
                 order = self.inv.dependency_order(entries,sorted(job['inputs']))
-                versions = routing.versions(order,entries)
+                versions = native.routing.versions(order,entries)
             except (KeyError,ValueError):
                 return (2,job['submitted'])
             hits = max((sum(cache.get(k)==versions[k] for k in order if k not in job['inputs'])
                         for cache in caches),default=0)
             return (1,-age-2*hits-10*sum(demand[k] for k in job['inputs']))
-        jobs = [(p,routing.load(p)) for p in paths]
+        jobs = [(p,native.routing.load(p)) for p in paths]
         return [p for p,j in sorted((pair for pair in jobs if pair[1].get('state') in ('queued','running')),
                                     key=priority)]
 
@@ -672,9 +675,9 @@ class Board:
                 job = json.loads(path.read_bytes())
                 if job["state"] not in ("queued", "running"):
                     continue
-                if health.paused():
+                if native.health.paused():
                     return None
-                blocked = schedule.blocked(self.inv.home,job)
+                blocked = native.schedule.blocked(self.inv.home,job)
                 if blocked:
                     if blocked != job.get("waiting_for"):
                         # A blocked queue scan is not an execution or a proof attempt.
@@ -684,7 +687,7 @@ class Board:
                                 reason=blocked, retry_at=job["retry_at"])
                     continue
                 if (time.time() < job.get("retry_at", 0) and
-                        not schedule.claim_ticket(self.inv.home,job)):
+                        not native.schedule.claim_ticket(self.inv.home,job)):
                     continue
                 if job["state"] == "running":
                     tr.emit("job_abandoned", job_id=job["id"], execution_id=job.get("execution_id"))
@@ -722,7 +725,7 @@ class Board:
                 tr.emit("job_checked", **fields, native_run_id=job.get("run"), returncode=result.returncode)
                 receipt = self.inv.runs/run/"result.json" if "run" in job else None
                 checked = json.loads(receipt.read_bytes()) if receipt and receipt.exists() else {}
-                if result.returncode and 'run' not in job and health.paused():
+                if result.returncode and 'run' not in job and native.health.paused():
                     job.update(state='queued',attempts=job['attempts']-1)
                     atomic(path,job)
                     tr.emit('job_deferred',**fields,reason='model_paused')
@@ -768,8 +771,8 @@ class Board:
                     job["state"] = "failed"
                 job.update(finished=time.time(), diagnostic=result.stderr.decode(errors="replace")[-1500:])
                 atomic(path, job)
-                if not schedule.admitted(self.inv.home):
-                    schedule.notify(self.inv.home,'build')
+                if not native.schedule.admitted(self.inv.home):
+                    native.schedule.notify(self.inv.home,'build')
                 tr.emit("job_finished", **fields, native_run_id=job.get("run"), status=job["state"],
                         verified=job.get("verified"), unverified=job.get("unverified"))
                 return job["id"]
@@ -868,7 +871,7 @@ def exchange(board, args):
     return ref
 
 
-def main():
+def main(validate_args=None, *, allow_theory_plan=True):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--synthetic", action="store_true")
     sub = parser.add_subparsers(dest="action", required=True)
@@ -974,7 +977,9 @@ def main():
     p.add_argument("ids", nargs="*")
     p.add_argument("--wait", type=float, default=0)
     a = parser.parse_args()
-    board = Board(Inventory(a.synthetic))
+    if validate_args:
+        validate_args(a)
+    board = Board(Inventory(a.synthetic), allow_theory_plan=allow_theory_plan)
     op = a.action
     if op == "assist":
         answer = assistance.run(board, a)
@@ -985,7 +990,7 @@ def main():
     elif op == "minimize":
         answer = minimize(board,a)
     elif op == "pool":
-        answer = routing.pool(board.inv.home)
+        answer = native.routing.pool(board.inv.home)
     elif op == "get-library":
         catalog = {key:lib for item in board.inv.selected().values() for key,lib in libraries(item).items()}
         answer = catalog[a.name]
@@ -1108,7 +1113,7 @@ def main():
             fcntl.flock(lease,fcntl.LOCK_EX | fcntl.LOCK_NB)
             tr.emit('queue_worker_ready', worker_index=int(index))
         while True:
-            if os.getenv('PM_QUEUE_INDEX') and schedule.remaining() <= 0:
+            if os.getenv('PM_QUEUE_INDEX') and native.schedule.remaining() <= 0:
                 return
             if shutil.disk_usage(ROOT).free < a.floor_gib*2**30 or os.statvfs(ROOT).f_favail < 10000:
                 raise RuntimeError("Low storage. Resume worker after recovery")
