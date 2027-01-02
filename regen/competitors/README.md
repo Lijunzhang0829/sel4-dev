@@ -2,6 +2,8 @@
 
 用于 [RQ1](../../docs/pm-v5/experiment.md)。两组共用 Basic Fixed v5（0ec74341）的 Isabelle 工具、资源闸门、Codex 启动器及冷构建。代码实现的是论文机制的迁移版本。原项目的模型、数据、人工规约阶段及实现细节没有一并复现。
 
+机器 C 的 Coq 适配、Agent Hunt-style v2 规则和统一的终验命令见 [SeKVM 说明](sekvm/README.md)。下文为 Isabelle 版本。
+
 ## 固定与可变部分
 
 - [AlphaProof Code 技术报告](https://google-deepmind.github.io/code-verification/)描述分层规划、单文件单写者和唯一集成人。[alpha.md](alpha.md) 将一个 Basic 目标映射到一份生成理论。默认 8 人为 Orchestrator、Architect、Integrator 各 1 人，2 名 Lead，3 名 Worker。Codex 深度限制为 1，主会话统一派生，Lead 实际管理分配与释放。仅编排层的 Integrator 能通过 commit 选择已交接回执。退回一批时退回该批全部目标。最终裁决沿用 Basic 监督器，未实现 Lean comparator 或人工规约修订。
@@ -44,5 +46,5 @@ done
 ```
 
 - 只读方法定义在 task/，各角色事件及收支在 work/files/.coord/ledger.json，选集快照在 log/cutoff/。通过 log/timeline.jsonl 追踪实际选择线程。audit.py 核对原始文件、提交者、回执、余额、选集和归档哈希。它不能代替语义审查。
-- 时间耗尽只完成部分目标时，Basic 不会自动冷构建。recheck.py 以截止选集在干净、断网环境重新批量检查并冷构建，完全一致才写新回执。零选集无需重放。重放耗时单列。完整实验另需审核规约和依赖边界。现有实现仅验证了 ARM Refine 环境。
+- 默认终验要求所有目标齐全并调用 `pm build --full`。截止时的部分选集须显式加 `--partial`，仅用于覆盖率诊断。recheck.py 以截止选集在干净、断网环境重新批量检查并冷构建，完全一致才写新回执。零选集无需重放。重放耗时单列。完整实验另需审核规约和依赖边界。现有实现仅验证了 ARM Refine 环境。
 - 未完成尾部用量核对时，保留 usage_complete=false 和 log_integrity=review，禁止声称成本相同。用量、时间、角色数、目标数和奖励规则均需随实验存档。

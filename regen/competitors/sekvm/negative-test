@@ -1,0 +1,9 @@
+set -eu
+t=$(mktemp -d "$HOME/pm-lab/timings/incomplete.XXXX")
+d=$t/run
+mkdir -p "$d/log" "$d/work/state/a"
+echo '{}' >"$d/work/state/a/selected.json"
+(cd "$d"; sha256sum work/state/a/selected.json >log/binding)
+if bash full-build "$d" "$t/result";then exit 1;fi
+grep INCOMPLETE "$t/result/log"
+test "$(cat "$t"/result/exit)" != 0

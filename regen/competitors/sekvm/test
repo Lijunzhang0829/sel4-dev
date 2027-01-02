@@ -1,0 +1,35 @@
+set -eu
+function act(){ CODEX_THREAD_ID="$1" python3 /method/coord.py "$@"; }
+test "$(./pm list|wc -l)" = 851
+./pm resources
+python3 - <<'PY'
+import json
+row=json.load(open('/input.json'))['s0714']
+row['aux']='Lemma pm_sample : True. Proof. constructor. Qed.'
+json.dump({'s0714':row},open('files/check','w'))
+PY
+./pm check-batch files/check >r
+id=$(cut -d' ' -f1 r)
+if grep -q '"method": "alpha"' /method/method.json; then
+ act root team lead1 w1
+ act architect plan test
+ act lead1 assign w1 s0714
+ if act w2 submit "$id"; then exit 1; fi
+ act w1 submit "$id"
+ if act w1 commit "$id"; then exit 1; fi
+ act integrator commit "$id"
+else
+ act h1 lock s0714 s0713
+ act h1 opportunities 5
+ act h1 balance
+ if act h2 lock s0712 s0714; then exit 1; fi
+ act h2 lock s0712
+ if act h2 lock s0714; then exit 1; fi
+ act h2 post s0714 10 'Lemma pm_sample : True'
+ act h3 offer aux1 'constructor.'
+ act h2 commit "$id"
+ act h2 leaderboard
+ act h2 status | python3 -c 'import json,sys; s=json.load(sys.stdin);assert s["paid"]["s0714"]["recipient"]=="h1" and s["paid"]["aux1"]["recipient"]=="h3"'
+fi
+./pm export | python3 -c 'import sys,json; assert list(json.load(sys.stdin))==["s0714"]'
+echo PASS

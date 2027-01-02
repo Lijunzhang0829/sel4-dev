@@ -1,0 +1,58 @@
+#!/bin/bash
+# Run outside the model sandbox. The checker gets only a frozen selection.
+set -euo pipefail
+umask 077
+cd "$(realpath -e "$1")"
+out=$(realpath -m "$2")
+mkdir "$out"
+exec >"$out/log" 2>&1
+trap 'echo $? >"$out/exit"' EXIT
+sha256sum --quiet -c log/binding
+python3 - "$out" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+out=Path(sys.argv[1])
+p,=Path('work/state').glob('*/selected.json')
+raw=p.read_bytes()
+s=json.loads(raw)
+if Path('log/selection.json').exists():
+    assert json.load(open('log/selection.json'))==s
+if Path('work/files/.coord/ledger.json').exists():
+    ledger=json.load(open('work/files/.coord/ledger.json'))['completed']
+    assert s.keys()==ledger.keys()
+    for run in set(ledger.values()):
+        receipt=json.loads(p.with_name(run+'.run').read_bytes())
+        assert receipt['kind'] in ('check','check-batch')
+        assert receipt['batch']=={k:s[k] for k in s if ledger[k]==run}
+(out/'selection.json').write_bytes(raw)
+print('SELECTION',len(s),hashlib.sha256(raw).hexdigest())
+PY
+bash "${COQ_RUNNER:-$HOME/pm-lab/bin/coq}" "$out/selection.json" <<'CHECK'
+python3 -u - <<'PY'
+import json, subprocess, time, pathlib, hashlib, sys, datetime
+sys.path.insert(0,'/basic')
+from binding import code_digest
+P=pathlib.Path
+raw=P('/task/benchmark.json').read_bytes()
+items=json.load(open('/input.json'))
+goals=[g['id'] for g in json.loads(raw)['contracts']]
+if len(goals)!=851 or set(items)!=set(goals):
+    sys.exit('INCOMPLETE: full acceptance requires exactly 851 IDs')
+state=P('state')/hashlib.sha256(raw+code_digest()).hexdigest()[:16]
+state.mkdir(parents=True,exist_ok=False)
+(state/'selected.json').write_bytes(P('/input.json').read_bytes())
+def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+cmd=['./pm','build','--full','--timeout','21600']
+print('START',now(),cmd)
+t=time.monotonic()
+p=subprocess.run(cmd,stdout=subprocess.PIPE,text=True)
+elapsed=time.monotonic()-t
+print('END',now(),'seconds',elapsed,'exit',p.returncode)
+p.check_returncode()
+receipt=p.stdout.split()[0]
+r=json.loads((state/(receipt+'.run')).read_bytes())
+assert r['kind']=='build' and r['batch']==items==r['base']
+assert json.loads(subprocess.check_output(['./pm','export']))==items
+print('FULL_BUILD_OK',receipt,len(items))
+PY
+CHECK

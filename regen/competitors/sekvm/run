@@ -1,0 +1,26 @@
+#!/bin/bash
+set -eu
+umask 077
+test ! -e protocol.json
+sha256sum -c --quiet log/binding
+python3 launch.py >log/monitor 2>log/launch-error &
+p=$!
+python3 -u - "$p" >log/slots <<'PY' &
+import os,sys,glob,time
+while os.path.exists('/proc/'+sys.argv[1]):
+ try:
+  inodes={os.stat(f).st_ino for f in glob.glob('work/state/*/checker-*.lock')}
+  holders=[int(z.split()[4]) for z in open('/proc/locks') if 'FLOCK' in z and '->' not in z and int(z.split()[-3].split(':')[-1]) in inodes]
+  busy=0
+  for pid in holders:
+   for child in open(f'/proc/{pid}/task/{pid}/children').read().split():
+    if open(f'/proc/{child}/comm').read().strip() in ('coqc','coqchk','coqtop'):
+     busy+=1;break
+  print(time.time(),len(holders),busy)
+ except OSError:pass
+ time.sleep(2)
+PY
+wait "$p"
+if ! grep -q 'resource reserve' log/end; then
+ bash full-build "$PWD" "$PWD/log/full"
+fi

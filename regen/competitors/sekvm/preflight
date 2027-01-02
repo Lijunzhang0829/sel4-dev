@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+cd "$(realpath -e "$1")"
+sha256sum -c --quiet log/binding
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/{env,protocol}; rmdir "$tmp"' EXIT
+echo '{"started_at":"2027-01-01T00:00:00+00:00"}' >"$tmp/protocol"
+sed 's@--ro-bind "$PWD/runs/coq/basic"@--ro-bind "'"$PWD"'/method" /method --ro-bind "'"$tmp"'/protocol" /protocol.json --ro-bind "$PWD/runs/coq/basic"@' ~/pm-lab/bin/coq >"$tmp/env"
+bash "$tmp/env" ~/pm-lab/runs/p2.json <"$here/test"
