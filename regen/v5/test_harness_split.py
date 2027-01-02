@@ -27,6 +27,8 @@ class Split(unittest.TestCase):
                              {dest for dest, src in sources()} | {"task/benchmark.json"})
             self.assertEqual(basic.keys()-full.keys(), {"task/verification-only"})
             self.assertIn("work/reuse_extension.py", full.keys()-basic.keys())
+            self.assertNotIn("work/head_order.py", full)
+            self.assertNotIn("head-order.json", (root/"proofmason/work/board.py").read_text())
             for option in ("agent_plan", "theory_plan"):
                 with self.assertRaises(ValueError):
                     prepare(source, root/"bad", harness="basic", **{option:root})

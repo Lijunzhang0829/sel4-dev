@@ -107,8 +107,6 @@ class Board:
     def __init__(self, inv):
         self.inv = inv
         self.file = inv.home / "board.json"
-        config = Path("/task/head-order.json")
-        self.head = json.loads(config.read_bytes()) if config.exists() and inv.scope == "refine" else None
         self.jobs = inv.home / "jobs"
         self.jobs.mkdir(exist_ok=True)
 
@@ -264,38 +262,7 @@ class Board:
                                  ready=sorted(providers.keys() & selected.keys())))
                 if "theory_of" in data:
                     rows[-1]["planned_theory"] = data["theory_of"][k]
-        if getattr(self, "head", None) and rows:
-            import head_order
-            busy = {k for j in self.poll([], 0) if j["state"] in ("queued","running")
-                    for k in j["targets"]}
-            history = head_order.feedback(ROOT/"state/timeline.jsonl",
-                                          self.inv.home/"head-feedback.json", atomic,
-                                          self.head.get("explore_after",0))
-            return head_order.order(rows, data, selected, busy, self.head, history)
         return sorted(rows, key=lambda x: (-len(x["requested_by"]), -len(x["ready"]), x["id"]))
-
-    def record_order(self, op, worker, answer):
-        if not getattr(self, "head", None):
-            return
-        if op == "handoff":
-            pairs = [(worker, answer["complete"], answer.get("explore"))] if "complete" in answer else []
-        else:
-            rows = answer["suggested"] if op == "brief" else answer
-            pairs = [(r["owner"], r["id"], r.get("explore")) for r in rows if r.get("priority")]
-        if pairs:
-            extra = {}
-            if self.head.get("exploration"):
-                visible = [answer] if op=="handoff" else rows
-                extra = dict(exploration=self.head["exploration"],
-                             explore_after=self.head["explore_after"],
-                             explore_info={r["explore"]:r["explore_info"] for r in visible
-                                           if r.get("explore_info")})
-            if self.head.get("demand") or self.head.get("respond"):
-                visible = [answer] if op == "handoff" else rows
-                extra["plan_info"] = {r.get("complete", r.get("id")): r["plan_info"]
-                                      for r in visible if "plan_info" in r}
-            tr.emit("planning_recommendation", policy=self.head["policy"], interface=op,
-                    recommendations=pairs, target_ids=[p[1] for p in pairs], **extra)
 
     def updates(self, data, selected, worker):
         # A bounded per-role cursor, separate from the board event cursor.
@@ -350,22 +317,7 @@ class Board:
             choices.append(dict(id=k, owner=t["owner"], downstream=len(seen)-1,
                                 waiting=t["waiting"][:5], waiting_count=len(t["waiting"]),
                                 draft=k in data["drafts"]))
-        if getattr(self, "head", None):
-            by_id = {t["id"]: t for t in tasks}
-            for choice in choices:
-                row = by_id[choice["id"]]
-                if row.get("priority"):
-                    choice["priority"] = "complete"
-                    if "plan_info" in row:
-                        choice["plan_info"] = row["plan_info"]
-                    if row.get("deferred_requests"):
-                        choice["deferred_requests"] = row["deferred_requests"]
-                    if row.get("explore") and row["explore"] not in busy:
-                        choice["explore"] = row["explore"]
-                        if row.get("explore_info"):
-                            choice["explore_info"] = row["explore_info"]
-        else:
-            choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
+        choices.sort(key=lambda t:(bool(t["waiting"]), -t["downstream"], not t["draft"], t["id"]))
         events = data["events"]
         require(since is None or 0 <= since <= len(events), "Invalid event cursor")
         page = events[-4:] if since is None else events[since:since+4]
@@ -423,16 +375,6 @@ class Board:
         if "theory_of" in data:
             for entry in packet["focus"]:
                 entry["planned_theory"] = data["theory_of"][entry["id"]]
-        if getattr(self, "head", None) and not target and focus and focus[0].get("priority"):
-            packet["complete"] = focus[0]["id"]
-            if "plan_info" in focus[0]:
-                packet["plan_info"] = focus[0]["plan_info"]
-            if focus[0].get("deferred_requests"):
-                packet["deferred_requests"] = focus[0]["deferred_requests"]
-            if focus[0].get("explore") and focus[0]["explore"] not in pending:
-                packet["explore"] = focus[0]["explore"]
-                if focus[0].get("explore_info"):
-                    packet["explore_info"] = focus[0]["explore_info"]
         tr.emit("worker_handoff", target_ids=keys, worker=worker, board_seq=packet["board_seq"],
                 packet_bytes=len(encode(packet)), packet_hash=digest(encode(packet)),
                 assistance=[{k:t[k] for k in ("id","target","status","context_version")}
@@ -1058,13 +1000,10 @@ def main():
         answer = board.report()
     elif op == "handoff":
         answer = board.handoff(a.worker, a.target)
-        board.record_order(op, a.worker, answer)
     elif op == "brief":
         answer = board.brief(a.worker, a.since)
-        board.record_order(op, a.worker, answer)
     elif op == "tasks":
         answer = board.tasks(a.worker)
-        board.record_order(op, a.worker, answer)
     elif op == "events":
         answer = board.read()["events"][a.since:]
     elif op == "find":
