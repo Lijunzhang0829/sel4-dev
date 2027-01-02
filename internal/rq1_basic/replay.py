@@ -16,7 +16,7 @@ else:
     from isabelle import isabelle
 
 
-def lean(ordered, imports=None, spec=None, full=False):
+def lean(ordered, imports=None, spec=None, full=True):
     with tempfile.TemporaryDirectory() as d:
         task=Path(d)/'task.json'
         task.write_text(json.dumps(spec or dict(imports=imports or ['Init'], contracts=[g for g,_ in ordered])))
@@ -43,7 +43,9 @@ if __name__=='__main__':
     parser.add_argument('checker',choices=['lean','isabelle'])
     parser.add_argument('source',type=Path,help='Lean fixture JSON or Isabelle stage')
     parser.add_argument('batch',type=Path)
-    parser.add_argument('--full',action='store_true',help='require every contract')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--full', action='store_true', default=True, help='require every contract (default)')
+    mode.add_argument('--partial', dest='full', action='store_false', help='diagnostic only')
     args=parser.parse_args()
     src=args.source if args.checker=='lean' else args.source/'task/benchmark.json'
     spec=json.loads(src.read_bytes())
@@ -55,4 +57,4 @@ if __name__=='__main__':
         parser.error('incomplete submission')
     if args.checker=='lean':
         raise SystemExit(lean(order,spec=spec,full=args.full))
-    raise SystemExit(isabelle(args.source,order))
+    raise SystemExit(isabelle(args.source,order,full=args.full))

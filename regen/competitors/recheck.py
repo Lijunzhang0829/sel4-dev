@@ -1,4 +1,4 @@
-"""Offline cold validation of a closed selection, including incomplete campaigns."""
+"""Offline cold validation of a closed selection, partial only by explicit request."""
 import argparse
 import json
 import shutil
@@ -22,7 +22,7 @@ runuser -u validator -- bash -se <<'CHECK'
 set -o pipefail
 ./pm check-batch /selection.json --timeout 7200 | tee files/check
 ./pm accept "$(awk 'NR==1{print $1}' files/check)"
-./pm build --timeout 7200
+./pm build --full --timeout 7200
 python3 - <<'PY'
 from pathlib import Path
 import json
@@ -37,7 +37,7 @@ CHECK
 """
 
 
-def recheck(root, environment, output, archive=ZIP):
+def recheck(root, environment, output, archive=ZIP, partial=False):
     protocol = json.loads(environment.read_bytes())
     selection = root / "log/cutoff/selected.json"
     spec = root / "task/benchmark.json"
@@ -51,6 +51,9 @@ def recheck(root, environment, output, archive=ZIP):
     items = json.loads(selection.read_bytes())
     if not items:
         raise ValueError("nothing to recheck")
+    targets = {row["id"] for row in json.loads(spec.read_bytes())["contracts"]}
+    if not partial and set(items) != targets:
+        raise ValueError("incomplete selection, use --partial for diagnostics only")
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp) / "clean"
         cfg = json.loads((root / "task/method.json").read_bytes())
@@ -73,11 +76,12 @@ def recheck(root, environment, output, archive=ZIP):
             if not path.exists():
                 raise FileNotFoundError(path)
             cmd.extend(["-v", f"{path.resolve()}:{target}:ro"])
-        cmd.extend([protocol["image"], "bash", "-c", SCRIPT])
+        script = SCRIPT.replace("build --full", "build") if partial else SCRIPT
+        cmd.extend([protocol["image"], "bash", "-c", script])
         result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         print(result.stdout)
         result.check_returncode()
-        receipt = dict(verified=sorted(items), selection_sha256=digest(selection),
+        receipt = dict(full=not partial, verified=sorted(items), selection_sha256=digest(selection),
                        benchmark_sha256=digest(spec), image=protocol["image"],
                        receipt=json.loads(result.stdout.splitlines()[-1]))
         with output.open("x") as f:
@@ -90,4 +94,5 @@ if __name__ == "__main__":
     cli.add_argument("environment", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("--archive", type=Path, default=ZIP)
+    cli.add_argument("--partial", action="store_true", help="diagnostic only")
     recheck(**vars(cli.parse_args()))
